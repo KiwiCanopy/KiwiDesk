@@ -77,9 +77,9 @@ binary with every switch off, a red's before and after it. Every other
 row, and one that cannot be switched, is proven as without the option,
 in this tree and on the build it has; stderr says which and why. The
 spec and the verdicts are the same, no switch ever enters this tree,
-and the copy is deleted at the end. A row whose baseline fails costs only itself here,
-since the others may have their verdicts by then; without the option it
-ends the run.
+and the copy is deleted at the end. A row whose baseline fails costs
+only itself here, since the others may have their verdicts by then;
+without the option it ends the run.
 
 A command that goes through `scripts/gate-lock` shares one gate slot
 across the list: it is taken before a file is mutated, kept for
@@ -323,8 +323,8 @@ def parses(path):
 
 
 @contextlib.contextmanager
-def scratch_copy(root):
-    """A worktree of HEAD in the temp dir, deleted on the way out. One
+def scratch_copy(root, head):
+    """A worktree of that commit in the temp dir, deleted on the way out. One
     a killed run left behind goes first: each holds gigabytes."""
     base = Path(tempfile.gettempdir()).resolve()
     for old in dead_copies(root, base):
@@ -335,7 +335,8 @@ def scratch_copy(root):
             folder = Path(tempfile.mkdtemp(prefix=COPY, dir=base))
             (folder / OWNER).write_text(str(os.getpid()))
             tree = folder / "tree"
-            added = git(root, "worktree", "add", "-q", "--detach", str(tree))
+            add = ["worktree", "add", "-q", "--detach", str(tree), head]
+            added = git(root, *add)
         if added.returncode != 0:
             fail(f"cannot copy the tree: {added.stderr.strip()}", 65)
         yield tree
@@ -484,17 +485,18 @@ def main():
             2,
         )
 
+    # Read once: a commit that lands meanwhile ends the run.
+    head = git(root, "rev-parse", "HEAD").stdout.strip()
     spec = load(args.spec, root)
     if not args.switched:
-        prove_all(args, root, spec)
+        prove_all(args, root, spec, head)
         return
     STOP.install(lambda: None)
-    with scratch_copy(root) as copy:
-        prove_all(args, root, spec, copy)
+    with scratch_copy(root, head) as copy:
+        prove_all(args, root, spec, head, copy)
 
 
-def prove_all(args, root, spec, copy=None):
-    head = git(root, "rev-parse", "HEAD").stdout.strip()
+def prove_all(args, root, spec, head, copy=None):
     inside = os.environ.get("KIWIDESK_GATE_LOCK_HELD") == "1"
     gated = GATE in args.test_cmd
     slot = Slot(root, gated and not inside)
