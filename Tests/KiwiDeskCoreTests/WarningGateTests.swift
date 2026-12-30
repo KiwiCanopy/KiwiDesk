@@ -251,7 +251,10 @@ struct WarningGateTests {
                 "'\(name)' matched another step"
             )
             #expect(
-                step.contains("scripts/warning-gate swift"),
+                step.contains("scripts/warning-gate swift")
+                    || step.contains(
+                        "scripts/warning-gate scripts/test-halves swift"
+                    ),
                 "ci.yml's \(name) step bypasses the warning gate"
             )
         }
