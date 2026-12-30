@@ -95,8 +95,8 @@ extension APIReference {
             .choice("base", ShortcutBase.self)
         ),
         KiwiCore.setReachCommand: APIRecord(
-            "Gives a setting to the profiles listed, the live one among "
-                + "them, or to shared, every one; saved at once.",
+            "Gives a setting to the listed profiles, live one "
+                + "included, or to all (shared); saved at once.",
             .text("id"),
             .text("profiles")
         ),
