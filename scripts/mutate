@@ -3,7 +3,7 @@
 
 Usage:
     scripts/mutate <spec.json> [--test-cmd '<cmd with {filter}>']
-                               [--no-baseline] [--rebuild]
+                               [--no-baseline] [--rebuild] [--switched]
 
 The spec is a JSON list of mutations:
 
@@ -65,6 +65,15 @@ stderr names each red whose mutation no compiler saw. It also prints
 the first failed expectation of each test behind a red. `--rebuild`
 builds for every mutation.
 
+`--switched` is for a long list. It builds a scratch copy of the
+commit once, with every mutation compiled in behind a switch
+(scripts/mutation_switch.py), and each row then runs with its own
+switched on and its text in place, so a guard that reads the source
+sees it too. A row that cannot be switched, and a GREEN whose tests
+never ran the mutated code, is rebuilt in the copy, last. stderr says
+which and why. The spec and the verdicts are the same, this tree is
+only read, and the copy is deleted at the end.
+
 A command that goes through `scripts/gate-lock` shares one gate slot
 across the list: it is taken before a file is mutated, kept for
 about ten minutes of mutations ($KIWIDESK_MUTATE_SLOT seconds), and
@@ -77,6 +86,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import signal
 import subprocess
 import sys
@@ -85,6 +95,7 @@ import time
 from pathlib import Path
 
 from mutation_scope import Scope, tests_run
+from mutation_switch import Switched
 
 GATE = "scripts/gate-lock"
 DEFAULT_CMD = GATE + " swift test --filter '{filter}'"
@@ -108,6 +119,7 @@ COMPILER = re.compile(
 ISSUE = re.compile(r"^(.*) recorded an issue .*$", re.MULTILINE)
 TESTS_SHOWN = 20
 GRACE_SECONDS = 10
+COPY = "kiwidesk-mutate-"
 
 
 class Stop:
@@ -300,7 +312,69 @@ def parses(path):
     return check.returncode == 0
 
 
-def run_tests(root, slot, command):
+@contextlib.contextmanager
+def scratch_copy(root):
+    """A worktree of HEAD in the temp dir, deleted on the way out. One
+    a killed run left behind goes first: each holds gigabytes."""
+    base = Path(tempfile.gettempdir()).resolve()
+    for old in base.glob(COPY + "*"):
+        owner = old.name.removeprefix(COPY).partition("-")[0]
+        if owner.isdigit() and not is_running(int(owner)):
+            delete_copy(root, old)
+    folder = Path(tempfile.mkdtemp(prefix=f"{COPY}{os.getpid()}-", dir=base))
+    try:
+        added = git(
+            root, "worktree", "add", "-q", "--detach", str(folder / "tree")
+        )
+        if added.returncode != 0:
+            fail(f"cannot copy the tree: {added.stderr.strip()}", 65)
+        yield folder / "tree"
+    finally:
+        delete_copy(root, folder)
+
+
+def is_running(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    return True
+
+
+def delete_copy(root, folder):
+    git(root, "worktree", "remove", "--force", str(folder / "tree"))
+    shutil.rmtree(folder, ignore_errors=True)
+
+
+def compile_switched(switched, products, run):
+    """Builds the copy with every mutation that compiles beside its
+    original, then puts the sources back."""
+    commands = [
+        f"{GATE} swift test --filter '^$' --test-product {product}"
+        for product in sorted(products - {None})
+    ]
+    if None in products:
+        commands = [GATE + " swift build --build-tests"]
+    built = False
+    while not built:
+        switched.write()
+        for command in commands:
+            # A build that worked ran no test.
+            result, output = run(command)
+            built = result == "NO-TESTS"
+            if not built:
+                break
+        if not built and (result != "BUILD-BROKE" or not switched.rows):
+            print(output[-2000:], file=sys.stderr)
+            fail(f"the copy does not build: {result}", 3)
+        if not built:
+            switched.drop(output)
+    switched.restore()
+
+
+def run_tests(root, slot, command, extra=None):
     process = None
     try:
         with STOP.child_starts():
@@ -308,7 +382,7 @@ def run_tests(root, slot, command):
                 command,
                 shell=True,
                 cwd=root,
-                env=slot.environment(),
+                env={**slot.environment(), **(extra or {})},
                 preexec_fn=lower_priority if slot.holder else None,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
@@ -344,7 +418,12 @@ def main():
     parser.add_argument("--test-cmd", default=DEFAULT_CMD)
     parser.add_argument("--no-baseline", action="store_true")
     parser.add_argument("--rebuild", action="store_true")
+    parser.add_argument("--switched", action="store_true")
     args = parser.parse_args()
+    if args.switched and (
+        args.rebuild or args.no_baseline or args.test_cmd != DEFAULT_CMD
+    ):
+        parser.error("--switched takes the default command and baseline")
 
     top = subprocess.run(
         ["git", "rev-parse", "--show-toplevel"],
@@ -365,12 +444,22 @@ def main():
             2,
         )
 
-    head = git(root, "rev-parse", "HEAD").stdout.strip()
     spec = load(args.spec, root)
+    if not args.switched:
+        prove_all(args, root, spec)
+        return
+    STOP.install(lambda: None)
+    with scratch_copy(root) as copy:
+        prove_all(args, copy, spec)
+
+
+def prove_all(args, root, spec):
+    head = git(root, "rev-parse", "HEAD").stdout.strip()
     inside = os.environ.get("KIWIDESK_GATE_LOCK_HELD") == "1"
     gated = GATE in args.test_cmd
     slot = Slot(root, gated and not inside)
     scope = Scope(root) if args.test_cmd == DEFAULT_CMD else None
+    switched = Switched(root, spec) if args.switched else None
     saved = {}
 
     def restore():
@@ -384,7 +473,9 @@ def main():
 
     STOP.install(restore)
 
-    def attempt(test_filter, item=None, built=False, events=None):
+    def attempt(
+        test_filter, item=None, built=False, events=None, extra=None
+    ):
         """One run's verdict and output, with `item` applied. The slot
         comes first: no file waits mutated in the queue."""
         command = args.test_cmd.replace("{filter}", test_filter)
@@ -408,15 +499,28 @@ def main():
         try:
             if item and scope and not parses(path):
                 return "BUILD-BROKE", f"{item['file']} does not parse"
-            return run_tests(root, slot, command)
+            return run_tests(root, slot, command, extra)
         finally:
             restore()
 
-    verdicts, unbuilt = {}, []
+    verdicts, unbuilt, unreached = {}, [], []
 
-    def prove(index, built):
+    def prove(index, built, switch=False):
         item = spec[index]
-        result, output = attempt(item["filter"], item, built)
+        if switch:
+            reached = root.parent / f"reached-{index}"
+            extra = {
+                "KIWIDESK_MUTANT": str(index + 1),
+                "KIWIDESK_MUTANT_REACHED": str(reached),
+            }
+            result, output = attempt(item["filter"], item, built, None, extra)
+            if result == "GREEN" and not reached.exists():
+                switched.left[index] = "GREEN, but its code never ran"
+                return
+            if result == "red" and not reached.exists():
+                unreached.append(index)
+        else:
+            result, output = attempt(item["filter"], item, built)
         verdicts[index] = result
         if result != "red":
             print(f"--- {item['name']}: {result}", file=sys.stderr)
@@ -435,12 +539,12 @@ def main():
         if len(first) > TESTS_SHOWN:
             print(f"    only {TESTS_SHOWN} shown", file=sys.stderr)
 
-    def prove_rows(indices, built):
+    def prove_rows(indices, built, switch=False):
         for index in indices:
-            prove(index, built)
+            prove(index, built, switch)
         if args.no_baseline:
             return
-        reds = [index for index in indices if verdicts[index] == "red"]
+        reds = [index for index in indices if verdicts.get(index) == "red"]
         for test_filter in dict.fromkeys(spec[i]["filter"] for i in reds):
             result, output = attempt(test_filter, built=built)
             if result == "GREEN":
@@ -456,8 +560,18 @@ def main():
                         result if result == "NO-SLOT" else "UNSTEADY"
                     )
 
+    def gated_run(command):
+        try:
+            slot.take()
+        except NoSlot:
+            return "NO-SLOT", ""
+        return run_tests(root, slot, command)
+
     try:
         ran = {}
+        if switched:
+            products = {scope.product(item["filter"]) for item in spec}
+            compile_switched(switched, products, gated_run)
         if not args.no_baseline:
             with tempfile.TemporaryDirectory() as folder:
                 events = str(Path(folder) / "events")
@@ -470,7 +584,9 @@ def main():
                     # Two test targets would write one file in turn.
                     narrow = scope and scope.product(test_filter)
                     result, output = attempt(
-                        test_filter, events=events if narrow else None
+                        test_filter,
+                        built=switched is not None,
+                        events=events if narrow else None,
                     )
                     if result != "GREEN":
                         print(output[-2000:], file=sys.stderr)
@@ -486,9 +602,12 @@ def main():
                 unbuilt = [
                     index
                     for index, item in enumerate(spec)
-                    if scope.reads_only(item["file"], ran[item["filter"]])
+                    if not (switched and index in switched.rows)
+                    and scope.reads_only(item["file"], ran[item["filter"]])
                 ]
         # First, while the binary is still the one built from HEAD.
+        if switched:
+            prove_rows(sorted(switched.rows), built=True, switch=True)
         prove_rows(unbuilt, built=True)
         prove_rows(
             [i for i in range(len(spec)) if i not in verdicts], built=False
@@ -530,6 +649,18 @@ def main():
         print(
             f"mutate: {len(read)} red without a compiler seeing the "
             "mutation, so not type-checked: " + ", ".join(read),
+            file=sys.stderr,
+        )
+    for index, why in sorted(switched.left.items() if switched else ()):
+        if index not in unbuilt:
+            print(
+                f"mutate: built on its own, {why}: {rows[index][0]}",
+                file=sys.stderr,
+            )
+    if unreached:
+        print(
+            "mutate: the tests read the source and never ran the mutated "
+            "code: " + ", ".join(rows[index][0] for index in unreached),
             file=sys.stderr,
         )
     unproven = [name for name, result in rows if result != "red"]
