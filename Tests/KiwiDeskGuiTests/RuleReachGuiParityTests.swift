@@ -175,39 +175,42 @@ struct RuleReachGuiParityTests {
         return try families().filter(census.contains)
     }
 
-    /// Families a site skips by design, with the reason.
-    private static let appSiteSkips: [String: Set<String>] = [
-        // No keep root writes a Tile rule, so no keep reaches one.
-        "takeKeptRules": ["tileRules"]
-    ]
-
-    @Test("a kept rule and a reach row's revert name each app family")
-    func appRuleSitesNameEveryAppFamily() throws {
+    @Test("a reach row's revert names each app family")
+    func revertNamesEveryAppFamily() throws {
         let found = try appRuleFamilies()
         #expect(found.count >= 4, "app families found: \(found)")
-        let sites: [(String, String, String, (String) -> String)] = [
-            (
-                "takeKeptRules", "static func takeKeptRules(",
-                "SettingsModel+LiveWrite.swift", { "stored.\($0)." }
-            ),
-            (
-                "revertRuleReach", "private func revertRuleReach(",
-                "SettingsModel+RowRevert.swift",
-                { "case .appRules(.\($0)):" }
-            ),
-        ]
-        for (name, declaration, file, needle) in sites {
-            for skip in Self.appSiteSkips[name] ?? [] {
-                #expect(found.contains(skip), "stale skip: \(skip)")
-            }
-            let text = try body(declaration, in: file)
-            for family in found {
-                let skipped = Self.appSiteSkips[name]?.contains(family)
-                #expect(
-                    text.contains(needle(family)) != (skipped == true),
-                    "\(name) and \(family): named or skipped, not both"
-                )
-            }
+        let text = try body(
+            "private func revertRuleReach(",
+            in: "SettingsModel+RowRevert.swift"
+        )
+        for family in found {
+            #expect(
+                text.contains("case .appRules(.\(family)):"),
+                "revertRuleReach never names \(family)"
+            )
+        }
+    }
+
+    /// Families a keep's re-read takes elsewhere, with the reason.
+    private static let keptElsewhere: Set<String> = [
+        // `takeShortcuts`, row by row (#4312).
+        "keyLayers",
+        // The page draws a profile's own values, `settings` leaves
+        // `adoptLiveWrite` takes; a base is read off the table.
+        "tilingStart", "tilingOffHides",
+    ]
+
+    @Test("a dirty draft takes every family a keep writes")
+    func keptRulesNameEveryFamily() throws {
+        let families = try families()
+        #expect(Self.keptElsewhere.isSubset(of: families))
+        let text = try source("SettingsModel+KeptRules.swift")
+        for family in families {
+            #expect(
+                text.contains("stored.\(family).")
+                    != Self.keptElsewhere.contains(family),
+                "\(family): taken or listed, not both"
+            )
         }
     }
 

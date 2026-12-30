@@ -31,13 +31,11 @@ extension RuleReachTable where Value == SpaceHistoryKind {
         base[Self.spaceHistoryKey] ?? .defaultKind
     }
 
-    /// `profile`'s override against the table's base; nil where it
-    /// follows.
+    /// `profile`'s own value, one equal to the base included (#4461);
+    /// nil where it follows.
     public func spaceHistoryOverride(
         for profile: String
     ) -> SpaceHistoryKind? {
-        resolved(Self.spaceHistoryKey, for: profile).flatMap {
-            .sparse($0, over: spaceHistoryBase)
-        }
+        own(Self.spaceHistoryKey, for: profile)
     }
 }

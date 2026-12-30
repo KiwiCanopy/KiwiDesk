@@ -41,11 +41,9 @@ extension RuleReachTable where Value == Bool {
         base[Self.floatAutomaticallyKey] ?? FloatGuess.enabledByDefault
     }
 
-    /// `profile`'s override against the table's base; nil where it
-    /// follows.
+    /// `profile`'s own value, one equal to the base included (#4461);
+    /// nil where it follows.
     public func floatAutomaticallyOverride(for profile: String) -> Bool? {
-        resolved(Self.floatAutomaticallyKey, for: profile).flatMap {
-            $0 == floatAutomaticallyBase ? nil : $0
-        }
+        own(Self.floatAutomaticallyKey, for: profile)
     }
 }
