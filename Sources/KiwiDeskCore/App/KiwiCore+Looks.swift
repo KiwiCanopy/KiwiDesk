@@ -84,11 +84,13 @@ extension KiwiCore {
 
     /// Writes `look`, which owns its colours (#1752), as a look
     /// file at `url`.
+    /// Answers the names of the pictures the file carries.
+    @discardableResult
     public func exportLook(
         _ look: ShelfLook,
         to url: URL,
         includingWallpaper: Bool = false
-    ) throws {
+    ) throws -> Set<String> {
         var body = look
         var pictures: [String: Data]?
         if includingWallpaper, let wallpaper = look.wallpaper {
@@ -107,6 +109,7 @@ extension KiwiCore {
             LookExport(look: body, wallpapers: pictures),
             to: url
         )
+        return Set((pictures ?? [:]).keys)
     }
 
     /// Whether the look file at `url` carries pictures, which the

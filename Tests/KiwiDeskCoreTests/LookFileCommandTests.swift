@@ -113,17 +113,33 @@ struct LookFileCommandTests {
     func missingPictureIsSaid() throws {
         let core = try pictured()
         let name = try #require(core.userLooks.first?.wallpaper?.names.first)
-        try FileManager.default.removeItem(
-            at: core.wallpaperLibrary.url(of: name)
+        let picture = core.wallpaperLibrary.url(of: name)
+        let file = scratch().path
+        func exported() -> JSONValue? {
+            run(
+                core,
+                "look.export",
+                "Mine",
+                file,
+                KiwiCore.includeWallpaperFlag
+            ).data?.objectValue?["wallpaper"]
+        }
+        // Here, but not readable.
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0],
+            ofItemAtPath: picture.path
         )
-        let reply = run(
-            core,
-            "look.export",
-            "Mine",
-            scratch().path,
-            KiwiCore.includeWallpaperFlag
-        )
-        #expect(reply.data?.objectValue?["wallpaper"] == .string("incomplete"))
+        #expect(exported() == .string("incomplete"))
+        try FileManager.default.removeItem(at: picture)
+        #expect(exported() == .string("incomplete"))
+        // That file names a picture and carries none.
+        for flags in [[], [KiwiCore.includeWallpaperFlag]] {
+            let back = core.execute(
+                "look.import",
+                args: ([file] + flags).map { .string($0) }
+            )
+            #expect(back.data?.objectValue?["wallpaper"] == .string("none"))
+        }
     }
 
     @Test("an import takes a free name, and the picture on demand")
@@ -137,7 +153,9 @@ struct LookFileCommandTests {
             url.path,
             KiwiCore.includeWallpaperFlag
         )
-        let worn = core.tiler.settings.lookWallpaper
+        // The imported picture has the same name as Mine's.
+        core.tiler.settings.lookWallpaper = nil
+        let worn = core.tiler.settings
         var told = 0
         core.onLookLibraryChanged = { told += 1 }
         let bare = run(core, "look.import", url.path)
@@ -160,7 +178,7 @@ struct LookFileCommandTests {
         #expect(looks.map { $0.wallpaper != nil } == [true, false, true])
         #expect(told == 2)
         // Nothing is worn by an import.
-        #expect(core.tiler.settings.lookWallpaper == worn)
+        #expect(core.tiler.settings == worn)
     }
 
     @Test("a file that is no look says why")

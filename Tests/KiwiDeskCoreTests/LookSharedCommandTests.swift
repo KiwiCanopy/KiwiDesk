@@ -90,6 +90,36 @@ struct LookSharedCommandTests {
         )
     }
 
+    /// The shared look lands first, so a profile file that cannot be
+    /// written leaves the page with something new to show.
+    @Test("a write that stops halfway still tells Settings")
+    func halfwayTells() throws {
+        let core = try core()
+        var told = 0
+        core.settingsLink.onProfilesChanged = { _ in told += 1 }
+        let folder = core.configDirectory
+            .appendingPathComponent("profiles").path
+        let files = FileManager.default
+        try files.setAttributes(
+            [.posixPermissions: 0o555],
+            ofItemAtPath: folder
+        )
+        let reply = set(
+            core,
+            .string("Odd"),
+            .bool(true),
+            .string("profile")
+        )
+        try files.setAttributes(
+            [.posixPermissions: 0o755],
+            ofItemAtPath: folder
+        )
+        #expect(!reply.isSuccess)
+        let shared = core.sharedLook?.worn(over: TilingSettings())
+        #expect(shared?.kiwishelf.fillColor == odd)
+        #expect(told == 1)
+    }
+
     @Test("a call that names no switch is refused")
     func refusals() throws {
         let core = try core()
@@ -143,6 +173,25 @@ struct LookSharedCommandTests {
         #expect(
             ColorPaletteKeys.extract(from: core.tiler.settings) != colors
         )
+    }
+
+    @Test("keep_colors still credits the look picked, and its picture")
+    func keepColorsCredits() throws {
+        let core = try core()
+        var look = try core.saveLook(named: "Mine", from: TilingSettings())
+        look.author = "Anna"
+        look.wallpaper = .all("a.png")
+        try core.lookLibrary.save(look)
+        core.tiler.settings.kiwishelf.fillColor = odd
+        #expect(
+            core.execute(
+                "look.apply",
+                args: [.string("Mine"), .bool(true)]
+            ).isSuccess
+        )
+        #expect(core.tiler.settings.kiwishelf.fillColor == odd)
+        #expect(core.tiler.settings.lookOrigin?.name == "Mine")
+        #expect(core.tiler.settings.lookWallpaper == .all("a.png"))
     }
 
     /// A `look.set_*` line does nothing in `init.lua`, so it takes the
