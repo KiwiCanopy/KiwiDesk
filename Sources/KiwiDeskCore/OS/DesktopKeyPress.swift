@@ -38,7 +38,8 @@ final class DesktopKeyPress {
 
     /// How long a press stays in flight. A switch arrived 267–376 ms
     /// after its press, and a press before the arrival was dropped
-    /// (2026-12-15, macOS 27.3).
+    /// (2026-12-15, macOS 27.3); posted at the session, 267–310 ms
+    /// (2026-12-31, macOS 27.3).
     static let flight: TimeInterval = 0.5
 
     /// When anything timed on the switch may read it: a held press's
