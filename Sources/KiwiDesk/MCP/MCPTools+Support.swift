@@ -15,10 +15,10 @@ enum MCPWording {
     /// once (#1685 ▸ Ruling 6c): the model asks before writing.
     static let shortcutsSave =
         "shortcut.set, shortcut.remove, shortcut.remove_sequence, "
-        + "shortcut.set_sequence_key, shortcut.name_sequence_key and "
-        + "shortcut.remove_sequence_key save at once and are not "
-        + "undone by a reload: show the user the whole mapping and get "
-        + "a yes before calling them."
+        + "shortcut.set_sequence_key, shortcut.name_sequence_key, "
+        + "shortcut.remove_sequence_key and every layer.* command save "
+        + "at once and are not undone by a reload: show the user the "
+        + "whole mapping and get a yes before calling them."
 
     /// The clipboard history's settings are no profile's (#4167), and
     /// the ones that may delete go through `run_destructive`.
