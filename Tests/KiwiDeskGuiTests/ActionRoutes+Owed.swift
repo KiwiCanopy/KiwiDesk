@@ -6,8 +6,6 @@ extension ActionRoutes {
     /// that ships a verb deletes its line.
     static let owed: [String: Int] = [
         "adopt_config": 4372,
-        "app_rule.remove_tile": 4363,
-        "app_rule.set_tile": 4363,
         "gesture.restore_defaults": 4363,
         "get_sync_status": 4370,
         "import_shortcuts": 4367,

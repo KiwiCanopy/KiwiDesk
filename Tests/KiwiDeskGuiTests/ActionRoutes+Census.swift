@@ -18,8 +18,8 @@ enum ActionRoutes {
         .appRules(.spaceRuleDelete): .verb("app_rule.remove_space"),
         .appRules(.appRulesAddFloat): .verb("app_rule.set_float"),
         .appRules(.floatRuleDelete): .verb("app_rule.remove_float"),
-        .appRules(.appRulesAddTile): .gap("app_rule.set_tile"),
-        .appRules(.tileRuleDelete): .gap("app_rule.remove_tile"),
+        .appRules(.appRulesAddTile): .verb("app_rule.set_tile"),
+        .appRules(.tileRuleDelete): .verb("app_rule.remove_tile"),
 
         .borders(.borderFitGaps): .verb("border.fit_gaps"),
         .borders(.borderFitGapsExtraSpacing): .verb("border.fit_gaps"),

@@ -7368,6 +7368,18 @@ app_rule.set_space("com.spotify.client", "music")
 app_rule.set_float("com.apple.finder", "Get Info")
 ```
 
+:::unreleased
+
+#### app_rule.set_tile / app_rule.remove_tile
+
+**Expects:** a bundle identifier. A title fragment is refused.
+
+**Does:** adds or removes the app's [`tile_rules`](#tile_rules)
+entry. Open windows are checked again at once. `remove_tile` refuses
+an app with no Tile rule.
+
+:::
+
 ### Finding a bundle identifier
 
 App rules and the app verbs (`focus_or_spawn`, `spawn_new`,
@@ -12479,8 +12491,7 @@ drawn on), `cause` (`detection`, `user`, `space_mode` or `nil`) and
 `detection` (`reason` — `rule`, `panel`, `accessory_app` or
 `fixed_size` — `is_guess`, and `escapes`, what would let it tile:
 `make_tiled` or `app_rule.remove_float` for a rule,
-`set_float_automatically` or `tile_rule`,
-a Tile rule only Settings, Lua or a profile writes). A window
+`set_float_automatically` or `app_rule.set_tile` for a guess). A window
 `make_tiled` tiled over its rule still reports the rule as
 `detection`, with `cause` taken from its flag and Space. `app_rule`
 holds the app's Space rule (`space`), its float rules

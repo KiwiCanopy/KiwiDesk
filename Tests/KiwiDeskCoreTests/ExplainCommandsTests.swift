@@ -118,11 +118,11 @@ struct ExplainCommandsTests {
     func escapesFollowTheReason() {
         #expect(
             AutoFloatReason.accessoryApp.escapes
-                == ["set_float_automatically", "tile_rule"]
+                == ["set_float_automatically", "app_rule.set_tile"]
         )
         #expect(
             AutoFloatReason.fixedSize.escapes
-                == ["set_float_automatically", "tile_rule"]
+                == ["set_float_automatically", "app_rule.set_tile"]
         )
         #expect(AutoFloatReason.panel.escapes.isEmpty)
         #expect(AutoFloatReason.raisedLayer.escapes.isEmpty)
@@ -132,7 +132,7 @@ struct ExplainCommandsTests {
         )
         // An escape that names a verb names one that exists.
         let verbs = [AutoFloatReason.rule, .panel, .accessoryApp, .fixedSize]
-            .flatMap(\.escapes).filter { $0 != "tile_rule" }
+            .flatMap(\.escapes)
         for verb in verbs {
             #expect(APIReference.entry(named: verb) != nil, "\(verb)")
         }

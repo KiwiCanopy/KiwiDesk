@@ -328,7 +328,7 @@ public enum APIReference {
         ],
         "app_rule": [
             "list", "set_space", "remove_space", "set_float",
-            "remove_float",
+            "remove_float", "set_tile", "remove_tile",
         ],
         "shortcut": [
             "list", "set", "remove", "remove_sequence", "list_groups",

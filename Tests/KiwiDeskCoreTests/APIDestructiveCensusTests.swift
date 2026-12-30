@@ -39,6 +39,8 @@ struct APIDestructiveCensusTests {
             + "back, and only a keep writes (#1685 ▸ Ruling 6c)",
         "app_rule.remove_float": "live only: a set puts the rule "
             + "back, and only a keep writes (#1685 ▸ Ruling 6c)",
+        "app_rule.remove_tile": "live only: a set puts the rule "
+            + "back, and only a keep writes (#4363)",
         "rename_profile": "refuses a taken name, and a second rename "
             + "puts the name back (#4360)",
         "rename_space": "refuses a taken name, and a second rename "

@@ -780,6 +780,11 @@ can name: the built-in tokens and the groups your shortcuts make
 and `app_rule.remove_float <app> [title]` change the app rules live
 ([App rule verbs](lua-reference.md#app-rule-verbs)).
 
+:::unreleased
+`app_rule.set_tile <app>` and `app_rule.remove_tile <app>` do the
+same for the apps KiwiDesk never floats on its own.
+:::
+
 `app_rule.set_space` and `app_rule.remove_space` take an optional
 `[title]` last
 ([`titled_app_rules`](lua-reference.md#titled_app_rules)).

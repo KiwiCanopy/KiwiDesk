@@ -122,6 +122,7 @@ struct FocusedCommandPolicyTests {
         "app_rule.list",
         "app_rule.remove_space",
         "app_rule.remove_float",
+        "app_rule.remove_tile",
         // The shortcut rows, saved at once: no window moves (#1685).
         "shortcut.list",
         "shortcut.set",
