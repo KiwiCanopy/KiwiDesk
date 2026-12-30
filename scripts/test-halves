@@ -11,22 +11,28 @@ since SwiftPM locks the build folder. So the given command builds the
 target and runs nothing, and the built bundle is then started twice
 through the helper `swift test` itself uses. The first process skips
 the suites from `M` on and the second runs only those, so a new suite
-lands in one of them.
+lands in one of them. Only swift-testing tests run, no XCTest case.
 
 That no test drops out is checked, never assumed: the tests each
 process reports as ended are compared with the target's own list. The
 run fails, and names the process, where one
 
-- fails or crashes (with the tests it had not finished);
+- fails, crashes, or ends before its tests do, whatever its status;
 - is still running after $KIWIDESK_HALVES_LIMIT seconds, 1500 by
-  default, which stops it (with the tests it had not finished);
+  default, which stops it, and prints where its main thread was if
+  developer mode is on;
 
 and where a listed test ended in neither process, or in both. The last
 lines give the cores, and each process's wall and CPU seconds.
 
+A test counts as started long before it gets the main actor, so the
+unfinished tests of a crash are many: the fatal error above them, or
+the crash report, says which one it was.
+
 The second process prints once both are done, so no line mixes the two.
 """
 
+import functools
 import json
 import os
 import re
@@ -39,9 +45,11 @@ from pathlib import Path
 
 # The suite names from M on: about half the GUI target's time.
 SECOND = r"^\w+\.[M-Z]"
-BUILD = Path(".build/out/Products/Debug")
 LIMIT = float(os.environ.get("KIWIDESK_HALVES_LIMIT", "1500"))
 SHOWN = 20
+# Every process started, for a signal to end.
+CHILDREN = []
+QUIET = {"capture_output": True, "timeout": 60}
 
 
 def stop(message, code=64):
@@ -53,9 +61,11 @@ class Half:
     """One process over part of a target's tests."""
 
     def __init__(self, name, target, choice, folder, quiet):
-        self.name, self.events = name, folder / f"{name}.events"
-        self.log = (folder / f"{name}.log").open("w+") if quiet else None
-        self.status, self.hung, self.began = None, False, time.monotonic()
+        self.name, self.target = name, target
+        self.events = folder / f"{name}.events"
+        self.log = (folder / f"{name}.log").open("w+b") if quiet else None
+        self.status, self.hung, self.where = None, False, []
+        self.began = time.monotonic()
         self.process = launch(
             target,
             [
@@ -78,16 +88,19 @@ class Half:
             self.cpu = usage.ru_utime + usage.ru_stime
         elif self.wall > LIMIT:
             self.hung = True
+            self.where = main_thread(self.process.pid, self.target)
             os.kill(self.process.pid, signal.SIGKILL)
         return self.status is not None
 
-    def read(self):
+    def read(self, wanted):
         """The tests that ended and those only started, spelled as the
-        target's list spells them."""
+        target's list spells them: with the place in the file only
+        where two tests share a name."""
         names, started, ended = {}, set(), set()
         lines = []
         if self.events.exists():
-            lines = self.events.read_text().splitlines()
+            # Never by `splitlines`: a test's name may hold U+2028.
+            lines = self.events.read_bytes().split(b"\n")
         for line in lines:
             try:
                 record = json.loads(line)
@@ -99,7 +112,9 @@ class Half:
                 where = payload["sourceLocation"]
                 file = where["fileID"].rpartition("/")[2]
                 place = f"/{file}:{where['line']}"
-                names[payload["id"]] = payload["id"].rpartition(place)[0]
+                name = payload["id"]
+                short = name.rpartition(place)[0]
+                names[name] = name if name in wanted else short
             elif payload["kind"] == "testStarted":
                 started.add(payload["testID"])
             elif payload["kind"] in ("testEnded", "testSkipped"):
@@ -114,11 +129,49 @@ class Half:
             return f"still running after {LIMIT:.0f} s, so stopped"
         if self.status < 0:
             return f"crashed ({signal.Signals(-self.status).name})"
-        return "passed" if self.status == 0 else f"failed ({self.status})"
+        if self.status > 0:
+            return f"failed ({self.status})"
+        return "ended early (0)" if self.open else "passed"
+
+    def show(self):
+        """Copies the kept output, whatever bytes a test wrote."""
+        if self.log:
+            self.log.seek(0)
+            sys.stdout.flush()
+            sys.stdout.buffer.write(self.log.read())
+            sys.stdout.buffer.flush()
+            self.log = None
+
+
+def main_thread(pid, target):
+    """The target's own frames on the main thread, or its first ones.
+    Read only where developer mode is on, as on a runner: elsewhere
+    `sample` waits for someone to type a password."""
+    try:
+        mode = subprocess.run(["DevToolsSecurity", "-status"], **QUIET)
+        if b"enabled" not in mode.stdout:
+            return []
+        sample = ["sample", str(pid), "1", "-mayDie"]
+        shown = subprocess.run(sample, **QUIET).stdout.decode(
+            errors="replace"
+        )
+    except subprocess.TimeoutExpired:
+        return []
+    thread = shown.partition("Call graph:")[2].split("Thread_")[1:2]
+    lines = thread[0].splitlines() if thread else []
+    own = [line for line in lines if f"(in {target})" in line]
+    return (own or lines)[:SHOWN]
+
+
+def start(command, **options):
+    process = subprocess.Popen(command, **options)
+    CHILDREN.append(process)
+    return process
 
 
 def launch(target, arguments, output=None):
     """Starts the built bundle the way `swift test` does."""
+    build = products()
     developer = subprocess.run(
         ["xcode-select", "-p"], capture_output=True, text=True, check=True
     ).stdout.strip()
@@ -127,9 +180,9 @@ def launch(target, arguments, output=None):
         f"{developer}/Toolchains/XcodeDefault.xctoolchain"
         "/usr/libexec/swift/pm/swiftpm-testing-helper"
     )
-    bundle = str(BUILD / f"{target}.xctest/Contents/MacOS/{target}")
-    frameworks = f"{platform}/Library/Frameworks:{BUILD.resolve()}"
-    return subprocess.Popen(
+    bundle = f"{build}/{target}.xctest/Contents/MacOS/{target}"
+    frameworks = f"{platform}/Library/Frameworks:{build}"
+    return start(
         [helper, "--test-bundle-path", bundle, bundle]
         + ["--testing-library", "swift-testing", *arguments],
         env={
@@ -143,13 +196,26 @@ def launch(target, arguments, output=None):
     )
 
 
+@functools.cache
+def products():
+    """Asked, so a moved build folder never runs an old bundle."""
+    return subprocess.run(
+        ["swift", "build", "--show-bin-path"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+
 def listed(target, skip):
-    with tempfile.TemporaryFile("w+") as output:
+    with tempfile.TemporaryFile("w+", errors="replace") as output:
         status = launch(target, ["--list-tests"], output).wait()
         output.seek(0)
-        names = {name for name in output.read().splitlines() if name}
+        text = output.read()
+    names = {name for name in text.split("\n") if name}
     wanted = {name for name in names if not re.search(skip, name)}
     if status != 0 or not wanted:
+        print(text[-2000:])
         stop(f"{target} lists no tests (exit {status})", 1)
     return wanted
 
@@ -164,11 +230,11 @@ def value(command, flag):
     return found
 
 
-def report(title, tests):
-    for test in sorted(tests)[:SHOWN]:
+def report(title, tests, shown=SHOWN):
+    for test in sorted(tests)[:shown]:
         print(f"test-halves: {title}: {test}")
-    if len(tests) > SHOWN:
-        print(f"test-halves: {title}: {len(tests) - SHOWN} more")
+    if len(tests) > shown:
+        print(f"test-halves: {title}: {len(tests) - shown} more")
 
 
 def main():
@@ -179,22 +245,25 @@ def main():
     target = value(build, "--test-product")
     # Built through `swift test`, so its flags mean what they always do.
     build += ["--test-product", target, "--filter", "^$"]
-    status = subprocess.run(build).returncode
+    halves = []
+
+    def quit(signum, _):
+        for child in CHILDREN:
+            if child.returncode is None:
+                # The build ends its own children on SIGTERM.
+                child.terminate()
+        for half in halves:
+            half.show()
+        sys.exit(128 + signum)
+
+    for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(signum, quit)
+    status = start(build).wait()
     if status != 0:
-        sys.exit(status)
+        sys.exit(1 if status < 0 else status)
     wanted = listed(target, skip)
 
     with tempfile.TemporaryDirectory() as folder:
-        halves = []
-
-        def quit(signum, _):
-            for half in halves:
-                if half.status is None:
-                    half.process.kill()
-            sys.exit(128 + signum)
-
-        for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-            signal.signal(signum, quit)
         for name, choice in (("A-L", "--skip"), ("M-Z", "--filter")):
             choice = ["--skip", skip, choice, SECOND]
             half = Half(name, target, choice, Path(folder), bool(halves))
@@ -202,24 +271,25 @@ def main():
         while not all([half.poll() for half in halves]):
             time.sleep(0.2)
         for half in halves:
-            half.read()
-            if half.log:
-                half.log.seek(0)
-                sys.stdout.write(half.log.read())
+            half.read(wanted)
+            half.show()
 
     first, second = halves
-    failed = any(half.status != 0 for half in halves)
+    failed = any(half.status != 0 or half.open for half in halves)
     for half in halves:
-        if half.status != 0:
-            report(f"process {half.name} had not finished", half.open)
+        report(f"process {half.name} had not finished", half.open, 9999)
+        for line in half.where:
+            print(f"test-halves: process {half.name} was at: {line}")
+    told = first.open | second.open
+    ended = first.ended | second.ended
     for title, tests in (
-        ("ran in neither process", wanted - first.ended - second.ended),
+        ("ran in neither process", wanted - ended - told),
         ("ran in both processes", first.ended & second.ended),
-        ("ran and is not listed", (first.ended | second.ended) - wanted),
+        ("ran and is not listed", ended - wanted),
     ):
         report(title, tests)
         failed |= bool(tests)
-    ran = len((first.ended | second.ended) & wanted)
+    ran = len(ended & wanted)
     print(f"test-halves: {ran} of {len(wanted)} listed tests ran")
     for half in halves:
         print(

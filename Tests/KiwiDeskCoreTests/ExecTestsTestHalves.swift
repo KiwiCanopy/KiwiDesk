@@ -26,21 +26,39 @@ struct ExecTestsTestHalves {
     @Test(
         "a fault fails the run and names its process",
         arguments: [
-            ("fail", "process M-Z failed (1): 2 tests"),
-            ("crash", "process M-Z crashed (SIGSEGV): 1 tests"),
-            ("crash", "process M-Z had not finished: App.ZedTests/one()"),
-            ("hang", "process M-Z still running after 2 s, so stopped"),
-            ("hang", "process M-Z had not finished: App.ZedTests/one()"),
-            ("neither", "ran in neither process: App.ZedTests/one()"),
-            ("both", "ran in both processes: App.AlphaTests/one()"),
-            ("extra", "ran and is not listed: App.NewTests/one()"),
+            ("fail", ["M-Z failed (1): 2 tests"]),
+            ("crash", ["M-Z crashed (SIGSEGV): 1 tests", unfinished]),
+            ("early", ["M-Z ended early (0): 1 tests", unfinished]),
+            (
+                "hang",
+                [
+                    "M-Z still running after 15 s, so stopped",
+                    unfinished, "process M-Z was at: 9 hung() (in App)",
+                ]
+            ),
+            ("neither", ["ran in neither process: App.ZedTests/one()"]),
+            ("both", ["ran in both processes: App.AlphaTests/one()"]),
+            ("extra", ["ran and is not listed: App.NewTests/one()"]),
         ]
     )
-    func faultFailsTheRun(_ fault: String, _ told: String) throws {
+    func faultFailsTheRun(_ fault: String, _ told: [String]) throws {
         let (run, _) = try halves(fault)
         #expect(run.status == 1, "\(run.stdout)")
-        #expect(run.stdout.contains(told), "\(run.stdout)")
+        for line in told {
+            #expect(run.stdout.contains(line), "\(run.stdout)")
+        }
+        #expect(!run.stderr.contains("Traceback"), "\(run.stderr)")
         #expect(run.stdout.contains("process A-L passed: "))
+    }
+
+    /// Two tests of one name are listed with their place in the file,
+    /// a name may hold a line separator, and a test may print bytes
+    /// that are no text.
+    @Test("names and output of any shape are read")
+    func oddNamesAreRead() throws {
+        let (run, _) = try halves("odd")
+        #expect(run.status == 0, "\(run.stdout)\(run.stderr)")
+        #expect(run.stdout.contains("7 of 7 listed tests ran"))
     }
 
     @Test("a build that fails, or an empty list, runs nothing")
@@ -68,12 +86,18 @@ struct ExecTestsTestHalves {
         }
     }
 
+    private static let unfinished =
+        "process M-Z had not finished: App.ZedTests/one()"
+
     private static let helper = """
         #!/usr/bin/env python3
         import json, os, re, signal, sys, time
         args, fault = sys.argv, os.environ["FAULT"]
         suites = ["Alpha", "Late", "Mid", "Zed", "ZedExecTests"]
         tests = [f"App.{suite}Tests/one()" for suite in suites]
+        if fault == "odd":
+            tests += ["App.OddTests/\\u2028()"]
+            tests += [f"App.OddTests/two()/A.swift:{n}:5" for n in (3, 4)]
         if "--list-tests" in args:
             sys.exit(print("" if fault == "empty" else "\\n".join(tests)))
         skips = [args[i + 1] for i, a in enumerate(args) if a == "--skip"]
@@ -93,20 +117,26 @@ struct ExecTestsTestHalves {
         at = args.index("--event-stream-output-path") + 1
         out = open(args[at], "w")
         def say(record, **payload):
-            line = json.dumps({"kind": record, "payload": payload})
+            event = {"kind": record, "payload": payload}
+            line = json.dumps(event, ensure_ascii=False)
             print(line, file=out, flush=True)
         for test in mine:
-            where = {"fileID": "App/A.swift", "line": 3}
-            place = test + "/A.swift:3:5"
+            line = 4 if "A.swift:4" in test else 3
+            where = {"fileID": "App/A.swift", "line": line}
+            place = test if "A.swift" in test else test + "/A.swift:3:5"
             say("test", kind="function", id=place, sourceLocation=where)
             say("event", kind="testStarted", testID=place)
             if second and "Zed" in test:
                 if fault == "crash":
                     print('{"ki', end="", file=out, flush=True)
                     os.kill(os.getpid(), signal.SIGSEGV)
+                if fault == "early":
+                    os._exit(0)
                 if fault == "hang":
                     time.sleep(600)
             say("event", kind="testEnded", testID=place)
+        if second and fault == "odd":
+            os.write(1, bytes([255, 254, 10]))
         sys.exit(second and fault == "fail")
 
         """
@@ -123,10 +153,26 @@ struct ExecTestsTestHalves {
             + "/usr/libexec/swift/pm/swiftpm-testing-helper"
         for (path, text) in [
             (tools, Self.helper),
+            ("bin/DevToolsSecurity", "#!/bin/sh\necho enabled\n"),
+            (
+                "bin/sample",
+                """
+                #!/bin/sh
+                printf 'Call graph:\\n9 Thread_1\\n9 start (in dyld)\\n'
+                printf '9 hung() (in App)\\n9 Thread_2\\n9 no() (in App)\\n'
+
+                """
+            ),
             ("bin/xcode-select", "#!/bin/sh\necho \"$PWD/dev\"\n"),
             (
                 "bin/swift",
-                "#!/bin/sh\necho \"$*\" >> calls\n[ \"$FAULT\" != build ]\n"
+                """
+                #!/bin/sh
+                [ "$1" = build ] && exec echo "$PWD/products"
+                echo "$*" >> calls
+                [ "$FAULT" != build ]
+
+                """
             ),
         ] {
             let file = desk.appendingPathComponent(path)
@@ -153,7 +199,7 @@ struct ExecTestsTestHalves {
             environment: MutateScriptTests().childEnvironment([
                 "PATH": desk.path + "/bin:" + path, "FAULT": fault,
                 // Long enough for a passing half on a busy machine.
-                "KIWIDESK_HALVES_LIMIT": fault == "hang" ? "2" : "600",
+                "KIWIDESK_HALVES_LIMIT": fault == "hang" ? "15" : "600",
             ]),
             currentDirectory: desk
         )
