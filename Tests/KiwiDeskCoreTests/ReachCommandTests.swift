@@ -192,7 +192,10 @@ struct ReachCommandTests {
             "Work",
             "Home"
         )
-        #expect(answer.error?.contains("key sequence") == true)
+        #expect(
+            answer.error?.contains("key sequence") == true,
+            "\(answer.error ?? "succeeded")"
+        )
         #expect(try Layers.layers(core, "Home") == before)
     }
 
@@ -265,8 +268,8 @@ struct ReachCommandTests {
         let answer = reach(core, "/focus_wrap", "Work", "Home")
         #expect(answer.error?.contains("mode_cycle") == true)
         #expect(try wrap(core, "Home") == nil)
-        core.modeCycle.base = try #require(core.guiConfigStore.load())
-            .modeCycle
+        core.modeCycle.profileOverride =
+            try core.profiles.read(name: "Work").modeCycle
         core.settingsLink.isDraftDirty = { true }
         #expect(
             reach(core, "/focus_wrap", "Work", "Home").error
