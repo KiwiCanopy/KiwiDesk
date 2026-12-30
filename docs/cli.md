@@ -651,9 +651,10 @@ profile you leave out loses the layer with its shortcuts.
 
 The reply names the `profiles` that now share the value, the ones that
 have another (`differing`) and the ones the call changed
-(`rule_profiles`). `removed_elsewhere` lists the shortcuts another
-profile lost to a shared one on the same keys; a key sequence is never
-replaced, and the call is refused instead. It is also refused while
+(`rule_profiles`). `removed_elsewhere` lists every
+shortcut another profile no longer has after the call. A shortcut never
+replaces a key sequence, nor a sequence a shortcut: the call is refused
+instead. A sequence does replace another one on the same leader. It is also refused while
 Settings holds unsaved changes. A rule, a gesture or a setting is
 refused while any of them has a change nothing kept, and a `tiling`
 value while one of the three has. CLI only — Lua cannot call it.

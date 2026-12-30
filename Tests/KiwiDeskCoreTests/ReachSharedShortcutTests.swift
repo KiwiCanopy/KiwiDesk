@@ -13,7 +13,10 @@ struct ReachSharedShortcutTests {
 
     /// The files share `row`; Work has a shortcut of its own on its
     /// chord, and Home follows.
-    private func desk(_ row: KeyBinding) throws -> KiwiCore {
+    private func desk(
+        _ row: KeyBinding,
+        own: KeyBinding? = nil
+    ) throws -> KiwiCore {
         let core = try Layers.core()
         var config = try #require(core.guiConfigStore.load())
         config.layers = [KeyLayer(name: KeyLayer.defaultName, bindings: [row])]
@@ -23,7 +26,7 @@ struct ReachSharedShortcutTests {
             layers: [
                 KeyLayer(
                     name: KeyLayer.defaultName,
-                    bindings: [KeyBinding(combo: chord, lua: "own()")]
+                    bindings: [own ?? KeyBinding(combo: chord, lua: "own()")]
                 )
             ]
         )
@@ -56,6 +59,30 @@ struct ReachSharedShortcutTests {
         )
         let home = try Layers.layers(core, "Home")
         #expect(home.flatMap(\.bindings).contains(where: \.isSequence))
+    }
+
+    /// One leader is one sequence, so Work's version takes the shared
+    /// one's place, and the reply holds the tree Home lost.
+    @Test("a shared key sequence replaced by another is named, steps and all")
+    func replacedSequence() throws {
+        func sequence(_ lua: String) -> KeyBinding {
+            KeyBinding.sequence(
+                combo: chord,
+                label: "Go",
+                steps: [KeyBinding(combo: "f", lua: lua)]
+            )
+        }
+        let core = try desk(sequence("old()"), own: sequence("new()"))
+        let answer = share(core)
+        #expect(answer.isSuccess, "\(answer.error ?? "")")
+        let lost =
+            (answer.data?.objectValue?["removed_elsewhere"]?.arrayValue
+            ?? []).compactMap(\.objectValue)
+        #expect(lost.map { $0["profile"] } == [.string("Home")])
+        #expect(
+            lost.first?["steps"]?.arrayValue?.first?.objectValue?["lua"]
+                == .string("old()")
+        )
     }
 
     @Test("a shared shortcut it replaces is named with its profile")
