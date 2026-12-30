@@ -13,7 +13,7 @@ extension KiwiCore {
             words.count > 1
         else {
             return .fail(
-                "expected an id, then profile names or \(Self.sharedReach)"
+                "expected an id, then who the value applies to"
             )
         }
         guard let path = KeepPointer.path(id) else {

@@ -170,7 +170,7 @@ struct ReachCommandTests {
             ("Work", KeyBinding(combo: "control+option+y", lua: "own()")),
             (
                 "Home",
-                KeyBinding(
+                KeyBinding.sequence(
                     combo: "control+option+y",
                     label: "Go",
                     steps: [KeyBinding(combo: "f", lua: "f()")]
