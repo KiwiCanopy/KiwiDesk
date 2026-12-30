@@ -10,19 +10,6 @@ import Testing
 @MainActor
 struct SaveAsNewTilingOffTests {
     private typealias Table = RuleReachTable<Bool>
-    typealias Leaf = WritableKeyPath<TilingToggleSettings, Bool?>
-
-    enum Value: CaseIterable {
-        case start, borders, bars
-
-        var leaf: Leaf {
-            switch self {
-            case .start: \.start
-            case .borders: \.offHidesBorders
-            case .bars: \.offHidesBars
-            }
-        }
-    }
 
     private func profile(
         _ name: String,
@@ -52,43 +39,48 @@ struct SaveAsNewTilingOffTests {
         return model
     }
 
-    private func shared(_ value: Value, _ core: KiwiCore) -> Bool {
+    private func shared(_ key: String, _ core: KiwiCore) throws -> Bool {
         let base = core.appWideSettled
-        return switch value {
-        case .start: base.tilingStartGlobal
-        case .borders: base.tilingOffHidesBorders
-        case .bars: base.tilingOffHidesBars
-        }
+        let values = [
+            Table.tilingStartKey: base.tilingStartGlobal,
+            Table.offHidesBordersKey: base.tilingOffHidesBorders,
+            Table.offHidesBarsKey: base.tilingOffHidesBars,
+        ]
+        return try #require(values[key])
     }
 
-    private func own(_ value: Value, _ name: String, _ core: KiwiCore)
+    private func own(_ key: String, _ name: String, _ core: KiwiCore)
         throws -> Bool?
     {
-        try core.profiles.read(name: name)
-            .settings.tiling[keyPath: value.leaf]
+        let leaf = try #require(Table.tilingLeaves[key])
+        return try core.profiles.read(name: name)
+            .settings.tiling[keyPath: leaf]
     }
 
     @Test(
         "an own value edited is the saved one in both, and live",
-        arguments: Value.allCases,
+        arguments: RuleReachTable<Bool>.tilingLeaves.keys.sorted(),
         [true, false]
     )
-    func ownValueEdited(_ value: Value, _ edit: Bool) throws {
+    func ownValueEdited(_ key: String, _ edit: Bool) throws {
+        let leaf = try #require(Table.tilingLeaves[key])
         var stored = TilingToggleSettings()
-        stored[keyPath: value.leaf] = !edit
+        stored[keyPath: leaf] = !edit
         let model = try makeModel(stored)
         let core = model.core
-        model.config.settings.tiling[keyPath: value.leaf] = edit
+        model.config.settings.tiling[keyPath: leaf] = edit
         model.saveAsNewProfile(named: "Travel")
         #expect(model.profileWarning == nil)
         try #require(core.profiles.currentName == "Travel")
-        let base = shared(value, core)
+        let base = try shared(key, core)
         for name in ["Work", "Travel"] {
-            #expect(try (own(value, name, core) ?? base) == edit, "\(name)")
+            let held = try own(key, name, core)
+            #expect((held ?? base) == edit, "\(name)")
         }
-        let travel = try own(value, "Travel", core)
-        #expect(try travel == own(value, "Work", core))
-        #expect(core.tiler.settings.tiling[keyPath: value.leaf] == travel)
+        let travel = try own(key, "Travel", core)
+        let work = try own(key, "Work", core)
+        #expect(travel == work)
+        #expect(core.tiler.settings.tiling[keyPath: leaf] == travel)
         #expect(!model.isDirty)
     }
 
@@ -125,10 +117,13 @@ struct SaveAsNewTilingOffTests {
         model.config.settings.tiling.offHidesBorders = true
         #expect(model.savedTilingKeys == [Table.offHidesBordersKey])
         model.saveAsNewProfile(named: "Travel")
-        #expect(try own(.bars, "Work", core) == nil)
-        #expect(try own(.bars, "Travel", core) == true)
+        let work = try own(Table.offHidesBarsKey, "Work", core)
+        let travel = try own(Table.offHidesBarsKey, "Travel", core)
+        #expect(work == nil)
+        #expect(travel == true)
         #expect(core.tiler.settings.tiling.offHidesBars == true)
-        let base = shared(.borders, core)
-        #expect(try (own(.borders, "Travel", core) ?? base) == true)
+        let base = try shared(Table.offHidesBordersKey, core)
+        let borders = try own(Table.offHidesBordersKey, "Travel", core)
+        #expect((borders ?? base) == true)
     }
 }

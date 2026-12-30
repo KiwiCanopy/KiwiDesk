@@ -18,7 +18,11 @@ extension KiwiCore {
         let stored = try profiles.read(name: name)
         var profile = stored
         profile.takeOwnValues(of: own)
-        profile.settings.tiling.take(keys, of: own.settings.tiling)
+        for (key, leaf) in RuleReachTable<Bool>.tilingLeaves
+        where keys.contains(key) {
+            profile.settings.tiling[keyPath: leaf] =
+                own.settings.tiling[keyPath: leaf]
+        }
         guard profile != stored else { return }
         try profiles.write(profile)
         refreshConfigIssues()
@@ -44,24 +48,6 @@ extension KiwiCore {
                     + "'\(name)': \(error)"
             )
             return nil
-        }
-    }
-}
-
-extension TilingToggleSettings {
-    /// Takes the own values behind the reach table's `keys` from
-    /// `other`, nil where it follows the shared one.
-    fileprivate mutating func take(
-        _ keys: Set<String>,
-        of other: TilingToggleSettings
-    ) {
-        typealias Table = RuleReachTable<Bool>
-        if keys.contains(Table.tilingStartKey) { start = other.start }
-        if keys.contains(Table.offHidesBordersKey) {
-            offHidesBorders = other.offHidesBorders
-        }
-        if keys.contains(Table.offHidesBarsKey) {
-            offHidesBars = other.offHidesBars
         }
     }
 }
