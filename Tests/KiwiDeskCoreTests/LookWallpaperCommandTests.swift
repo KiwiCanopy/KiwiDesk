@@ -101,7 +101,8 @@ struct LookWallpaperCommandTests {
         #expect(stored.data?.objectValue?["kept"] == .bool(true))
         let pill = desk.bundled("Pill")
         pill.pick(into: &desk.core.tiler.settings)
-        let live = await answer(desk.core, "Pill", "file", path)
+        let other = try picture(9).path
+        let live = await answer(desk.core, "Pill", "file", other)
         #expect(live.data?.objectValue?["copied"] == .bool(true))
         #expect(live.data?.objectValue?["kept"] == .bool(false))
         let unworn = await answer(desk.core, "Glass", "file", path)
