@@ -149,6 +149,19 @@ extension SpaceRenameReachTests {
         #expect(back.appRules == [Self.app: "6", Self.other: "5"])
     }
 
+    /// Space 6 has the files' "5" for its name, whose Space is gone.
+    @Test("a kept rule of a renamed, deleted Space stays off the new one")
+    func outsideNamesADeletedSpace() throws {
+        let model = try makeModel(work: ["1", "5", "6"])
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        model.config.removeSpace("Five")
+        #expect(model.renameSpace(from: "6", to: "5"))
+        try outside(model) { $0.appRules[Self.other] = "5" }
+        #expect(model.config.appRules[Self.other] == "Five")
+        let back = model.draftLog.renames.unrenaming(model.config)
+        #expect(back.appRules[Self.other] == "5")
+    }
+
     @Test(
         "an outside move or removal reaches a key the rename dropped",
         arguments: ["ctrl+alt+g", nil]
