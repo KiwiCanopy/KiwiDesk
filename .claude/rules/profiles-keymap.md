@@ -40,7 +40,7 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+ShortcutRestoreReach.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
   - "Sources/KiwiDesk/Settings/RuleReachDraft.swift"
-  - "Sources/KiwiDeskCore/Config/RuleReachDraft.swift"
+  - "Sources/KiwiDeskCore/Config/RuleReachEncoding.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+BaseSwitch.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeyReachColumn.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingImportClassifier.swift"
