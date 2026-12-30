@@ -187,12 +187,8 @@ struct SocketTests {
     /// event was never sent, and the control below proves the
     /// emit machinery works for a client that did subscribe.
     ///
-    /// Its failure mode is a **stalled job**, not a named
-    /// assertion: if delivery to a subscribed client ever broke,
-    /// the final `readLine()` blocks in an uncancellable read.
-    /// That is this suite's shape throughout — `roundTrip` hangs
-    /// the same way if the server never answers — and `Tests/`
-    /// has no `.timeLimit` precedent to follow instead.
+    /// If delivery to a subscribed client ever broke, the final
+    /// `readLine()` answers nil once `connect`'s limit is over.
     @Test("An all-unknown subscribe streams nothing")
     func allUnknownSubscribeStreamsNothing() async throws {
         let path = Self.throwawaySocketPath()
@@ -280,6 +276,9 @@ struct SocketTests {
         guard let client else {
             throw SocketError.connectFailed("timeout")
         }
+        // A reply that never comes fails the test and never hangs
+        // the run.
+        client.setTimeout(seconds: 20)
         return client
     }
 
