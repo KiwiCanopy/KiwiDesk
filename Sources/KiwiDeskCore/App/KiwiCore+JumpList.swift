@@ -27,7 +27,7 @@ extension KiwiCore {
         return JumpSnapshot(
             entries: entries,
             here: here,
-            hereIcon: here.flatMap(jumpSpaceIcon),
+            hereIcon: here.flatMap(configuredSpaceGlyph(of:)),
             swapsInHere: jumpHereFocus(in: here) != nil,
             apps: apps,
             lastUsed: jumpLastUsed(in: entries),
@@ -157,7 +157,7 @@ extension KiwiCore {
             app: window.appName,
             title: window.title,
             space: space,
-            spaceIcon: space.flatMap(jumpSpaceIcon),
+            spaceIcon: space.flatMap(configuredSpaceGlyph(of:)),
             status: status,
             movesHere: jumpMovesHere(window, from: space, into: here),
             swapBlock: jumpSwapBlock(window.id, partner: partner),
@@ -191,7 +191,7 @@ extension KiwiCore {
                 app: entry.appName,
                 title: entry.title,
                 space: space,
-                spaceIcon: space.flatMap(jumpSpaceIcon),
+                spaceIcon: space.flatMap(configuredSpaceGlyph(of:)),
                 status: fullScreen
                     ? .fullscreen
                     : .away(
@@ -301,11 +301,5 @@ extension KiwiCore {
     ) -> Bool {
         guard let here, space != here else { return false }
         return moveHereVerdict(window, into: here) == nil
-    }
-
-    /// The Space's own icon, the bar chip's reading, nil without
-    /// one — the id alone is the name the panel already shows.
-    private func jumpSpaceIcon(_ space: SpaceID) -> SpaceGlyph? {
-        configuredSpaceIcon(of: space).map(Self.iconGlyph)
     }
 }

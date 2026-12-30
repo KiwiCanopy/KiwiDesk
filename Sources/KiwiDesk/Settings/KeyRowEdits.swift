@@ -3,7 +3,9 @@ import KiwiDeskCore
 
 /// The draft's choices for shortcut rows, by the row's id (#4312).
 extension RuleReachEdits {
-    var keyPicks: [UUID: RuleReach] { Self.byRow(reach[.key]) }
+    var keyPicks: [UUID: RuleReach] {
+        Self.byRow(reach[.key]).mapValues(\.reach)
+    }
     var keyRemovals: [UUID: RuleRemoval] { Self.byRow(removal[.key]) }
 
     private static func byRow<V>(_ map: [String: V]?) -> [UUID: V] {

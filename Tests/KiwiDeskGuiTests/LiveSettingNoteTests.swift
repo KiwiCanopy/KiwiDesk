@@ -27,6 +27,7 @@ struct LiveSettingNoteTests {
         // General's card carries the note as its title.
         "GeneralSection+AppWide.swift": "SettingsCatalog+WholeApp.swift",
         "SettingsModel+KiwiHubSides.swift": "KiwiHubSidesCard.swift",
+        "SettingsModel+KiwiHubSpaceParts.swift": "DesktopOverviewCard.swift",
     ]
 
     private func sources() throws -> [String: String] {

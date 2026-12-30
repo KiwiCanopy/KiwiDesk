@@ -57,6 +57,11 @@ struct SettingReachShapeTests {
             args: [.bool(false), .string("mouse"), .string("shared")]
         )
         #expect(held.data?.objectValue?["in_effect"] == .bool(false))
+        // Naming one input leaves the other alone.
+        core.execute(verb, args: [.bool(false), .string("trackpad")])
+        let own = core.mouse.scroll.profileOverride
+        #expect(own?.naturalTrackpad == .off)
+        #expect(own?.naturalMouse == .on)
     }
 
     @Test("the list form of set_mode_cycle takes a reach")

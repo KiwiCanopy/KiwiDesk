@@ -40,6 +40,15 @@ extension JumpPanelController {
         }
     }
 
+    /// The parts of a row changed while the panel is up (#4460): a
+    /// row or a verb may switch them from outside.
+    func spacePartsChanged() {
+        guard let drawn = currentModel?.desktops?.state.overview.spaceParts,
+            drawn != core.appWide.kiwiHubSpaceParts.shown
+        else { return }
+        oweDesktopRead()
+    }
+
     func endDesktopWatch() {
         owesDesktopRead = false
         core.onDesktopsRead = {}

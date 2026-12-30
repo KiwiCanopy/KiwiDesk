@@ -129,15 +129,19 @@ extension AppWideSettings {
     }
 
     /// `gui.json`'s `kiwihub` group (#2600) — additive, as
-    /// `desktop`; the sides (#4166) joined it with no crossing.
+    /// `desktop`; the sides (#4166) and the overview's parts
+    /// (#4460) joined it with no crossing.
     struct KiwiHub: Codable, Equatable {
         var key: KiwiHubKeys?
         var sideOrder: [String]?
         var side: [String: Bool]?
+        /// Absent is the default, empty the ID alone.
+        var spaceParts: [String]?
 
         enum CodingKeys: String, CodingKey {
             case key, side
             case sideOrder = "side_order"
+            case spaceParts = "space_parts"
         }
     }
 
@@ -218,6 +222,7 @@ extension AppWideSettings {
             order: kiwihub?.sideOrder ?? [],
             enabled: kiwihub?.side ?? [:]
         )
+        kiwiHubSpaceParts = KiwiHubSpaceParts(stored: kiwihub?.spaceParts)
         if let sides = modifier?.sides { modifierSides = sides }
         if let dim = vision?.dim { visionDim = Self.clampedDim(dim) }
         if let blur = vision?.blur { visionBlur = blur }
@@ -296,7 +301,8 @@ extension AppWideSettings {
         return KiwiHub(
             key: kiwiHubKeys,
             sideOrder: sides.order.isEmpty ? nil : sides.order,
-            side: sides.enabled.isEmpty ? nil : sides.enabled
+            side: sides.enabled.isEmpty ? nil : sides.enabled,
+            spaceParts: kiwiHubSpaceParts.stored
         )
     }
     var modifier: Modifier { Modifier(sides: modifierSides) }

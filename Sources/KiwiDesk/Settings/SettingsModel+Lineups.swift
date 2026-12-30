@@ -153,8 +153,17 @@ extension SettingsModel {
     /// Core's one door; a checklist pick stays on its row.
     @discardableResult
     func renameLineup(from old: String, to new: String) -> Bool {
+        var config = config
         guard config.renameLineup(from: old, to: new) else { return false }
+        // Logged first, as a Space's is (`renameSpace`).
         draftLog.lineups.log(from: old, to: new)
+        draftLog.renames.log(
+            lineup: old,
+            to: new,
+            from: self.config,
+            to: config
+        )
+        self.config = config
         return true
     }
 

@@ -98,6 +98,31 @@ struct DesktopOverviewTests {
         #expect(overview.screens.map(\.isHere) == [false, true])
     }
 
+    /// The facts stay whole: the view leaves out what is off (#4460).
+    @Test("a line carries its own icon and layout, whatever is shown")
+    func linesCarryTheirIcon() throws {
+        let core = makeCore()
+        defer { reset() }
+        core.tiler.settings.spaceIcons[SpaceID("1")] = "house"
+        core.tiler.settings.spaceIcons[SpaceID("5")] = "3"
+        core.execute("kiwihub.set_space_parts", args: [])
+        let overview = core.desktopOverview(on: core.hub(1))
+        #expect(overview.spaceParts.isEmpty)
+        let lines = overview.screens.flatMap(\.spaces)
+        let icons = Dictionary(
+            uniqueKeysWithValues: lines.compactMap { line in
+                line.space.map { ($0.raw, line.icon) }
+            }
+        )
+        #expect(icons["1"] == .symbol("house"))
+        // No icon, never the ID a second time.
+        #expect(icons["2"] == .some(nil))
+        #expect(icons["5"] == .text("3", tinted: true))
+        #expect(lines.allSatisfy { $0.mode != nil })
+        core.execute("kiwihub.set_space_parts", args: [.string("layout")])
+        #expect(core.desktopOverview(on: nil).spaceParts == [.layout])
+    }
+
     /// macOS numbers twins by its own order, not position (#3496).
     @Test("numbered twins carry their position; other screens none")
     func twinPositions() {

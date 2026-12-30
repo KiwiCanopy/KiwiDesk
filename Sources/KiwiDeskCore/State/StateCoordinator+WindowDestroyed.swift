@@ -9,6 +9,7 @@ extension StateCoordinator {
     ) {
         effects.removedWindow = removalFacts(id)
         titledRulePending[id] = nil
+        screenChangePlacements[id] = nil  // a fresh departure (#4451)
         departedOwners[id] = nil  // the `.windowHidden` arm re-marks
         // The holder THIS departure records, marked below once
         // the door has handed to it (#1387).

@@ -15,6 +15,9 @@ extension StateCoordinator {
         if let space = rememberedSpaces.removeValue(forKey: old) {
             rememberedSpaces[new] = space
         }
+        if let note = screenChangePlacements.removeValue(forKey: old) {
+            screenChangePlacements[new] = note
+        }
         if closedDepartures.remove(old) != nil {
             closedDepartures.insert(new)
         }

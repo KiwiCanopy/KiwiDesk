@@ -17,6 +17,9 @@ public struct KeyPageDraft: Equatable, Sendable {
     /// The rows whose key this page alone gave up, by the ids they had
     /// (#4382): another row took it, or it was cleared here.
     public var released: Set<UUID>
+    /// What the page renamed and whom that reaches (#4441). No default:
+    /// a rename left out would reach every profile.
+    public var renames: RenameReach
 
     public init(
         profile: String,
@@ -25,7 +28,8 @@ public struct KeyPageDraft: Equatable, Sendable {
         opened: [KeyLayer],
         picks: [UUID: RuleReach] = [:],
         removals: [UUID: RuleRemoval] = [:],
-        released: Set<UUID> = []
+        released: Set<UUID> = [],
+        renames: RenameReach
     ) {
         self.profile = profile
         self.isLoaded = isLoaded
@@ -34,6 +38,7 @@ public struct KeyPageDraft: Equatable, Sendable {
         self.picks = picks
         self.removals = removals
         self.released = released
+        self.renames = renames
     }
 }
 
@@ -80,6 +85,9 @@ struct KeyPageLink {
     /// A page row and the row it stands for, nil for an added one.
     struct Row {
         var row: KeyRow
+        /// The row as it reads without the draft's renames, which is what
+        /// a question about the page's own files compares (#4441).
+        var asked: KeyRow
         var ref: KeyRowRef?
         /// The shared row an own one repeats in the profile's words.
         var copyOf: UUID?
@@ -118,7 +126,11 @@ struct KeyPageLink {
             .reduce(into: [UUID: KeyBinding]()) { $0[$1.id] = $1 }
         var used: Set<UUID> = []
         for row in KeyRowTable.rows(page.layers) {
-            var linked = Row(row: row, opened: opened[row.id])
+            let asked = KeyRow(
+                layer: row.layer,
+                binding: page.renames.record.unrenamed(row.binding)
+            )
+            var linked = Row(row: row, asked: asked, opened: opened[row.id])
             // A layer the draft gave a profile was laid into the files
             // from the page, ids and all.
             let ref =
@@ -140,7 +152,7 @@ struct KeyPageLink {
         for at in rows.indices where rows[at].ref == nil {
             // A new row equal to one that left, or to one this profile
             // leaves out, is that row again.
-            let row = rows[at].row
+            let row = rows[at].asked
             let again =
                 left.first { $0.runsAs(row) }
                 ?? table.shared.first {

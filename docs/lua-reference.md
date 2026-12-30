@@ -1347,9 +1347,9 @@ The CLI's [`rename_space`](cli.md#commands) renames one too.
 
 **Does:** drops the layout values the Space sets for itself, that
 layout's or every layout's, so it follows the shared ones again. A
-size you dragged there goes too. The Space's own gaps, minimum window
-size and Maximize values stay. It lasts for the session;
-`keep_settings` or `save_profile` stores it.
+size you dragged over one of them goes too. The Space's own gaps,
+minimum window size and Maximize values stay. It lasts for the
+session; `keep_settings` or `save_profile` stores it.
 
 **Example:**
 
@@ -2321,6 +2321,13 @@ to screens (see *Profiles & Screens* below). A space is
 renamed in place from the Settings app's **Spaces** section; the
 rename is persisted and follows the id everywhere it is used —
 its layout mode, app rules, screen pins, and any keybindings.
+
+:::unreleased
+Where another profile still has a space of the old name, the app
+rules, gestures and keybindings the two share stay as they are there,
+and the renamed profile gets its own. Renaming a lineup works the same
+way.
+:::
 
 When `init.lua`
 [owns the config](#what-coexists-with-the-settings-app-and-what-doesnt),
@@ -9388,6 +9395,29 @@ or off. In Settings ▸ KiwiHub you drag them.
 kiwihub.set_side_order({ "desktops", "windows" })
 ```
 
+### kiwihub.set_space_parts
+
+**Expects:** any of `"icon"` and `"layout"`, as a table or one per
+argument, each once.
+
+**Does:** sets what a Space's row in KiwiHub's Desktop overview shows
+before the Space's ID: `"icon"` the Space's own
+[icon](#set_space_icon), `"layout"` the symbol of its layout. The
+ID always shows, so an empty table, or nothing, leaves it alone.
+The default is `"icon"`. The order you name them in changes nothing:
+the layout symbol comes first, then the icon.
+
+A Space without an icon shows none.
+[`get_settings`](#get_settings) lists the parts only while they
+differ from the default. The parts are the Mac's, not a profile's.
+Settings ▸ KiwiHub ▸ Desktop overview switches them too.
+
+**Example:**
+
+```lua
+kiwihub.set_space_parts({ "icon", "layout" })
+```
+
 :::
 
 ### Retired panel verbs
@@ -11042,6 +11072,12 @@ KiwiDesk.set_fallback_space("mail")
 **Does:** sets a recognition icon next to the space name in the
 Spaces list, Screens cards, and per-space shortcut rows. Icons ride
 the profile like every other tiling setting.
+
+:::unreleased
+KiwiHub's Desktop overview draws it before the Space's ID while
+[`kiwihub.set_space_parts`](#kiwihubset_space_parts) includes
+`"icon"`.
+:::
 
 **Example:**
 
