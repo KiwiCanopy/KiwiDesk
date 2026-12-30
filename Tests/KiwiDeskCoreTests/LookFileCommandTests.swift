@@ -98,7 +98,7 @@ struct LookFileCommandTests {
             "Mine",
             url.path
         )
-        #expect(full.data?["wallpaper"] == .string("included"))
+        #expect(full.data?.objectValue?["wallpaper"] == .string("included"))
         #expect(core.lookFileCarriesWallpaper(at: url))
         let plain = run(
             core,
@@ -106,7 +106,7 @@ struct LookFileCommandTests {
             LookCatalog.defaultName,
             url.path
         )
-        #expect(plain.data?["wallpaper"] == .string("none"))
+        #expect(plain.data?.objectValue?["wallpaper"] == .string("none"))
     }
 
     @Test("a picture that is not here is not reported as included")
@@ -123,7 +123,7 @@ struct LookFileCommandTests {
             scratch().path,
             KiwiCore.includeWallpaperFlag
         )
-        #expect(reply.data?["wallpaper"] == .string("incomplete"))
+        #expect(reply.data?.objectValue?["wallpaper"] == .string("incomplete"))
     }
 
     @Test("an import takes a free name, and the picture on demand")
@@ -153,7 +153,7 @@ struct LookFileCommandTests {
             url.path,
             KiwiCore.includeWallpaperFlag
         )
-        #expect(full.data?["wallpaper"] == .string("included"))
+        #expect(full.data?.objectValue?["wallpaper"] == .string("included"))
         let looks = core.userLooks
         #expect(looks.map(\.name) == ["Mine", "Mine 2", "Mine 3"])
         #expect(looks.map { $0.wallpaper != nil } == [true, false, true])
