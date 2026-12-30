@@ -69,7 +69,7 @@ struct SetterNoteTests {
             "Sources/KiwiDesk/MCP/MCPBatch.swift": [
                 "[\"\\($0.request.command):ok\"]+$0.notes"
             ],
-            "Sources/KiwiDeskCore/Commands/KiwiCore+ChangeReport.swift": [
+            "Sources/KiwiDeskCore/Commands/KeepJudge.swift": [
                 "effect:liveSettings.effect(at:path)"
             ],
             "Sources/KiwiDesk/Settings/Components/Bars/BarsGates.swift": [

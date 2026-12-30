@@ -107,7 +107,8 @@ the seam's own doc comment beside what awaiting it does NOT mean.
 
 **A handle exposed only for a test is wrapped in `#if DEBUG`**,
 the idiom `NativeSpaces`' overrides already use, so a production
-read reds the release build rather than waiting for a reviewer to
+read reds the release build, which the `verify-gate` skill owes such
+a change before the merge, rather than waiting for a reviewer to
 notice — a doc comment saying "production must not read this" is
 not greppable and does not fail anything. Handles exposed before
 this rule were not wrapped; a new one takes it.

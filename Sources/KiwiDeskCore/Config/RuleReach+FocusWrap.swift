@@ -31,11 +31,9 @@ extension RuleReachTable where Value == FocusWrap {
         base[Self.focusWrapKey] ?? .defaultMode
     }
 
-    /// `profile`'s override against the table's base; nil where it
-    /// follows.
+    /// `profile`'s own value, one equal to the base included (#4461);
+    /// nil where it follows.
     public func focusWrapOverride(for profile: String) -> FocusWrap? {
-        resolved(Self.focusWrapKey, for: profile).flatMap {
-            .sparse($0, over: focusWrapBase)
-        }
+        own(Self.focusWrapKey, for: profile)
     }
 }

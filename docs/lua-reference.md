@@ -98,11 +98,10 @@ While `init.lua` loads, and when no profile is loaded, the default is
 Neither writes a file. The value lasts until the files are applied
 again: a profile switch, a screen change, a config load, a saved
 shortcut or rule, or a deleted Space that had shortcuts.
-`kiwidesk keep_settings` stores the loaded profile's own value of
-`set_focus_wrap`, `set_float_automatically` and the two
-`tiling.set_off_hides_*` commands. No command stores the others, or a
-`"shared"` value the loaded profile's own outranks: set those in
-Settings. `save_profile` stores the two tiling values alone.
+`kiwidesk keep_settings` stores each value where the command set it:
+the loaded profile's own in that profile, a `"shared"` one for every
+profile without its own. `save_profile` stores the two tiling values
+alone.
 
 ```lua
 KiwiDesk.set_focus_wrap("off")            -- the loaded profile
@@ -12575,8 +12574,11 @@ pointer names in it. The pointers are the ids a change report
 prints and [`keep_settings`](cli.md#raw-ipc-protocol) takes: the
 live settings under `/settings`, keyed by the Lua names, and beside
 them `/space_modes`, `/app_wide`, `/app_rules`, `/float_rules`,
-`/float_automatically` and `/focus_wrap`. An empty pointer names
-the whole document; a pointer that names nothing, or a value that
+`/tile_rules`, `/titled_app_rules`, `/float_automatically`,
+`/focus_wrap`, `/mode_cycle`, `/space_history`, `/scroll_gesture` and
+`/gesture`. Those are the values in effect; `/shared` holds what a
+profile without its own follows, such as `/shared/focus_wrap`. An empty
+pointer names the whole document; a pointer that names nothing, or a value that
 is not a pointer, is refused.
 
 Without a Space, a per-Space override is read at its own pointer

@@ -136,9 +136,9 @@ traced at directory altitude — see **`docs/architecture.md`**.
    ([`.claude/skills/verify-gate`](.claude/skills/verify-gate/SKILL.md))
    — `swift build`, the tests the change earns, `scripts/lint.sh`,
    the warning ratchet, and the release build when the change
-   touches concurrency or `Sendable`. That skill owns which gate a
-   change earns, what to run, in what order, and when CI's full
-   suite substitutes for a local run.
+   touches concurrency, `Sendable` or `#if DEBUG` code. That skill
+   owns which gate a change earns, what to run, in what order, and
+   when CI's full suite substitutes for a local run.
 5. **Document:** a user-visible behavior change updates the
    matching doc in the same change set — code and docs never
    describe different behavior — and unshipped behavior carries
@@ -242,8 +242,9 @@ Shared automation lives in `/scripts/`, never in dot-folders.
   merge. A change confined to `.github/ci-ignore.txt`'s list skips
   the macOS jobs, and adding to that list needs
   packaging-and-release-ci-filters.md, since the suite is not the
-  only reader of a path. So does a push to `main` whose own pull
-  request passed that exact tree in full (#4012).
+  only reader of a path. A push to `main` whose own pull request
+  passed that exact tree skips the test jobs (#4012); the release
+  build runs on `main` alone, never on a PR (#4493).
 - `scripts/mutate <spec.json>` proves guards red, counting only a
   test that failed (#4127): commit first, it refuses a tree that
   differs from HEAD and restores every mutated file from its own
