@@ -3,7 +3,7 @@ import Foundation
 /// `set_shortcut_base(base)` (#4363 ▸ Ruling): the "Shortcuts use"
 /// switch and its Save in one, over the live profile's page.
 extension KiwiCore {
-    static let setShortcutBaseCommand = "set_shortcut_base"
+    nonisolated static let setShortcutBaseCommand = "set_shortcut_base"
 
     func setShortcutBase(_ args: [JSONValue]) -> CommandResponse {
         guard let base = args.first?.stringValue.flatMap(ShortcutBase.init)
