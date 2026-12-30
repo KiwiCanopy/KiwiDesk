@@ -88,6 +88,8 @@ extension KiwiCore {
             appWideLedger.live.kiwiHubKeys = KiwiHubKeys()
             // KiwiHub's sides too (#4166).
             appWideLedger.live.kiwiHubSides = KiwiHubSides()
+            // And the overview's parts (#4460).
+            appWideLedger.live.kiwiHubSpaceParts = KiwiHubSpaceParts()
             // The sides too (#2601), applied at once: a line removed
             // reads off, and init.lua setting it again re-arms.
             appWideLedger.live.modifierSides = false
@@ -207,25 +209,25 @@ extension KiwiCore {
     /// alone (#2103); the writer re-keys the stored bindings and
     /// every profile's `lens_reach` in the same save
     /// (`VisionLens.reach`).
+    @discardableResult
     public func setAppWide(
         persisting: Bool,
         renamingLens: (from: String, to: String)? = nil,
         _ change: (inout AppWideSettings) -> Void
-    ) {
+    ) -> Bool {
         vision.renamedLens = renamingLens
         defer { vision.renamedLens = nil }
         change(&appWideLedger.live)
         // A Lua-owned config has no store to write (its rows grey).
-        guard persisting, isGuiManaged else { return }
+        guard persisting, isGuiManaged else { return true }
         if appWideLedger.owes {
             var value = appWideLedger.crossingValue(for: profiles.currentName)
             change(&value)
-            endCrossing(adopting: value)
-            return
+            return endCrossing(adopting: value)
         }
         change(&appWideLedger.settled)
         appWideLedger.isStored = true
-        persistAppWide()
+        return persistAppWide()
     }
 
     /// Lua-to-GUI adoption, the one stamp of `live`: there the

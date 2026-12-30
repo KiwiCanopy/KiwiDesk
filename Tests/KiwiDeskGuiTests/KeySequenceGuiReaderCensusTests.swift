@@ -34,8 +34,6 @@ struct KeySequenceGuiReaderCensusTests {
                 "the naming roster's Desktops; a sequence is named by its "
                     + "label"
             ),
-        "Settings/Components/Keybindings/KeybindingCatalog+Lenses.swift":
-            (2, "a lens's chord is a press row; rewrites take mappingActions"),
         "Settings/Components/Keybindings/SystemShortcutState.swift":
             (
                 2,

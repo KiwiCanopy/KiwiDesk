@@ -18,6 +18,7 @@ extension AppDelegate {
         core.onAppWideChange = { [weak self] in
             self?.visionReadersChanged()
             self?.jumpPanel?.sidesChanged()
+            self?.jumpPanel?.spacePartsChanged()
         }
         // A profile switch moves which lenses reach it.
         core.vision.onReachChange = { [weak self] in

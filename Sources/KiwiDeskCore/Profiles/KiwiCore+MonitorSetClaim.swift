@@ -278,20 +278,22 @@ extension KiwiCore {
         }
     }
 
-    /// The `save_profile` / `load_profile` answer: plain `ok`, or
-    /// the profiles that lost the connected set and why, so a
+    /// A claiming verb's answer: plain `ok`, or the profiles that
+    /// lost the set and why, so a
     /// scripted save is not a silent change to another file.
     /// English — a machine contract (core-boundaries.md).
     static func claimResponse(
         _ released: [String],
-        claimant: String
+        claimant: String,
+        connected: Bool = true
     ) -> CommandResponse {
         guard !released.isEmpty else { return .ok() }
         return .ok(
             .object([
                 "taken_from": .array(released.map { .string($0) }),
                 "reason": .string(
-                    "The connected screen setup now belongs to "
+                    "The \(connected ? "connected " : "")screen setup "
+                        + "now belongs to "
                         + "'\(claimant)'; a screen setup belongs to "
                         + "one profile."
                 ),

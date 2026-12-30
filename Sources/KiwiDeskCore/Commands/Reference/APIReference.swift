@@ -41,10 +41,12 @@ public enum APIReference {
             ("move_to_desktop_and_follow", "move_to_desktop_and_follow"),
             ("move_space_to_display", "move_space_to_display"),
             ("pin_space_to_display", "pin_space_to_display"),
+            ("unpin_space", "unpin_space"),
             ("set_display_areas", "set_display_areas"),
             ("set_display_area_name", "set_display_area_name"),
             ("create_space", "create_space"),
             ("delete_space", "delete_space"),
+            ("reset_space_overrides", "reset_space_overrides"),
             ("define_lineup", "define_lineup"),
             ("delete_lineup", "delete_lineup"),
             ("new_lineup", "new_lineup"),
@@ -151,22 +153,7 @@ public enum APIReference {
             ("help", "help"),
             ("list_commands", "help"),
             ("version", "version"),
-            ("save_profile", "save_profile"),
-            ("load_profile", "load_profile"),
-            ("delete_profile", "delete_profile"),
-            (
-                "set_default_profile",
-                "set_default_profile"
-            ),
-            ("list_profiles", "list_profiles"),
-            ("get_profile_status", "get_profile_status"),
-            ("list_monitor_sets", "list_monitor_sets"),
-            ("forget_monitor_set", "forget_monitor_set"),
-            (
-                "bind_profile_to_desktop",
-                "bind_profile_to_desktop"
-            ),
-        ]
+        ] + profileCommands
 
     /// Layout sub-APIs exposed as global Lua tables. Keys must
     /// be fresh, valid Lua identifiers: they are interpolated
@@ -323,10 +310,11 @@ public enum APIReference {
             "set_fade_curve", "set_appearance",
             "set_clear_wallpaper", "set_clear_app", "set_never_dimmed",
             "set_maximize", "define_lens", "delete_lens",
+            "rename_lens",
         ],
         "kiwihub": [
             "show", "show_last_app", "set_key", "set_side",
-            "set_side_order",
+            "set_side_order", "set_space_parts",
         ],
         "clipboard": [
             "switch_history", "clear_history", "set_remove_after",

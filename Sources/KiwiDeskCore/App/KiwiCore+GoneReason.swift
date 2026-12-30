@@ -202,11 +202,8 @@ extension KiwiCore {
         now: Date = Date()
     ) -> Bool {
         guard let id = event.goneWindowID else { return false }
-        let recorded = desktopMoveDepartures.removeValue(forKey: id)
-        let moved =
-            recorded.map {
-                now.timeIntervalSince($0) < Self.desktopMoveDepartureWindow
-            } ?? false
+        let moved = desktopMoveDeparting(id, now: now)
+        desktopMoveDepartures[id] = nil
         return reason == .vanished && !moved
     }
 
@@ -224,11 +221,17 @@ extension KiwiCore {
         now: Date = Date()
     ) -> Bool {
         guard reason == .vanished, let id = event.goneWindowID,
-            id != anchorBeforeFold,
-            let recorded = desktopMoveDepartures[id]
+            id != anchorBeforeFold
         else { return false }
-        return now.timeIntervalSince(recorded)
-            < Self.desktopMoveDepartureWindow
+        return desktopMoveDeparting(id, now: now)
+    }
+
+    /// Whether a move verb recorded `id`'s departure recently enough
+    /// to be the one happening now.
+    func desktopMoveDeparting(_ id: WindowID, now: Date) -> Bool {
+        desktopMoveDepartures[id].map {
+            now.timeIntervalSince($0) < Self.desktopMoveDepartureWindow
+        } ?? false
     }
 
     /// How long a move verb's departure record may wait for its

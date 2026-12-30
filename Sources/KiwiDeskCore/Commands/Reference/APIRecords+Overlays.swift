@@ -260,6 +260,12 @@ extension APIReference {
                 + "if it was the one on.",
             .text("lens")
         ),
+        "rename_lens": APIRecord(
+            "Renames a saved lens at once, with its shortcuts and the "
+                + "profiles it applies to.",
+            .text("lens"),
+            .text("new_name")
+        ),
         "set_dim": APIRecord(
             "Sets how far KiwiVision dims, in percent (0-100).",
             .number("percent")
@@ -331,6 +337,11 @@ extension APIReference {
             "Sets the order of KiwiHub's sides: a table, or one per "
                 + "argument; no side restores the default.",
             .choice("sides", KiwiHubSide.self, optional: true)
+        ),
+        "set_space_parts": APIRecord(
+            "Sets which parts show before a Space's ID in the Desktop "
+                + "overview; none shows the ID alone.",
+            .choice("parts", KiwiHubSpacePart.self, optional: true)
         ),
     ]
 }

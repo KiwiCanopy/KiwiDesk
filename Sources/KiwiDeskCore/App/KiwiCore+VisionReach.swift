@@ -35,7 +35,8 @@ extension KiwiCore {
         vision.onReachChange()
     }
 
-    /// Runs a Save that writes lens marks and then the lenses, the
+    /// Runs a Save, or `rename_lens` (#4362), that writes lens marks
+    /// and then the lenses, the
     /// lens on judged once both landed: judged between them, a swap
     /// of two lenses reads the lens on against the other's marks
     /// and turns it off (#2103).

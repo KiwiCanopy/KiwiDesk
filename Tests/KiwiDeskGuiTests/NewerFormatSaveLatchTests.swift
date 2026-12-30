@@ -190,6 +190,10 @@ struct NewerFormatSaveLatchTests {
                 == "A profile named “Desk” already exists."
         )
         #expect(
+            NewerFormatText.detail(ProfileError.unknown("Desk"))
+                .contains("Desk.json")
+        )
+        #expect(
             NewerFormatText.detail(SidecarError.unreadable)
                 == "gui.json could not be read."
         )

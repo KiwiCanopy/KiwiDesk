@@ -9,16 +9,7 @@ struct JumpPlaceView: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            switch place.glyph {
-            case .symbol(let name):
-                Image(systemName: name)
-                    .accessibilityHidden(true)
-            case .text(let text, _):
-                Text(text)
-                    .accessibilityHidden(true)
-            case nil:
-                EmptyView()
-            }
+            if let glyph = place.glyph { SpaceGlyphView(glyph: glyph) }
             if let run = place.screen {
                 HStack(spacing: 0) {
                     Text(run.lead).fixedSize()

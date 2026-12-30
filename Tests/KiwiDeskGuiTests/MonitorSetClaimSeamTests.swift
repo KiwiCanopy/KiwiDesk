@@ -105,8 +105,9 @@ struct MonitorSetClaimSeamTests {
             // The New Screen Setup window's Use of the live
             // profile, taken in place (#3648).
             "KiwiCore+NewScreenArrangement.swift": 1,
-            // The Profiles page's `+` pick.
+            // The Profiles page's `+` pick, and its verb (#4360).
             "SettingsModel+ScreenSetups.swift": 1,
+            "KiwiCore+ProfileFileCommands.swift": 1,
         ],
         "persistProfile(": [
             // The `save_profile` arm.
@@ -168,6 +169,8 @@ struct MonitorSetClaimSeamTests {
             "KiwiCore+StarterRestore.swift": 1,
             // The confirm, its declaration and Core's call.
             "SettingsModel+StarterRestore.swift": 3,
+            // `restore_starter`, CLI only (#4360).
+            "KiwiCore+ProfileFileCommands.swift": 1,
         ],
         "applyStandard(": [
             "KiwiCore+ApplyStandard.swift": 1,

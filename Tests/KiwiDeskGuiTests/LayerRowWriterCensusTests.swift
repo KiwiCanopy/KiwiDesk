@@ -127,13 +127,12 @@ struct LayerRowWriterCensusTests {
                     + " rewrite goes through mappingActions (#3821,"
                     + " LineupRenameTests)"
             ),
-        "KiwiDesk/Settings/Components/Keybindings/"
-            + "KeybindingCatalog+Lenses.swift":
+        "KiwiDeskCore/Config/LensLuaArg.swift":
             (
                 1,
                 "lens rename: drops a stale row of the new name; the"
-                    + " rewrite and the delete go through mappingActions"
-                    + " (#2103, #1871, ShortcutsLensRowsTests)"
+                    + " rewrite goes through mappingActions (#2103,"
+                    + " #1871, ShortcutsLensRowsTests)"
             ),
         "KiwiDesk/Shortcuts/KeySequenceHintController.swift":
             (
