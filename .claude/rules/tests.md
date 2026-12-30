@@ -336,6 +336,10 @@ suites, about two thirds of 512 s). So:
 - a randomized or exhaustive suite switches off the work its checks
   never read (`suppressDirty` took the two `RuleMove` suites from
   68 s to under 6 s with every case kept);
+- an exhaustive suite skips a case that repeats another and pins how
+  many distinct cases it ran, derived from what makes them up. A floor
+  on the runs passes on repeats: `KeyReachModelTests` looped 1,728
+  starts of which 729 differed (#4499);
 - a new suite that measures whether views fit in a window, across
   languages or pages, takes the fit window
   ([tests-helpers.md](tests-helpers.md));
