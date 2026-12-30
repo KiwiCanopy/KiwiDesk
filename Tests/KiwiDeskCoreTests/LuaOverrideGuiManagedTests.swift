@@ -110,6 +110,20 @@ struct LuaOverrideGuiManagedTests {
         #expect(rows(core).isEmpty)
     }
 
+    /// No file holds the gesture, so the load clears it; what it
+    /// followed is the shared value (#4482).
+    @Test func clearedGestureNamesTheSidecar() throws {
+        let core = try core()
+        try applyDesk(core, wrap: nil)
+        try load(
+            core,
+            "local g = gesture\n"
+                + #"g.bind("tap5", "control", "KiwiDesk.cycle_mode()")"#
+        )
+        try #require(core.isGuiManaged)
+        #expect(rows(core) == ["gesture[default.tap5:control]": "gui.json"])
+    }
+
     private func applyDesk(
         _ core: KiwiCore,
         wrap: FocusWrap?,

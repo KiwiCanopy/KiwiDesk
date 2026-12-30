@@ -46,6 +46,9 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.appVerbs.readAutoStart = { testAutoStart }
     core.appVerbs.writeLoginItem = { _ in testAutoStart }
     core.appVerbs.onTestDesk = false
+    // The chosen sync folder lives in the app's defaults (#4370).
+    core.sync.storeFolder = { _ in }
+    core.sync.chosenFolder = { nil }
     core.windowIsOnScreen = { _ in nil }
     core.openOrFocus.activationStaysHere = { _ in true }
     // The window actions press another app's AX element (#1518), and

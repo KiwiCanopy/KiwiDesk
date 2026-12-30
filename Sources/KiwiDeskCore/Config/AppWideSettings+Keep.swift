@@ -22,17 +22,66 @@ extension AppWideSettings {
         return JSONValue(encoding: groups) ?? .object([:])
     }
 
-    private struct Groups: Encodable {
-        let refusal: Refusal
-        let quit: Quit
-        let desktop: Desktop
-        let space: Space
-        let mode: Mode
-        let tiling: Tiling
-        let kiwivision: Vision
-        let hyper: Hyper
-        let kiwihub: KiwiHub
-        let modifier: Modifier
-        let animations: Animations
+    /// These values with each leaf in `leaves` set, or removed where
+    /// nil, through the config's own decoder (#4461); nil where that
+    /// decoder refuses the result. A leaf already at its value changes
+    /// nothing, so the live values pass through a keep untouched.
+    func patched(_ leaves: [[String]: JSONValue?]) -> AppWideSettings? {
+        let before = groupsJSON
+        var root = before
+        for (path, value) in leaves {
+            root = KeepPointer.setting(value, at: path, in: root)
+        }
+        guard root != before else { return self }
+        guard let data = try? JSONEncoder().encode(root),
+            let groups = try? JSONDecoder().decode(Groups.self, from: data)
+        else { return nil }
+        return AppWideSettings(
+            refusal: groups.refusal,
+            quit: groups.quit,
+            desktop: groups.desktop,
+            space: groups.space,
+            mode: groups.mode,
+            tiling: groups.tiling,
+            vision: groups.kiwivision,
+            hyper: groups.hyper,
+            kiwihub: groups.kiwihub,
+            modifier: groups.modifier,
+            animations: groups.animations
+        )
+    }
+
+    /// Every leaf a group can hold, those absent at their default
+    /// included: a cleared KiwiHub key is still a setting. A member
+    /// left out while at its default joins here
+    /// (`AppWideKeepGroupsTests` ▸ `everyMemberIsALeaf`).
+    static let everyLeaf: Set<[String]> = {
+        var settings = AppWideSettings()
+        for key in KiwiHubKey.allCases {
+            settings.kiwiHubKeys[key] = "control+n"
+        }
+        let sides = KiwiHubSide.allCases.map(\.rawValue)
+        settings.kiwiHubSides = KiwiHubSides(
+            order: sides,
+            enabled: Dictionary(uniqueKeysWithValues: sides.map { ($0, true) })
+        )
+        settings.kiwiHubSpaceParts.set([])
+        settings.visionMaximize = .full
+        return Set(KeepPointer.diff(.object([:]), settings.groupsJSON))
+    }()
+
+    /// A group a removal emptied is absent, so each is optional.
+    private struct Groups: Codable {
+        let refusal: Refusal?
+        let quit: Quit?
+        let desktop: Desktop?
+        let space: Space?
+        let mode: Mode?
+        let tiling: Tiling?
+        let kiwivision: Vision?
+        let hyper: Hyper?
+        let kiwihub: KiwiHub?
+        let modifier: Modifier?
+        let animations: Animations?
     }
 }

@@ -93,11 +93,13 @@ rather than a second exception beside it (`CiStampOnlyTests`,
 (#4012).** `scripts/ci-passed --by-pull-request` owns what that
 takes, run from the commit before the push, and anything but a yes
 runs everything. Two things keep a yes honest, so never loosen
-either: it reads the three suite jobs of that one pull request,
+either: it reads the suite jobs of that one pull request,
 which no partial run can fake, and it needs the run's own mark that
 the tree it tested was the head's, since a pull request tests a
 merge with whatever its base was then. A dispatch never skips: it is
-the remedy `ci-passed` prints (`CiTreeTestedTests`,
+the remedy `ci-passed` prints. The skip covers the suite alone: the
+release build reads the filter's own answer, since no pull request
+ran it (#4493) (`CiTreeTestedTests`,
 `CiTreeTestedWorkflowTests`).
 
 **A path a rule file pins is a path the suite reads.**

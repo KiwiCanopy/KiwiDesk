@@ -13,6 +13,7 @@ enum CLIPathArguments {
         KiwiCore.exportSetupCommand: 0,
         KiwiCore.restoreSetupCommand: 0,
         KiwiCore.exportLogCommand: 0,
+        KiwiCore.setSyncFolderCommand: 0,
         KiwiCore.exportLookCommand: 1,
         KiwiCore.importLookCommand: 0,
         // Only `file` takes a third argument.
@@ -38,7 +39,9 @@ enum CLIPathArguments {
         let named = arguments.indices.filter {
             !flags.contains(arguments[$0])
         }
-        guard let place = verbs[command], named.indices.contains(place)
+        guard let place = verbs[command], named.indices.contains(place),
+            // Empty is `set_sync_folder`'s "none", no path (#4370).
+            !arguments[named[place]].isEmpty
         else { return arguments }
         let index = named[place]
         var resolved = arguments

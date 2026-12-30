@@ -40,8 +40,8 @@ enum ActionRoutes {
         .general(.installUpdatesAutomatically): .verb(
             "set_install_updates_automatically"
         ),
-        .general(.syncFolder): .gap("set_sync_folder"),
-        .general(.syncFollows): .gap("set_sync_following"),
+        .general(.syncFolder): .verb("set_sync_folder"),
+        .general(.syncFollows): .verb("set_sync_following"),
         .general(.advancedEditLua): .exempt(
             .presentation,
             reason: "opens init.lua in its editor"

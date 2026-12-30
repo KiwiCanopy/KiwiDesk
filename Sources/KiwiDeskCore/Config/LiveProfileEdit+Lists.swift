@@ -89,7 +89,8 @@ extension Profile {
 
 extension LiveProfileEdit {
     /// This edit in the names a draft gave its Spaces and lineups, so
-    /// a move from outside finds the one the draft renamed (#4362).
+    /// a move or a keep from outside finds the one the draft renamed
+    /// (#4362, #4480).
     public func inNames(
         spaces: [SpaceID: SpaceID],
         lineups: [String: String]
@@ -102,6 +103,8 @@ extension LiveProfileEdit {
             )
         case .moveLineup(let name, let place):
             return .moveLineup(lineups[name] ?? name, to: place)
+        case .kept(let leaves):
+            return .kept(leaves.inNames(spaces: spaces, lineups: lineups))
         default:
             return self
         }

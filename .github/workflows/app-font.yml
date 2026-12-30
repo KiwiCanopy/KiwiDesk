@@ -193,8 +193,7 @@ jobs:
           name: app-font-glyphs-${{ env.TAG }}
           path: ${{ runner.temp }}/app-font-diff/glyphs.html
 
-      # The gate ci.yml would have run, minus the release build: no
-      # Swift source moves in this drop. AppFontResourceTests is the
+      # The gate ci.yml would have run. AppFontResourceTests is the
       # one that matters — it fails on an undecodable map, an
       # unloadable font, and on a drop that lost the :kiwidesk:
       # ligature — but the whole suite runs because a resource the

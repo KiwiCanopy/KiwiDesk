@@ -6,6 +6,7 @@ paths:
   - "scripts/protect-main.sh"
   - ".github/workflows/**"
   - "scripts/warning-gate"
+  - "scripts/test-halves"
   - ".claude/skills/verify-gate/SKILL.md"
 ---
 
@@ -34,11 +35,20 @@ long-lived release branch, which is a merge target like `main`:
 **a branch PRs merge into joins both trigger lists before its
 first PR**, or those PRs merge with no CI at all. The macOS jobs are gated on a `changes`
 job, so a change confined to `.github/ci-ignore.txt`'s list leaves
-them skipped. A red build blocks merging. The release build runs
-as a separate job (#532), required on `main` exactly like
-`Build, Lint & Test` — `scripts/protect-main.sh`'s `CONTEXTS`
-names both — and when to run it locally as well is decided by
-the `verify-gate` skill, which owns that call.
+them skipped. A red test job blocks merging. The release build is
+a separate job (#532) that runs after the merge, on every push that
+changes code, and never on a pull request (#4493), which reports it
+as skipped; that satisfies the required check
+`scripts/protect-main.sh`'s `CONTEXTS` names. **So a check only the
+release build makes is owed locally before the merge**: a rule that
+leans on one adds its trigger to the `verify-gate` skill, which owns
+when that build is due.
+
+**Every push keeps a concurrency group of its own.** In a shared one
+GitHub cancels the waiting run when a third push arrives, and a
+docs-only push would leave the code commit below it without its
+release build (`CiTreeTestedWorkflowTests` ▸
+`everyPushHasItsOwnGroup`).
 
 **A macOS job carries `timeout-minutes`**, since GitHub's default
 lets a hung one hold a runner for 6 h (`XcodePinParityTests` ▸
@@ -62,6 +72,15 @@ since a skip reaches it looking like a pass (`CiRequiredJobTests` ▸
 `judgeFailsClosed`), and a gated job that is no required context of
 its own joins its `needs` and its verdict (`CiRequiredJobTests` ▸
 `judgeCoversEveryGatedJob`).
+
+**The GUI target runs as two processes at once, through
+`scripts/test-halves` (#4511)**, since its tests queue on one main
+actor and leave the runner's other cores idle. CI and the tag alone: a
+local run stays `swift test`, which one machine shares with every other
+lane. A change to how the tests are divided keeps the check that each
+listed test ended in exactly one process (`ExecTestsTestHalves`). The
+script starts the toolchain's own test helper, so an Xcode bump may
+fail it, loudly; the remedy is taking it out of both workflows.
 
 **Ratchet a compiler diagnostic on the DEBUG PR build, never on
 the release job or the tag path (#1594).** `ci.yml`'s `Build`
@@ -96,6 +115,17 @@ reads every test step's arguments — and the `verify-gate` skill's
 local check — off the Build step's. What the ratchet does NOT
 reach is worth stating once: `-Xswiftc` is swiftc's, so
 `Vendor/`'s C stays clang's.
+
+**Before changing `-driver-batch-size-limit`, compare the build's CPU
+time and largest process, and put both in the PR (#4516).** Larger
+batches save type checking and take more memory per process, which a
+runner has little of. `scripts/test-halves` prints both for the GUI
+build; the `profile-tests` skill (steps 7 and 8) says how to compare.
+swiftc hides the option (`-help-hidden`, read 2026-12-31): if a
+toolchain drops it, every ratcheted step stops with an unknown
+argument, and the pair goes from ci.yml and the `verify-gate` check
+together. Keep it out of release.yml, so that cannot fail a tag already
+pushed; the next cut still waits for a green ci.yml.
 
 **A workflow runs other people's code only at a commit, with a
 token it states (#4011).** Pin every `uses:` to the full commit SHA

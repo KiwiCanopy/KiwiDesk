@@ -42,11 +42,12 @@ enum KeepFixture {
     /// A profile declaring Space 1, with its own look unless told.
     static func profile(
         _ name: String,
-        look: LookReference? = .own
+        look: LookReference? = .own,
+        screen: String = "A:100x100"
     ) -> Profile {
         Profile(
             name: name,
-            monitorSets: [MonitorSet(monitors: ["A:100x100"])],
+            monitorSets: [MonitorSet(monitors: [screen])],
             spaces: ["1"],
             spaceModes: ["1": .bsp],
             settings: TilingSettings(),

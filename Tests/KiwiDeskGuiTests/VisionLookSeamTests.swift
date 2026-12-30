@@ -20,7 +20,10 @@ struct VisionLookSeamTests {
     /// stored group whole, which is the store, not a drawn value.
     private static let exemptLines: [String: String] = [
         "Config/GuiConfig+Encoding.swift":
-            "container.encode(appWide.vision, forKey: .kiwivision)"
+            "container.encode(appWide.vision, forKey: .kiwivision)",
+        // The leaf catalogue's sample value (#4461).
+        "Config/AppWideSettings+Keep.swift":
+            "settings.visionMaximize = .full",
     ]
 
     /// Every flat live field a lens can override, read off the

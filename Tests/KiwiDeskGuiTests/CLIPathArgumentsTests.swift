@@ -31,6 +31,21 @@ struct CLIPathArgumentsTests {
         )
     }
 
+    /// Resolved, it would name the shell's directory, and
+    /// `set_sync_folder ""` would start syncing it (#4370).
+    @Test("an empty path is sent empty")
+    func emptyStaysEmpty() {
+        func sent(_ path: String) -> [String] {
+            CLIPathArguments.resolved(
+                [path],
+                command: KiwiCore.setSyncFolderCommand,
+                directory: "/Users/me"
+            )
+        }
+        #expect(sent("") == [""])
+        #expect(sent("Sync") == ["/Users/me/Sync"])
+    }
+
     @Test("a name ahead of the path is left alone (#4361)")
     func nameStays() {
         #expect(

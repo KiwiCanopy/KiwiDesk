@@ -139,7 +139,9 @@ extension APIReference {
     /// `export_log` (#4364) would overwrite its file on every load,
     /// and the tour, the report and the quit (#4365) would come back
     /// with each. The app-wide switches (#4366) are Settings' own,
-    /// and a shift moves the Mac's screens. A look or palette file
+    /// and a shift moves the Mac's screens. The sync verbs (#4370)
+    /// copy whole configurations, `init.lua` itself among them,
+    /// and `adopt_config` (#4372) rewrites it. A look or palette file
     /// (#4361) would be written or added again on every load, as a
     /// bundled look's copy would (#4368), and the shared-look switch
     /// writes profiles, as a `layer.*` edit does (#4367), where Lua has
@@ -175,6 +177,12 @@ extension APIReference {
         KiwiCore.setOpenAtLoginCommand,
         KiwiCore.setAutoInstallCommand,
         KiwiCore.shiftScreensCommand,
+        KiwiCore.getSyncStatusCommand,
+        KiwiCore.setSyncFolderCommand,
+        KiwiCore.setSyncFollowingCommand,
+        KiwiCore.syncFromThisMacCommand,
+        KiwiCore.syncFromFolderCommand,
+        KiwiCore.adoptConfigCommand,
         KiwiCore.exportLookCommand,
         KiwiCore.importLookCommand,
         KiwiCore.setLookWallpaperCommand,

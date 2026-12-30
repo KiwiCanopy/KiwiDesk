@@ -5,13 +5,7 @@ extension ActionRoutes {
     /// audit of 2026-12-27 filled it and it only shrinks: the change
     /// that ships a verb deletes its line.
     static let owed: [String: Int] = [
-        "adopt_config": 4372,
-        "get_sync_status": 4370,
-        "import_shortcuts": 4367,
-        "set_sync_folder": 4370,
-        "set_sync_following": 4370,
-        "sync_from_folder": 4370,
-        "sync_from_this_mac": 4370,
+        "import_shortcuts": 4367
     ]
 
     /// Known gaps outside the three scans: a stored row or a call
@@ -25,6 +19,7 @@ extension ActionRoutes {
         "the profiles a row applies to": .verb("set_reach"),
         "Shortcuts use": .verb("set_shortcut_base"),
         "the setup tour": .verb("open_tour"),
-        "the sync status": .gap("get_sync_status"),
+        "the sync status": .verb("get_sync_status"),
+        "keep the sync folder in step": .verb("set_sync_following"),
     ]
 }

@@ -17,6 +17,7 @@ extension KiwiCore {
         from folder: URL,
         trash: (URL) throws -> Void
     ) throws(SyncRefusal) -> RestoreOutcome {
+        if let refusal = syncFolderRefusal(folder) { throw refusal }
         let side = SyncFolder.side(in: folder, mac: nil)
         if let refusal = refusalBeforeReading(folder, side) {
             throw refusal
@@ -24,21 +25,36 @@ extension KiwiCore {
         // One scratch copy serves the wholeness check and the take.
         let stage = try staged(folder)
         defer { try? FileManager.default.removeItem(at: stage) }
+        // What this Mac takes, whatever the folder holds by the end.
+        let taken = SyncScan.hashes(in: stage)
         guard stagedIsWhole(stage) else { throw .folderUnreadable }
         let bundle = try stagedBundle(in: stage)
         let lua = stage.appendingPathComponent(SyncFolder.initLua)
         let hasLua = FileManager.default.fileExists(atPath: lua.path)
         let source = try? Data(contentsOf: lua)
         guard !hasLua || source != nil else { throw .folderUnreadable }
-        do {
+        do throws(SetupBundleError) {
             return try pausingSync { () throws(SetupBundleError) in
+                // First, so a take that ends halfway, a crash
+                // included, never reads as files deleted here (#4467).
+                try forgetSyncAgreement()
                 let outcome = try replaceSetup(
                     with: bundle,
                     trash: trash,
                     fromFolder: true,
                     initLua: .replace(source)
                 )
-                agreeOnFolder(folder)
+                // What this Mac did not take would read as deleted
+                // here, and go from the folder too: a refused palette
+                // or profile, or a picture no look names yet.
+                if outcome.isClean,
+                    let here = SyncScan.hashes(in: configDirectory)
+                {
+                    agree(
+                        on: taken?.filter { here[$0.key] != nil },
+                        with: folder
+                    )
+                }
                 return outcome
             }
         } catch {

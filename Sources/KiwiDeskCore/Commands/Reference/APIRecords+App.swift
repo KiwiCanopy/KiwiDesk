@@ -51,5 +51,9 @@ extension APIReference {
             "Shifts the screens in macOS's arrangement so each keeps a "
                 + "free bottom corner."
         ),
+        KiwiCore.adoptConfigCommand: APIRecord(
+            "Moves init.lua's settings, rules and shortcuts into "
+                + "Settings; the file keeps them as comments."
+        ),
     ]
 }

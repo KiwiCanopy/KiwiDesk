@@ -59,11 +59,7 @@ extension SettingsModel {
     private static func tilingLeaf(
         _ key: String
     ) -> WritableKeyPath<TilingToggleSettings, Bool?> {
-        switch key {
-        case TilingTable.offHidesBordersKey: \.offHidesBorders
-        case TilingTable.offHidesBarsKey: \.offHidesBars
-        default: \.start
-        }
+        TilingTable.tilingLeaves[key] ?? \.start
     }
 
     /// The start row's checklist.
@@ -191,6 +187,11 @@ extension SettingsModel {
                 != stored.entries.mapValues { $0[key] }
     }
 
+    /// The tiling-off values a Save writes to the page's file.
+    var savedTilingKeys: Set<String> {
+        Set(TilingTable.tilingLeaves.keys.filter(savesStoredTiling))
+    }
+
     /// `committing` with the tiling-off values live holds now: with
     /// a checklist those are the tables', which `saveRuleReach`
     /// writes and live then follows, so the commit takes none of the
@@ -203,11 +204,7 @@ extension SettingsModel {
         guard encodedReach != nil else { return committing }
         let live = core.tiler.settings.tiling
         var toggle = committing
-        for key in [
-            TilingTable.tilingStartKey, TilingTable.offHidesBordersKey,
-            TilingTable.offHidesBarsKey,
-        ] {
-            let leaf = Self.tilingLeaf(key)
+        for (key, leaf) in TilingTable.tilingLeaves {
             toggle[keyPath: leaf] = live[keyPath: leaf]
             guard savesStoredTiling(key), let page = reachProfile
             else { continue }

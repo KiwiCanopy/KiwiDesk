@@ -65,6 +65,24 @@ struct AppSwitchWiringTests {
         )
         #expect(
             adopters.contains(
+                "core.settingsLink.onSyncChoiceChanged={[weakself]in"
+                    + "self?.dashboardIfCreated?.syncChoiceChanged()}"
+            )
+        )
+        #expect(
+            adopters.contains(
+                "core.settingsLink.classifyShortcuts={"
+                    + "KeybindingImportClassifier.classifyForAdoption(&$0)}"
+            )
+        )
+        #expect(
+            adopters.contains(
+                "core.settingsLink.onConfigAdopted={[weakself]droppedin"
+                    + "self?.dashboardIfCreated?.model.showAdopted(dropped)}"
+            )
+        )
+        #expect(
+            adopters.contains(
                 "core.settingsLink.onPalettesChanged={[weakself]in"
                     + "self?.dashboardIfCreated?.model.refreshPalettes()}"
             )

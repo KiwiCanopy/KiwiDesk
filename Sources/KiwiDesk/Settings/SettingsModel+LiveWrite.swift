@@ -30,12 +30,7 @@ extension SettingsModel {
             return
         }
         suppressDirty = true
-        config.apply(
-            edit.inNames(
-                spaces: draftLog.spaces.names,
-                lineups: draftLog.lineups.names
-            )
-        )
+        config.apply(inDraft(edit))
         cleanConfig.apply(edit)
         // An unedited start value encodes from the stored table, which
         // this write may have moved (#4381).
@@ -58,16 +53,10 @@ extension SettingsModel {
             return
         }
         suppressDirty = true
-        draftLog.renames.drop(naming: spaces)
-        config.layers = config.layers.removingRows(naming: spaces).layers
+        // The draft may call another Space by a gone one's name (#4486).
+        draftLog.renames.removeRuns(naming: spaces, from: &config)
         cleanConfig.layers =
             cleanConfig.layers.removingRows(naming: spaces).layers
-        // The resolved maps lie over the seeds alone, so a dropped
-        // run reads as Core's files resolve it (#3870).
-        config.gesture = config.gesture.removingRuns(
-            naming: spaces,
-            over: config.shortcutBase
-        )
         cleanConfig.gesture = cleanConfig.gesture.removingRuns(
             naming: spaces,
             over: cleanConfig.shortcutBase
@@ -122,6 +111,7 @@ extension SettingsModel {
         suppressDirty = true
         let before = ruleReachStored
         rereadRuleReach()
+        adoptLensKeep()
         // With no profile loaded the page draws the shared values alone,
         // which a name no profile has resolves to.
         let page = reachPage ?? ""
@@ -158,6 +148,7 @@ extension SettingsModel {
                 page: filed,
                 opened: opened,
                 drafted: drafted,
+                typing: nav.luaWell?.id,
                 into: &layers
             )
             layers = renames.inPageNames(layers, of: config.layers)
@@ -171,6 +162,7 @@ extension SettingsModel {
                 drafted: drafted,
                 into: &cleanConfig.layers
             )
+            if !moved.isEmpty { fileShortcuts() }
         }
         if profileEditingBaseLayers != nil {
             profileEditingBaseLayers = core.baseKeyLayers()

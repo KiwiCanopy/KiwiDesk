@@ -308,9 +308,11 @@ no focused-window default here.
 `kiwivision` takes an `action`, as `looks` does, over every
 `kiwivision.*` verb, `kiwivision.current` among them;
 `define_lens` takes `table`, the lens as a JSON object string.
-`keep` cannot write a KiwiVision change: Settings ▸ KiwiVision
-keeps it, so change the setting, or define or delete the lens,
-there.
+
+:::unreleased
+`keep` writes a KiwiVision change too, except a lens list in which a
+lens has a fade of its own.
+:::
 
 A setting changed through MCP is live but not kept, and every
 command result after the change tells the AI app so, with where
@@ -322,9 +324,11 @@ shared rules, which every profile without its own rule for that app
 follows, and removing one of those takes it from every profile
 holding it; `keep` names every profile whose rule changed.
 Say "keep" and `keep` writes those changes as they are now; a
-change `init.lua` owns, one made while no saved profile is live, an
-app-wide one, or one belonging to a Space that is not in the
-profile is named but cannot be kept. A change a Settings Save
+change `init.lua` owns, one made while no saved profile is live, or
+one belonging to a Space that is not in the profile is named but
+cannot be kept. So is a Space's screen pin or a screen's number, which
+only `save_profile` stores. An app-wide change is kept in `gui.json`, with or
+without a saved profile. A change a Settings Save
 stored, or one set back to its saved value, needs no keep. A config
 reload, a profile load, a built-in layout's apply or Settings that
 puts another value there before the keep replaces it, and the AI
@@ -814,6 +818,42 @@ only too, and unlike other `set_*` commands each is saved at once:
   shift helps. It moves the screens in
   macOS's own arrangement, and no command puts them back.
 
+**Sync across Macs** ([user guide](user-guide.md#the-guijson-file)) has
+five commands, CLI only as well:
+
+- `get_sync_status` returns the chosen `folder`, whether this Mac is
+  `following` it, and a `status` with the values
+  [get_config_status](lua-reference.md#get_config_status) lists for
+  `sync`.
+- `set_sync_folder <path>` chooses an existing folder, turns following
+  on and starts syncing. An empty folder receives this Mac's
+  configuration. A folder that holds a different one is left alone,
+  and the reply's `status` is `changed_on_both`. A folder chosen again
+  can also bring its changes to this Mac, as following does. One whose
+  files are still downloading is followed once they are here; until
+  then `status` is `folder_unavailable`. An empty path
+  (`set_sync_folder ""`) forgets the folder. Paths resolve as above.
+- `set_sync_following <true|false>` turns **Keep in sync
+  automatically** on or off.
+- `sync_from_this_mac` replaces the folder's configuration with this
+  Mac's, and `sync_from_folder` replaces this Mac's with the folder's,
+  as Compare and Copy does. Neither asks first. The replaced files go
+  to the Trash, and both refuse while the Settings window holds
+  unsaved edits. `sync_from_folder` answers what `restore_setup` does;
+  its `init_lua` is `replaced`, or `removed` where the folder holds
+  none.
+
+`adopt_config` does what **Adopt into the GUI** does, with no
+confirmation: Settings takes over the settings, rules and shortcuts of
+your `init.lua`, which stay in the file as comments
+([Import & Adopt](user-guide.md#import--adopt)). The reply's `left_out`
+lists each shortcut it left out because the action already has one:
+its `chord`, its `lua` and the `kept_chord`. A shortcut whose Lua
+cannot be read back stays in the comments only. It refuses where Settings
+already manages the configuration, while Settings holds unsaved edits,
+and while `init.lua` has an error. With Sync across Macs on, the
+change reaches your other Macs. CLI only — Lua cannot call it.
+
 `open_whats_new [version]` opens What's new on a release, and
 `check_for_updates` checks for updates as Settings does. See
 [open_whats_new](lua-reference.md#open_whats_new) and
@@ -1000,7 +1040,7 @@ every lens with why it cannot turn on.
 | | `get_state` | — (returns `{active_space, spaces, windows, away_windows, monitor_count, desktop, exec_running}`; `desktop` is the main screen's current Desktop; `away_windows` lists the windows on Desktops no screen shows, each with `id`, `app`, `bundle_id`, `space_id` and `desktop` (`nil` on a full-screen Space), and each space object carries its own `away_windows` ids, its screen's `display` id and whether it is `shown`) |
 | | `reload_config` | — |
 | | `version` | — (returns `{version, commit}`) |
-| Profiles | `save_profile` | name (updates in place when it exists, never the Starter's; see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
+| Profiles | `save_profile` | name (writes over an existing one, never the Starter; see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
 | | `load_profile` | name (see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
 | | `delete_profile` | name |
 | | `set_default_profile` | name (this Mac's default for the connected screen count) |
@@ -1962,21 +2002,28 @@ and the response then carries a `changes` object: the live
 `touched`, each an `id` (a JSON Pointer such as
 `/settings/border/width`, `/space_modes/2` or
 `/app_wide/refusal/sound`, `/app_rules/com.spotify.client`), an
-`owner` (`profile`, `shared_look`, `shared_rules`, `init_lua` or
-`none`), its live `value`, whether that is the
+`owner` (`profile`, `shared_look`, `shared_rules`, `app_wide`,
+`init_lua` or `none`), its live `value`, whether that is the
 `stored` one, and a `not_keepable` reason where no keep can write
 it. Ids sent as `"keep_watch": [...]` come back judged the same way
 under `watched`. `keep_settings` writes those ids as they are live
 and answers which ones it `kept`, which it could not
 (`not_keepable`), the live `profile`, the profiles wearing a kept
 shared look (`followers`) and the profiles whose rule a kept rule
-changed (`rule_profiles`). A value set for every profile without its
-own is named under `/shared`, such as `/shared/focus_wrap`, and is kept
-there with no profile loaded too:
+changed (`rule_profiles`). A value set for every profile without its own is named under `/shared`, such as `/shared/focus_wrap`, and is kept
+there with no profile loaded too. An `/app_wide` value is kept in
+`gui.json`, with no profile loaded too:
 
 ```sh
 kiwidesk keep_settings /settings/border/width
 ```
+
+:::unreleased
+The fallback Space and a lineup are named under `/arrangement` and kept
+in the profile. A Space's pin and the screens' numbers are named there
+too, but only `save_profile` stores them, with everything else that is
+live (`saved_with_profile`).
+:::
 
 A touched leaf whose value has no effect, or plays as another, on
 some screen or in some layout carries an `effect`: a `reason` and,

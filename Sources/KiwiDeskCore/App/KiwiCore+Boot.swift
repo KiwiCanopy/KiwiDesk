@@ -210,7 +210,7 @@ extension KiwiCore {
             desktops: desktopMemory.readDesktops().userDesktops
         )
         topUpGenerationShortcuts()  // #2211
-        followSyncFolder(sync.storedFolder())  // #2324
+        followSyncFolder(sync.followedFolder())  // #2324
         otherWindowManagers.scanRunning(  // #1882
             eventLoop.liveApps(owners: []).map { ($0.pid, $0.ref.bundleID) }
         )

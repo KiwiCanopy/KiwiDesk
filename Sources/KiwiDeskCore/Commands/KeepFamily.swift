@@ -119,8 +119,11 @@ extension KeepFamily {
     }
 
     /// The leaf `path` lies in: a value stored as an object, a split
-    /// gesture's, is one value and not a leaf per key.
+    /// gesture's or a lineup, is one value and not a leaf per key.
     static func clipped(_ path: [String]) -> [String] {
+        if path.first == KeepRoot.arrangement {
+            return KeepArrangement.clipped(path)
+        }
         let skipped = path.first == KeepRoot.shared ? 1 : 0
         guard path.count > skipped, let family = byRoot[path[skipped]]
         else { return path }

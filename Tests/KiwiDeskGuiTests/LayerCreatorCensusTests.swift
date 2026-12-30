@@ -28,6 +28,8 @@ import Testing
         // and drops its edit, so the page's layer set is the
         // stored one again and owes no record (#2412).
         "Settings/SettingsModel+ShortcutRevert.swift": 1,
+        // The names a filing pass knows, on a copy no page draws.
+        "Settings/SettingsModel+LiveShortcuts.swift": 1,
     ]
 
     /// A rename moves a layer and creates none, so it is registered

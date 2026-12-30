@@ -26,8 +26,9 @@ public struct ChangeReport: Codable, Sendable, Equatable {
 }
 
 /// One changed leaf: a JSON Pointer into the keep document
-/// (`/settings/…`, `/space_modes/<id>`, `/app_wide/<field>`), the
-/// place a keep would write it, and why it cannot be kept, if so.
+/// (`/settings/…`, `/space_modes/<id>`, `/app_wide/<field>`,
+/// `/arrangement/…`), the place a keep would write it, and why it
+/// cannot be kept, if so.
 public struct TouchedLeaf: Codable, Sendable, Equatable {
     public var id: String
     public var owner: KeepOwner
@@ -80,6 +81,9 @@ public enum KeepOwner: String, Codable, Sendable, CaseIterable {
     /// `gui.json`'s shared value or app rule, which every profile
     /// without its own follows (#1685 ▸ Ruling 6c, #4461).
     case sharedRules = "shared_rules"
+    /// `gui.json`'s app-wide settings, which no profile carries
+    /// (#4461).
+    case appWide = "app_wide"
     /// `init.lua`, which no keep writes.
     case initLua = "init_lua"
     /// Nowhere a keep can reach.
@@ -93,10 +97,14 @@ public enum NotKeepable: String, Codable, Sendable, CaseIterable {
     case luaOwned = "lua_owned"
     /// No saved profile is live (a built-in layout).
     case noProfile = "no_profile"
-    /// An app-wide value, kept from Settings ▸ General.
-    case appWide = "app_wide"
+    /// The lens list while a lens has a fade of its own, which only
+    /// `init.lua` stores (#3246).
+    case lensFade = "lens_fade"
     /// A Space the live profile does not declare.
     case temporarySpace = "temporary_space"
+    /// A Screen pin or a screen number, which `save_profile` alone
+    /// stores, with everything else live (#4480).
+    case savedWithProfile = "saved_with_profile"
     /// The write did not land: the profile's file, or `gui.json`
     /// for the shared look, was not written.
     case notWritten = "not_written"
@@ -113,14 +121,15 @@ public enum NotKeepable: String, Codable, Sendable, CaseIterable {
     case unknown
 
     /// Whether a later state can make the leaf keepable — the
-    /// Space added to the profile, the file writable again, the
-    /// leaf kept alone — so a caller holding it asks again.
+    /// Space added to the profile, the profile saved, the file
+    /// writable again, the leaf kept alone — so a caller holding it
+    /// asks again.
     public var isLiftable: Bool {
         switch self {
         case .temporarySpace, .notWritten, .notAdopted, .newerFormat,
-            .conflicting:
+            .conflicting, .lensFade, .savedWithProfile:
             return true
-        case .luaOwned, .noProfile, .appWide, .unknown: return false
+        case .luaOwned, .noProfile, .unknown: return false
         }
     }
 }

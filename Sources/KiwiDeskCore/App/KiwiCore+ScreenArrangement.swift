@@ -48,6 +48,33 @@ extension KiwiCore {
         if let later = sessionArrangement(for: name, count: order.count) {
             return later
         }
+        return Self.arrangement(
+            pins: pins,
+            sets: sets,
+            counts: counts,
+            in: order
+        )
+    }
+
+    /// `profile`'s pins as its file alone gives them, without Later's.
+    func storedArrangement(
+        of profile: Profile,
+        in order: ScreenOrder
+    ) -> [SpaceID: ScreenSlotKey] {
+        Self.arrangement(
+            pins: profile.spaceMonitorMap,
+            sets: profile.monitorSets,
+            counts: profile.screenCounts,
+            in: order
+        )
+    }
+
+    private static func arrangement(
+        pins: ScreenPins,
+        sets: [MonitorSet],
+        counts: Set<Int>,
+        in order: ScreenOrder
+    ) -> [SpaceID: ScreenSlotKey] {
         guard !counts.contains(order.count) else {
             return order.view(of: pins)
         }

@@ -196,8 +196,7 @@ extension KiwiCore {
             return setHyperKey(args)
         case "set_modifier_sides":
             return setModifierSides(args)
-        case Self.setShortcutBaseCommand:
-            return setShortcutBase(args)
+        case Self.setShortcutBaseCommand: return setShortcutBase(args)
         case Self.setReachCommand: return setReach(args)
         case Self.takeOverHyperRemapCommand:
             return takeOverHyperRemap()
@@ -275,6 +274,8 @@ extension KiwiCore {
                 self?.loadConfig()
             }
             return .ok(.string("reloading"))
+        case let sync where Self.syncCommands.contains(sync):
+            return syncCommand(command, args)
         case let app where Self.isAppCommand(app):
             return appCommand(command, args)
         case ServiceManager.prepareRestartCommand:
