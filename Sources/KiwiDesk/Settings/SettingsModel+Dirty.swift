@@ -38,15 +38,17 @@ extension SettingsModel {
             config: config,
             cleanConfig: cleanConfig,
             luaSource: luaSource,
-            cleanLuaSource: cleanLuaSource
+            cleanLuaSource: cleanLuaSource,
+            draftLog: draftLog
         )
         draftMemo.value = value
         return value
     }
 }
 
-/// The last draft diff, dropped by every write to the four inputs it
-/// walks: `config`, `cleanConfig`, `luaSource`, `cleanLuaSource`.
+/// The last draft diff, dropped by every write to the five inputs it
+/// walks: `config`, `cleanConfig`, `luaSource`, `cleanLuaSource`,
+/// `draftLog`.
 /// Keyed on the writes, never the values: `GuiConfig ==` skips
 /// fields the walk reads (a binding's id, a Desktop entry's name).
 struct DraftDiffMemo {

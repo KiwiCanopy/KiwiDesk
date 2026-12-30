@@ -24,10 +24,12 @@ extension SettingsModel {
         )
     }
 
-    /// The baseline the diff rows read.
+    /// The baseline the diff rows and every ↺ read, under the draft's
+    /// Space names (#4435).
     var diffBaseline: GuiConfig {
-        var clean = cleanConfig
-        clean.lineups = carried(clean.lineups)
+        var clean = draftLog.replayed(cleanConfig, onto: config)
+        // The saved ones: `carried` renames their Spaces itself.
+        clean.lineups = carried(cleanConfig.lineups)
         return clean
     }
 
@@ -54,8 +56,8 @@ extension SettingsModel {
     func baseline(restoring space: SpaceID) -> GuiConfig {
         var holding = config
         if !holding.spaces.contains(space) { holding.spaces.append(space) }
-        var clean = cleanConfig
-        let stored = carried(clean.lineups, onto: holding)
+        var clean = diffBaseline
+        let stored = carried(cleanConfig.lineups, onto: holding)
         let renamed = lineupRenames
         clean.lineups = config.lineups.compactMap { lineup in
             var saved = renamed.storedName(of: lineup.name)

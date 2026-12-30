@@ -12,7 +12,8 @@ extension SettingsModel {
         // The lenses are app-wide and need no page (#2103), nor does a
         // shared layer's rename or delete (#4371).
         let pageless = layerDiffRows() + lensDiffRows()
-        guard let stored = layeredReach, let encoded = encodedReach,
+        // A Space's rename is its own row's (#4435).
+        guard let stored = renamedReach, let encoded = encodedReach,
             let editing = reachProfile
         else { return pageless }
         return pageless
@@ -236,7 +237,7 @@ extension SettingsModel {
     /// The reach column's words for `profiles`, in the table's
     /// order: "All profiles" only for a SHARED rule, which a
     /// profile made later gets too, else the ladder past one.
-    private func foldWords(
+    func foldWords(
         _ profiles: [String],
         of all: [String],
         shared: Bool

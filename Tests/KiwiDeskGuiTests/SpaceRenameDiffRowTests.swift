@@ -9,16 +9,16 @@ import Testing
 @Suite("A Space's rename is one diff row (#4435)", .serialized)
 @MainActor
 struct SpaceRenameDiffRowTests {
-    private let one = SpaceID("1")
-    private let two = SpaceID("2")
-    private let five = SpaceID("Five")
-    private let mail = "com.example.mail"
-    private let words = "Shortcuts and rules \u{00B7} "
+    let one = SpaceID("1")
+    let two = SpaceID("2")
+    let five = SpaceID("Five")
+    let mail = "com.example.mail"
+    let words = "Shortcuts and rules \u{00B7} "
 
     /// Work is loaded and edited; each of `others` is stored with the
     /// Spaces given; where `ownLayers` names some, the shortcuts are
     /// theirs and none is shared.
-    private func makeModel(
+    func makeModel(
         others: [String: [SpaceID]] = [:],
         ownLayers: Set<String> = []
     ) throws -> SettingsModel {
@@ -65,11 +65,11 @@ struct SpaceRenameDiffRowTests {
         return model
     }
 
-    private func binding(_ combo: String, _ lua: String) -> KeyBinding {
+    func binding(_ combo: String, _ lua: String) -> KeyBinding {
         KeyBinding(combo: combo, lua: lua, kind: .navigation, label: "")
     }
 
-    private func profile(_ name: String, _ spaces: [SpaceID]) -> Profile {
+    func profile(_ name: String, _ spaces: [SpaceID]) -> Profile {
         Profile(
             name: name,
             monitorSets: [MonitorSet(monitors: [])],
@@ -79,11 +79,11 @@ struct SpaceRenameDiffRowTests {
         )
     }
 
-    private func rows(_ model: SettingsModel) -> [SettingsDiffRow] {
+    func rows(_ model: SettingsModel) -> [SettingsDiffRow] {
         SettingsDiffRowSource.rows(for: model)
     }
 
-    private func row(
+    func row(
         _ key: SettingKey,
         _ model: SettingsModel
     ) throws -> SettingsDiffRow {
@@ -92,7 +92,7 @@ struct SpaceRenameDiffRowTests {
         return try #require(found.first)
     }
 
-    private let name = SettingKey.spaces(.spacesName)
+    let name = SettingKey.spaces(.spacesName)
 
     @Test("a rename and all it carries is one row, counted once")
     func oneRow() throws {

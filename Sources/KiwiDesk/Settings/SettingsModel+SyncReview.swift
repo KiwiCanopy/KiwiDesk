@@ -137,7 +137,7 @@ extension SettingsModel {
             )
         }
         let others = SettingKey.summarized(
-            edited.filter { !asked.contains($0) },
+            draftDiff.changedSettings.filter { !asked.contains($0) },
             in: config,
             apart: asked
         )
