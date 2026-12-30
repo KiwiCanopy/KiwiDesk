@@ -119,6 +119,8 @@ struct FocusedCommandPolicyTests {
         "look.rename",
         "look.export",
         "look.import",
+        "look.set_wallpaper",
+        "look.set_shared",
         "look.delete",
         "look.show_picker",
         "palette.list",

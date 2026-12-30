@@ -325,7 +325,8 @@ public enum APIReference {
         ],
         "look": [
             "list", "current", "apply", "save", "rename", "delete",
-            "export", "import", "show_picker",
+            "export", "import", "set_wallpaper", "set_shared",
+            "show_picker",
         ],
         "palette": [
             "list", "apply", "save", "rename", "delete", "export",

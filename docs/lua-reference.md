@@ -6094,6 +6094,11 @@ stores it, in the shared look where the profile wears it; over the
 CLI or an AI app, [`keep_settings`](cli.md#raw-ipc-protocol) keeps
 it instead.
 
+:::unreleased
+A second argument, `true`, keeps the colors on screen and takes the
+rest of the look: `look.apply("Glass", true)`.
+:::
+
 ### look.save
 
 **Expects:** a new name.

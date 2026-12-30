@@ -15,6 +15,8 @@ enum CLIPathArguments {
         KiwiCore.exportLogCommand: 0,
         KiwiCore.exportLookCommand: 1,
         KiwiCore.importLookCommand: 0,
+        // Only `file` takes a third argument.
+        KiwiCore.setLookWallpaperCommand: 2,
         KiwiCore.exportPaletteCommand: 1,
         KiwiCore.importPaletteCommand: 0,
     ]

@@ -98,9 +98,12 @@ public enum ManagedConfig {
             }
         }
         // The clipboard's settings are this Mac's own file's, never
-        // `gui.json`'s, so setting one owns no config (#4167).
+        // `gui.json`'s, so setting one owns no config (#4167); Lua has
+        // no `look.set_*` (`cliOnly`, #4368).
         for ns in APIReference.namespaces.keys
-        where ns != "clipboard" && line.contains("\(ns).set_") {
+        where !["clipboard", "look"].contains(ns)
+            && line.contains("\(ns).set_")
+        {
             return true
         }
         return false

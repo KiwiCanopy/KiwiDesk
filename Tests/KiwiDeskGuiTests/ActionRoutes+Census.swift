@@ -104,11 +104,8 @@ enum ActionRoutes {
         .colours(.lookRename): .verb("look.rename"),
         .colours(.lookExport): .verb("look.export"),
         .colours(.lookImport): .verb("look.import"),
-        .colours(.lookKeepPreviousColors): .gap(
-            "look.apply",
-            argument: "keep_colors"
-        ),
-        .colours(.lookAppliesTo): .gap("look.set_shared"),
+        .colours(.lookKeepPreviousColors): .verb("look.apply"),
+        .colours(.lookAppliesTo): .verb("look.set_shared"),
         .colours(.lookChooseWallpaper): setsWallpaper,
         .colours(.lookUseCurrentWallpaper): setsWallpaper,
         .colours(.lookUseOwnWallpaper): setsWallpaper,
@@ -123,5 +120,5 @@ enum ActionRoutes {
         ),
     ]
 
-    static let setsWallpaper = ActionRoute.gap("look.set_wallpaper")
+    static let setsWallpaper = ActionRoute.verb("look.set_wallpaper")
 }

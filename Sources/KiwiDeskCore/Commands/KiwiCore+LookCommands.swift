@@ -18,9 +18,11 @@ extension KiwiCore {
             return .ok(currentLook())
         case "look.apply":
             guard let name = Self.libraryName(args) else { return noName }
+            let keeps = args.count > 1 ? args[1].boolValue : false
+            guard let keeps else { return .fail("expected boolean") }
             switch libraryLook(named: name) {
             case .success(let look):
-                wearLook(look)
+                wearLook(look, keepingColors: keeps)
                 return .ok()
             case .failure(let refusal):
                 return refusal.response
@@ -35,6 +37,10 @@ extension KiwiCore {
             return runExportLook(args)
         case Self.importLookCommand:
             return runImportLook(args)
+        case Self.setLookWallpaperCommand:
+            return runSetLookWallpaper(args)
+        case Self.setLookSharedCommand:
+            return runSetLookShared(args)
         case "look.show_picker":
             // The picker is the GUI's; no window moves (#3038).
             uiBridge.onLookShowPicker()
@@ -107,9 +113,17 @@ extension KiwiCore {
 
     /// Picks `look` over the live settings and nothing else: no
     /// file is written, so the change stays unkept (Ruling 4).
-    func wearLook(_ look: ShelfLook) {
+    /// `keepingColors` keeps the colours worn now, as Settings' Keep
+    /// previous colors does, in the one write (#4368).
+    func wearLook(_ look: ShelfLook, keepingColors: Bool = false) {
         let before = tiler.settings.lookWallpaper
-        look.pick(into: &tiler.settings)
+        var settings = tiler.settings
+        look.pick(into: &settings)
+        if keepingColors {
+            let colors = ColorPaletteKeys.extract(from: tiler.settings)
+            ColorPalette(name: "", colors: colors).apply(to: &settings)
+        }
+        tiler.settings = settings
         reassertWallpaper(ifUnchangedFrom: before)
         // An explicit apply (§5): a look can move the shelf's edge.
         retile(pass: .apply)

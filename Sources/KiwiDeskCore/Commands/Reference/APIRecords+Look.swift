@@ -11,9 +11,10 @@ extension APIReference {
                 + "path's setter."
         ),
         "apply": APIRecord(
-            "Wears a look live, like a setter; it is not stored "
-                + "until kept.",
-            .text("name")
+            "Wears a look live, not stored until kept; keep_colors "
+                + "leaves the colors as they are.",
+            .text("name"),
+            .boolean("keep_colors", optional: true)
         ),
         "save": APIRecord(
             "Saves the live look under a new name; refuses a taken "
@@ -41,6 +42,20 @@ extension APIReference {
                 + KiwiCore.includeWallpaperFlag + " takes its wallpaper too.",
             .text("path"),
             .text("flag", optional: true)
+        ),
+        "set_wallpaper": APIRecord(
+            "Sets or removes a look's wallpaper; a bundled look gets a "
+                + "copy. file needs a path.",
+            .text("name"),
+            .choice("source", LookWallpaperSource.self),
+            .text("path", optional: true)
+        ),
+        "set_shared": APIRecord(
+            "Sets whether a profile wears the shared look; keep picks "
+                + "whose look both wear.",
+            .text("profile"),
+            .boolean("enabled"),
+            .choice("keep", SharedLookKeep.self, optional: true)
         ),
         "show_picker": APIRecord(
             "Opens the look picker on the focused screen, or closes it "

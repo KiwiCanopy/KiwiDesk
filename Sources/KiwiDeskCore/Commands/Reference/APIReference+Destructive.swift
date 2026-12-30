@@ -46,6 +46,10 @@ extension APIReference {
         // A saved look is gone; nothing brings it back (#1685).
         "look.delete",
         "palette.delete",
+        // The picture a look carried goes to the Trash, and a profile
+        // that shares, or every follower, loses its look (#4368).
+        KiwiCore.setLookWallpaperCommand,
+        KiwiCore.setLookSharedCommand,
         // Saved at once, and a shared shortcut leaves every profile
         // holding it (#1685 ▸ Ruling 6c).
         "shortcut.remove",

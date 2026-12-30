@@ -140,7 +140,9 @@ extension APIReference {
     /// and the tour, the report and the quit (#4365) would come back
     /// with each. The app-wide switches (#4366) are Settings' own,
     /// and a shift moves the Mac's screens. A look or palette file
-    /// (#4361) would be written or added again on every load; a
+    /// (#4361) would be written or added again on every load, as a
+    /// bundled look's copy would (#4368), and the shared-look switch
+    /// writes profiles; a
     /// namespaced name stands in its table's list too.
     public static let cliOnly: [String] = [
         socketOnlyCommand,
@@ -171,6 +173,8 @@ extension APIReference {
         KiwiCore.shiftScreensCommand,
         KiwiCore.exportLookCommand,
         KiwiCore.importLookCommand,
+        KiwiCore.setLookWallpaperCommand,
+        KiwiCore.setLookSharedCommand,
         KiwiCore.exportPaletteCommand,
         KiwiCore.importPaletteCommand,
     ]

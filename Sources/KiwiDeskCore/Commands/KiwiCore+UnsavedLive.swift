@@ -24,6 +24,10 @@ public struct UnsavedLiveSettings: Equatable {
         self.live = live
         self.leaves = leaves
     }
+
+    /// Whether the shared-look switch waits for a keep or a revert:
+    /// its write would land these unasked (#2820).
+    public var holdsLookSwitch: Bool { !leaves.isEmpty }
 }
 
 extension KiwiCore {

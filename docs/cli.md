@@ -662,6 +662,25 @@ unless you add `--include-wallpaper`; `wallpaper` in the reply is
 `included`, `left_out`, `none`, or `incomplete` where a picture could
 not be read. CLI only — Lua cannot call them.
 
+`look.set_wallpaper <look> <source>` sets a look's wallpaper as its
+menu in Settings does. `source` is `file` with a path, `current` for
+what each screen shows, `own` for the background a bundled look
+draws, or `none` to remove it from a saved look. A bundled look keeps
+its own: a copy takes the picture, and the reply gives its name in
+`look` with `copied` as `true`. The reply comes once the picture is
+stored. After `file` it has the picture's size in `bytes`, and
+`large` as `true` past 32 MB; after `current`, what became of each
+screen in `wallpaper_screens`. A look you wear changes the screen at
+once.
+
+`look.set_shared <profile> <true|false> [shared|profile]` sets
+whether a profile wears the shared look. `false` keeps the look it
+wears as its own. `true` gives it the shared look and drops its own;
+with `profile` as the third argument its look becomes the shared one,
+and every profile that wears the shared look changes. It refuses
+while Settings holds unsaved edits and while live settings are not
+kept. CLI only — Lua cannot call either.
+
 `reset_all_settings` does what **General ▸ Files & Reset ▸ All
 settings ▸ Reset…** does, with no confirmation: the removed files
 go to the Trash, the config reloads, unsaved edits in an open

@@ -58,6 +58,20 @@ struct CLIPathArgumentsTests {
                 directory: "/Users/me"
             ) == ["/Users/me/look.json"]
         )
+        #expect(
+            CLIPathArguments.resolved(
+                ["Glass", "file", "sky.png"],
+                command: KiwiCore.setLookWallpaperCommand,
+                directory: "/Users/me"
+            ) == ["Glass", "file", "/Users/me/sky.png"]
+        )
+        #expect(
+            CLIPathArguments.resolved(
+                ["Glass", "current"],
+                command: KiwiCore.setLookWallpaperCommand,
+                directory: "/Users/me"
+            ) == ["Glass", "current"]
+        )
     }
 
     @Test("a flag first, an absolute path or a tilde stays a path")

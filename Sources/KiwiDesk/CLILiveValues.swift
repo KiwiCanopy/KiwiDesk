@@ -38,6 +38,8 @@ struct CLILiveValues {
         "unbind_profile_from_desktop": ["screen": .storedScreens],
         "look.apply": ["name": .looks],
         "look.export": ["name": .looks],
+        "look.set_wallpaper": ["name": .looks],
+        "look.set_shared": ["profile": .profiles],
         "look.rename": ["name": .savedLooks],
         "look.delete": ["name": .savedLooks],
         "palette.apply": ["name": .palettes],
