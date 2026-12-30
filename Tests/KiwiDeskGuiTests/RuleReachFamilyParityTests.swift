@@ -204,8 +204,9 @@ struct RuleReachFamilyParityTests {
     /// The held re-judge is a public Core scope; any other caller
     /// would hold the lens on's judgement where no lens Save runs.
     /// `rename_lens` (#4362) is one: it writes the marks, then the
-    /// lens's own name.
-    @Test("the lens Save and rename_lens alone hold the reach re-judge")
+    /// lens's own name. `keep_settings` (#4461) is the other: it
+    /// clears a deleted lens's marks, then writes the lens list.
+    @Test("the listed lens writers alone hold the reach re-judge")
     func reachHoldHasListedCallers() throws {
         let sites = try SourceScan.identifierSites(
             of: "withLensReachHeld",
@@ -214,6 +215,7 @@ struct RuleReachFamilyParityTests {
         )
         #expect(
             sites.map(\.file.lastPathComponent).sorted() == [
+                "KiwiCore+KeepAppWide.swift",
                 "KiwiCore+VisionLensRename.swift",
                 "KiwiCore+VisionReach.swift",
                 "SettingsModel+RuleReachSave.swift",
