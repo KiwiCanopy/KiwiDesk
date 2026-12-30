@@ -48,8 +48,10 @@ HEAVY = re.compile(
     # items, so a long non-match cannot backtrack exponentially.
     r"\s+(?:(?:-\S+(?:\s+(?!swift\s)[^-\s;&|\d=][^\s=]*)?|\d+"
     r"|[A-Za-z_][A-Za-z0-9_]*=\S*)\s+)*)*"
-    r"(?:\./)?(?:(?:\S*/)?(?:scripts/warning-gate\s+)?"
-    r"(?:(?:\S*/)?scripts/test-halves\s+)?swift\s+(?:build|test)\b"
+    r"(?:\./)?(?:(?:(?:\S*/)?scripts/warning-gate\s+)?"
+    r"(?:(?:\S*/)?scripts/test-halves\s+)?"
+    # Each wrapper owns its path prefix: two in a row would backtrack.
+    r"(?:\S*/)?swift\s+(?:build|test)\b"
     r"|scripts/(?:release|build-app)\.sh\b)"
 )
 

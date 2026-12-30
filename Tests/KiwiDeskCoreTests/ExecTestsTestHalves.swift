@@ -36,7 +36,8 @@ struct ExecTestsTestHalves {
                     unfinished, "process M-Z was at: 9 hung() (in App)",
                 ]
             ),
-            ("neither", ["ran in neither process: App.ZedTests/one()"]),
+            ("neither", ["M-Z ended early (0): 1 tests", unfinished]),
+            ("before", ["M-Z ended early (0): 0 tests", unfinished]),
             ("both", ["ran in both processes: App.AlphaTests/one()"]),
             ("extra", ["ran and is not listed: App.NewTests/one()"]),
         ]
@@ -49,6 +50,27 @@ struct ExecTestsTestHalves {
         }
         #expect(!run.stderr.contains("Traceback"), "\(run.stderr)")
         #expect(run.stdout.contains("process A-L passed: "))
+    }
+
+    /// `sample` waits for a password where developer mode is off.
+    @Test("a hang without developer mode never asks for a password")
+    func hangWithoutDeveloperMode() throws {
+        let (run, calls) = try halves("locked")
+        #expect(run.status == 1, "\(run.stdout)\(run.stderr)")
+        #expect(run.stdout.contains("M-Z still running after 15 s"))
+        #expect(!calls.contains("sample"), "\(calls)")
+    }
+
+    /// The fixture's second process signals the script, as a cancelled
+    /// job does, and then outstays it.
+    @Test("a stopped run shows its output and leaves no process")
+    func stoppedRunLeavesNothing() throws {
+        let (run, calls) = try halves("stop")
+        #expect(run.status == 128 + SIGTERM, "\(run.stderr)")
+        #expect(run.stdout.contains("last words"), "\(run.stdout)")
+        let line = calls.split(separator: "\n").last ?? ""
+        let pid = try #require(pid_t(line), "\(calls)")
+        #expect(kill(pid, 0) == -1 && errno == ESRCH)
     }
 
     /// Two tests of one name are listed with their place in the file,
@@ -120,6 +142,8 @@ struct ExecTestsTestHalves {
             event = {"kind": record, "payload": payload}
             line = json.dumps(event, ensure_ascii=False)
             print(line, file=out, flush=True)
+        if second and fault == "before":
+            sys.exit()
         for test in mine:
             line = 4 if "A.swift:4" in test else 3
             where = {"fileID": "App/A.swift", "line": line}
@@ -130,9 +154,13 @@ struct ExecTestsTestHalves {
                 if fault == "crash":
                     print('{"ki', end="", file=out, flush=True)
                     os.kill(os.getpid(), signal.SIGSEGV)
+                if fault == "stop":
+                    print("last words", flush=True)
+                    print(os.getpid(), file=open("calls", "a"), flush=True)
+                    os.kill(os.getppid(), signal.SIGTERM)
                 if fault == "early":
                     os._exit(0)
-                if fault == "hang":
+                if fault in ("hang", "locked", "stop"):
                     time.sleep(600)
             say("event", kind="testEnded", testID=place)
         if second and fault == "odd":
@@ -153,11 +181,15 @@ struct ExecTestsTestHalves {
             + "/usr/libexec/swift/pm/swiftpm-testing-helper"
         for (path, text) in [
             (tools, Self.helper),
-            ("bin/DevToolsSecurity", "#!/bin/sh\necho enabled\n"),
+            (
+                "bin/DevToolsSecurity",
+                "#!/bin/sh\n[ $FAULT = locked ] || echo enabled\n"
+            ),
             (
                 "bin/sample",
                 """
                 #!/bin/sh
+                echo sample >> calls
                 printf 'Call graph:\\n9 Thread_1\\n9 start (in dyld)\\n'
                 printf '9 hung() (in App)\\n9 Thread_2\\n9 no() (in App)\\n'
 
@@ -199,7 +231,8 @@ struct ExecTestsTestHalves {
             environment: MutateScriptTests().childEnvironment([
                 "PATH": desk.path + "/bin:" + path, "FAULT": fault,
                 // Long enough for a passing half on a busy machine.
-                "KIWIDESK_HALVES_LIMIT": fault == "hang" ? "15" : "600",
+                "KIWIDESK_HALVES_LIMIT": ["hang", "locked"].contains(fault)
+                    ? "15" : "600",
             ]),
             currentDirectory: desk
         )
