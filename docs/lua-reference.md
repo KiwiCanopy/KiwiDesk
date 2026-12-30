@@ -133,8 +133,8 @@ end
 
 **Makes `init.lua` the owner — Lua-managed.** Declaring any of
 these hands ownership to the file: the Settings app shows a raw
-Lua editor and offers **Adopt into the GUI**, and a fresh desk
-gets no `gui.json` seeded over it:
+Lua editor and offers **Adopt into Visual Editor…**, and a fresh
+desk gets no `gui.json` seeded over it:
 
 - Window-rule tables — `app_rules`, `float_rules`, `tile_rules`,
   `ignore_rules`.
@@ -1853,7 +1853,7 @@ The verb changes the running value only: it never reaches
 `gui.json`, so the General row's value returns the next time
 KiwiDesk loads its config. In a Lua-owned setup, `init.lua` is
 where it is kept, and the General row is greyed. **Adopt into
-the GUI** keeps the value `init.lua` set.
+Visual Editor…** keeps the value `init.lua` set.
 
 **Example:**
 
@@ -6694,8 +6694,8 @@ value still wins, nothing reaches `gui.json`, and the value lasts
 until KiwiDesk next loads its config. In a Lua-owned setup —
 which a `gesture.bind` or `gesture.unbind` line makes
 ([What coexists](#what-coexists-with-the-settings-app-and-what-doesnt))
-— `init.lua` is where it is kept, and **Adopt into the GUI** keeps
-the base it set.
+— `init.lua` is where it is kept, and **Adopt into Visual
+Editor…** keeps the base it set.
 
 ### gesture.bind
 
@@ -12132,8 +12132,8 @@ a Settings row. A GUI-managed setup takes them once from the first
 saved profile it loads after the update, keeps them in `gui.json`'s
 `animations` group, and drops them from every profile file. A verb
 changes the running value only: it never reaches `gui.json`. In a
-Lua-owned setup, `init.lua` is where they are kept; Adopt into the
-GUI keeps the values it set.
+Lua-owned setup, `init.lua` is where they are kept; **Adopt into
+Visual Editor…** keeps the values it set.
 
 **Animation speed** in **Looks &amp; Animations ▸ Animations** sets
 them in Settings, with
