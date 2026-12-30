@@ -7,8 +7,9 @@ import Testing
 /// The settings under a Space's row fit the narrowest column in
 /// every catalog, whatever the layout (#4152 ▸ lane 8).
 ///
-/// Main-actor spend: every layout's rows mounted at once, twice per
-/// catalog.
+/// Main-actor spend: about 8 s alone (2026-12-30), every layout's rows
+/// mounted at once, twice per catalog: rows followed and rows set are
+/// drawn apart, and no language is the widest in both.
 @Suite("Space settings fit the narrowest column (#4152)", .serialized)
 @MainActor
 struct SpaceSettingsFitTests {

@@ -13,8 +13,9 @@ import Testing
 /// column: `LookCardFitTests` and `loosePartsFit` ask those. An open
 /// key sequence is `KeySequenceFitTests`'.
 ///
-/// Main-actor spend: every page mounted once per catalog, each settled
-/// by short run-loop spins.
+/// Main-actor spend: about 60 s alone (2026-12-30), the most of any
+/// suite. Every page is mounted once per catalog, since no language is
+/// the widest on every row and only a real layout shows the overflow.
 @Suite("Every page fits the narrowest window (#4152)", .serialized)
 @MainActor
 struct EveryPageFitsTests {
