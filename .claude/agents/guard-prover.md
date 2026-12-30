@@ -113,11 +113,15 @@ invariant; otherwise it is `UNPROVABLE` here, with that reason.
 
 Read a verdict as follows: `red` proves the guard once the issues the
 log prints under that row are the guard's own; another test in the
-same suite failing proves nothing. `GREEN` means the guard is inert
+same suite failing proves nothing. The log shows the first issue of
+each failed test, so narrow the filter where that is not enough. `GREEN` means the guard is inert
 to that mutation. `NO-SLOT` says nothing about the row: the wait for
 the gate ran out, so run it again with a longer `KIWIDESK_GATE_WAIT`.
 A baseline that is not `GREEN` ends the run with exit 3 and no
-verdicts: report that guard as failing on HEAD. `UNSTEADY` means the
+verdicts. Only `red` there means that the guard fails on HEAD:
+`NO-SLOT` wants a longer wait, `NO-TESTS` a corrected filter, and for
+`BUILD-BROKE` or `CRASHED` report what the log says about HEAD.
+`UNSTEADY` means the
 tests kept failing once the source was back: find what the mutant left
 behind before you trust any red of that filter. Every other verdict
 proves nothing: redesign the row and run it again. A row the harness
@@ -128,7 +132,8 @@ mutated line would compile.
 
 The log ends with `mutate: ran on <sha>`. Without that line the run did
 not finish, and with another sha it is not this proof: report neither
-as a result.
+as a result. Only a baseline that stopped the run is reported without
+it, as a result about step 0's sha.
 
 The harness restores each file as it goes. After it exits, run
 `git status --porcelain` yourself: it must be empty. If it is not,
@@ -141,7 +146,8 @@ report.
 (passes with nothing to check), or `UNPROVABLE` (the invariant
 cannot be violated without breaking the build for an unrelated
 reason — then propose a guard shape that can be — or only by a
-change across several files, which the harness does not make).
+change across several files; say "harness limit" there, since that
+says nothing about the guard).
 
 **Every `GREEN` row is a finding, never a footnote.** Report it as
 inert or vacuous with a suggested fix: the assertion that would
@@ -208,7 +214,8 @@ each time.
 
 ## Output
 
-First line: `proved at: <sha>`, from the log's last line. Then one row per guard:
+First line: `proved at: <sha>`, from the log's last line, or step 0's
+where a baseline stopped the run. Then one row per guard:
 
 ```
 Suite.testName

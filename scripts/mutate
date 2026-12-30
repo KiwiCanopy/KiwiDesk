@@ -26,7 +26,8 @@ says why, and fails the run:
     CRASHED      the test process died before it gave a verdict
     UNSTEADY     red, but the tests fail on the restored source too
     NO-SLOT      scripts/gate-lock gave up waiting, for this and
-                 every later mutation; $KIWIDESK_GATE_WAIT seconds
+                 every later mutation, and for a red whose tests
+                 still had to run again; $KIWIDESK_GATE_WAIT seconds
                  wait longer
 
 Why a harness: a hand-written driver that restores with
@@ -45,8 +46,8 @@ a guard that is red before the mutation proves nothing. Each filter
 with a red runs unmutated again at the end, since one that a mutant
 left failing proves nothing either. `--no-baseline` skips both.
 
-stderr ends with the commit the verdicts are about; a log without that
-line is of a run that did not finish.
+The last line, on stderr, names the commit the verdicts are about; a
+log without it is of a run that did not finish.
 
 The default test command is
 `scripts/gate-lock swift test --filter '{filter}'`, run from the
@@ -61,8 +62,8 @@ spec. Those mutations run first, on the binary the baseline built. So
 `red` says the guard caught the mutation, not that the whole package
 still compiles with it: a mutated Swift file always has to parse, and
 stderr names each red whose mutation no compiler saw. It also prints
-the failed expectations behind every red. `--rebuild` builds for every
-mutation.
+the first failed expectation of each test behind a red. `--rebuild`
+builds for every mutation.
 
 A command that goes through `scripts/gate-lock` shares one gate slot
 across the list: it is taken before a file is mutated, kept for
@@ -104,8 +105,8 @@ COMPILER = re.compile(
     r":\d+:\d+: (?:\x1b\[[\d;]*m)*error:|^error: Build failed",
     re.MULTILINE,
 )
-ISSUE = re.compile(r"^.* recorded an issue .*$", re.MULTILINE)
-ISSUES_SHOWN = 5
+ISSUE = re.compile(r"^(.*) recorded an issue .*$", re.MULTILINE)
+TESTS_SHOWN = 20
 GRACE_SECONDS = 10
 
 
@@ -422,10 +423,17 @@ def main():
             print(output[-2000:], file=sys.stderr)
             return
         # Red for the right reason is the reader's to judge.
-        issues = ISSUE.findall(output)
-        print(f"--- {item['name']}: {len(issues)} issue(s)", file=sys.stderr)
-        for issue in issues[:ISSUES_SHOWN]:
+        first = {}
+        for issue in ISSUE.finditer(output):
+            first.setdefault(issue[1], issue[0])
+        print(
+            f"--- {item['name']}: {len(first)} failed test(s)",
+            file=sys.stderr,
+        )
+        for issue in list(first.values())[:TESTS_SHOWN]:
             print("    " + issue[:300], file=sys.stderr)
+        if len(first) > TESTS_SHOWN:
+            print(f"    only {TESTS_SHOWN} shown", file=sys.stderr)
 
     def prove_rows(indices, built):
         for index in indices:
@@ -497,10 +505,14 @@ def main():
             + ", ".join(left),
             4,
         )
+    if git(root, "rev-parse", "HEAD").stdout.strip() != head:
+        fail(f"HEAD moved during the run, from {head}", 4)
 
     width = max(len(name) for name, _ in rows)
     for name, result in rows:
         print(f"{name.ljust(width)}  {result}")
+    # Into one file, or the table lands below the last line.
+    sys.stdout.flush()
     read = [
         rows[index][0]
         for index, item in enumerate(spec)

@@ -104,6 +104,7 @@ struct MutateScopeTests {
         )
         #expect(run.stdout == "ScanTests  red\n", "\(run.stderr)")
         #expect(!calls.contains { $0.contains("--skip-build") })
+        #expect(calls.count == (doubt == "--no-baseline" ? 1 : 3))
     }
 
     @Test(
@@ -163,7 +164,7 @@ struct MutateScopeTests {
         "a filter that may match two targets names neither",
         arguments: [
             "ScanTests|OtherTests", "ScanTests|labelled", "ScanTests|f",
-            ".|ScanTests", "ScanTestsx?", "ScanTest[s]",
+            ".|ScanTests", "ScanTests|OtherTestsx?", "ScanTest[s]",
         ]
     )
     func sharedFilterNamesNoTarget(_ filter: String) throws {
