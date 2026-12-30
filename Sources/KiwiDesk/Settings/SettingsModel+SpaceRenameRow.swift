@@ -62,9 +62,7 @@ extension SettingsModel {
         // Ahead of the renames below, which go by name (#4441).
         let entries = draftLog.renames.takingSpacesBack(
             config,
-            names: PageRenames(
-                spaces: RenameLog(replayedSpaces).inverted.names
-            )
+            names: PageRenames(spaces: replayedSpaces)
         )
         let saved = Set(cleanConfig.spaces)
         let renamed = Set(names.values)

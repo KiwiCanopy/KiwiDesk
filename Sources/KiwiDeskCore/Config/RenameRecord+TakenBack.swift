@@ -3,23 +3,32 @@ import Foundation
 /// A page's rules, shortcuts and gestures once its Space renames are
 /// taken back (#4435).
 extension RenameRecord {
-    /// `page` with every Space rename out of its entries: an entry a
-    /// rename wrote has its own old text, and only one written since goes
-    /// by `names`, drafted name → saved name. By name alone, an entry a
-    /// deleted Space left would go to the Space that took its name. The
-    /// lineups keep theirs.
+    /// `page` with every Space rename out of its entries, each by its own
+    /// record: by name alone, an entry a deleted Space left would go to
+    /// the Space that took its name. Rules and gestures that landed have
+    /// no record from before, so they go on by `names`, saved name →
+    /// drafted name. The lineups keep theirs.
     public func takingSpacesBack(
         _ page: GuiConfig,
         names: PageRenames
     ) -> GuiConfig {
+        var landed = PageRenames()
+        if let since = spacesSinceLanding.map(RenameLog.init) {
+            for (saved, drafted) in names.spaces {
+                guard let name = since.storedName(of: drafted) else {
+                    continue
+                }
+                landed.spaces[name] = saved
+            }
+        }
         func space(_ space: SpaceID, _ place: Place) -> SpaceID {
             let was = unrenamed(space, at: place)
-            return was != space ? was : names.spaces[space] ?? space
+            return landed.spaces[was] ?? was
         }
         func lua(_ lua: String, _ place: Place) -> String {
             guard LineupLuaArg.target(of: lua) == nil else { return lua }
             let was = unrenamed(lua, at: place)
-            return was != lua ? was : names.renamed(lua)
+            return place.family == .shortcut ? was : landed.renamed(was)
         }
         let back = returning(to: page)
         var page = page

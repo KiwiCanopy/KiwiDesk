@@ -39,6 +39,20 @@ extension SpaceRenameReachTests {
         #expect(SettingsDiffRowSource.rows(for: model).map(\.key) == before)
     }
 
+    /// What landed has the new name in the files and no record.
+    @Test("theirs for the Space list takes landed names back too")
+    func theirsAfterALanding() throws {
+        let model = try makeModel(editing: "Home")
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        #expect(model.saveRuleReach() == .landed)
+        model.adoptRuleHalf()
+        #expect(model.renameSpace(from: "Five", to: "Six"))
+        model.takeTheirs(.spaces(.spaceList))
+        #expect(model.config.spaces == ["1", "5"])
+        let texts = RenameRecord.texts(model.config).values
+        #expect(Set(texts) == ["5", Self.focus("5")])
+    }
+
     private enum Family: CaseIterable {
         case appRule, titledRule, gesture, shortcut
 

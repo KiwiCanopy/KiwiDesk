@@ -113,8 +113,10 @@ extension SpaceRenameDiffRowTests {
         ]
         for (at, edit) in edits.enumerated() {
             let model = try makeModel()
-            // The deleted Space's own, beside one of Space 1.
+            // The deleted Space's own, beside one of Space 1, and one
+            // of a Space "Five" that another profile has.
             model.config.appRules["com.example.two"] = two
+            model.config.appRules["com.example.five"] = five
             model.cleanConfig = model.config
             edit(model)
             model.takeTheirs(.spaces(.spaceList))
