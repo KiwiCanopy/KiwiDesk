@@ -41,11 +41,21 @@ public enum LineupLuaArg {
         }
         return layer.mappingActions { binding in
             guard target(of: binding.lua) == old else { return binding }
-            var binding = binding
-            binding.lua = focus(new)
-            if binding.label == label(old) { binding.label = label(new) }
-            return binding
+            return running(focus(new), binding)
         }
+    }
+
+    /// `row` running `lua`: where both show a lineup, the catalogue's
+    /// label follows the name.
+    static func running(_ lua: String, _ row: KeyBinding) -> KeyBinding {
+        var row = row
+        if let old = target(of: row.lua), let new = target(of: lua),
+            row.label == label(old)
+        {
+            row.label = label(new)
+        }
+        row.lua = lua
+        return row
     }
 
     /// `action` showing `new` where it showed `old`.
