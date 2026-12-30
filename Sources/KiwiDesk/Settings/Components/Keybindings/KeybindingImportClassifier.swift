@@ -55,6 +55,13 @@ enum KeybindingImportClassifier {
         }
     }
 
+    /// What an adoption classifies by, the button's and
+    /// `adopt_config`'s alike (#4372): it leaves one key per action,
+    /// so each second key is filed for the dedupe to report.
+    static func classifyForAdoption(_ config: inout GuiConfig) {
+        classify(&config, secondKeys: .filed(except: []))
+    }
+
     /// The Lua bindings of `layer` whose action's one row draws another
     /// binding: one without a key (#4431), and one with a key where
     /// that row is taken (#4437).

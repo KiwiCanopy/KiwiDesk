@@ -328,11 +328,15 @@ jobs:
       # output outside that exemption: an isolation inherited
       # from an SDK class stays a warning `-warnings-as-errors`
       # cannot promote (#1780).
+      #
+      # 75 files per compiler process instead of 25: each process
+      # checks the whole target's declarations again (#4516).
       - name: Build
         run: >-
           scripts/warning-gate swift build
           -Xswiftc -warnings-as-errors
           -Xswiftc -Wwarning -Xswiftc DeprecatedDeclaration
+          -Xswiftc -driver-batch-size-limit -Xswiftc 75
 
       - name: Lint
         run: ./scripts/lint.sh
@@ -345,10 +349,11 @@ jobs:
       # MachineTouchTests).
       - name: Test (GUI)
         run: >-
-          scripts/warning-gate swift test
+          scripts/warning-gate scripts/test-halves swift test
           --test-product KiwiDeskGuiTests --skip ExecTests
           -Xswiftc -warnings-as-errors
           -Xswiftc -Wwarning -Xswiftc DeprecatedDeclaration
+          -Xswiftc -driver-batch-size-limit -Xswiftc 75
 
       - name: Test (GUI ExecTests)
         run: >-
@@ -356,6 +361,7 @@ jobs:
           --test-product KiwiDeskGuiTests --filter ExecTests
           -Xswiftc -warnings-as-errors
           -Xswiftc -Wwarning -Xswiftc DeprecatedDeclaration
+          -Xswiftc -driver-batch-size-limit -Xswiftc 75
 
   test-core:
     needs: changes
@@ -391,6 +397,7 @@ jobs:
           --test-product KiwiDeskCoreTests --skip ExecTests
           -Xswiftc -warnings-as-errors
           -Xswiftc -Wwarning -Xswiftc DeprecatedDeclaration
+          -Xswiftc -driver-batch-size-limit -Xswiftc 75
 
       - name: Test (Core ExecTests)
         run: >-
@@ -398,6 +405,7 @@ jobs:
           --test-product KiwiDeskCoreTests --filter ExecTests
           -Xswiftc -warnings-as-errors
           -Xswiftc -Wwarning -Xswiftc DeprecatedDeclaration
+          -Xswiftc -driver-batch-size-limit -Xswiftc 75
 
   # The light lane's suites: those reading `.claude/` or
   # AGENTS.md, held to the tree by CiInstructionLaneTests.
@@ -439,7 +447,8 @@ jobs:
           filter="$(scripts/ci-instruction-filter)"
           scripts/warning-gate swift test --filter "$filter" \
             -Xswiftc -warnings-as-errors \
-            -Xswiftc -Wwarning -Xswiftc DeprecatedDeclaration
+            -Xswiftc -Wwarning -Xswiftc DeprecatedDeclaration \
+            -Xswiftc -driver-batch-size-limit -Xswiftc 75
 
   # The required context (scripts/protect-main.sh), so the jobs above
   # can change without a ruleset edit. It runs whatever they did and

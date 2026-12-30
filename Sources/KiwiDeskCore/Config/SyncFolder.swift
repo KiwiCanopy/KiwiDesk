@@ -79,7 +79,8 @@ public enum SyncFolder {
     /// The Mac a folder's stamp names, if it carries one.
     static func stampedMac(in directory: URL) -> String? {
         let url = directory.appendingPathComponent(stampName)
-        guard let data = try? Data(contentsOf: url) else { return nil }
+        guard !SyncScan.isDataless(url), let data = try? Data(contentsOf: url)
+        else { return nil }
         return try? JSONDecoder().decode(SyncStamp.self, from: data).mac
     }
 
@@ -121,6 +122,9 @@ public struct SyncSide: Equatable, Sendable {
 public enum SyncRefusal: Error, Equatable, Sendable {
     /// The folder is gone, renamed or unreadable.
     case folderUnavailable
+    /// Some of the folder's files are only in the cloud; they were
+    /// asked for (#4370).
+    case notDownloaded
     /// The folder is in iCloud Drive, which is off on this Mac.
     case iCloudDriveOff
     /// The folder is KiwiDesk's own config folder, or holds it, or

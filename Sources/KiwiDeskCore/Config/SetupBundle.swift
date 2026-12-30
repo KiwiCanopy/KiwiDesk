@@ -132,6 +132,8 @@ public enum InitLuaRestore: String, Equatable, Sendable {
     case notCarried = "not_carried"
     /// The backup's replaced this Mac's, which went to the Trash.
     case replaced
+    /// The sync folder holds none, so this Mac's went to the Trash.
+    case removed
     /// The backup carries one and the restore was not asked to
     /// take it, so this Mac's stayed.
     case leftAlone = "left_alone"

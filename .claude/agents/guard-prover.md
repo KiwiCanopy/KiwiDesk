@@ -1,6 +1,6 @@
 ---
 name: guard-prover
-description: "Proves a new test, guard, canary or assertion actually goes red when the invariant it watches is broken. Use whenever a change adds or edits a guard, a source-scanning parity test, or a regression canary — before the PR. It mutates the watched code through one batched driver script, runs each guard, and restores the tree."
+description: "Proves a new test, guard, canary or assertion actually goes red when the invariant it watches is broken. Use whenever a change adds or edits a guard, a source-scanning parity test, or a regression canary — before the PR. It mutates the watched code through scripts/mutate, runs each guard, and restores the tree."
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: inherit
 ---
@@ -30,8 +30,8 @@ Read these before you start:
   case, and *a number-pin must derive the number rather than restate
   it*, which is what step 3 below is checking.
 
-You edit only two things: production source the driver mutates and
-restores, and your own driver files in the scratchpad. You never
+You edit only two things: production source the harness mutates and
+restores, and your own spec files in the scratchpad. You never
 edit a test, a guard, a rule file or anything else you were asked to
 prove.
 
@@ -52,8 +52,7 @@ tree before. Build a proof tree of your own instead:
    <sha>` — a new tree at exactly that commit. Adding a tree
    changes no existing tree or branch. Its first build is cold.
 3. In that tree, `git rev-parse HEAD` equals the sha and
-   `git status --porcelain` is empty. Every later step — the
-   driver's `<worktree>` argument included — runs there.
+   `git status --porcelain` is empty. Every later step runs there.
 4. When you finish or stop, `git worktree remove --force` the
    proof tree, and say so in your report.
 
@@ -69,7 +68,7 @@ that later rounds changed.
    outside the allowed map" is an invariant. "The file contains the
    string `visibleBounds`" is syntax. If you cannot state an
    invariant, that is the finding — report it and leave the guard
-   out of the driver.
+   out of the spec.
 2. **Design the mutation.** The smallest edit to the code the guard
    *watches* that violates the invariant. Never edit the guard.
    Never make an edit whose only effect is to break a pattern
@@ -82,161 +81,102 @@ that later rounds changed.
    counts, work the algebra by hand and confirm the failing side is
    reachable. Report a vacuous guard even if its mutation goes red.
 
-## 4. Run every mutation in one driver, under one gate slot
+## 4. Run every mutation through `scripts/mutate`
 
-Every `swift test` waits for the one machine-wide gate slot
-(`scripts/gate-lock`), shared with every other session. One gate
-wait per mutation queues behind those sessions again and again: on
-2026-10-18 a per-mutation run of about 25 mutations (#2324) spent
-1 h 45 min waiting, and by the time it reported, later fix rounds
-had changed the commit it proved. So the default is **one** driver script
-holding **one** slot for the whole batch.
+Never write a driver of your own. The harness checks every anchor,
+runs each filter unmutated first, gives each mutation one verdict,
+restores the file from its own bytes, shares the machine-wide gate
+slot with other sessions, and builds only what each proof needs
+(#4492). Its header owns the spec's shape, the verdicts and the
+options.
 
-Write the driver in a private subdirectory of the scratchpad
-(`<scratchpad>/prove-<topic>/driver.py`): other agents share the
-scratchpad, and a common name has been overwritten mid-run. Write
-it with the Write tool: the isolation hook refuses a Bash heredoc
-whose body names `git` (observed 2026-10-21). The driver:
-
-1. **Checks every anchor first.** Each row's old text occurs
-   exactly once in its file, or the driver exits before it touches
-   anything.
-2. **Runs a baseline.** Each distinct filter, unmutated, must pass
-   and run at least one test. A filter that matches no test passes,
-   so without this every later RED or GREEN means nothing.
-3. **Per mutation:** applies the edit, runs
-   `swift test --filter <filter>` with output to a per-mutation
-   log, and classifies the log:
-   - `RED` — tests ran and one failed. A failing exit alone is no
-     proof (#4127).
-   - `GREEN` — tests ran and passed: the guard is inert to it.
-   - `EMPTY` — the filter ran no test.
-   - `BUILD` — the run failed but no test did (a compile error, a
-     crash):
-     not a proof either way. Read the log, redesign the mutation so
-     it compiles, and run it again.
-4. **Restores** the file with `git checkout -- <path>` in a
-   `finally` block, so a crash or an interrupt cannot leave the
-   mutation behind.
-5. **Writes a summary** — the HEAD it ran on, one line per
-   mutation, and a final re-run of every filter on the restored
-   tree, which must be green.
-
-Run it as **one** command, so the whole batch takes one slot:
+Write the rows as a JSON spec in a private subdirectory of the
+scratchpad (`<scratchpad>/prove-<topic>/spec.json`): other agents
+share the scratchpad, and a common name has been overwritten mid-run.
+From the proof tree, run
 
 ```
-KIWIDESK_GATE_WAIT=7200 \
-    scripts/gate-lock python3 <scratchpad>/prove-<topic>/driver.py <worktree>
+scripts/mutate <scratchpad>/prove-<topic>/spec.json \
+    > <scratchpad>/prove-<topic>/run.log 2>&1
 ```
 
-The `swift test` calls inside it then run straight through: the
-lock is held for them. A gate that waits past `KIWIDESK_GATE_WAIT`
-gives up with exit status 75 and never starts the driver, so read
-the command's exit status before the summary: the driver deletes
-any old `summary.txt` first, and a summary you find after a
-give-up is a stale one from an earlier run. The batch outlives the Bash tool's
-10-minute cap, so start it with `run_in_background` and read the
-summary when it exits. Do not wrap a mutation in its own
-`swift test` command outside the driver, and do not kill a run
-that says "gate busy" — it is waiting for the slot.
+as **one** command, never one per mutation: each would queue for the
+slot again. It outlives the Bash tool's 10-minute cap, so start it
+with `run_in_background` and read the log when it exits. Do not kill
+a run that says "gate busy" — it is waiting for the slot.
 
-A starting point — adapt the rows, keep the shape:
+Add `--switched` when several rows change what the code does. It
+compiles all of them into one scratch copy, each behind a switch, and
+rebuilds only the rows that cannot be switched. The copy starts with a
+cold build, so rows whose guards only read source text gain nothing.
 
-```python
-import os, re, subprocess, sys
+A row can be switched when its edit lies inside the body of one
+function, getter or `init` and leaves the body's braces balanced. It is
+rebuilt when it changes a stored property, a constant, a signature, a
+type or an enum case, or lies in a function returning `some`, so in
+every SwiftUI `body`. Design the mutation first, as step 2 says, and
+then ask whether the same violation can be written inside a body:
+return the wrong value from the getter, or drop the call where it is
+made. Only an equally strong edit counts. Never weaken a mutation, and
+never move it to code the guard does not watch, to save a build.
 
-ROOT = sys.argv[1]
-OUT = os.path.dirname(os.path.abspath(__file__))
-# (name, path, old, new, filter)
-M = [
-    ("drop the gate", "Sources/KiwiDeskCore/X.swift",
-     "guard ok else { return }", "guard true else { return }",
-     "XTests"),
-]
-
-def git(*args):
-    return subprocess.run(["git", *args], cwd=ROOT, check=True,
-                          capture_output=True, text=True).stdout
-
-def run(flt, log):
-    r = subprocess.run(["swift", "test", "--filter", flt], cwd=ROOT,
-                       capture_output=True, text=True)
-    out = r.stdout + r.stderr
-    open(os.path.join(OUT, log), "w").write(out)
-    # Anchored: a run also prints its tests' arguments.
-    runs = re.findall(r"(?m)^[^\w\n]*Test run with (\d+) tests?\b"
-                      r".* (passed|failed) after", out)
-    if r.returncode == 0:
-        return "GREEN" if any(int(n) for n, _ in runs) else "EMPTY"
-    return "RED" if any(v == "failed" for _, v in runs) else "BUILD"
-
-summary = os.path.join(OUT, "summary.txt")
-if os.path.exists(summary):
-    os.remove(summary)  # never leave a stale verdict to be read
-
-for name, path, old, new, flt in M:
-    n = open(os.path.join(ROOT, path)).read().count(old)
-    if n != 1:
-        sys.exit(f"ANCHOR {name}: {n} matches in {path}")
-
-lines = [f"HEAD {git('rev-parse', 'HEAD').strip()}"]
-filters = sorted({m[4] for m in M})
-for i, flt in enumerate(filters):
-    v = run(flt, f"base{i:02d}.log")
-    lines.append(f"base {v:5} [{flt}]")
-    if v != "GREEN":
-        open(summary, "w").write(
-            "\n".join(lines) + "\nbaseline not green; stopped\n")
-        sys.exit(1)
-
-for i, (name, path, old, new, flt) in enumerate(M):
-    full = os.path.join(ROOT, path)
-    text = open(full).read()
-    try:
-        open(full, "w").write(text.replace(old, new, 1))
-        v = run(flt, f"m{i:02d}.log")
-    finally:
-        git("checkout", "--", path)
-    lines.append(f"{i:02d} {v:5} {name}  [{flt}]")
-    print(lines[-1], flush=True)
-
-dirty = git("status", "--porcelain")
-lines.append("tree clean" if not dirty else f"TREE DIRTY\n{dirty}")
-for i, flt in enumerate(filters):
-    lines.append(f"after {run(flt, f'after{i:02d}.log'):5} [{flt}]")
-open(summary, "w").write("\n".join(lines) + "\n")
-```
+"Not switched" in the log is information, not a defect. A red whose
+code "never ran" counts only when the guard reads the source and the
+issues printed are its own.
 
 Each row is one mutation, so a guard may take several rows — one
-per way the invariant can break — and a row may name a `--filter`
-that selects one test or one whole suite. A guard that needs two
-files changed together is still one row per file only when each
-edit alone violates the invariant; otherwise extend the driver to
-apply and restore the pair as one mutation.
+per way the invariant can break — and a row's `filter` may select one
+test or one whole suite. A guard that needs two files changed
+together is one row per file only when each edit alone violates the
+invariant; otherwise it is `UNPROVABLE` here, with that reason.
 
-Fall back to one `swift test` per mutation only for a single
-mutation, where the batch buys nothing.
+Read a verdict as follows: `red` proves the guard once the issues the
+log prints under that row are the guard's own; another test in the
+same suite failing proves nothing. The log shows the first issue of
+each failed test, so narrow the filter where that is not enough. `GREEN` means the guard is inert
+to that mutation. `NO-SLOT` says nothing about the row: the wait for
+the gate ran out, so run it again with a longer `KIWIDESK_GATE_WAIT`.
+A baseline that is not `GREEN` ends the run with exit 3 and no
+verdicts. Under `--switched` it costs only its own rows, which read
+`NO-BASELINE`, and the log's `--- baseline` line names the verdict of
+their tests. Only `red` there means that the guard fails on HEAD:
+`NO-SLOT` wants a longer wait, `NO-TESTS` a corrected filter, and for
+`BUILD-BROKE` or `CRASHED` report what the log says about HEAD.
+`UNSTEADY` means the
+tests kept failing once the source was back: find what the mutant left
+behind before you trust any red of that filter. Every other verdict
+proves nothing: redesign the row and run it again. A row the harness
+names as not type-checked was only parsed, so check by reading that the
+mutated line would compile.
 
 ## 5. Restore, and verify
 
-The driver restores each file as it goes. After it exits, run
-`git status --porcelain` yourself: it must be empty. The summary's
-`after` lines must all be green. If either fails, `git checkout --`
-every path in the mutation table and say so first in your report.
+The log ends with `mutate: ran on <sha>`. Without that line the run did
+not finish, and with another sha it is not this proof: report neither
+as a result. Only a baseline that stopped the run is reported without
+it, as a result about step 0's sha. A `--switched` run that got no slot
+for its build ends without it too: run it again with a longer wait.
+
+The harness restores each file as it goes. After it exits, run
+`git status --porcelain` yourself: it must be empty. If it is not,
+`git checkout --` every path in the spec and say so first in your
+report.
 
 ## 6. Verdict, per guard
 
 `RED-PROOFED`, `INERT` (a mutation stayed `GREEN`), `VACUOUS`
 (passes with nothing to check), or `UNPROVABLE` (the invariant
 cannot be violated without breaking the build for an unrelated
-reason — then propose a guard shape that can be).
+reason — then propose a guard shape that can be — or only by a
+change across several files; say "harness limit" there, since that
+says nothing about the guard).
 
 **Every `GREEN` row is a finding, never a footnote.** Report it as
 inert or vacuous with a suggested fix: the assertion that would
 have caught the mutation, the fixture that would have reached it,
-or the needle that the mutation slipped past. A `BUILD` or `EMPTY`
-row you could not turn into a valid run is `UNPROVABLE` for that
-mutation, with the reason.
+or the needle that the mutation slipped past. A row you could not
+turn into a `red` or a `GREEN` is `UNPROVABLE` for that mutation,
+with the reason.
 
 ## Hard rules
 
@@ -290,13 +230,14 @@ in its place and neither is optional:
   verdict line before believing anything else in the report.
 
 Hand over **every** guard in the change set in one spawn. One
-driver covers them all under one gate slot; a spawn apiece pays a
+spec covers them all in one run; a spawn apiece pays a
 gate wait and the cold read of the `tests` files and `rule-authoring.md`
 each time.
 
 ## Output
 
-First line: `proved at: <HEAD sha>`. Then one row per guard:
+First line: `proved at: <sha>`, from the log's last line, or step 0's
+where a baseline stopped the run. Then one row per guard:
 
 ```
 Suite.testName
@@ -309,4 +250,4 @@ Suite.testName
 
 Then one line: `N red-proofed, N inert, N vacuous, N unprovable`,
 followed by `tree restored: yes | NO — <detail>` and the path of
-the driver's `summary.txt`.
+the run's log.

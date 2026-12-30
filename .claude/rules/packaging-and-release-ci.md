@@ -6,6 +6,7 @@ paths:
   - "scripts/protect-main.sh"
   - ".github/workflows/**"
   - "scripts/warning-gate"
+  - "scripts/test-halves"
   - ".claude/skills/verify-gate/SKILL.md"
 ---
 
@@ -72,6 +73,15 @@ since a skip reaches it looking like a pass (`CiRequiredJobTests` ▸
 its own joins its `needs` and its verdict (`CiRequiredJobTests` ▸
 `judgeCoversEveryGatedJob`).
 
+**The GUI target runs as two processes at once, through
+`scripts/test-halves` (#4511)**, since its tests queue on one main
+actor and leave the runner's other cores idle. CI and the tag alone: a
+local run stays `swift test`, which one machine shares with every other
+lane. A change to how the tests are divided keeps the check that each
+listed test ended in exactly one process (`ExecTestsTestHalves`). The
+script starts the toolchain's own test helper, so an Xcode bump may
+fail it, loudly; the remedy is taking it out of both workflows.
+
 **Ratchet a compiler diagnostic on the DEBUG PR build, never on
 the release job or the tag path (#1594).** `ci.yml`'s `Build`
 step passes `-warnings-as-errors`, so a new warning reds a PR
@@ -105,6 +115,17 @@ reads every test step's arguments — and the `verify-gate` skill's
 local check — off the Build step's. What the ratchet does NOT
 reach is worth stating once: `-Xswiftc` is swiftc's, so
 `Vendor/`'s C stays clang's.
+
+**Before changing `-driver-batch-size-limit`, compare the build's CPU
+time and largest process, and put both in the PR (#4516).** Larger
+batches save type checking and take more memory per process, which a
+runner has little of. `scripts/test-halves` prints both for the GUI
+build; the `profile-tests` skill (steps 7 and 8) says how to compare.
+swiftc hides the option (`-help-hidden`, read 2026-12-31): if a
+toolchain drops it, every ratcheted step stops with an unknown
+argument, and the pair goes from ci.yml and the `verify-gate` check
+together. Keep it out of release.yml, so that cannot fail a tag already
+pushed; the next cut still waits for a green ci.yml.
 
 **A workflow runs other people's code only at a commit, with a
 token it states (#4011).** Pin every `uses:` to the full commit SHA
