@@ -58,4 +58,57 @@ extension SpaceRenameReachTests {
         #expect(model.config.layers[0].bindings.isEmpty)
         #expect(gestures(model.config).isEmpty)
     }
+
+    @Test("a gesture bound anew on a closed Space's key is the new one's")
+    func boundAfterAClose() throws {
+        let model = try closedModel()
+        model.adoptShortcutDrop(["5"])
+        model.config.gesture[KeyLayer.defaultName][Self.click] = .bound(
+            .run(LuaAction(lua: Self.focus("5"), kind: .custom))
+        )
+        let back = model.draftLog.renames.unrenaming(model.config)
+        #expect(Set(gestures(back)) == [Self.focus("6"), Self.moving("6")])
+        model.adoptShortcutDrop(["5"])
+        #expect(
+            Set(gestures(model.config)) == [Self.focus("5"), Self.moving("5")]
+        )
+    }
+
+    @Test("the key a closed Space's own hid comes back")
+    func closedKeeper() throws {
+        let six = KeyBinding(
+            combo: "ctrl+alt+6",
+            lua: Self.focus("6"),
+            kind: .navigation
+        )
+        let model = try makeModel(work: ["1", "6"], beside: [six])
+        #expect(model.renameSpace(from: "6", to: "5"))
+        try #require(
+            model.config.layers[0].bindings.map(\.combo) == [Self.chord]
+        )
+        model.adoptShortcutDrop(["5"])
+        let rows = model.config.layers[0].bindings
+        #expect(rows.map(\.combo) == ["ctrl+alt+6"])
+        #expect(rows.map(\.lua) == [Self.focus("5")])
+    }
+
+    @Test("a sequence loses the closed Space's end key alone")
+    func closedInASequence() throws {
+        let sequence = KeyBinding.sequence(
+            combo: "alt+s",
+            label: "S",
+            steps: [
+                KeyBinding(combo: "h", lua: Self.moving("5")),
+                KeyBinding(combo: "k", lua: Self.moving("6")),
+            ]
+        )
+        let model = try makeModel(work: ["1", "6"], beside: [sequence])
+        #expect(model.renameSpace(from: "6", to: "5"))
+        model.adoptShortcutDrop(["5"])
+        let row = try #require(
+            model.config.layers.flatMap(\.sequences).first
+        )
+        #expect(row.steps?.map(\.combo) == ["k"])
+        #expect(row.steps?.map(\.lua) == [Self.moving("5")])
+    }
 }

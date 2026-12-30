@@ -10,8 +10,8 @@ extension RenameRecord {
         from page: inout GuiConfig
     ) {
         drop(naming: spaces)
-        let left = inFileNames(page.layers).removingRows(naming: spaces)
-        let layers = inPageNames(left.layers, of: page.layers)
+        let kept = inFileNames(page.layers).removingRows(naming: spaces)
+        let layers = inPageNames(kept.layers, of: page.layers)
         page.layers = freeing(layers, from: page)
         // The resolved maps lie over the seeds alone, so a dropped run
         // reads as Core's files resolve it (#3870).
@@ -19,6 +19,12 @@ extension RenameRecord {
         page.gesture = inFileNames(page.gesture)
             .removingRuns(naming: spaces, over: page.shortcutBase)
             .mappingTexts { place, text in had[place] ?? text }
+        // A gesture's place is its key, which the next one bound there
+        // takes over.
+        let left = Self.texts(page.gesture)
+        for place in had.keys where left[place] == nil {
+            ruleHalf.texts[place] = nil
+        }
     }
 
     /// `gestures`, a page's own, under the names the files have.
