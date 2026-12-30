@@ -105,6 +105,25 @@ slot again. It outlives the Bash tool's 10-minute cap, so start it
 with `run_in_background` and read the log when it exits. Do not kill
 a run that says "gate busy" — it is waiting for the slot.
 
+Add `--switched` when several rows change what the code does. It
+compiles all of them into one scratch copy, each behind a switch, and
+rebuilds only the rows that cannot be switched. The copy starts with a
+cold build, so rows whose guards only read source text gain nothing.
+
+A row can be switched when its edit lies inside the body of one
+function, getter or `init` and leaves the body's braces balanced. It is
+rebuilt when it changes a stored property, a constant, a signature, a
+type or an enum case, or lies in a function returning `some`, so in
+every SwiftUI `body`. Design the mutation first, as step 2 says, and
+then ask whether the same violation can be written inside a body:
+return the wrong value from the getter, or drop the call where it is
+made. Only an equally strong edit counts. Never weaken a mutation, and
+never move it to code the guard does not watch, to save a build.
+
+"Not switched" in the log is information, not a defect. A red whose
+code "never ran" counts only when the guard reads the source and the
+issues printed are its own.
+
 Each row is one mutation, so a guard may take several rows — one
 per way the invariant can break — and a row's `filter` may select one
 test or one whole suite. A guard that needs two files changed
@@ -118,7 +137,9 @@ each failed test, so narrow the filter where that is not enough. `GREEN` means t
 to that mutation. `NO-SLOT` says nothing about the row: the wait for
 the gate ran out, so run it again with a longer `KIWIDESK_GATE_WAIT`.
 A baseline that is not `GREEN` ends the run with exit 3 and no
-verdicts. Only `red` there means that the guard fails on HEAD:
+verdicts. Under `--switched` it costs only its own rows, which read
+`NO-BASELINE`, and the log's `--- baseline` line names the verdict of
+their tests. Only `red` there means that the guard fails on HEAD:
 `NO-SLOT` wants a longer wait, `NO-TESTS` a corrected filter, and for
 `BUILD-BROKE` or `CRASHED` report what the log says about HEAD.
 `UNSTEADY` means the
@@ -133,7 +154,8 @@ mutated line would compile.
 The log ends with `mutate: ran on <sha>`. Without that line the run did
 not finish, and with another sha it is not this proof: report neither
 as a result. Only a baseline that stopped the run is reported without
-it, as a result about step 0's sha.
+it, as a result about step 0's sha. A `--switched` run that got no slot
+for its build ends without it too: run it again with a longer wait.
 
 The harness restores each file as it goes. After it exits, run
 `git status --porcelain` yourself: it must be empty. If it is not,

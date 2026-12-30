@@ -941,6 +941,7 @@
   "general.sync.arrived": "Seus dados mudaram em %1$@. Ao salvar, suas edições são aplicadas por cima.",
   "general.sync.arrived.unnamed": "Seus dados mudaram em outro Mac. Ao salvar, suas edições são aplicadas por cima.",
   "general.sync.caption.chosen": "%1$@ · Só copia quando você escolhe “%2$@”.",
+  "general.sync.caption.downloading": "Os arquivos desta pasta ainda estão sendo baixados. Tente novamente em instantes.",
   "general.sync.caption.icloud_off": "O iCloud Drive está desativado neste Mac.",
   "general.sync.caption.missing": "Não é possível encontrar esta pasta. Ela pode ter sido movida, renomeada ou apagada.",
   "general.sync.caption.newer": "Um KiwiDesk mais recente gravou esta pasta. Atualize para continuar sincronizando.",

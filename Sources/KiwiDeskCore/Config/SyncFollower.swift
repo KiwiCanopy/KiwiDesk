@@ -51,7 +51,7 @@ public final class SyncFollower {
 
     /// The folder the app's defaults say to follow, read when boot
     /// is ready; pinned to none by both `makeTestCore` twins.
-    var storedFolder: @MainActor () -> URL? = {
+    var followedFolder: @MainActor () -> URL? = {
         SyncFolderLocation.followed(in: AppDefaults.store)
     }
     /// Writes the follow switch to the app's defaults, the one door a
@@ -60,6 +60,15 @@ public final class SyncFollower {
     /// `SettingsModel.preferences` reads, so the two move together.
     var storeFollows: @MainActor (Bool) -> Void = {
         SyncFolderLocation.storeFollows($0, in: AppDefaults.store)
+    }
+    /// Writes the chosen folder to the same defaults, nil forgetting
+    /// it (#4370); pinned by both twins, as above.
+    var storeFolder: @MainActor (URL?) -> Void = {
+        SyncFolderLocation.store($0, in: AppDefaults.store)
+    }
+    /// Reads the chosen folder back, followed or not.
+    var chosenFolder: @MainActor () -> URL? = {
+        SyncFolderLocation.stored(in: AppDefaults.store)
     }
     /// Starts the live folder watch; pinned inert by both
     /// `makeTestCore` twins, whose suites run the pass directly.
@@ -79,6 +88,13 @@ public final class SyncFollower {
 
     var watch: SyncWatching?
     var pending: DispatchWorkItem?
+    /// The folders whose files are read right now, to download what
+    /// another sync app keeps in its cloud (`awaitsSyncDownload`).
+    var fetching: Set<URL> = []
+    /// The pass owed after such a read, and how many in a row found
+    /// files still missing (`retryAfterFetch`).
+    var retry: DispatchWorkItem?
+    var fetchRounds = 0
     /// Above zero while a Compare and Copy rewrites either side.
     var paused = 0
     /// Above zero inside the door a pulled change enters by: no

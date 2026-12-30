@@ -13,6 +13,7 @@ extension KiwiCore {
         sync.watch = nil
         sync.pending?.cancel()
         sync.pending = nil
+        endFetchRetries()
         sync.folder = folder
         guard let folder else {
             sync.status = .off
@@ -99,17 +100,6 @@ extension KiwiCore {
         // A watch that would not start hears nothing: the folder is
         // not kept in step, whatever a pass finds.
         if sync.watch == nil, sync.watchRequired { return .folderUnavailable }
-        let placeholders =
-            SyncScan.placeholders(in: folder)
-            + SyncScan.dataless(in: folder)
-        guard placeholders.isEmpty else {
-            for placeholder in placeholders {
-                try? FileManager.default.startDownloadingUbiquitousItem(
-                    at: placeholder
-                )
-            }
-            return .folderUnavailable
-        }
         return nil
     }
 
@@ -233,19 +223,17 @@ extension KiwiCore {
         sweepWallpapers()
     }
 
-    /// Records the folder's files as what both sides agree on, once
-    /// a Compare and Copy settled which setup stays: the next pass
-    /// then copies outward only what this Mac rewrote in taking it
-    /// — a take re-encodes what it reads — and never finds both
-    /// sides changed.
-    func agreeOnFolder(_ folder: URL) {
-        guard let agreed = SyncScan.hashes(in: folder) else {
-            forgetSyncAgreement()
-            return
-        }
+    /// Records `copied` as what both sides agree on, once a Compare
+    /// and Copy settled which setup stays: the next pass then copies
+    /// outward only what this Mac rewrote in taking it — a take
+    /// re-encodes what it reads — and never finds both sides changed.
+    /// The hashes are the copy's own, since the sync app may bring a
+    /// newer file into the folder meanwhile.
+    func agree(on copied: [String: String]?, with folder: URL) {
+        guard let copied else { return }
         let ledger = SyncLedger(
             folder: folder.standardizedFileURL.path,
-            agreed: agreed
+            agreed: copied
         )
         do {
             try ledger.save(to: url(of: .syncLedger))
@@ -256,8 +244,9 @@ extension KiwiCore {
 
     /// Drops what this Mac and its folder agreed on, so a pass that
     /// finds them apart copies nothing until Compare and Copy says
-    /// which side stays.
-    func forgetSyncAgreement() {
+    /// which side stays. Comes before the first change either side
+    /// takes, and refuses it by throwing.
+    func forgetSyncAgreement() throws(SetupBundleError) {
         let ledger = url(of: .syncLedger)
         guard FileManager.default.fileExists(atPath: ledger.path) else {
             return
@@ -266,6 +255,7 @@ extension KiwiCore {
             try FileManager.default.removeItem(at: ledger)
         } catch {
             onLog("sync: could not forget the agreement: \(error)")
+            throw .couldNotWrite(name: ledger.lastPathComponent)
         }
     }
 

@@ -28,6 +28,9 @@ own list. The run fails, and names the process, where one
 and where a test ended in both, or is not on the list. The last lines
 give the cores, and each process's wall and CPU seconds.
 
+After the build, one line gives its wall and CPU seconds and its
+largest process (#4516).
+
 The unfinished tests of a crash are many, since most wait for the main
 actor: the fatal error above them, or the crash report, says which one
 it was.
@@ -39,6 +42,7 @@ import functools
 import json
 import os
 import re
+import resource
 import signal
 import subprocess
 import sys
@@ -278,9 +282,17 @@ def run(build, halves):
     target = value(build, "--test-product")
     # Built through `swift test`, so its flags mean what they always do.
     build += ["--test-product", target, "--filter", "^$"]
+    began = time.monotonic()
     status = start(build).wait()
     if status != 0:
         sys.exit(1 if status < 0 else status)
+    used = resource.getrusage(resource.RUSAGE_CHILDREN)
+    print(
+        f"test-halves: build took {time.monotonic() - began:.0f} s,",
+        f"{used.ru_utime + used.ru_stime:.0f} s of CPU,",
+        f"largest process {used.ru_maxrss / 1e9:.1f} GB",
+        flush=True,
+    )
     wanted = list_tests(target, skip)
 
     with tempfile.TemporaryDirectory() as folder:
