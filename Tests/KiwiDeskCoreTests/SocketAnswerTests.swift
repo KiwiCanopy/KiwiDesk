@@ -91,8 +91,8 @@ struct SocketAnswerTests {
         let server = server(path, gate: gate)
         try server.start()
         defer { server.stop() }
-        let lines = try await Task.detached {
-            () async throws -> [String?] in
+        let (lines, closed) = try await Task.detached {
+            () async throws -> ([String?], Bool) in
             let caller = try await Self.connect(to: path)
             try caller.send(CommandRequest(command: "slow"))
             try caller.send(CommandRequest(command: "after"))
@@ -101,15 +101,18 @@ struct SocketAnswerTests {
             _ = try await Self.connect(to: path)
                 .roundTrip(CommandRequest(command: "other"))
             await gate.open()
-            return [
-                try caller.readLine(), try caller.readLine(),
-                try caller.readLine(),
-            ]
+            let owed = [try caller.readLine(), try caller.readLine()]
+            // A read that timed out is nil too, so the time tells.
+            let start = ContinuousClock.now
+            let end = try caller.readLine()
+            let waited = ContinuousClock.now - start
+            let closed = end == nil && waited < .seconds(Self.readLimit)
+            return (owed, closed)
         }.value
         #expect(lines[0]?.contains("slow") == true)
         #expect(lines[1]?.contains("after") == true)
         // Nothing more is owed, so the server closed it.
-        #expect(lines[2] == nil)
+        #expect(closed)
     }
 
     @Test("a caller that left is let go once the work ends")
@@ -155,6 +158,10 @@ struct SocketAnswerTests {
             ).path
     }
 
+    /// Seconds a read waits, so a reply that never comes fails the
+    /// test and never hangs the run.
+    private nonisolated static let readLimit = 20
+
     /// Off the main actor, whose queue the server answers on.
     @concurrent private nonisolated static func connect(
         to path: String
@@ -167,6 +174,7 @@ struct SocketAnswerTests {
         guard let client else {
             throw SocketError.connectFailed("timeout")
         }
+        client.setTimeout(seconds: readLimit)
         return client
     }
 }
