@@ -110,21 +110,22 @@ load, and report the deltas. Three readings to keep straight:
 `ax_main_*` is what blocks the main actor.
 
 **The `ax_*` fields count window id lookups, and an observer's
-notification adds and removes, only from #4497 on** (7.0.0). A
-bundle built before it, 6.4.0 included, sent the same messages and
-left them out, so its `ax_*` counts and totals read lower for the
-same work and its per-call means do not compare. The lookups run on
-Space switches too. The adds run when an app is attached or a window
-is adopted or re-registered, the removes when an app is let go: a
-plain Space switch between settled apps sends neither, but one that
-activates an app whose registration failed retries it. Before comparing across that line, apply all of #4497's
-`WorkMeter.shared.ax` wrappers (`AXHelper.windowID(of:)` and the
-three calls in `AXApplicationObserver.swift`) in the older commit's
-throwaway checkout, never committed, and build the bundle there;
-report it as that commit or tag *plus #4497's wrappers*. Without
-that, leave the `ax_*` fields out. #4497 changes no other field;
-one the older bundle does not report, such as 6.4.0's `frame_ax_*`,
-has nothing to compare with.
+notification adds and removes, only from #4497 on** (7.0.0). A bundle
+built before it, 6.4.0 included, sent the same messages and left them
+out, so its `ax_*` counts and totals read lower for the same work and
+its per-call means do not compare. The lookups run on Space switches
+too. The adds run when an app is attached or a window is adopted or
+re-registered, the removes when an app is let go: a plain Space switch
+between settled apps sends neither, but one that activates an app
+whose registration failed retries it. Before comparing across that
+line, apply all of #4497's `WorkMeter.shared.ax` wrappers
+(`AXHelper.windowID(of:)` and the three calls in
+`AXApplicationObserver.swift`) in the older commit's throwaway
+checkout, never committed, and build the bundle there; report it as
+that commit or tag *plus #4497's wrappers*. Without that, leave the
+`ax_*` fields out. #4497 changes no other field; one the older bundle
+does not report, such as 6.4.0's `frame_ax_*`, has nothing to compare
+with.
 
 ## 6. A release comparison: the fixed desk (#1910)
 
