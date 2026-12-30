@@ -136,7 +136,7 @@ struct RestoreDefaultsCommandsTests {
         let lineup = LineupLuaArg.focus("Desk")
         let space = "KiwiDesk.focus_space(\"9\")"
         let rows = [switches, lineup, space, mine].map {
-            KeyBinding(combo: "", lua: $0)
+            KeyBinding(combo: "", lua: $0, kind: .navigation)
         }
         #expect(
             ShortcutRestore.orphans(
@@ -152,6 +152,15 @@ struct RestoreDefaultsCommandsTests {
                 spaces: ["9"],
                 layers: ["Resize"],
                 lineups: ["Desk"]
+            ).isEmpty
+        )
+        // The user's own Lua stays, wherever it goes.
+        #expect(
+            ShortcutRestore.orphans(
+                in: [KeyBinding(combo: "", lua: space, kind: .custom)],
+                spaces: ["1"],
+                layers: [],
+                lineups: []
             ).isEmpty
         )
     }
@@ -231,7 +240,7 @@ struct RestoreDefaultsCommandsTests {
         #expect(core.mouse.gestures.base[KeyLayer.defaultName][pad] == nil)
         let data = try #require(answer.data?.objectValue)
         #expect(data["in_effect"] == .bool(false))
-        #expect(data["changed_elsewhere"] == .array([.string("Home")]))
+        #expect(data["kept_elsewhere"] == .array([.string("Home")]))
         #expect(!gestures(core, "keyboard").isSuccess)
         #expect(!gestures(core).isSuccess)
     }

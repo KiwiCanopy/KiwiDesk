@@ -77,7 +77,7 @@ rules and its index.
   while no other action holds the chord, and put it back on ⌥⇥
   otherwise (#4096): a reader of the restore's seed, another
   profile's own seed included, takes the page's one resolved chord
-  (`SettingsModel.restoredSwitcherChord`), never ⌥⇥ beside it and
+  (`ShortcutRestore.switcher(keptBy:)`), never ⌥⇥ beside it and
   never a stored copy of setup's answer
   (`RestoreSwitcherChordTests`)
   (`WindowSwitcherLastAppSeedTests`, `SizeLayerSeedTests` ▸
@@ -175,11 +175,14 @@ rules and its index.
   argued in `docs/design-decisions.md` ▸ *One switch puts
   KiwiDesk's shortcuts on `⌃⌥` or on `✦`* (`ShortcutBaseTests` ▸
   `desktopTier`).
-- **A Restore Defaults over a reach family stages its reach on the
-  draft through `SettingsModel.stageRestore` (#3248)**, never
+- **A Restore Defaults over a reach family states its reach
+  (#3248)**, never
   leaving it to the encoder's default reach and its match-only
   `.everywhere` removal, which resets a profile that happens to
-  match unasked. It asks only while `RuleReachTable.profilesAway`
+  match unasked. A shortcut restore takes its rows and its reach from
+  `ShortcutRestore`, the page and `shortcut.restore_defaults` alike
+  (#4363); the page alone stages them on the draft, through
+  `SettingsModel.stageRestore`. The page asks only while `RuleReachTable.profilesAway`
   names another profile, and "every profile" shares only the seed
   rows every profile's own seed agrees on, so a row a profile's own
   Spaces or resize step spell stays its own (`RestoreReachTests`,

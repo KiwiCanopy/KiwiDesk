@@ -75,19 +75,7 @@ struct LayerCommandFilesTests {
     /// still in it.
     @Test("a file a newer KiwiDesk wrote refuses every edit")
     func newerFiles() throws {
-        for shared in [true, false] {
-            let (core, _) = try core()
-            let file =
-                shared
-                ? core.guiConfigStore.url
-                : try core.profiles.fileURL(name: "Home")
-            var root = try #require(
-                try JSONSerialization.jsonObject(
-                    with: Data(contentsOf: file)
-                ) as? [String: Any]
-            )
-            root["format"] = 9999
-            try JSONSerialization.data(withJSONObject: root).write(to: file)
+        for core in try KeepFixture.newerFiles({ try core().0 }) {
             for edit in Fixture.edits {
                 let refused = core.execute(
                     edit[0],
