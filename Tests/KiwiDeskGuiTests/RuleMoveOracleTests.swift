@@ -124,13 +124,17 @@ struct RuleMoveOracleTests {
             model.config.titledAppRules = stored.titledAppRules
                 .resolved(for: "Work")
             if ticksFirst, let pick = c.pick {
-                model.reachEdits.reach[.titledSpace] = [old: pick]
+                model.reachEdits.reach[.titledSpace] = [
+                    old: ReachPick(reach: pick)
+                ]
             }
             model.moveSpaceRule(from: Fixture.work, to: Fixture.job) {
                 SpaceRuleEdit.setFragment("Job", of: Fixture.work, in: &$0)
             }
             if !ticksFirst, let pick = c.pick {
-                model.reachEdits.reach[.titledSpace] = [new: pick]
+                model.reachEdits.reach[.titledSpace] = [
+                    new: ReachPick(reach: pick)
+                ]
             }
             let table = try #require(model.encodedReach?.titledAppRules)
             for name in names {

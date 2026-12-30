@@ -52,6 +52,10 @@ enum SettingsSearchSynonyms {
         if id == SettingsCatalog.colors.colorsAndGlass.id {
             return ["finish"]
         }
+        // The side's own title, which the card's leaves out (#4460).
+        if id == SettingsCatalog.kiwiHub.overview.id {
+            return ["desktops"]
+        }
         // What other apps call the feature (#4167).
         if id == SettingsCatalog.kiwiHub.clipboardHistory.id {
             return [

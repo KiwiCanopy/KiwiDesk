@@ -194,7 +194,8 @@ struct SecondKeyKeepTests {
             profile: "Work",
             isLoaded: true,
             layers: opened,
-            opened: opened
+            opened: opened,
+            renames: .none
         )
         let rows = opened.flatMap(\.bindings)
         page.remove(

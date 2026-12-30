@@ -31,6 +31,7 @@ extension SettingsModel {
             opened: cleanConfig.layers,
             scrollGesture: config.scrollGesture,
             gesture: config.gesture,
+            renames: pageRenames,
             spaceHistory: config.spaceHistory,
             focusWrap: config.focusWrap,
             modeCycle: config.modeCycle,
@@ -63,6 +64,7 @@ extension SettingsModel {
         else { return nil }
         let moves = releaseMoved(in: &snapshot, editing: editing)
         let released = snapshot
+        let renames = renameReach
         snapshot.appRules = RuleReachDraft.encode(
             snapshot.appRules,
             current: AppRuleOverride.normalized(
@@ -72,7 +74,11 @@ extension SettingsModel {
             editing: editing,
             isLoaded: reachIsLoaded,
             reach: moves.picks[.space] ?? [:],
-            removal: moves.removals[.space] ?? [:]
+            removal: moves.removals[.space] ?? [:],
+            renamed: {
+                let row = ReachSubject(family: .space, key: $3)
+                return renames.reach($0, of: $1, as: $2, at: row.place)
+            }
         )
         snapshot.titledAppRules = RuleReachDraft.encode(
             snapshot.titledAppRules,
@@ -83,7 +89,11 @@ extension SettingsModel {
             editing: editing,
             isLoaded: reachIsLoaded,
             reach: moves.picks[.titledSpace] ?? [:],
-            removal: moves.removals[.titledSpace] ?? [:]
+            removal: moves.removals[.titledSpace] ?? [:],
+            renamed: {
+                let row = ReachSubject(family: .titledSpace, key: $3)
+                return renames.reach($0, of: $1, as: $2, at: row.place)
+            }
         )
         snapshot.floatRules = RuleReachDraft.encode(
             snapshot.floatRules,
@@ -92,7 +102,7 @@ extension SettingsModel {
             ),
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.float] ?? [:],
+            reach: ticks(.float),
             removal: reachEdits.removal[.float] ?? [:]
         )
         snapshot.encodeKeys(keyPageDraft(of: editing))
@@ -101,7 +111,7 @@ extension SettingsModel {
             current: config.scrollGesture.fields,
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.scroll] ?? [:],
+            reach: ticks(.scroll),
             removal: [:]
         )
         snapshot.gestures = RuleReachDraft.encode(
@@ -118,7 +128,8 @@ extension SettingsModel {
                 over: snapshot,
                 editing: editing
             ),
-            removal: moves.removals[.gesture] ?? [:]
+            removal: moves.removals[.gesture] ?? [:],
+            renamed: { renames.reach($0, of: $1, as: $2, at: $3) }
         )
         snapshot.spaceHistory = RuleReachDraft.encode(
             snapshot.spaceHistory,
@@ -128,7 +139,7 @@ extension SettingsModel {
             ],
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.history] ?? [:],
+            reach: ticks(.history),
             removal: [:]
         )
         snapshot.focusWrap = RuleReachDraft.encode(
@@ -138,7 +149,7 @@ extension SettingsModel {
             ],
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.wrap] ?? [:],
+            reach: ticks(.wrap),
             removal: [:]
         )
         snapshot.modeCycle = RuleReachDraft.encode(
@@ -149,7 +160,7 @@ extension SettingsModel {
             ],
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.cycle] ?? [:],
+            reach: ticks(.cycle),
             removal: [:]
         )
         snapshot.tileRules = RuleReachDraft.encode(
@@ -159,7 +170,7 @@ extension SettingsModel {
             ),
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.tile] ?? [:],
+            reach: ticks(.tile),
             removal: reachEdits.removal[.tile] ?? [:]
         )
         snapshot.floatAutomatically = RuleReachDraft.encode(
@@ -170,7 +181,7 @@ extension SettingsModel {
             ],
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.autoFloat] ?? [:],
+            reach: ticks(.autoFloat),
             removal: [:]
         )
         snapshot.tilingStart = RuleReachDraft.encode(
@@ -182,7 +193,7 @@ extension SettingsModel {
             ),
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.tilingStart] ?? [:],
+            reach: ticks(.tilingStart),
             removal: [:]
         )
         snapshot.tilingOffHides = RuleReachDraft.encode(
@@ -194,7 +205,7 @@ extension SettingsModel {
             ),
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.tilingOffHides] ?? [:],
+            reach: ticks(.tilingOffHides),
             removal: [:]
         )
         snapshot.keepPassedBy(moves, before: released)

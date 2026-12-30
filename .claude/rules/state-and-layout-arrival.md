@@ -4,6 +4,9 @@ paths:
   - "Sources/KiwiDeskCore/State/AppliedEffects.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+ScreenHome.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+ScreenChangePlacement.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ReturnedScreens.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+MonitorSettle.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+TitledRules.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+SpaceMemory.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ArrivalFocus.swift"
@@ -100,6 +103,23 @@ family's shared rules and its index.
   `relocateDroppedFloat` (#1686) answers it beside the predicate
   and never through it. The product ruling is
   `docs/design-decisions.md`'s.
+  **The screen wins only over a window that moved (#4451)**: a
+  screen change moves the window's Space away from it, or macOS moves
+  the window off a gone screen. `KiwiCore.noteScreens` notes the
+  change for each departed window through
+  `StateCoordinator.noteScreenChange`, ahead of the report's fold,
+  and `noteReturningDeparture` for one leaving before the return
+  settles. Read where a window stands in `settleScreenChanges` alone,
+  never at the report: macOS still moves windows after it, and a
+  parked one may lie where the returned screen now is. It runs from
+  `settleMonitorChange` ahead of the profile choice, never from
+  `settlingReturns`, and a change no settle closed stays open and
+  decides by the screens it named. The create fold judges the note,
+  so no
+  renumber or profile load in between needs to know of it. A new
+  ender or re-key of a departed record handles
+  `screenChangePlacements` too; a re-file or a renumber of its Space
+  keeps it (`ScreenChangeArrivalTests`, `ReplugAwayWindowTests`).
 - **Resolve the arriving frame's screen ABOVE the pure core,
   and let the fold decide from it** (#1010). `KiwiCore.handle`
   writes `StateCoordinator.arrivalDisplay` inside the

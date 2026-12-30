@@ -170,9 +170,9 @@ public final class ProfileManager {
         try NewerFormatOnDisk.refuseProfile(url(for: validated(name)))
         let deleted = try? read(name: name)
         let stamp = folderStamp()
-        try FileManager.default.removeItem(
-            at: url(for: validated(name))
-        )
+        try Self.known(name) {
+            try FileManager.default.removeItem(at: url(for: name))
+        }
         updateIndex(stampBefore: stamp) { $0.remove(file: name) }
         screenOrders.forget(name)
         if currentName == name {
@@ -225,8 +225,8 @@ public final class ProfileManager {
     /// Reads a profile with atomic best-effort `ConfigMigration` rewrite.
     public func read(name: String) throws -> Profile {
         let file = url(for: try validated(name))
-        var data = try Data(contentsOf: file)
         // Raw bytes, to preserve unknown keys.
+        var data = try Self.known(name) { try Data(contentsOf: file) }
         data = MigrationBackup.migrateInPlace(
             data,
             at: file,

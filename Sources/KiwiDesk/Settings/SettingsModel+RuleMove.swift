@@ -26,25 +26,20 @@ extension SettingsModel {
             !reachEdits.origins.values.contains(row),
             let stored = layeredReach, let editing = reachProfile
         else { return false }
-        func same<V: Equatable>(_ page: V?, _ table: RuleReachTable<V>)
-            -> Bool
-        {
-            page != nil && page == table.resolved(row.key, for: editing)
-        }
-        let holds = { row.family.key($0) == row.key }
+        // A rename since says nothing of the value (#4441).
+        let renames = renameReach
         switch row.family {
-        case .space:
-            let page = config.appRules.first { holds($0.key) }
-            return same(page?.value, stored.appRules)
-        case .titledSpace:
-            let page = config.titledAppRules.first { holds($0.key) }
-            return same(page?.value, stored.titledAppRules)
+        case .space, .titledSpace:
+            let page = pageSpace(row)
+            let had = stored.spaceRule(row, for: editing)
+            return page != nil
+                && (page == had
+                    || renames.explains(had, page, at: row.place))
         case .gesture:
-            let page = RuleReachTable<GestureAction>.gestureSeedsUnder(
-                config.gesture,
-                shortcutBase: config.shortcutBase
-            )
-            return same(page[row.key], stored.gestures)
+            let page = pageGesture(row.key)
+            let had = stored.gestures.resolved(row.key, for: editing)
+            return page != nil
+                && (page == had || renames.explains(had, page, at: row.key))
         default: return false
         }
     }
@@ -56,12 +51,27 @@ extension SettingsModel {
         reachEdits.removal[row.family]?[row.key] = nil
     }
 
-    /// The draft's edits less each trash that waits (`isAgain`).
-    var standingEdits: RuleReachEdits {
+    /// The draft's edits less each trash that waits (`isAgain`), a
+    /// carried reach as it is without a rename.
+    var storedEdits: RuleReachEdits {
         var edits = reachEdits
         for (family, removals) in edits.removal where family.canMove {
             edits.removal[family] = removals.filter {
                 !isAgain(ReachSubject(family: family, key: $0.key))
+            }
+        }
+        return edits
+    }
+
+    /// `storedEdits` with each reach as `picked` reads it.
+    var standingEdits: RuleReachEdits {
+        var edits = storedEdits
+        for (family, picks) in edits.reach where family.canMove {
+            for (key, pick) in picks {
+                edits.reach[family]?[key]?.reach = settled(
+                    pick,
+                    of: ReachSubject(family: family, key: key)
+                )
             }
         }
         return edits
@@ -83,11 +93,18 @@ extension SettingsModel {
     }
 
     /// `stored` is on its own key again, so the rows that were it are
-    /// the draft's own; returns them.
+    /// the draft's own, as far as they read by now; returns them.
     @discardableResult
     func putBack(_ stored: ReachSubject) -> [ReachSubject] {
         let rows = reachEdits.origins.filter { $0.value == stored }.map(\.key)
         for row in rows {
+            // Without its origin no rename can narrow it (#4441).
+            if pageHolds(row),
+                let reach = picked(row) ?? renamedReach(row)?.reach
+            {
+                reachEdits.reach[row.family, default: [:]][row.key] =
+                    ReachPick(reach: reach)
+            }
             reachEdits.origins[row] = isStored(row) ? .some(nil) : nil
         }
         return rows
@@ -106,7 +123,9 @@ extension SettingsModel {
         // A new row that went back leaves its old rule gone, for the
         // profiles ticked on it.
         for row in reachEdits.origins.keys.filter(isBack) {
-            let ticked = reachEdits.reach[row.family]?[row.key]
+            let ticked =
+                picked(row, isBack: true)
+                ?? renamedReach(row, isBack: true)?.reach
             leave(row, named(.everywhere, ticked: ticked))
         }
         if let subject {

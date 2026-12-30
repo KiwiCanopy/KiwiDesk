@@ -100,6 +100,8 @@ extension KiwiCore {
             return setKiwiHubSide(args)
         case "kiwihub.set_side_order":
             return setKiwiHubSideOrder(args)
+        case "kiwihub.set_space_parts":
+            return setKiwiHubSpaceParts(args)
         default:
             return .fail("unknown command: \(command)")
         }
