@@ -57,6 +57,7 @@ extension APIReference {
         "look": lookRecords,
         "palette": paletteRecords,
         "app_rule": appRuleRecords,
+        "layer": layerRecords,
         "shortcut": shortcutRecords,
     ]
 }

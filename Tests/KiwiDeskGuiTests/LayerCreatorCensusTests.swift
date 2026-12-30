@@ -63,8 +63,11 @@ import Testing
         ]
         let found = try Self.count(renames)
         #expect(found == Self.renamers.mapValues(\.0))
-        // Core holds the edits and calls the snapshot's from no verb.
-        #expect(try Self.count(renames, in: "KiwiDeskCore").isEmpty)
+        // `layer.rename` writes the files alone, with no page to record.
+        #expect(
+            try Self.count(renames, in: "KiwiDeskCore")
+                == ["Commands/KiwiCore+LayerCommands.swift": 1]
+        )
     }
 
     private static func count(

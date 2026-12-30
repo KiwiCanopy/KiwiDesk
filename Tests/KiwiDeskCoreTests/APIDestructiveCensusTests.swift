@@ -46,6 +46,8 @@ struct APIDestructiveCensusTests {
             + "never replaces a palette (#4361)",
         "palette.rename": "refuses a taken name, and a second rename "
             + "puts the name back (#4361)",
+        "layer.rename": "refuses a taken name, and a second rename "
+            + "puts the name back (#4367)",
         "palette.import": "saves under a free name, so it replaces "
             + "no palette (#4361)",
         "app_rule.remove_space": "live only: a set puts the rule "

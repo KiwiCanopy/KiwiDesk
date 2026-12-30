@@ -71,6 +71,7 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 | [`gather`](lua-reference.md#gather) | Moves every window of an app into the Space you are on; windows on other Desktops stay there. |
 | [`move_here`](lua-reference.md#move_here) | Moves an app's most recently focused window into the Space you are on, or opens the app. |
 | [`run_shortcut`](lua-reference.md#run_shortcut) | Runs one of your Apple Shortcuts by its name in the Shortcuts app. |
+| [`switch_layer`](lua-reference.md#switch_layer) | Makes a defined keybinding layer the active one. |
 | [`set_mode`](lua-reference.md#set_mode) | Sets a Space's layout mode; omit the Space to set the active one. |
 | [`cycle_mode`](lua-reference.md#cycle_mode) | Moves the focused Space to the next layout in the cycle list, or the previous one. |
 | [`reset_layout_sizing`](lua-reference.md#reset_layout_sizing) | Undoes manual resizes back to the profile: the active Space, one by id, or every one with `all`. |
@@ -90,7 +91,6 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 | [`claim_monitor_set`](lua-reference.md#claim_monitor_set) | Gives a known screen setup, named by all its screen fingerprints, to a profile. |
 | [`forget_monitor_set`](lua-reference.md#list_monitor_sets-forget_monitor_set) | Forgets a stored screen setup, named by all its screen fingerprints; refuses the connected one. |
 | [`exec`](lua-reference.md#kiwideskexec) | Runs a shell command in the background, calling back when it exits. |
-| [`switch_layer`](lua-reference.md#switch_layer) | Makes a defined keybinding layer the active one. |
 
 ## app_bar
 

@@ -53,6 +53,8 @@ extension APIReference {
         // Saved at once, and a shared shortcut leaves every profile
         // holding it (#1685 ▸ Ruling 6c).
         "shortcut.remove",
+        // A layer's shortcuts and gestures go with it (#4367).
+        KiwiCore.deleteLayerCommand,
         // A whole key sequence, every key under its leader (#3124).
         "shortcut.remove_sequence",
         // A removed branch can hold Lua keys, descriptions and

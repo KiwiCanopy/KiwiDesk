@@ -85,6 +85,7 @@ public enum APIReference {
             ("gather", "gather"),
             ("move_here", "move_here"),
             ("run_shortcut", "run_shortcut"),
+            ("switch_layer", "switch_layer"),
             ("set_mode", "set_mode"),
             ("cycle_mode", "cycle_mode"),
             ("set_mode_cycle", "set_mode_cycle"),
@@ -336,6 +337,7 @@ public enum APIReference {
             "list", "set_space", "remove_space", "set_float",
             "remove_float", "set_tile", "remove_tile",
         ],
+        "layer": ["add", "rename", "set_icon", "delete"],
         "shortcut": [
             "list", "set", "remove", "remove_sequence", "list_groups",
             "set_sequence_key", "name_sequence_key",

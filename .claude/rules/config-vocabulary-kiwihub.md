@@ -13,6 +13,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+KiwiHub*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ShortcutGroups*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ShortcutCommands*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+LayerCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/Reference/APIRecords+Layer*.swift"
   - "Sources/KiwiDeskCore/Commands/Reference/APIRecords+Shortcut*.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/**"
   - "Sources/KiwiDesk/Settings/Sections/Shortcut*.swift"

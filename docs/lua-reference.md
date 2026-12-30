@@ -9943,6 +9943,10 @@ is logged.
 
 An unknown name returns `nil` plus the message.
 
+:::unreleased
+The CLI and an AI app can call it too: `kiwidesk switch_layer resize`.
+:::
+
 #### resize
 
 **Expects:**
@@ -10501,7 +10505,7 @@ layer.
 ### Shortcut verbs
 
 The `shortcut` table reads and writes the saved shortcuts of the
-live profile from Lua, the CLI and an AI app, in the default layer. Shortcuts
+live profile from Lua, the CLI and an AI app. Shortcuts
 load only from the saved files, so a write saves at once and the
 key works straight away — the shortcut rows alone, never the rest
 of the profile. A new shortcut goes into the shared base on the
@@ -10510,6 +10514,22 @@ loaded profile, as Settings ▸ Shortcuts starts one. With
 or no saved profile live, the verbs
 refuse, save `shortcut.list_groups`, which reads the shortcuts in
 effect.
+
+They edit the default layer.
+
+:::unreleased
+A layer's name as the last argument edits that layer instead. The
+layer must exist in the live profile; `layer.add` in the
+[CLI](cli.md) makes one. `shortcut.set` and
+`shortcut.set_sequence_key` read it only after the command's
+arguments given as a list, `{}` for none. While Settings holds unsaved
+changes, naming another layer than the default one is refused.
+
+```lua
+shortcut.set("h", "resize", { "x", -50 }, "resize")
+shortcut.remove("h", "resize")
+```
+:::
 
 #### shortcut.list
 
@@ -10574,7 +10594,7 @@ shortcut.remove("ctrl+alt+h")
 
 **Expects:** the chord that opens a key sequence.
 
-**Does:** removes that sequence from the default layer, with every
+**Does:** removes that sequence from its layer, with every
 key under it, from every profile holding it when it is shared, and
 saves at once. A chord that opens no sequence is refused.
 

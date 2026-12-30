@@ -52,8 +52,7 @@ extension KiwiCore {
         installTypoGuards(on: lua)
     }
 
-    /// `KiwiDesk.bind`, `define_layer`, `define_sequence` and
-    /// `switch_layer`.
+    /// `KiwiDesk.bind`, `define_layer` and `define_sequence`.
     private func registerKeybindingAPI(
         on lua: LuaInterpreter
     ) {
@@ -126,19 +125,6 @@ extension KiwiCore {
             return .value(.none)
         }
         registerSequenceAPI(on: lua)
-        lua.register("switch_layer") { [weak self] args in
-            guard let name = args.first?.stringValue else {
-                return Self.refusal(
-                    "switch_layer",
-                    "expected layer name",
-                    by: self
-                )
-            }
-            if let refused = self?.keys.switchLayer(name) {
-                return Self.refusal("switch_layer", refused, by: self)
-            }
-            return .value(.none)
-        }
     }
 
     /// Reads `{ icon = "..." }` from `define_layer`'s optional

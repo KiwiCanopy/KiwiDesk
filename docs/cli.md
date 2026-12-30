@@ -798,6 +798,32 @@ kiwidesk shortcut.remove_sequence_key ctrl+alt+space w,h
 A JSON list in place of the arguments, in either verb, is the bound
 command's argument list:
 `kiwidesk shortcut.set ctrl+alt+h focus '["left"]'`.
+
+After such a list, and at the end of the other shortcut verbs, a
+layer's name edits that layer instead of the default one:
+`kiwidesk shortcut.set h resize '["x", -50]' resize`.
+
+These edit the live profile's keybinding layers and save at once. They
+are CLI only — a hand-written config has
+[`define_layer`](lua-reference.md#shortcut-layers) — and refuse while
+Settings holds unsaved changes:
+
+- `layer.add <name> [icon]` adds a layer to every profile, with the
+  shortcuts every layer starts with. Where the live profile leaves out
+  a shared layer by that name, it joins that one again, which keeps
+  its own icon, and `rejoined` in the reply is `true`.
+- `layer.rename <name> <new-name>` renames it wherever it is shared,
+  with the shortcuts that switch to it.
+- `layer.set_icon <name> <icon>` takes an SF Symbol name or a short
+  text; `""` removes the icon.
+- `layer.delete <name> [profile|every_profile]` deletes it with its
+  shortcuts, its gestures and the shortcuts that switch to it, from
+  the live profile (default) or every one. `still_in` in the reply
+  names the profiles that keep it. Nothing brings it back.
+
+The default layer can be neither renamed nor deleted.
+[`switch_layer <name>`](lua-reference.md#switch_layer) makes a layer
+the active one.
 :::
 
 `shortcut.list_groups` lists the shortcut groups a binding's `group`

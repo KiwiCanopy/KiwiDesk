@@ -76,6 +76,9 @@ extension APIReference {
         "border.fit_gaps": .setting,
         // Wears a look's values live, as its setters would.
         "look.apply": .setting,
+        KiwiCore.addLayerCommand: .setting,
+        KiwiCore.renameLayerCommand: .setting,
+        KiwiCore.deleteLayerCommand: .setting,
         "shortcut.remove": .setting,
         "shortcut.remove_sequence": .setting,
         "shortcut.name_sequence_key": .setting,

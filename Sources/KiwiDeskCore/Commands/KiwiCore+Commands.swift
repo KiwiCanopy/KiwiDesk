@@ -315,8 +315,11 @@ extension KiwiCore {
             // No window moves: the plates re-draw, nothing else.
             return visionCommand(command, args)
         case let key where key.hasPrefix("shortcut."):
-            // The hotkeys re-register; no window moves.
             return shortcutCommand(command, args)
+        case "switch_layer":
+            return switchLayerCommand(args)
+        case let layer where layer.hasPrefix("layer."):
+            return layerCommand(command, args)
         case let rule where rule.hasPrefix("app_rule."):
             // A rule changes where the NEXT window goes; a float
             // rule re-checks open windows, whose events retile.
