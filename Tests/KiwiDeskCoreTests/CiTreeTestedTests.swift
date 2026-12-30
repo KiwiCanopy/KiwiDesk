@@ -18,7 +18,7 @@ struct CiTreeTestedTests {
         var run = Desk.Run(
             event: "pull_request",
             branch: "fix/x",
-            jobs: Desk.jobs(suite: "success"),
+            jobs: Desk.jobs(suite: "success", release: "skipped"),
             marks: [Desk.headsOwn]
         )
 
@@ -80,7 +80,7 @@ struct CiTreeTestedTests {
     @Test(
         "a pull request that ran less than the suite is a no",
         arguments: [
-            "Build, Lint & Test GUI", "Test Core", "Release Build", "all",
+            "Build, Lint & Test GUI", "Test Core", "all",
         ],
         [
             "skipped", "failure", "cancelled", "timed_out", "unfinished",
@@ -207,11 +207,11 @@ struct CiTreeTestedTests {
             landed.sha,
             pulls: [.init(head: landed.head)]
         )
-        landed.run.jobs = Desk.jobs(suite: suite)
+        landed.run.jobs = Desk.jobs(suite: suite, release: "skipped")
         try landed.desk.answer(landed.head, [landed.run])
         for marks in [[], [Desk.ignored]] {
             let skipped = Desk.Run(
-                jobs: Desk.jobs(suite: "skipped"),
+                jobs: Desk.jobs(suite: "skipped", release: "success"),
                 marks: [Desk.passedBefore] + marks
             )
             try landed.desk.answer(landed.sha, [skipped])
@@ -221,6 +221,47 @@ struct CiTreeTestedTests {
                 #expect(run.stderr.contains("gh workflow run ci.yml"))
             }
         }
+    }
+
+    /// The pull request never built for release (#4493), so its word
+    /// ends at the suite: main's own job decides the rest, and its
+    /// parent's, green here, never stands in.
+    @Test(
+        "a release needs main's own release build",
+        arguments: [
+            ("failure", "gh run rerun "), ("cancelled", "gh run rerun "),
+            ("skipped", "gh workflow run ci.yml"),
+            ("unfinished", "gh run watch "),
+        ]
+    )
+    func releaseBuildIsMainsOwn(
+        _ result: String,
+        _ remedy: String
+    ) throws {
+        let landed = try Landed()
+        defer { landed.desk.remove() }
+        let parent = try landed.desk.git(["rev-parse", "HEAD^"])
+        try landed.desk.answer(
+            parent,
+            [.init(jobs: Desk.jobs(suite: "success"))]
+        )
+        try landed.desk.answer(
+            landed.sha,
+            pulls: [.init(head: landed.head)]
+        )
+        try landed.desk.answer(landed.head, [landed.run])
+        var run = Desk.Run(
+            jobs: Desk.jobs(suite: "skipped", release: result),
+            marks: [Desk.passedBefore]
+        )
+        if result == "unfinished" {
+            run.status = "in_progress"
+            run.jobs[Desk.releaseJob] = .some(nil)
+        }
+        try landed.desk.answer(landed.sha, [run])
+        let cut = try landed.desk.ciPassed()
+        #expect(cut.status == 1, "\(cut.stdout)")
+        #expect(cut.stderr.contains(remedy), "\(cut.stderr)")
     }
 
     /// The release stands on an ignored-paths commit above the one
@@ -234,7 +275,10 @@ struct CiTreeTestedTests {
             (top, Desk.ignored), (landed.sha, Desk.passedBefore),
         ] {
             let skipped = Desk.Run(
-                jobs: Desk.jobs(suite: "skipped"),
+                jobs: Desk.jobs(
+                    suite: "skipped",
+                    release: mark == Desk.ignored ? "skipped" : "success"
+                ),
                 marks: [mark]
             )
             try landed.desk.answer(sha, [skipped])
