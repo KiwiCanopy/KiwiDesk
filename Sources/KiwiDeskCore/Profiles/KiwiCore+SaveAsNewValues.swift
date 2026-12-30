@@ -1,5 +1,17 @@
 import Foundation
 
+/// A save refused because the loaded profile's own values cannot be
+/// read (#4519).
+struct OwnValuesUnread: Error, CustomStringConvertible {
+    let name: String
+    let reason: String
+
+    var description: String {
+        "the loaded profile '\(name)' cannot be read, so its own values "
+            + "cannot be saved; save under a new name (\(reason))"
+    }
+}
+
 /// The own values a Save as New takes from the profile it was made
 /// from (#4509). Stored values alone: one a command set for the
 /// session is `keep_settings`' to store (#4461).
@@ -34,6 +46,23 @@ extension KiwiCore {
             startMoved: &startMoved
         )
         if startMoved { retile(pass: .apply) }
+    }
+
+    /// What the file held cannot be named, so no reply does (#4519).
+    func logRebuilt(_ name: String) {
+        onLog("profiles: '\(name)' could not be read and was written anew")
+    }
+
+    /// The loaded profile as a save onto another existing one takes it,
+    /// nil with none loaded. Half a source must not replace a good
+    /// file, so one that cannot be read refuses the save (#4519).
+    func loadedOwnValues() throws -> Profile? {
+        guard let name = profiles.currentName else { return nil }
+        do {
+            return try profiles.read(name: name)
+        } catch {
+            throw OwnValuesUnread(name: name, reason: "\(error)")
+        }
     }
 
     /// `name`'s file, nil where there is none to take values from. One

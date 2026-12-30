@@ -4,24 +4,20 @@ import Foundation
 /// (#4417): one equal to the shared value is still the profile's.
 extension Profile {
     /// Takes every value `source` stores as its own, one equal to the
-    /// shared value included: a Save as New goes on as the profile it
-    /// was made from (#4509). The look, the Spaces and the tiling
-    /// settings come from what is live, and the screens stay behind.
+    /// shared value included, and drops the rest; nil has none. A save
+    /// under any name but the loaded profile's goes on as that profile
+    /// (#4509, #4519). The look, the Spaces and the tiling settings
+    /// come from what is live, and the screens stay behind.
     /// `SaveAsNewOwnValueTests` asks each field which side it is on.
-    mutating func takeOwnValues(of source: Profile) {
-        layers = source.layers
-        appRules = source.appRules
-        titledAppRules = source.titledAppRules
-        floatRules = source.floatRules
-        ignoreRules = source.ignoreRules
-        tileRules = source.tileRules
-        scrollGesture = source.scrollGesture
-        gesture = source.gesture
-        spaceHistory = source.spaceHistory
-        modeCycle = source.modeCycle
-        focusWrap = source.focusWrap
-        floatAutomatically = source.floatAutomatically
-        lensReach = source.lensReach
+    mutating func takeOwnValues(of source: Profile?) {
+        for value in OwnValue.all { value.take(&self, source) }
+    }
+
+    /// The kinds of own value `self` stores and `after` does not hold
+    /// as they were, by the names a reply uses, sorted.
+    func ownValuesReplaced(in after: Profile) -> [String] {
+        OwnValue.all.filter { $0.isReplaced(self, after) }.map(\.name)
+            .sorted()
     }
 
     /// Puts back every value `source` had as its own that `page` still

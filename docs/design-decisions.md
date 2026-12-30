@@ -15903,7 +15903,13 @@ what its words say (#1179, re-ruled by #1790).**
   turns a temporary layout permanent.
 - **`save_profile` = a whole-live snapshot.** "Write down what
   is on screen" — the CLI's Save as New. It takes every live
-  Space, temporary ones included, and held ones never.
+  Space, temporary ones included, and held ones never. Under any name
+  but the loaded profile's it stores the own shortcuts, rules, gestures
+  and other values the loaded profile's file holds, in place of those
+  an existing target had, and the reply names what went
+  (`architect-reviewer`, 2026-12-31, #4519). Keeping the target's own
+  and applying them was rejected: a save would then change what is
+  running.
 - **Settings Save = a draft commit.** "Save what I edited." It
   applies and persists the modes of the spaces the draft
   actually edited, and nothing else. It never re-asserts the

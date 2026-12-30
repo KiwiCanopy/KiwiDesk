@@ -199,8 +199,13 @@ without its renames to the page's own profile and what the page shows to
 the new one: the source's own values as that Save left them, then the
 renames (`giveOwnValues` ahead of `giveRenamed`, #4509,
 `SaveAsNewOwnValueModelTests`). A new field a profile may own joins
-`Profile.takeOwnValues` or that test's other list
-(`SaveAsNewOwnValueTests` ▸ `everyFieldIsAnswered`). Call the door BEFORE
+`OwnValue.all`, which `Profile.takeOwnValues` copies and
+`save_profile`'s reply names, or that test's other list
+(`SaveAsNewOwnValueTests` ▸ `everyFieldIsAnswered`). A save onto
+another existing profile takes them too (`SaveAsNewOwnValueTests` ▸
+`existingTakesEveryValue`), and never re-applies the target's file over
+live, which would drop every unkept value (`SaveAsNewOwnValueTests` ▸
+`sessionValueStaysOutOfExisting`, #4519). Call the door BEFORE
 any `gui.json` write in the same Save that reloads the config, which
 re-reads the loaded profile's rules (`commitDraft`'s Space mirror
 reloads nothing). Its profile writes stay non-adopting

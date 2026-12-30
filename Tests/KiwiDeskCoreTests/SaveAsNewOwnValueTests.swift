@@ -10,7 +10,7 @@ import Testing
 @MainActor
 struct SaveAsNewOwnValueTests {
     /// Each a value of its own, set by `makeCore`.
-    private let carried: Set<String> = [
+    let carried: Set<String> = [
         "layers", "appRules", "titledAppRules", "floatRules",
         "ignoreRules", "tileRules", "scrollGesture", "gesture",
         "spaceHistory", "modeCycle", "focusWrap", "floatAutomatically",
@@ -24,7 +24,7 @@ struct SaveAsNewOwnValueTests {
         "spaceModes", "settings", "savedAt", "look", "lineups",
     ]
 
-    private let laptop = Display(
+    let laptop = Display(
         id: DisplayID(1),
         name: "LAPTOP",
         frame: CGRect(x: 0, y: 0, width: 1440, height: 900)
@@ -32,7 +32,7 @@ struct SaveAsNewOwnValueTests {
 
     /// Work loaded on the laptop, every own value stored, and a second
     /// screen count it knows with a pin.
-    private func makeCore() throws -> KiwiCore {
+    func makeCore() throws -> KiwiCore {
         let core = makeTestCore()
         var shared = GuiConfig()
         shared.spaces = ["1", "2"]
@@ -81,14 +81,14 @@ struct SaveAsNewOwnValueTests {
         return core
     }
 
-    private func save(_ core: KiwiCore, _ name: String) throws -> Profile {
+    func save(_ core: KiwiCore, _ name: String) throws -> Profile {
         let answer = core.execute("save_profile", args: [.string(name)])
         #expect(answer.isSuccess, "\(answer.error ?? "")")
         return try core.profiles.read(name: name)
     }
 
     /// Whether both hold one value, and hold one at all.
-    private func same(_ one: Any, _ other: Any) -> Bool {
+    func same(_ one: Any, _ other: Any) -> Bool {
         func open<T: Equatable>(_ value: T) -> Bool { value == other as? T }
         guard Mirror(reflecting: one).children.first != nil,
             let value = one as? any Equatable
@@ -96,7 +96,7 @@ struct SaveAsNewOwnValueTests {
         return open(value)
     }
 
-    private func fields(_ profile: Profile) -> [String: Any] {
+    func fields(_ profile: Profile) -> [String: Any] {
         Dictionary(
             uniqueKeysWithValues: Mirror(reflecting: profile).children
                 .compactMap { child in child.label.map { ($0, child.value) } }
@@ -171,31 +171,18 @@ struct SaveAsNewOwnValueTests {
         #expect(travel.appRules == nil && travel.layers == nil)
     }
 
-    @Test("a save onto another profile leaves its own values alone")
-    func existingNameKeepsItsOwn() throws {
+    @Test("a save that rebuilds an unreadable profile fills it too")
+    func brokenNameTakesThem() throws {
         let core = try makeCore()
-        var home = Profile(
-            name: "Home",
-            monitorSets: [MonitorSet(monitors: ["TV"])],
-            spaces: ["1"],
-            spaceModes: [:],
-            settings: TilingSettings()
-        )
-        home.focusWrap = .thisScreen
-        try core.profiles.write(home)
-        let saved = try save(core, "Home")
-        #expect(saved.focusWrap == .thisScreen)
-        #expect(saved.appRules == nil && saved.layers == nil)
-    }
-
-    @Test("a save that rebuilds an unreadable profile fills nothing in")
-    func brokenNameTakesNothing() throws {
-        let core = try makeCore()
+        var logged: [String] = []
+        core.onLog = { logged.append($0) }
         let url = try core.profiles.fileURL(name: "Home")
         try Data("{".utf8).write(to: url)
         try #require(core.profiles.list().contains("Home"))
         let home = try save(core, "Home")
-        #expect(home.appRules == nil && home.layers == nil)
+        #expect(home.appRules?.rules == ["mail": "1"])
+        #expect(home.focusWrap == .off)
+        #expect(logged.contains { $0.contains("'Home' could not be read") })
     }
 
     /// Settings carries them once the new profile is loaded, and no

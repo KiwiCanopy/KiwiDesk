@@ -111,7 +111,7 @@ struct MonitorSetClaimSeamTests {
         ],
         "persistProfile(": [
             // The `save_profile` arm.
-            "KiwiCore+Profiles.swift": 1,
+            "KiwiCore+SaveProfileCommand.swift": 1,
             // Its declaration over the one writer's, and the draft
             // commit's call. Keep writes layouts alone and claims
             // nothing (#1790, `keepLayouts`).

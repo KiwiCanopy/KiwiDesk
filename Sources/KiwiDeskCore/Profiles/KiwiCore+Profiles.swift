@@ -24,10 +24,7 @@ extension KiwiCore {
     ) -> CommandResponse {
         switch command {
         case "save_profile":
-            return claimingProfileCommand(args, landed: "saved") { name in
-                // The whole-live snapshot (#1179, #1790).
-                try self.persistProfile(named: name, modes: nil)
-            }
+            return saveProfileCommand(args)
         case "load_profile":
             return claimingProfileCommand(args, landed: "loaded") { name in
                 try self.loadProfile(named: name)
@@ -73,7 +70,7 @@ extension KiwiCore {
     /// A save or load: answers with the profiles that lost the
     /// connected combination to it (#1530). `landed` leads the error
     /// of one that worked while another profile kept the set (#4089).
-    private func claimingProfileCommand(
+    func claimingProfileCommand(
         _ args: [JSONValue],
         landed: String,
         _ body: (String) throws -> [String]
