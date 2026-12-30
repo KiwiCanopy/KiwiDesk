@@ -103,6 +103,13 @@ struct DesktopsChooseLineupTests {
             keys.press(panel, model, 20, "3", Self.both) == .quickLineup(2)
         )
         #expect(box.actions == [.moveYours(target("Mail"), follow: true)])
+        // Of an opener's ⌥⌘ still held, the ⌘ alone counts (#4353).
+        let opener: NSEvent.ModifierFlags = [.option, .command]
+        model.latchOpener(opener)
+        #expect(
+            keys.press(panel, model, 20, "3", opener.union(.control))
+                == .quickLineup(2)
+        )
         for scope in [JumpScope.windows, .view, .shortcuts] {
             #expect(
                 JumpKey.of(
