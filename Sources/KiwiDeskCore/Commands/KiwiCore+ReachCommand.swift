@@ -3,7 +3,7 @@ import Foundation
 /// `set_reach(id, profiles…)` (#4369 ▸ Ruling): a row's "Applies to"
 /// checklist and its Save in one, over the live profile's page.
 extension KiwiCore {
-    static let setReachCommand = "set_reach"
+    nonisolated static let setReachCommand = "set_reach"
     /// The word ahead of the names for a value every profile gets.
     private static let sharedReach = "shared"
 
