@@ -211,6 +211,7 @@ struct OutsideRowFilingTests {
         let model = try makeModel()
         model.removeSpace(SpaceID("6"))
         run(model, "shortcut.set", ["ctrl+alt+9", "focus_space", "6"])
+        #expect(model.config.layers[0].bindings.map(\.kind) == [.navigation])
         model.config.restoreSpace(SpaceID("6"), from: model.cleanConfig)
         #expect(model.config.layers == model.cleanConfig.layers)
         #expect(!model.isDirty)
