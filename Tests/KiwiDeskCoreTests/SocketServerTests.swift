@@ -188,7 +188,7 @@ struct SocketTests {
     /// emit machinery works for a client that did subscribe.
     ///
     /// If delivery to a subscribed client ever broke, the final
-    /// `readLine()` answers nil once `connect`'s limit is over.
+    /// `readLine()` answers nil once `socketTestReadLimit` is over.
     @Test("An all-unknown subscribe streams nothing")
     func allUnknownSubscribeStreamsNothing() async throws {
         let path = Self.throwawaySocketPath()
@@ -199,7 +199,7 @@ struct SocketTests {
         defer { server.stop() }
         let run = try await Task.detached {
             () async throws -> (CommandResponse, String?, String?) in
-            let client = try await Self.connect(to: path)
+            let client = try await connectTestSocket(to: path)
             let deaf = try client.roundTrip(
                 CommandRequest(
                     command: "subscribe",
@@ -261,27 +261,6 @@ struct SocketTests {
             ).path
     }
 
-    /// The listener binds asynchronously, off the main queue, so
-    /// connecting retries until it answers. `@concurrent` because a
-    /// client must never be held on the main actor: its reads block,
-    /// and the server it is waiting on processes on the main queue.
-    @concurrent private nonisolated static func connect(
-        to path: String
-    ) async throws -> SocketClient {
-        var client: SocketClient?
-        _ = await pollUntil {
-            client = try? SocketClient(path: path)
-            return client != nil
-        }
-        guard let client else {
-            throw SocketError.connectFailed("timeout")
-        }
-        // A reply that never comes fails the test and never hangs
-        // the run.
-        client.setTimeout(seconds: 20)
-        return client
-    }
-
     /// Blocking client work happens off the main actor; the
     /// server needs the main queue to process.
     private static func roundTrip(
@@ -290,7 +269,7 @@ struct SocketTests {
     ) async throws -> CommandResponse {
         try await Task.detached {
             () async throws -> CommandResponse in
-            try await connect(to: path).roundTrip(request)
+            try await connectTestSocket(to: path).roundTrip(request)
         }.value
     }
 }

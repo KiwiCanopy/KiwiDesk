@@ -60,12 +60,12 @@ struct SocketAnswerTests {
         defer { server.stop() }
         let replies = try await Task.detached {
             () async throws -> [String?] in
-            let first = try await Self.connect(to: path)
+            let first = try await connectTestSocket(to: path)
             for command in ["slow", "after", "slow", "end"] {
                 try first.send(CommandRequest(command: command))
             }
             // Answered while the first connection waits.
-            let other = try await Self.connect(to: path)
+            let other = try await connectTestSocket(to: path)
                 .roundTrip(CommandRequest(command: "other"))
             await gate.open()
             var lines = [other.data?.stringValue]
@@ -93,12 +93,12 @@ struct SocketAnswerTests {
         defer { server.stop() }
         let (lines, closed) = try await Task.detached {
             () async throws -> ([String?], Bool) in
-            let caller = try await Self.connect(to: path)
+            let caller = try await connectTestSocket(to: path)
             try caller.send(CommandRequest(command: "slow"))
             try caller.send(CommandRequest(command: "after"))
             caller.finishSending()
             // Time for the server to read the end above.
-            _ = try await Self.connect(to: path)
+            _ = try await connectTestSocket(to: path)
                 .roundTrip(CommandRequest(command: "other"))
             await gate.open()
             let owed = [try caller.readLine(), try caller.readLine()]
@@ -106,7 +106,7 @@ struct SocketAnswerTests {
             let start = ContinuousClock.now
             let end = try caller.readLine()
             let waited = ContinuousClock.now - start
-            let closed = end == nil && waited < .seconds(Self.readLimit)
+            let closed = end == nil && waited < .seconds(socketTestReadLimit)
             return (owed, closed)
         }.value
         #expect(lines[0]?.contains("slow") == true)
@@ -122,12 +122,12 @@ struct SocketAnswerTests {
         let server = server(path, gate: gate)
         try server.start()
         defer { server.stop() }
-        var caller: SocketClient? = try await Self.connect(to: path)
+        var caller: SocketClient? = try await connectTestSocket(to: path)
         try caller?.send(CommandRequest(command: "slow"))
         #expect(await pollUntil { gate.isAwaited })
         caller = nil
         let reply = try await Task.detached {
-            try await Self.connect(to: path)
+            try await connectTestSocket(to: path)
                 .roundTrip(CommandRequest(command: "other"))
         }.value
         #expect(reply.data == .string("other"))
@@ -144,7 +144,7 @@ struct SocketAnswerTests {
         try server.start()
         defer { server.stop() }
         let reply = try await Task.detached {
-            try await Self.connect(to: path)
+            try await connectTestSocket(to: path)
                 .roundTrip(CommandRequest(command: "last"))
         }.value
         #expect(reply.data == .string("last"))
@@ -156,25 +156,5 @@ struct SocketAnswerTests {
             .appendingPathComponent(
                 "kiwi-\(UUID().uuidString.prefix(8)).sock"
             ).path
-    }
-
-    /// Seconds a read waits, so a reply that never comes fails the
-    /// test and never hangs the run.
-    private nonisolated static let readLimit = 20
-
-    /// Off the main actor, whose queue the server answers on.
-    @concurrent private nonisolated static func connect(
-        to path: String
-    ) async throws -> SocketClient {
-        var client: SocketClient?
-        _ = await pollUntil {
-            client = try? SocketClient(path: path)
-            return client != nil
-        }
-        guard let client else {
-            throw SocketError.connectFailed("timeout")
-        }
-        client.setTimeout(seconds: readLimit)
-        return client
     }
 }
