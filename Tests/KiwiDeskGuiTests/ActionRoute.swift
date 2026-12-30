@@ -20,7 +20,7 @@ enum ActionRoute {
     enum ExemptClass {
         case presentation
         case outsideConsent
-        /// The entry's fourth class; no action takes it today.
+        /// The entry's fourth class: a ruling keeps the act by hand.
         case ruledOut
     }
 

@@ -316,8 +316,8 @@ public final class KiwiCore {
     public var settingsLink = SettingsLink()
     /// A screen change owes a New Screen Setup answer (#3648).
     public var onNewScreenSetup: NewScreenSetupAsked = { _, _ in }
-    /// A verb saved or deleted a look (#1685): Settings re-reads.
-    public var onLookLibraryChanged: @MainActor () -> Void = {}
+    var appVerbs = AppVerbState()  // #4364, #4366
+    public var onLookLibraryChanged: @MainActor () -> Void = {}  // #1685
     /// An outside rule or shortcut write (#1685): a draft adopts it.
     public var onRulesKept: @MainActor () -> Void = {}
     /// A restore or reset replaced the files (#2517, #4186).

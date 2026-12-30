@@ -223,7 +223,8 @@ extension APIReference {
         ),
         "open_settings": APIRecord(
             "Opens the Settings window and brings it to the "
-                + "front."
+                + "front, on the page given.",
+            .choice("page", SettingsPage.self, optional: true)
         ),
         "open_whats_new": APIRecord(
             "Opens What's new on the release given, or the running "

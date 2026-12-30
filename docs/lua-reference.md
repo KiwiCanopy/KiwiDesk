@@ -9412,6 +9412,14 @@ kiwihub.show`. A shortcut made in Settings is updated for you.
 
 **Expects:** nothing.
 
+:::unreleased
+Or a page: `"spaces"`, `"layout_defaults"`, `"screens"`, `"looks"`,
+`"gaps_and_borders"`, `"bars"`, `"profiles"`, `"shortcuts"`,
+`"mouse_and_trackpad"`, `"kiwihub"`, `"app_rules"`, `"kiwivision"`,
+`"ai"`, `"general"` or `"mac_checklist"`. While Settings edits a
+profile that is not active, a page it hides is refused.
+:::
+
 **Does:** opens the **Settings** window and brings it to the
 front, the same as opening Settings from the menu bar. It never
 closes the window, and unsaved edits are kept.
@@ -9429,7 +9437,7 @@ Offered under **Shortcuts ▸ Built-in ▸ Show & hide ▸
 KiwiDesk** ("Open Settings"), where you can rebind it per layer.
 
 :::unreleased
-Over the CLI it is `kiwidesk open_settings`.
+Over the CLI it is `kiwidesk open_settings [page]`.
 :::
 
 **Example:**
@@ -9442,6 +9450,23 @@ end)
 ```
 
 :::unreleased
+### open_config_issues
+
+**Expects:** nothing.
+
+**Does:** opens the **Config Issues** window, as its row in the menu
+bar does.
+
+Over the CLI it is `kiwidesk open_config_issues`.
+
+**Example:**
+
+```lua
+KiwiDesk.bind("ctrl+alt+shift+i", function()
+    KiwiDesk.open_config_issues()
+end)
+```
+
 ### open_whats_new
 
 **Expects:** an optional version string, such as `"6.4.0"`.

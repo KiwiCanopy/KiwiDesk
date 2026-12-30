@@ -6,53 +6,7 @@ import UniformTypeIdentifiers
 /// Files & Reset's recovery ladder, because it changes nothing. Read-only
 /// over the unified log; the query is `LogExport`'s.
 extension SettingsModel {
-    /// The ranges the control offers — presets only, never a
-    /// custom field (#1209; `docs/design-decisions.md` ▸ Recovery
-    /// escape hatches). Per-mount view state, never a setting.
-    enum LogExportRange: String, CaseIterable, Identifiable {
-        case last15Minutes
-        case lastHour
-        case sinceLaunch
-
-        var id: String { rawValue }
-
-        /// `sinceLaunch` is THIS process's launch — a crash
-        /// relaunch excludes the crash, which is the macOS crash
-        /// report's job. The current process always has a launch
-        /// date; the hour is a stand-in for a nil that does not
-        /// occur, chosen over a trap.
-        var range: LogExport.Range {
-            switch self {
-            case .last15Minutes: return .last(15 * 60)
-            case .lastHour: return .last(60 * 60)
-            case .sinceLaunch:
-                return .since(
-                    NSRunningApplication.current.launchDate
-                        ?? Date(timeIntervalSinceNow: -60 * 60)
-                )
-            }
-        }
-
-        @MainActor var title: String {
-            switch self {
-            case .last15Minutes:
-                return L(
-                    "general.advanced.log.range.last_15m",
-                    "Last 15 minutes"
-                )
-            case .lastHour:
-                return L(
-                    "general.advanced.log.range.last_1h",
-                    "Last hour"
-                )
-            case .sinceLaunch:
-                return L(
-                    "general.advanced.log.range.since_launch",
-                    "Since KiwiDesk started"
-                )
-            }
-        }
-    }
+    typealias LogExportRange = LogExport.Choice
 
     /// Asks where to save FIRST — the ellipsis promises a dialog
     /// now, and the query is the slow part — then runs it off the
@@ -96,7 +50,7 @@ extension SettingsModel {
     }
 
     /// The run itself, split from the panel so a test can drive
-    /// it through the `logExport` seam (`LogExportModelTests`).
+    /// it through Core's `logQuery` seam (`LogExportModelTests`).
     func exportLog(_ range: LogExport.Range, to url: URL) async {
         logExportProblem = await runLogExport(range, to: url)
     }
@@ -106,19 +60,35 @@ extension SettingsModel {
         _ range: LogExport.Range,
         to url: URL
     ) async -> LogExportProblem? {
-        let export = logExport
-        let header = core.logExportHeader
         isExportingLog = true
         defer { isExportingLog = false }
-        let outcome = await BlockingCall.run(qos: .userInitiated) {
-            Result { () throws(LogExport.Failure) in
-                try export.export(range, to: url, header: header)
-            }
-        }
+        let outcome = await core.exportLog(range, to: url)
         switch outcome {
         case .success(.written): return nil
         case .success(.empty): return .empty
         case .failure(let failure): return LogExportProblem(failure)
+        }
+    }
+}
+
+extension LogExport.Choice {
+    @MainActor var title: String {
+        switch self {
+        case .last15Minutes:
+            return L(
+                "general.advanced.log.range.last_15m",
+                "Last 15 minutes"
+            )
+        case .lastHour:
+            return L(
+                "general.advanced.log.range.last_1h",
+                "Last hour"
+            )
+        case .sinceLaunch:
+            return L(
+                "general.advanced.log.range.since_launch",
+                "Since KiwiDesk started"
+            )
         }
     }
 }

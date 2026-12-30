@@ -111,6 +111,12 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         Self.quitAsks(shown: isShown, dirty: model.isDirty)
     }
 
+    /// Whether a quit now would ask, the text being typed included.
+    func quitWouldAsk() -> Bool {
+        commitFocusedField()
+        return quitAsksAboutDraft
+    }
+
     /// The quit question's one verdict: open AND unsaved.
     static func quitAsks(shown: Bool, dirty: Bool) -> Bool {
         shown && dirty
