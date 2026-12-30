@@ -184,7 +184,7 @@ struct EchoClockSeamTests {
         "KiwiCore.swift": 1,  // seam: `wallClock` itself
         "EventLoop.swift": 1,  // seam, wired in Bootstrap
         "FollowFocusIntent.swift": 1,  // seam, wired in Bootstrap
-        "LogExport.swift": 2,  // param
+        "LogExport.swift": 3,  // param ×2, a launch date's stand-in
         "PendingSpaceAssignment.swift": 2,  // debt: callers default
         "LaunchFollowIntent.swift": 1,  // debt: callers default
         "KiwiCore+LaunchFollow.swift": 3,  // debt: callers default

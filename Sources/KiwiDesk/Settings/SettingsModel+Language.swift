@@ -12,6 +12,11 @@ extension SettingsModel {
     func setLanguage(_ language: String?) {
         LocalizationPreference.write(language, to: preferences)
         LocalizationManager.shared.select(language)
+    }
+
+    /// Writes the window's title again; the locale observer calls it,
+    /// so a language `set_language` picked retitles too (#4366).
+    func retitleWindow() {
         onWindowTitle?(SettingsWindowTitle.of(titledPage))
     }
 }

@@ -11,6 +11,9 @@ public final class LocalizationManager: ObservableObject {
     @Published public private(set) var selection: String?
     /// Available locale codes from bundled `Resources/Locales/*.json`.
     public let available: [String]
+    /// The codes a user may choose: the catalogs, and English, which
+    /// has none.
+    public var choices: [String] { ["en"] + available }
 
     private var strings: [String: String] = [:]
 

@@ -110,7 +110,7 @@ struct GeneralSection: View {
 
     /// Shipped locales plus English sorted by native endonym.
     private var sortedLocales: [LocaleOption] {
-        (localization.available + ["en"])
+        localization.choices
             .map { LocaleOption(code: $0) }
             .sorted { $0.nativeName < $1.nativeName }
     }

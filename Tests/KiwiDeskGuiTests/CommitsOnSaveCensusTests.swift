@@ -132,9 +132,8 @@ struct CommitsOnSaveCensusTests {
                 "model.commitFocusedField()guardmodel.isDirtyelse{returntrue}"
             ),
             (
-                "AppDelegate+Quit.swift",
-                "dashboard.commitFocusedField()"
-                    + "guarddashboard.quitAsksAboutDraftelse{"
+                "Settings/SettingsWindowController.swift",
+                "commitFocusedField()returnquitAsksAboutDraft}"
             ),
         ] {
             #expect(

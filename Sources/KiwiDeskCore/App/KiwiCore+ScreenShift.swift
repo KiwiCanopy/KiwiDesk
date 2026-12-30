@@ -39,12 +39,27 @@ extension KiwiCore {
         return screens
     }
 
+    /// The offer's yes: the moves, then the answer filed under the
+    /// arrangement they produced. The Screens page and
+    /// `shift_screens` (#4366) share it.
+    public func applyScreenShift(
+        _ offer: ScreenOffer,
+        filing: (ScreenShiftAnswer, String) -> Void
+    ) -> Bool {
+        guard applyScreenShifts(offer.shifts) else { return false }
+        filing(
+            .shifted(offer.shifts.map(\.screen)),
+            ScreenShiftPlan.arrangementKey(arrangedScreens())
+        )
+        return true
+    }
+
     /// Applies the offer's moves after the user's yes, in one
     /// configuration; false when a screen is gone or the
     /// arrangement did not land. The retile follows macOS's own
     /// screen-change notice.
     @discardableResult
-    public func applyScreenShifts(_ shifts: [ScreenShift]) -> Bool {
+    func applyScreenShifts(_ shifts: [ScreenShift]) -> Bool {
         let ids = tiler.displayFrames().map(\.id)
         guard let readings = tiler.readArrangement(ids) else {
             return false
