@@ -147,7 +147,8 @@ conditions as the whole local step 2 below:
 scripts/warning-gate swift build --build-tests \
   --scratch-path .build/ratchet \
   -Xswiftc -warnings-as-errors \
-  -Xswiftc -Wwarning -Xswiftc DeprecatedDeclaration
+  -Xswiftc -Wwarning -Xswiftc DeprecatedDeclaration \
+  -Xswiftc -driver-batch-size-limit -Xswiftc 75
 ```
 
 The folder of its own keeps both builds warm: SwiftPM recompiles when

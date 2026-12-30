@@ -16,6 +16,7 @@ struct ExecTestsTestHalves {
             #expect(run.stdout.contains("process \(name) passed: 2 tests, "))
         }
         #expect(run.stdout.contains(" cores\n"))
+        #expect(run.stdout.contains(" s of CPU, largest process "))
         // Built by the command it was given, flags and all.
         #expect(
             calls == "test -Xswiftc -x --test-product App --filter ^$\n"
