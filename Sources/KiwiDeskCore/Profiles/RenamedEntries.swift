@@ -89,7 +89,8 @@ public struct RenamedEntries: Sendable {
 extension RuleReachSnapshot {
     /// Gives `name` alone what the page shows for each entry it has from
     /// the page's own profile, and the new name in one the page does not
-    /// show. An entry only that profile has stays its own.
+    /// show. An entry only that profile has is among them once
+    /// `carryOwnValues` gave it to `name` (#4509).
     public mutating func give(_ entries: RenamedEntries, to name: String) {
         let names = entries.names
         appRules.give(entries.appRules, to: name) { names.spaces[$0] ?? $0 }

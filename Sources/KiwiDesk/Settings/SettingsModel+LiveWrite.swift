@@ -148,6 +148,7 @@ extension SettingsModel {
                 page: filed,
                 opened: opened,
                 drafted: drafted,
+                typing: nav.luaWell?.id,
                 into: &layers
             )
             layers = renames.inPageNames(layers, of: config.layers)
@@ -161,6 +162,7 @@ extension SettingsModel {
                 drafted: drafted,
                 into: &cleanConfig.layers
             )
+            if !moved.isEmpty { fileShortcuts() }
         }
         if profileEditingBaseLayers != nil {
             profileEditingBaseLayers = core.baseKeyLayers()

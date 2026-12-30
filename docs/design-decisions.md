@@ -15564,7 +15564,9 @@ key for the new name gets no second one, and a tick under "Applies to"
 wins. Gestures, app rules and titled rules follow the same way, and so
 does a lineup's name. Save as new profile… gives the rename to the new
 profile, and the one it was drawn from keeps its Space and its
-shortcuts. Keeping the rename in its own profile always is
+shortcuts. The new profile also gets the values only that one has, as
+the Save left them (#4509): it goes live at once, so leaving them out
+would undo them without a word. Keeping the rename in its own profile always is
 rejected: with one profile it would leave dead shared shortcuts behind.
 :::
 
@@ -15920,7 +15922,13 @@ what its words say (#1179, re-ruled by #1790).**
   turns a temporary layout permanent.
 - **`save_profile` = a whole-live snapshot.** "Write down what
   is on screen" — the CLI's Save as New. It takes every live
-  Space, temporary ones included, and held ones never.
+  Space, temporary ones included, and held ones never. Under any name
+  but the loaded profile's it stores the own shortcuts, rules, gestures
+  and other values the loaded profile's file holds, in place of those
+  an existing target had, and the reply names what went
+  (`architect-reviewer`, 2026-12-31, #4519). Keeping the target's own
+  and applying them was rejected: a save would then change what is
+  running.
 - **Settings Save = a draft commit.** "Save what I edited." It
   applies and persists the modes of the spaces the draft
   actually edited, and nothing else. It never re-asserts the
@@ -25976,8 +25984,12 @@ the door skips one of the two, which is why there is one. A
 follower's look IS the shared one, so every write of it lands
 there — `save_profile`, a Save as, a Settings Save, the tour's paint — or
 the next apply would paint the old shared look over it
-(`SharedLookWriteTests`). A new profile copies the switch of the
-profile it is saved from; a "Save copy" of a follower whose draft
+(`SharedLookWriteTests`). A save under any name but the loaded
+profile's copies that profile's switch, onto an existing profile too,
+so a look of one's own never lands in the shared one. With no loaded
+profile that can be read the target follows only where live wears the
+shared look exactly (`architect-reviewer`, 2026-12-31, #4520,
+`SharedLookWriteTests` ▸ `ownOverFollower`). A "Save copy" of a follower whose draft
 changed the look keeps it as its own, since a copy touches no
 global file.
 

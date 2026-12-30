@@ -15,6 +15,17 @@ extension RuleReachTable where Value == Bool {
     }
     public static var offHidesBarsKey: String { "tiling.off_hides_bars" }
 
+    /// The profile's own value behind each key of the two families.
+    public static var tilingLeaves:
+        [String: WritableKeyPath<TilingToggleSettings, Bool?>]
+    {
+        [
+            tilingStartKey: \.start,
+            offHidesBordersKey: \.offHidesBorders,
+            offHidesBarsKey: \.offHidesBars,
+        ]
+    }
+
     /// The start family, from the app-wide base and each profile's
     /// own value.
     public static func tilingStart(

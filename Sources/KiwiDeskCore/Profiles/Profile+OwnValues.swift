@@ -3,6 +3,30 @@ import Foundation
 /// The own values a difference from the shared rules cannot see
 /// (#4417): one equal to the shared value is still the profile's.
 extension Profile {
+    /// Takes every value `source` stores as its own, one equal to the
+    /// shared value included, and drops the rest; nil has none. A save
+    /// under any name but the loaded profile's goes on as that profile
+    /// (#4509, #4519). The look, the Spaces and the tiling settings
+    /// come from what is live, and the screens stay behind.
+    /// `SaveAsNewOwnValueTests` asks each field which side it is on.
+    mutating func takeOwnValues(of source: Profile?) {
+        for value in OwnValue.all { value.take(&self, source) }
+    }
+
+    /// The kinds of own value `self` stores and `after` does not hold
+    /// as they were, by the names a reply uses, sorted. A look of its
+    /// own is one, though the save and not `takeOwnValues` writes it
+    /// (#4520).
+    func ownValuesReplaced(in after: Profile) -> [String] {
+        var names = OwnValue.all.filter { $0.isReplaced(self, after) }
+            .map(\.name)
+        let sameLook =
+            after.look == look
+            && LookBody(of: after.settings) == LookBody(of: settings)
+        if look == .own, !sameLook { names.append("look") }
+        return names.sorted()
+    }
+
     /// Puts back every value `source` had as its own that `page` still
     /// holds, where the diff left it to the shared one. Shortcuts are
     /// not among them: a copy of a shared one follows it (#4299).

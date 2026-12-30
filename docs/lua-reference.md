@@ -10986,7 +10986,8 @@ end)
 
 **Expects:**
 
-- `save_profile(name)` — a name string; updates if it exists.
+- `save_profile(name)` — a name string; writes over the profile of
+  that name if there is one.
 
   The Starter is never updated by a save: a save naming it is
   refused, so save under a new name.
@@ -11001,6 +11002,17 @@ end)
 - `save_profile` persists the current layout (gaps, modes,
   parameters, animations, window positions, and optionally a sparse
   keybinding override).
+
+  :::unreleased
+  Saved under any name but the loaded profile's, the profile also takes
+  the shortcuts, rules, gestures and other values the loaded profile
+  stores for itself, and has a look of its own or follows the shared
+  look as that profile does. Another existing profile loses its own
+  ones to them: the answer lists the kinds that went, `look` included,
+  in `replaced_own_values` and the loaded profile, or `null`, in
+  `own_values_from`. Such a save is refused where the loaded profile's
+  file can't be read; one under a new name still works.
+  :::
 - `load_profile` switches to the named profile and makes its space
   list the authority (see *Space Reconciliation*).
 - `delete_profile` removes the profile; deleting the last profile of
@@ -11532,6 +11544,11 @@ When that took the set
 from another profile, the command returns the names and why:
 `{"taken_from": ["Work"], "reason": "…"}`; otherwise it returns
 nothing.
+
+:::unreleased
+A save over another existing profile can answer with more
+([`save_profile`](#save_profile-load_profile-delete_profile-set_default_profile)).
+:::
 
 :::unreleased
 Where that other profile's file can't be written, the profile is still
