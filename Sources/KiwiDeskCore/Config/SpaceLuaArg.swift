@@ -13,13 +13,10 @@ public enum SpaceLuaArg {
         case focus = "focus_space"
         case move = "move_to_space"
         case moveAndFollow = "move_to_space_and_follow"
+        case moveAndFollowLineup = "move_to_space_and_follow_lineup"
     }
 
-    /// Every call whose first argument is a Space, the one with no
-    /// catalogue row last (#4472).
-    static let spaceCalls =
-        Call.allCases.map(\.rawValue)
-        + [KiwiCore.moveFollowingLineupCommand]
+    static let spaceCalls = Call.allCases.map(\.rawValue)
 
     /// A Space binding's action: the verb and the Space it
     /// targets, `"1"` and `1` alike — what "the same action"
@@ -100,6 +97,8 @@ public enum SpaceLuaArg {
         case .focus: "Go to Space \(space.raw)"
         case .move: "Move to Space \(space.raw)"
         case .moveAndFollow: "Move to Space \(space.raw) & follow"
+        case .moveAndFollowLineup:
+            "Move to Space \(space.raw) & show lineup"
         }
     }
 

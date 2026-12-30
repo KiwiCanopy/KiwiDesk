@@ -27,7 +27,7 @@ extension KeybindingCatalog {
     ) -> [NavCommand] {
         spaces.map { space in
             NavCommand(
-                label: "Move to Space \(space.raw) & show lineup",
+                label: SpaceLuaArg.label(.moveAndFollowLineup, space),
                 lua: "KiwiDesk.move_to_space_and_follow_lineup"
                     + "(\(spaceArg(space)))",
                 icon: icons[space],

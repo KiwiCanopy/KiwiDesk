@@ -123,8 +123,9 @@ extension BindingNameDoorTests {
             "a NavCommand's label written into a binding on rename"
         ),
         "KeybindingCatalog+Lineups.swift": (
-            1,
-            "a lineup row's stored label, which Core writes (#3821)"
+            2,
+            "a lineup row's stored label, which Core writes (#3821), "
+                + "and a Space row's, SpaceLuaArg.label (#4472)"
         ),
         "LineupLuaArg.swift": (
             1,
