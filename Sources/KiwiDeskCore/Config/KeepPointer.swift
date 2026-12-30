@@ -30,13 +30,17 @@ public enum KeepPointer {
     /// The leaf paths where `old` and `new` differ. An object key
     /// present on one side only is compared against an empty
     /// object, so a group a sparse encoder omits yields its leaves
-    /// rather than itself; an array is one leaf.
+    /// rather than itself; an array is one leaf, and so is a
+    /// value some of whose cases are stored as an object (#4481).
     public static func diff(
         _ old: JSONValue?,
         _ new: JSONValue?,
         at path: [String] = []
     ) -> [[String]] {
         if old == new { return [] }
+        guard isGroup(old, at: path), isGroup(new, at: path) else {
+            return [path]
+        }
         switch (old, new) {
         case (.object, _), (_, .object):
             let before = members(old) ?? [:]
@@ -87,6 +91,36 @@ public enum KeepPointer {
             map[key] = child == .object([:]) && value == nil ? nil : child
         }
         return .object(map)
+    }
+
+    /// Whether `value` holds leaves or is absent, rather than being
+    /// one itself.
+    private static func isGroup(
+        _ value: JSONValue?,
+        at path: [String]
+    ) -> Bool {
+        switch value {
+        case nil, .null?: true
+        case .object(let map)?: !isStoredValue(map, at: path)
+        default: false
+        }
+    }
+
+    /// Whether an object is one value: a `MaximizeLength` in points or
+    /// a `LookWallpaper`, whose other cases are stored plain. A leaf
+    /// that took its id from the shape would have two (#4481).
+    private static func isStoredValue(
+        _ map: [String: JSONValue],
+        at path: [String]
+    ) -> Bool {
+        if path.last == TilingSettings.CodingKeys.lookWallpaper.rawValue {
+            return true
+        }
+        // Under its group alone: a Space may be named "points".
+        guard path.contains(TilingSettings.CodingKeys.maximize.rawValue),
+            map.count == 1, case .number? = map["points"]
+        else { return false }
+        return true
     }
 
     private static func members(_ value: JSONValue?) -> [String: JSONValue]? {

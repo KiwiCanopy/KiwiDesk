@@ -55,7 +55,7 @@ enum KeybindingCatalog {
     ) -> [NavCommand] {
         spaces.map { space in
             NavCommand(
-                label: "Go to Space \(space.raw)",
+                label: SpaceLuaArg.label(.focus, space),
                 lua: "KiwiDesk.focus_space"
                     + "(\(spaceArg(space)))",
                 icon: icons[space],
@@ -107,7 +107,7 @@ enum KeybindingCatalog {
     ) -> [NavCommand] {
         spaces.map { space in
             NavCommand(
-                label: "Move to Space \(space.raw)",
+                label: SpaceLuaArg.label(.move, space),
                 lua:
                     "KiwiDesk.move_to_space(\(spaceArg(space)))",
                 icon: icons[space],
@@ -129,7 +129,7 @@ enum KeybindingCatalog {
     ) -> [NavCommand] {
         spaces.map { space in
             NavCommand(
-                label: "Move to Space \(space.raw) & follow",
+                label: SpaceLuaArg.label(.moveAndFollow, space),
                 lua: "KiwiDesk."
                     + "move_to_space_and_follow"
                     + "(\(spaceArg(space)))",
