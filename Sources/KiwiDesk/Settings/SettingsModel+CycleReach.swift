@@ -9,7 +9,7 @@ extension SettingsModel {
             reach.modeCycle,
             key,
             reach.unreadable,
-            picked: reachEdits.reach[.cycle]?[key],
+            picked: reachEdits.reach[.cycle]?[key]?.reach,
             LayoutCycleWords.readout
         )
     }

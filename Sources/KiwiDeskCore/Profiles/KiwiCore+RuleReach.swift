@@ -69,6 +69,9 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     /// The profiles the tables were built from, which a later read
     /// carries on for a file that stopped decoding (#4071).
     public internal(set) var sources: [Profile] = []
+    /// What each profile has to rename, one `leavingOut` names included:
+    /// its file keeps its Spaces.
+    var profileNames: [String: ProfileNames] = [:]
     /// Each profile's sparse `lens_reach` (#2103 ruling 38), with
     /// the draft's lens edits laid over it (`RuleReachSnapshot+Lenses`).
     public internal(set) var lensReach: [String: [String: Bool]]
@@ -226,11 +229,10 @@ extension KiwiCore {
             broken.contains(profile.name)
                 && !readable.contains { $0.name == profile.name }
         }
-        let stored = (readable + carried).filter {
-            $0.name != leavingOut
-        }.map { profile in
+        let known = (readable + carried).map { profile in
             live.flatMap { $0.name == profile.name ? $0 : nil } ?? profile
         }
+        let stored = known.filter { $0.name != leavingOut }
         var floats: [String: RuleListOverride] = [:]
         var tiles: [String: RuleListOverride] = [:]
         var keys: [String: KeyLayerOverride] = [:]
@@ -322,6 +324,10 @@ extension KiwiCore {
             )
         )
         snapshot.sources = stored
+        snapshot.profileNames = Dictionary(
+            known.map { ($0.name, ProfileNames($0)) },
+            uniquingKeysWith: { first, _ in first }
+        )
         snapshot.fileKeyCopies = copies
         return snapshot
     }

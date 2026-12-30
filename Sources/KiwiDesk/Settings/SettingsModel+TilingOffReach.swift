@@ -59,7 +59,7 @@ extension SettingsModel {
             reach.tilingStart,
             key,
             reach.unreadable,
-            picked: reachEdits.reach[.tilingStart]?[key],
+            picked: reachEdits.reach[.tilingStart]?[key]?.reach,
             TilingOffWords.onOff
         )
     }
@@ -71,7 +71,7 @@ extension SettingsModel {
             reach.tilingOffHides,
             key,
             reach.unreadable,
-            picked: reachEdits.reach[.tilingOffHides]?[key],
+            picked: reachEdits.reach[.tilingOffHides]?[key]?.reach,
             TilingOffWords.onOff
         )
     }
