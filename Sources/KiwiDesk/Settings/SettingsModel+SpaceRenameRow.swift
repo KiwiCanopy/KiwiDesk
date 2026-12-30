@@ -107,12 +107,12 @@ extension SettingsModel {
             in: after,
             editing: editing
         )
-        guard !followers.profiles.isEmpty else { return nil }
+        guard !followers.others.isEmpty else { return nil }
         return L(
             "diff.reach.space_name",
             "Shortcuts and rules · %1$@",
             foldWords(
-                [editing] + followers.profiles,
+                [editing] + followers.others,
                 of: before.appRules.profiles,
                 shared: followers.shared
             )

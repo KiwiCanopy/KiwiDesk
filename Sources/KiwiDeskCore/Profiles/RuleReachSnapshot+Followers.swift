@@ -2,7 +2,7 @@ import Foundation
 
 /// The other profiles a Space's rename changes an entry of (#4435).
 public struct RenameFollowers: Equatable, Sendable {
-    public var profiles: Set<String> = []
+    public var others: Set<String> = []
     /// Whether the base changed too, which a profile made later gets.
     public var shared = false
 
@@ -36,7 +36,7 @@ extension RuleReachSnapshot {
                     table.resolved(for: profile),
                     after.resolved(for: profile)
                 ) {
-                    result.profiles.insert(profile)
+                    result.others.insert(profile)
                 }
             }
         }
@@ -58,7 +58,7 @@ extension RuleReachSnapshot {
                 keyLayers.rows(for: profile),
                 carried.keyLayers.rows(for: profile)
             ) {
-                result.profiles.insert(profile)
+                result.others.insert(profile)
             }
         }
         return result
