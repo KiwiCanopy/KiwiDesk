@@ -84,8 +84,11 @@ extension SpaceRenameDiffRowTests {
         model.renameSpace(from: one, to: five)
         model.renameSpace(from: two, to: one)
         model.removeSpace(one)
-        let kept = try row(name, model)
-        #expect(!model.canRevert(kept))
+        #expect(!model.canRevert(try row(name, model)))
+        // A new Space 2 ends that rename's replay, not its entries.
+        model.config.spaces.append(two)
+        #expect(!model.canRevert(try row(name, model)))
+        model.config.removeSpace(two)
         model.revert(try row(.spaces(.spaceList), model))
         #expect(model.config.spaces == [five, two])
         #expect(rows(model).contains(where: model.canRevert))
@@ -110,17 +113,20 @@ extension SpaceRenameDiffRowTests {
         ]
         for (at, edit) in edits.enumerated() {
             let model = try makeModel()
+            // The deleted Space's own, beside one of Space 1.
+            model.config.appRules["com.example.two"] = two
+            model.cleanConfig = model.config
             edit(model)
             model.takeTheirs(.spaces(.spaceList))
             let page = model.config
             let saved = model.cleanConfig
             #expect(page.spaces == saved.spaces, "\(at)")
             #expect(page.appRules == saved.appRules, "\(at)")
-            // A rename onto a name in use drops the second key of one
-            // action, which stays a change of its own.
-            let keys = saved.layers[0].bindings
-            #expect(page.layers[0].bindings.allSatisfy(keys.contains))
-            #expect(at == 1 || page.layers == saved.layers, "\(at)")
+            // A shortcut the rename dropped comes back last.
+            func rows(_ config: GuiConfig) -> [KeyBinding] {
+                config.layers[0].bindings.sorted { $0.combo < $1.combo }
+            }
+            #expect(rows(page) == rows(saved), "\(at)")
             #expect(page.spaceModes[one] != .grid, "\(at)")
             #expect(model.draftLog.spaces.names.isEmpty, "\(at)")
         }

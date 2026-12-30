@@ -23,9 +23,12 @@ extension SettingsModel {
         for space in Set(cleanConfig.spaces).union(saved.keys) {
             cleanConfig.spaceModes[space] = saved[space]
             // The draft's Space under this saved name: a mode written
-            // for a deleted one would bring it back at the Save.
+            // for a deleted one would bring it back at the Save. One the
+            // write added is in neither list yet (`adoptCapturedSpaces`).
             let page = renamed[space] ?? space
-            guard listed.contains(page), !edited.contains(page),
+            let isDeleted =
+                !listed.contains(page) && cleanConfig.spaces.contains(space)
+            guard !isDeleted, !edited.contains(page),
                 renamed[space] != nil || !taken.contains(space)
             else { continue }
             config.spaceModes[page] = saved[space]

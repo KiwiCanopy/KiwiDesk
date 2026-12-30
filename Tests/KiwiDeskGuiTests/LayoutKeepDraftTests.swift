@@ -167,6 +167,24 @@ struct LayoutKeepDraftTests {
         }
     }
 
+    @Test("A Space a whole capture adds brings its layout to a dirty draft")
+    func capturedSpaceKeepsItsMode() throws {
+        let added = SpaceID("added")
+        let (model, core) = makeModel()
+        core.state.workspaces.ensureSpace(SpaceID("1"))
+        try loadProfile(core)
+        model.reload()
+        model.config.settings.minWindowSizes = MinWindowSizes(all: 321)
+        core.state.workspaces.ensureSpace(added)
+        core.state.workspaces.setMode(added, .monocle)
+        try core.persistProfile(named: "test-profile", modes: nil)
+        model.adoptKeptLayout()
+        model.adoptCapturedSpaces()
+        try #require(model.cleanConfig.spaces.contains(added))
+        #expect(model.config.spaceModes[added] == .monocle)
+        #expect(model.draftDiff.editedSpaceModes.isEmpty)
+    }
+
     @Test("A keep does not overwrite a staged mode edit")
     func keepLeavesAStagedModeAlone() throws {
         // The other half of condition 3: a space the user HAS

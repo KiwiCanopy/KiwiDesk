@@ -28,7 +28,7 @@ extension SettingsModel {
     func spaceNameRevertBlocked(stored: SpaceID) -> Bool {
         guard renameRing(stored) == nil else { return false }
         return config.spaces.contains(stored)
-            || replayedSpaces.values.contains(stored)
+            || draftLog.spaces.names.values.contains(stored)
     }
 
     /// The labels of the other rename rows a ↺ takes back.
@@ -59,6 +59,13 @@ extension SettingsModel {
     /// with what follows it.
     func revertSpaceList() {
         let names = draftLog.spaces.names
+        // Ahead of the renames below, which go by name (#4441).
+        let entries = draftLog.renames.takingSpacesBack(
+            config,
+            names: PageRenames(
+                spaces: RenameLog(replayedSpaces).inverted.names
+            )
+        )
         let saved = Set(cleanConfig.spaces)
         let renamed = Set(names.values)
         // An added Space first, which may hold a saved name.
@@ -82,6 +89,12 @@ extension SettingsModel {
         for space in config.spaces where !saved.contains(space) {
             removeSpace(space)
         }
+        var page = config
+        page.appRules = entries.appRules
+        page.titledAppRules = entries.titledAppRules
+        page.layers = entries.layers
+        page.gesture = entries.gesture
+        config = page
         SettingsRevertRegister.writers[.spaces(.spaceList)]?.apply(self, nil)
     }
 
