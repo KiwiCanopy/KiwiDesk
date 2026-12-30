@@ -179,13 +179,10 @@ def ran_suite(sha):
                 raise Refused(f"CI skipped {short}, but {why}", dispatch)
             if results[RELEASE] == "success":
                 return True
-            for name in SUITE:
-                del results[name]
-        elif results[RELEASE] != "skipped":
-            pass
-        elif IGNORED in marks:
-            return False
-        else:
+            results = {RELEASE: results[RELEASE]}
+        elif results[RELEASE] == "skipped":
+            if IGNORED in marks:
+                return False
             raise Refused(f"CI skipped {short} for no known reason", dispatch)
     told = ", ".join(f"{name}: {result}" for name, result in results.items())
     remedy = f"gh run rerun {run['id']}"

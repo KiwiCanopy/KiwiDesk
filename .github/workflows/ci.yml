@@ -48,16 +48,19 @@ on:
 permissions:
   contents: read
 
-# A superseded PR run is cancelled; every push gets a group of its
-# own, so each merged commit gets a verdict and the README badge
-# (main's pushes only) never reads a cancelled run as failing. In a
-# shared group GitHub cancels the WAITING run when a third arrives,
-# whatever `cancel-in-progress` says, and a docs-only push would then
-# leave the code commit below it without its release build (#4493).
+# A superseded run of a PR or a topic branch is cancelled; every push
+# gets a group of its own, so each merged commit gets a verdict and the
+# README badge (main's pushes only) never reads a cancelled run as
+# failing. In a shared group GitHub cancels the WAITING run when a
+# third arrives, whatever `cancel-in-progress` says, and a docs-only
+# push would then leave the code commit below it without its release
+# build (#4493).
 concurrency:
   group: >-
     ci-${{ github.event_name == 'push' && github.sha || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: >-
+    ${{ github.event_name != 'push' && github.ref != 'refs/heads/main'
+    && !startsWith(github.ref, 'refs/heads/release/') }}
 
 jobs:
   changes:

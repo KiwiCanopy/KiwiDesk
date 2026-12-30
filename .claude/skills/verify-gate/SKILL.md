@@ -1,5 +1,5 @@
 ---
-description: Run KiwiDesk's verification gate — debug build, the touched test suites (the full suite where no PR gates the push), lint, the warning ratchet (AGENTS.md §3, the Verify step), plus the release build when the change touches concurrency. Use before any commit or PR.
+description: Run KiwiDesk's verification gate — debug build, the touched test suites (the full suite where no PR gates the push), lint, the warning ratchet (AGENTS.md §3, the Verify step), plus the release build when the change touches concurrency or `#if DEBUG` code. Use before any commit or PR.
 argument-hint: "[optional: file/dir to scope the lint]"
 ---
 
@@ -176,11 +176,12 @@ the merge and never on a PR (#4493), so **this step is the only
 release build before the merge**.
 
 Run it locally when the change touches concurrency, `@Sendable`
-boundaries, or `Sendable` conformances: a miss reds `main` and stops
-the next release cut until it is fixed. Otherwise skip it, and
-say in the report that it was skipped and why. Run it locally
-anyway for anything landing without a PR, where no check gates
-the push.
+boundaries or `Sendable` conformances, or adds or edits an
+`#if DEBUG` block or a use of a symbol declared in one, which only
+this build refuses: a miss reds `main` and stops the next release cut
+until it is fixed. Otherwise skip it, and say in the report that it was
+skipped and why. Run it locally anyway for anything landing without a
+PR, where no check gates the push.
 
 ## Report
 

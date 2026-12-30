@@ -132,14 +132,14 @@ struct CiTreeTestedWorkflowTests {
             .split(separator: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .joined(separator: " ")
-        #expect(
-            yaml.contains(
-                "concurrency: group: >- "
-                    + "ci-${{ github.event_name == 'push' "
-                    + "&& github.sha || github.ref }} cancel-in-progress: "
-                    + "${{ github.event_name == 'pull_request' }} jobs:"
-            )
-        )
+        let wanted = """
+            concurrency: group: >- ci-${{ github.event_name == 'push' \
+            && github.sha || github.ref }} cancel-in-progress: >- \
+            ${{ github.event_name != 'push' \
+            && github.ref != 'refs/heads/main' \
+            && !startsWith(github.ref, 'refs/heads/release/') }} jobs:
+            """
+        #expect(yaml.contains(wanted))
     }
 
     /// The judge is the commit before the push: the pushed one's own
