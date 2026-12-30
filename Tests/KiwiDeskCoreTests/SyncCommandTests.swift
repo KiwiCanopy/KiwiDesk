@@ -131,7 +131,10 @@ struct SyncCommandTests {
             ("set_sync_folder", [.string(desk.folder.path)]),
         ] {
             let reply = desk.core.execute(verb, args: args)
-            #expect(reply.error?.contains("test desk") == true, "\(verb)")
+            #expect(
+                reply.error?.contains(TestDesk.variable) == true,
+                "\(verb)"
+            )
         }
         #expect(!desk.choices.follows)
         desk.core.appVerbs.onTestDesk = false
