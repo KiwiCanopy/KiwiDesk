@@ -6,7 +6,7 @@ import Testing
 /// The change list and every ↺ read the saved side through
 /// `diffBaseline` (#4435): `cleanConfig` has the old Space names, and a
 /// row or writer that reads it lists a rename again or brings one back.
-@Suite("the diff rows' baseline (#4435)")
+@Suite("the diff rows' baseline (#4435)", .tags(.census))
 struct DiffBaselineReadTests {
     /// The files that may name `cleanConfig`, by what they do with it.
     private static let allowed = [
@@ -23,16 +23,14 @@ struct DiffBaselineReadTests {
 
     @Test("no row and no ↺ reads the raw baseline")
     func readersTakeTheReplay() throws {
-        let files = try SourceScan.swiftSources(
+        let files = try SourceScan.censusSources(
             under: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent("Sources/KiwiDesk/Settings")
         ).filter { Self.isReader($0.lastPathComponent) }
         var raw: Set<String> = []
         var replayed = 0
         for file in files {
-            let source = SourceScan.stripComments(
-                try String(contentsOf: file, encoding: .utf8)
-            )
+            let source = try SourceScan.strippedSource(at: file)
             // The word alone: `between`'s label is no read.
             if source.replacingOccurrences(of: "cleanConfig:", with: "")
                 .contains("cleanConfig")

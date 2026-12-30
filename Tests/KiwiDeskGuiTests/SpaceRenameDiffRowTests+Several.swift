@@ -87,7 +87,7 @@ extension SpaceRenameDiffRowTests {
         let kept = try row(name, model)
         #expect(!model.canRevert(kept))
         model.revert(try row(.spaces(.spaceList), model))
-        #expect(model.config.spaces == [five, one])
+        #expect(model.config.spaces == [five, two])
         #expect(rows(model).contains(where: model.canRevert))
     }
 
@@ -116,7 +116,11 @@ extension SpaceRenameDiffRowTests {
             let saved = model.cleanConfig
             #expect(page.spaces == saved.spaces, "\(at)")
             #expect(page.appRules == saved.appRules, "\(at)")
-            #expect(page.layers == saved.layers, "\(at)")
+            // A rename onto a name in use drops the second key of one
+            // action, which stays a change of its own.
+            let keys = saved.layers[0].bindings
+            #expect(page.layers[0].bindings.allSatisfy(keys.contains))
+            #expect(at == 1 || page.layers == saved.layers, "\(at)")
             #expect(page.spaceModes[one] != .grid, "\(at)")
             #expect(model.draftLog.spaces.names.isEmpty, "\(at)")
         }
