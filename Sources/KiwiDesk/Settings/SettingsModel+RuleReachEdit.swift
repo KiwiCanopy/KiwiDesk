@@ -185,7 +185,7 @@ extension SettingsModel {
         let origin = storedRule(of: from)
         reachEdits.reach[family]?[from.key] = nil
         reachEdits.origins[from] = nil
-        draftLog.entries.move(from.place, to: to.place)
+        draftLog.renames.move(from.place, to: to.place)
         let isHome = origin == to
         if !isHome, origin != nil || isStored(to) {
             reachEdits.origins[to] = .some(origin)

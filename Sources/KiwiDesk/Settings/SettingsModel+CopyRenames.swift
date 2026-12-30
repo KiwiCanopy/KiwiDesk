@@ -12,7 +12,7 @@ extension SettingsModel {
         let was = record.unrenaming(page)
         suppressDirty = true
         config = was
-        draftLog.entries = record.settled
+        draftLog.renames = record.settled
         suppressDirty = false
         return RenamedEntries(page: page, was: was, record: record)
     }

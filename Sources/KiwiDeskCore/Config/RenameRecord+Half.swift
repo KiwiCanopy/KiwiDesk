@@ -29,7 +29,7 @@ extension RenameRecord {
         /// opened with.
         private func read(_ text: String, at place: Place) -> String {
             switch place.family {
-            case .rule, .titledRule:
+            case .appRule, .titledRule:
                 return spaces.storedName(of: SpaceID(text))?.raw ?? text
             case .gesture, .shortcut:
                 return PageRenames(

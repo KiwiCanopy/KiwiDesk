@@ -8,7 +8,7 @@ import Testing
 @Suite("what a rename wrote into each entry (#4441)")
 struct RenameRecordTests {
     private static let app = "com.example.notes"
-    private static let place = RenameRecord.Place(.rule, app)
+    private static let place = RenameRecord.Place(.appRule, app)
 
     private static func focus(_ space: String) -> String {
         "KiwiDesk.focus_space(\"\(space)\")"

@@ -58,7 +58,7 @@ extension SettingsModel {
             return
         }
         suppressDirty = true
-        draftLog.entries.drop(naming: spaces)
+        draftLog.renames.drop(naming: spaces)
         config.layers = config.layers.removingRows(naming: spaces).layers
         cleanConfig.layers =
             cleanConfig.layers.removingRows(naming: spaces).layers

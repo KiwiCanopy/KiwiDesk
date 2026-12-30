@@ -62,7 +62,7 @@ struct RenameReachTests {
     }
 
     private static let app = "com.example.notes"
-    private static let place = RenameRecord.Place(.rule, app)
+    private static let place = RenameRecord.Place(.appRule, app)
 
     @Test("a Space that was not renamed explains nothing")
     func explainsNeedsBoth() {

@@ -54,8 +54,8 @@ public struct RenamedEntries: Sendable {
                 Key(layer: layer.name, was: $0, now: shown[$0.id])
             }
         }
-        names = Self.lacking(page, record.rules)
-        keyNames = Self.lacking(page, record.keys)
+        names = Self.lacking(page, record.ruleHalf)
+        keyNames = Self.lacking(page, record.keyHalf)
     }
 
     private static func lacking(_ page: GuiConfig, _ half: RenameRecord.Half)
@@ -178,16 +178,7 @@ extension KeyLayer {
         -> KeyBinding
     {
         row.mappingEndKeys { end in
-            var end = end
-            let lua = names.renamed(end.lua)
-            if let old = LineupLuaArg.target(of: end.lua),
-                let new = LineupLuaArg.target(of: lua),
-                end.label == LineupLuaArg.label(old)
-            {
-                end.label = LineupLuaArg.label(new)
-            }
-            end.lua = lua
-            return end
+            LineupLuaArg.running(names.renamed(end.lua), end)
         } ?? row
     }
 }

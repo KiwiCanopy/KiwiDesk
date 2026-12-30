@@ -149,11 +149,14 @@ struct RenameRecordDroppedTests {
         page.removeSpace("Five")
         rename("6", "Five")
         page.appRules = [mail: "Five"]
-        record.move(.init(.rule, notes), to: .init(.rule, mail))
+        record.move(.init(.appRule, notes), to: .init(.appRule, mail))
         #expect(record.unrenaming(page).appRules == [mail: "6"])
         // One with no record of its own leaves none behind either.
-        record.move(.init(.rule, "com.example.new"), to: .init(.rule, mail))
-        #expect(record.rules.texts[.init(.rule, mail)] == nil)
+        record.move(
+            .init(.appRule, "com.example.new"),
+            to: .init(.appRule, mail)
+        )
+        #expect(record.ruleHalf.texts[.init(.appRule, mail)] == nil)
     }
 
     @Test("a lineup's shortcut a Lua binding keeps off the page comes back")
@@ -197,7 +200,10 @@ struct RenameRecordDroppedTests {
         acted.lua = gone.lua
         acted.kind = .custom
         page.layers[1].bindings[1] = acted
-        record.keys.texts[.init(acted)] = .init(was: gone.lua, now: gone.lua)
+        record.keyHalf.texts[.init(acted)] = .init(
+            was: gone.lua,
+            now: gone.lua
+        )
         #expect(back() == gone.combo)
         page.layers[1].bindings[1].kind = .navigation
         #expect(back() == nil)

@@ -10,7 +10,7 @@ public struct RenameRecord: Equatable, Sendable {
     /// its spelling and arm, a shortcut or a sequence's end by its id.
     public struct Place: Hashable, Sendable {
         public enum Family: Sendable {
-            case rule, titledRule, gesture, shortcut
+            case appRule, titledRule, gesture, shortcut
         }
 
         public var family: Family
@@ -37,8 +37,8 @@ public struct RenameRecord: Equatable, Sendable {
 
     /// The rules' and the gestures' half, and the shortcuts': a Save may
     /// land the first alone (#4441), so each has names of its own.
-    var rules = Half()
-    var keys = Half()
+    var ruleHalf = Half()
+    var keyHalf = Half()
     /// The shortcuts a rename took off the page.
     var dropped: [Dropped] = []
 
@@ -47,22 +47,24 @@ public struct RenameRecord: Equatable, Sendable {
     /// A rename with no draft around it: `names` made of `before`'s rows
     /// what `after` has.
     init(_ names: PageRenames, from before: [KeyLayer], to after: [KeyLayer]) {
-        keys.touchedSpaces = Set(names.spaces.keys).union(names.spaces.values)
-        keys.touchedLineups = Set(names.lineups.keys)
+        keyHalf.touchedSpaces = Set(names.spaces.keys).union(
+            names.spaces.values
+        )
+        keyHalf.touchedLineups = Set(names.lineups.keys)
             .union(names.lineups.values)
         let now = Self.texts(after)
         for (place, was) in Self.texts(before) {
             guard let now = now[place], now != was else { continue }
-            keys.texts[place] = Text(was: was, now: now)
+            keyHalf.texts[place] = Text(was: was, now: now)
         }
     }
 
-    public var isEmpty: Bool { rules.isEmpty && keys.isEmpty }
+    public var isEmpty: Bool { ruleHalf.isEmpty && keyHalf.isEmpty }
 
     /// Every name a rename took or gave; the shortcuts' half has the
     /// rules' too, as it starts over with it alone.
-    public var touchedSpaces: Set<SpaceID> { keys.touchedSpaces }
-    var touchedLineups: Set<String> { keys.touchedLineups }
+    public var touchedSpaces: Set<SpaceID> { keyHalf.touchedSpaces }
+    var touchedLineups: Set<String> { keyHalf.touchedLineups }
 
     /// Logs that the page calls the Space `new` what it called `old`,
     /// which made `after` of `before`.
@@ -102,12 +104,12 @@ public struct RenameRecord: Equatable, Sendable {
         let had = Self.texts(before)
         let now = Self.texts(after)
         let keepers = drop(names, from: before, to: after)
-        rules.log(
+        ruleHalf.log(
             had.filter { $0.key.family != .shortcut },
             to: now,
             rename
         )
-        keys.log(
+        keyHalf.log(
             had.filter { $0.key.family == .shortcut },
             to: now,
             recording: keepers,
@@ -118,17 +120,17 @@ public struct RenameRecord: Equatable, Sendable {
     /// Files each entry under the place `moved` gives it. One that moves
     /// wins over an old record there.
     public mutating func move(_ moved: (Place) -> Place) {
-        rules.move(moved)
+        ruleHalf.move(moved)
     }
 
     /// The one entry at `old` goes to `new`, every arm of a gesture with
     /// it, and what another entry left there goes.
     public mutating func move(_ old: Place, to new: Place) {
         guard old != new else { return }
-        rules.texts = rules.texts.filter {
+        ruleHalf.texts = ruleHalf.texts.filter {
             $0.key.family != new.family || $0.key.key != new.key
         }
-        rules.move {
+        ruleHalf.move {
             $0.family == old.family && $0.key == old.key
                 ? Place(new.family, new.key, arm: $0.arm) : $0
         }
@@ -136,14 +138,14 @@ public struct RenameRecord: Equatable, Sendable {
 
     /// The files took the page's rules and gestures and not its
     /// shortcuts: the names the first have now are the files'.
-    public mutating func landRules() { rules = Half() }
+    public mutating func landRules() { ruleHalf = Half() }
 
     /// This record on a page that has its renames taken back: nothing on
     /// it is renamed, and the files still have the old names.
     public var settled: RenameRecord {
         var record = RenameRecord()
-        record.rules = rules.settled
-        record.keys = keys.settled
+        record.ruleHalf = ruleHalf.settled
+        record.keyHalf = keyHalf.settled
         return record
     }
 }
@@ -155,7 +157,7 @@ extension RenameRecord {
     }
 
     func half(_ place: Place) -> Half {
-        place.family == .shortcut ? keys : rules
+        place.family == .shortcut ? keyHalf : ruleHalf
     }
 
     public func unrenamed(_ space: SpaceID, at place: Place) -> SpaceID {
@@ -174,16 +176,7 @@ extension RenameRecord {
     /// `row`, a sequence's every end key included.
     public func unrenamed(_ row: KeyBinding) -> KeyBinding {
         row.mappingEndKeys { end in
-            var end = end
-            let lua = unrenamed(end.lua, at: Place(end))
-            if let name = LineupLuaArg.target(of: end.lua),
-                let was = LineupLuaArg.target(of: lua),
-                end.label == LineupLuaArg.label(name)
-            {
-                end.label = LineupLuaArg.label(was)
-            }
-            end.lua = lua
-            return end
+            LineupLuaArg.running(unrenamed(end.lua, at: Place(end)), end)
         } ?? row
     }
 
@@ -193,7 +186,7 @@ extension RenameRecord {
         let back = returning(to: page)
         var page = page
         page.appRules = page.appRules.reduce(into: [:]) {
-            let place = Place(.rule, AppRuleOverride.bareKey($1.key))
+            let place = Place(.appRule, AppRuleOverride.bareKey($1.key))
             $0[$1.key] = unrenamed($1.value, at: place)
         }
         page.titledAppRules = page.titledAppRules.reduce(into: [:]) {
@@ -208,7 +201,7 @@ extension RenameRecord {
             for (key, entry) in map.entries {
                 guard case .bound(let action) = entry else { continue }
                 let place = LayerGestureKey(layer, key).spelling
-                map.entries[key] = .bound(unrenamed(action, at: place))
+                map[key] = .bound(unrenamed(action, at: place))
             }
             return map
         }
@@ -226,7 +219,7 @@ extension RenameRecord {
         var result = texts(page.layers)
         for (app, space) in page.appRules {
             let key = AppRuleOverride.bareKey(app)
-            result[Place(.rule, key)] = space.raw
+            result[Place(.appRule, key)] = space.raw
         }
         for (rule, space) in page.titledAppRules {
             let key = AppTitleRule.normalizedRule(rule)

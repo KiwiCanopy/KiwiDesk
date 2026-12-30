@@ -210,7 +210,7 @@ extension ReachSubject {
     /// gesture's (`RuleFamily.canMove`).
     var place: RenameRecord.Place {
         switch family {
-        case .space: .init(.rule, key)
+        case .space: .init(.appRule, key)
         case .titledSpace: .init(.titledRule, key)
         default: .init(.gesture, key)
         }

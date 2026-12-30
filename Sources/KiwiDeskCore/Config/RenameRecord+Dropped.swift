@@ -61,7 +61,7 @@ extension RenameRecord {
         page.layers.firstIndex { layer in
             layer.bindings.contains {
                 $0.id == gone.keeper && !$0.combo.isEmpty
-                    && keys.texts[Place($0)]?.now == $0.lua
+                    && keyHalf.texts[Place($0)]?.now == $0.lua
             }
         }
     }

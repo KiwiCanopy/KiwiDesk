@@ -157,7 +157,7 @@ extension SettingsModel {
         guard config.renameLineup(from: old, to: new) else { return false }
         // Logged first, as a Space's is (`renameSpace`).
         draftLog.lineups.log(from: old, to: new)
-        draftLog.entries.log(
+        draftLog.renames.log(
             lineup: old,
             to: new,
             from: self.config,

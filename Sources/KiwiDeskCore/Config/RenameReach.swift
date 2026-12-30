@@ -76,7 +76,7 @@ public struct RenameReach: Equatable, Sendable {
         leaving old: SpaceID?,
         at place: RenameRecord.Place
     ) -> RuleReach {
-        guard let old, let gone = record.rules.texts[place],
+        guard let old, let gone = record.ruleHalf.texts[place],
             gone.was != gone.now,
             gone.was == old.raw
         else { return standard }
@@ -88,7 +88,7 @@ public struct RenameReach: Equatable, Sendable {
         leaving old: GestureAction?,
         at key: String
     ) -> RuleReach {
-        let gone = record.rules.texts.filter {
+        let gone = record.ruleHalf.texts.filter {
             $0.key.family == .gesture && $0.key.key == key
         }.map { ($0.value.was, $0.value.now) }
         guard let keeping = keeping(old?.luaBodies ?? [], gone) else {

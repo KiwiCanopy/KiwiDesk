@@ -88,9 +88,9 @@ extension SpaceRenameReachTests {
         #expect(model.renameSpace(from: "5", to: "Five"))
         model.config.removeSpace("Five")
         #expect(model.renameSpace(from: "6", to: "Five"))
-        try #require(model.draftLog.entries.hasDropped)
+        try #require(model.draftLog.renames.hasDropped)
         model.adoptShortcutDrop(["5", "6"])
-        #expect(!model.draftLog.entries.hasDropped)
+        #expect(!model.draftLog.renames.hasDropped)
     }
 
     /// The page's row of that key is the other Space's.

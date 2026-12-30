@@ -244,7 +244,7 @@ extension SettingsModel {
         edits.origins = Dictionary(
             edits.origins.map { (page($0.key), $0.value.map(stored)) }
         ) { $1 }
-        draftLog.entries.move {
+        draftLog.renames.move {
             guard $0.family == .gesture else { return $0 }
             let key = moved($0.key, was.page, now.page)
             return .init(.gesture, key, arm: $0.arm)
