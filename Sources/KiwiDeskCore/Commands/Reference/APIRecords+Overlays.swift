@@ -338,5 +338,10 @@ extension APIReference {
                 + "argument; no side restores the default.",
             .choice("sides", KiwiHubSide.self, optional: true)
         ),
+        "set_space_parts": APIRecord(
+            "Sets which parts show before a Space's ID in the Desktop "
+                + "overview; none shows the ID alone.",
+            .choice("parts", KiwiHubSpacePart.self, optional: true)
+        ),
     ]
 }

@@ -4,8 +4,9 @@ import Testing
 @testable import KiwiDesk
 
 /// The KiwiHub page against the census: the Sides card (#4166), one
-/// setting with a row per side, and the Clipboard history card
-/// (#4167), a row per setting.
+/// setting with a row per side, the Desktop overview card (#4460), a
+/// row per part, and the Clipboard history card (#4167), a row per
+/// setting.
 @Suite("KiwiHub render ↔ census parity")
 struct KiwiHubCensusRenderTests {
     @Test("the card lists exactly its census rows")
@@ -36,6 +37,28 @@ struct KiwiHubCensusRenderTests {
                 continue
             }
             #expect(SettingsCatalog.kiwiHub.sides.key == label)
+        }
+    }
+
+    @Test("each overview row draws its own label, and greys by its gate")
+    @MainActor func overviewRows() {
+        let controls = SettingsCatalog.kiwiHub
+        let drawn: [SettingKey: SettingsControl] = [
+            .desktopOverview(.spaceIcons): controls.spaceIcons,
+            .desktopOverview(.layoutSymbols): controls.layoutSymbols,
+        ]
+        #expect(Set(drawn.keys) == Set(KiwiHubRowOrder.overview))
+        let gates = { DesktopOverviewGates(guiManaged: $0, isSideOn: $1) }
+        for (key, control) in drawn {
+            #expect(key.text.label == control.key.map(SettingLabel.key))
+            #expect(gates(true, true).inertReason(for: key) == nil)
+            #expect(gates(true, false).inertReason(for: key) == .sideOff)
+            #expect(gates(false, true).inertReason(for: key) == .luaOwned)
+            #expect(gates(false, false).inertReason(for: key) == .luaOwned)
+            #expect(
+                Set(key.placement.gate?.runtimeConditions ?? [])
+                    == [.luaOwnsConfig, .desktopsSideOff]
+            )
         }
     }
 

@@ -31,6 +31,7 @@ extension WindowStoreDoorParityTests {
         "state.focusRecency", "state.keptIntents",
         "state.maximizedFloatReturn", "state.rememberedSpaces",
         "state.restoredFrames", "state.returningFocus",
+        "state.screenChangePlacements",
         "state.stickyReachOverrides", "state.tiledOverRule",
         "state.titledRulePending", "state.unjudgedFilings",
         "state.userFloated",
