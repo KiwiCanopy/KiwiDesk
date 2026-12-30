@@ -16,8 +16,8 @@ extension APIReference {
             .text("new_name")
         ),
         "set_icon": APIRecord(
-            "Sets a layer's SF Symbol or short text in every profile "
-                + "sharing it, empty for none; saved at once.",
+            "Sets a layer's icon (SF Symbol or short text) in every "
+                + "profile sharing it; saved at once.",
             .text("name"),
             .text("icon")
         ),
