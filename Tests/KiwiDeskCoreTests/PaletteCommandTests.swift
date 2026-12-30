@@ -32,7 +32,7 @@ struct PaletteCommandTests {
     private func worn(_ core: KiwiCore) -> [String] {
         guard
             case .array(let rows)? = run(core, "palette.list")
-                .data?["palettes"]
+                .data?.objectValue?["palettes"]
         else { return [] }
         return rows.filter { $0["worn"] == .string("applied") }
             .compactMap { $0["name"]?.stringValue }
@@ -63,7 +63,7 @@ struct PaletteCommandTests {
         _ = try core.savePalette(named: "Mine", from: TilingSettings())
         guard
             case .array(let rows)? = run(core, "palette.list")
-                .data?["palettes"]
+                .data?.objectValue?["palettes"]
         else {
             Issue.record("no list")
             return
