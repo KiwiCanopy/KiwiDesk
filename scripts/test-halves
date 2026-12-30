@@ -6,10 +6,12 @@ Usage:
                         --skip <regex> [build flags]
 
 Most GUI tests run on the main actor, so one process keeps one core
-busy whatever the machine has. `swift test` cannot run twice at once,
-since SwiftPM locks the build folder. So the given command builds the
-target and runs nothing, and the built bundle is then started twice
-through the helper `swift test` itself uses. The first process skips
+busy whatever the machine has. So the given command builds the target
+and runs nothing, and the built bundle is then started twice through
+the helper `swift test` itself uses. Two `swift test --ignore-lock`
+would run side by side too, but a crash comes back from one as a plain
+1, and a hang sits in a process it does not name (tried 2026-12-31).
+The first process skips
 the suites from `M` on and the second runs only those, so a new suite
 lands in one of them. Only swift-testing tests run, no XCTest case.
 
