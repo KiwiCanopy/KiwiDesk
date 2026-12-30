@@ -3,7 +3,7 @@
 
 Usage:
     scripts/mutate <spec.json> [--test-cmd '<cmd with {filter}>']
-                               [--no-baseline]
+                               [--no-baseline] [--rebuild]
 
 The spec is a JSON list of mutations:
 
@@ -24,8 +24,10 @@ says why, and fails the run:
     NO-TESTS     the filter matched no test
     BUILD-BROKE  the mutated source did not compile
     CRASHED      the test process died before it gave a verdict
+    UNSTEADY     red, but the tests fail on the restored source too
     NO-SLOT      scripts/gate-lock gave up waiting, for this and
-                 every later mutation; $KIWIDESK_GATE_WAIT seconds
+                 every later mutation, and for a red whose tests
+                 still had to run again; $KIWIDESK_GATE_WAIT seconds
                  wait longer
 
 Why a harness: a hand-written driver that restores with
@@ -40,11 +42,28 @@ yet committed is lost with the mutation. This script therefore:
 - checks at the end that the tree matches HEAD again.
 
 By default each filter first runs unmutated (the baseline), since
-a guard that is red before the mutation proves nothing.
+a guard that is red before the mutation proves nothing. Each filter
+with a red runs unmutated again at the end, since one that a mutant
+left failing proves nothing either. `--no-baseline` skips both.
+
+The last line, on stderr, names the commit the verdicts are about; a
+log without it is of a run that did not finish.
 
 The default test command is
 `scripts/gate-lock swift test --filter '{filter}'`, run from the
-repository root. A `--test-cmd` must print `swift test`'s output.
+repository root. A `--test-cmd` must print `swift test`'s output, and
+runs as it is given.
+
+The default command builds only what the proof needs (#4492). It names
+the test target where the filter can match one alone, and it skips the
+build where the tests that ran in the baseline cannot run the mutated
+code, as scripts/mutation_scope.py reads from the build, never from the
+spec. Those mutations run first, on the binary the baseline built. So
+`red` says the guard caught the mutation, not that the whole package
+still compiles with it: a mutated Swift file always has to parse, and
+stderr names each red whose mutation no compiler saw. It also prints
+the first failed expectation of each test behind a red. `--rebuild`
+builds for every mutation.
 
 A command that goes through `scripts/gate-lock` shares one gate slot
 across the list: it is taken before a file is mutated, kept for
@@ -57,11 +76,15 @@ import contextlib
 import json
 import os
 import re
+import shlex
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
+
+from mutation_scope import Scope, tests_run
 
 GATE = "scripts/gate-lock"
 DEFAULT_CMD = GATE + " swift test --filter '{filter}'"
@@ -82,6 +105,8 @@ COMPILER = re.compile(
     r":\d+:\d+: (?:\x1b\[[\d;]*m)*error:|^error: Build failed",
     re.MULTILINE,
 )
+ISSUE = re.compile(r"^(.*) recorded an issue .*$", re.MULTILINE)
+TESTS_SHOWN = 20
 GRACE_SECONDS = 10
 
 
@@ -246,10 +271,12 @@ def load(spec_path, root):
             ):
                 fail(f"mutation {index}: missing '{key}'", 64)
         item.setdefault("name", f"mutation {index}")
-        path = root / item["file"]
-        tracked = git(root, "ls-files", "--error-unmatch", item["file"])
+        path = (root / item["file"]).resolve()
+        tracked = git(root, "ls-files", "--error-unmatch", str(path))
         if tracked.returncode != 0:
             fail(f"{item['name']}: {item['file']} is not tracked", 65)
+        # One spelling: the folder decides what the proof builds.
+        item["file"] = str(path.relative_to(root.resolve()))
         count = path.read_text().count(item["old"])
         if count != 1:
             fail(
@@ -260,8 +287,20 @@ def load(spec_path, root):
     return spec
 
 
-def run_tests(root, slot, template, test_filter):
-    command = template.replace("{filter}", test_filter)
+def parses(path):
+    """Whether a Swift file still parses; any other file does."""
+    if path.suffix != ".swift":
+        return True
+    check = subprocess.run(
+        # The package's language mode; 5 refuses a bare /regex/.
+        ["swiftc", "-frontend", "-parse", "-swift-version", "6", str(path)],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+    )
+    return check.returncode == 0
+
+
+def run_tests(root, slot, command):
     process = None
     try:
         with STOP.child_starts():
@@ -304,6 +343,7 @@ def main():
     parser.add_argument("spec")
     parser.add_argument("--test-cmd", default=DEFAULT_CMD)
     parser.add_argument("--no-baseline", action="store_true")
+    parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
 
     top = subprocess.run(
@@ -325,59 +365,139 @@ def main():
             2,
         )
 
+    head = git(root, "rev-parse", "HEAD").stdout.strip()
     spec = load(args.spec, root)
     inside = os.environ.get("KIWIDESK_GATE_LOCK_HELD") == "1"
     gated = GATE in args.test_cmd
     slot = Slot(root, gated and not inside)
+    scope = Scope(root) if args.test_cmd == DEFAULT_CMD else None
     saved = {}
 
     def restore():
-        for path, data in saved.items():
+        for path, (data, stamp) in saved.items():
             path.write_bytes(data)
+            # Only where no build saw the mutation: the old time would
+            # tell the next build that its mutated object is current.
+            if stamp:
+                os.utime(path, ns=stamp)
         saved.clear()
 
     STOP.install(restore)
 
-    def attempt(test_filter, item=None):
+    def attempt(test_filter, item=None, built=False, events=None):
         """One run's verdict and output, with `item` applied. The slot
         comes first: no file waits mutated in the queue."""
+        command = args.test_cmd.replace("{filter}", test_filter)
+        if scope and (product := scope.product(test_filter)):
+            command += f" --test-product {product}"
+        if built:
+            command += " --skip-build"
+        if events:
+            command += f" --event-stream-output-path {shlex.quote(events)}"
         try:
             slot.take()
         except NoSlot:
             return "NO-SLOT", ""
         if item:
             path = root / item["file"]
-            saved[path] = path.read_bytes()
-            text = saved[path].decode()
+            stat = path.stat()
+            stamp = (stat.st_atime_ns, stat.st_mtime_ns)
+            saved[path] = path.read_bytes(), stamp if built else None
+            text = saved[path][0].decode()
             path.write_text(text.replace(item["old"], item["new"], 1))
         try:
-            return run_tests(root, slot, args.test_cmd, test_filter)
+            if item and scope and not parses(path):
+                return "BUILD-BROKE", f"{item['file']} does not parse"
+            return run_tests(root, slot, command)
         finally:
             restore()
 
-    rows = []
-    try:
-        if not args.no_baseline:
-            for test_filter in dict.fromkeys(m["filter"] for m in spec):
-                result, output = attempt(test_filter)
-                if result != "GREEN":
-                    print(output[-2000:], file=sys.stderr)
-                    fail(
-                        f"baseline for '{test_filter}' is {result}, "
-                        "not GREEN; a mutation cannot prove anything "
-                        "against it",
-                        3,
+    verdicts, unbuilt = {}, []
+
+    def prove(index, built):
+        item = spec[index]
+        result, output = attempt(item["filter"], item, built)
+        verdicts[index] = result
+        if result != "red":
+            print(f"--- {item['name']}: {result}", file=sys.stderr)
+            print(output[-2000:], file=sys.stderr)
+            return
+        # Red for the right reason is the reader's to judge.
+        first = {}
+        for issue in ISSUE.finditer(output):
+            first.setdefault(issue[1], issue[0])
+        print(
+            f"--- {item['name']}: {len(first)} failed test(s)",
+            file=sys.stderr,
+        )
+        for issue in list(first.values())[:TESTS_SHOWN]:
+            print("    " + issue[:300], file=sys.stderr)
+        if len(first) > TESTS_SHOWN:
+            print(f"    only {TESTS_SHOWN} shown", file=sys.stderr)
+
+    def prove_rows(indices, built):
+        for index in indices:
+            prove(index, built)
+        if args.no_baseline:
+            return
+        reds = [index for index in indices if verdicts[index] == "red"]
+        for test_filter in dict.fromkeys(spec[i]["filter"] for i in reds):
+            result, output = attempt(test_filter, built=built)
+            if result == "GREEN":
+                continue
+            print(
+                f"--- '{test_filter}' on the restored source: {result}",
+                file=sys.stderr,
+            )
+            print(output[-2000:], file=sys.stderr)
+            for index in reds:
+                if spec[index]["filter"] == test_filter:
+                    verdicts[index] = (
+                        result if result == "NO-SLOT" else "UNSTEADY"
                     )
-        for item in spec:
-            result, output = attempt(item["filter"], item)
-            rows.append((item["name"], result))
-            if result != "red":
-                print(f"--- {item['name']}: {result}", file=sys.stderr)
-                print(output[-2000:], file=sys.stderr)
+
+    try:
+        ran = {}
+        if not args.no_baseline:
+            with tempfile.TemporaryDirectory() as folder:
+                events = str(Path(folder) / "events")
+                # A run of every target last: scripts/gate-bin/swift
+                # refuses to reuse one that a narrower run left behind.
+                filters = dict.fromkeys(m["filter"] for m in spec)
+                for test_filter in sorted(
+                    filters, key=lambda f: not (scope and scope.product(f))
+                ):
+                    # Two test targets would write one file in turn.
+                    narrow = scope and scope.product(test_filter)
+                    result, output = attempt(
+                        test_filter, events=events if narrow else None
+                    )
+                    if result != "GREEN":
+                        print(output[-2000:], file=sys.stderr)
+                        fail(
+                            f"baseline for '{test_filter}' is {result}, "
+                            "not GREEN; a mutation cannot prove anything "
+                            "against it",
+                            3,
+                        )
+                    ran[test_filter] = tests_run(events)
+                    Path(events).unlink(missing_ok=True)
+            if scope and not args.rebuild:
+                unbuilt = [
+                    index
+                    for index, item in enumerate(spec)
+                    if scope.reads_only(item["file"], ran[item["filter"]])
+                ]
+        # First, while the binary is still the one built from HEAD.
+        prove_rows(unbuilt, built=True)
+        prove_rows(
+            [i for i in range(len(spec)) if i not in verdicts], built=False
+        )
     finally:
         restore()
         slot.release()
 
+    rows = [(m["name"], verdicts[i]) for i, m in enumerate(spec)]
     left = dirty(root)
     if left:
         fail(
@@ -385,10 +505,33 @@ def main():
             + ", ".join(left),
             4,
         )
+    if git(root, "rev-parse", "HEAD").stdout.strip() != head:
+        fail(f"HEAD moved during the run, from {head}", 4)
 
     width = max(len(name) for name, _ in rows)
     for name, result in rows:
         print(f"{name.ljust(width)}  {result}")
+    # Into one file, or the table lands below the last line.
+    sys.stdout.flush()
+    read = [
+        rows[index][0]
+        for index, item in enumerate(spec)
+        if scope
+        and rows[index][1] == "red"
+        and item["file"].endswith(".swift")
+        and (
+            index in unbuilt
+            or not scope.compiles(
+                scope.product(item["filter"]), item["file"]
+            )
+        )
+    ]
+    if read:
+        print(
+            f"mutate: {len(read)} red without a compiler seeing the "
+            "mutation, so not type-checked: " + ", ".join(read),
+            file=sys.stderr,
+        )
     unproven = [name for name, result in rows if result != "red"]
     if unproven:
         print(
@@ -396,6 +539,8 @@ def main():
             + ", ".join(unproven),
             file=sys.stderr,
         )
+    print(f"mutate: ran on {head}", file=sys.stderr)
+    if unproven:
         sys.exit(1)
 
 
