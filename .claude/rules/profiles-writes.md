@@ -174,7 +174,7 @@ renamed Space or lineup reaches, and rename outside a draft through
 `RuleReachSnapshot.carryRenames`, never a loop over a family of your
 own: a shared entry stays while another profile has the old name
 (`SpaceRenameReachTests`, `KeyRowRenamedTests`, #4441, #4442). The
-draft logs each rename in `DraftLog.entries` before it writes `config`,
+draft logs each rename in `DraftLog.renames` before it writes `config`,
 and a door that files an entry under another key moves its text there
 (`RenameRecord.move`). Ask that record whether a rename or a hand wrote
 an entry, never compare names, which may stand for several Spaces by
