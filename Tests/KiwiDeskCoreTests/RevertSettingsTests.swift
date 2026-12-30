@@ -84,6 +84,31 @@ struct RevertSettingsTests {
         #expect(core.unsavedLiveSettings()?.leaves.keys.sorted() == [width])
     }
 
+    /// The two are stored in different JSON shapes (#4481).
+    @Test("a length goes back to the stored fraction")
+    func lengthGoesBack() throws {
+        let core = try KeepFixture.core()
+        var profile = KeepFixture.profile("Odd")
+        profile.settings.maximize.shareOverride["1"] = .init(
+            height: .fraction(0.5)
+        )
+        try core.profiles.save(profile)
+        KeepFixture.load("Odd", core)
+        let set = core.execute(
+            "maximize.set_share_override",
+            args: [.string("1"), .string("height"), .string("800pt")]
+        )
+        try #require(set.isSuccess)
+        let unsaved = try #require(core.unsavedLiveSettings())
+        let response = revert(core, Array(unsaved.leaves.keys))
+        #expect(ids(response.data, "reverted").count == 1)
+        #expect(refusals(response.data).isEmpty)
+        #expect(
+            core.tiler.settings.maximize.shareOverride["1"]?.height
+                == .fraction(0.5)
+        )
+    }
+
     @Test("a leaf already stored is reverted without a write")
     func storedLeafCounts() throws {
         let core = try ownLookCore()

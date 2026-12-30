@@ -34,6 +34,29 @@ struct KeepPointerTests {
         #expect(KeepPointer.diff(new, old) == [["gap", "inner"]])
     }
 
+    /// `MaximizeLength` stores a fraction plain and a length as an
+    /// object (#4481).
+    @Test("a value stored plain or as an object is one leaf")
+    func plainOrObjectIsOneLeaf() {
+        let plain = object(["height": .number(0.5)])
+        let table = object(["height": object(["points": .number(800)])])
+        #expect(KeepPointer.diff(plain, table) == [["height"]])
+        #expect(KeepPointer.diff(table, plain) == [["height"]])
+    }
+
+    @Test("an edit between a fraction and a length survives a rebase")
+    func rebaseCarriesALength() {
+        let space = SpaceID("1")
+        var fraction = TilingSettings()
+        fraction.maximize.shareOverride[space] = .init(
+            height: .fraction(0.5)
+        )
+        var length = TilingSettings()
+        length.maximize.shareOverride[space] = .init(height: .points(800))
+        #expect(length.rebased(from: fraction, onto: fraction) == length)
+        #expect(fraction.rebased(from: length, onto: length) == fraction)
+    }
+
     @Test("a pointer round-trips a dot, a slash and a tilde")
     func pointerEscapes() {
         let path = ["settings", "edge_override", "A:1.5/x~y"]

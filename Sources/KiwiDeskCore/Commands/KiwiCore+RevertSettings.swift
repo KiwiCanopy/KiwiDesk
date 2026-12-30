@@ -42,7 +42,8 @@ extension KiwiCore {
 
     /// Puts the named unsaved leaves back live (#2411); ids are
     /// keep ids, as `UnsavedLiveSettings.leaves` holds them. A leaf
-    /// already as stored counts as reverted. The apply is the one a
+    /// already as stored counts as reverted; one neither side holds
+    /// reads as a mistyped id and is refused. The apply is the one a
     /// sizing setter makes: settings, the session shadow of each
     /// reverted sizing leaf, an explicit retile, the sticky carry.
     @discardableResult
