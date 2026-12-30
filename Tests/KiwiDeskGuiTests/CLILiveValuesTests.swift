@@ -66,6 +66,18 @@ struct CLILiveValuesTests {
         #expect(Self.names(.looks, from: core).contains("Mine"))
     }
 
+    @Test("palette.delete offers saved palettes, an apply every one")
+    func palettes() {
+        let core = makeTestCore()
+        let saved = core.execute("palette.save", args: [.string("Mine")])
+        #expect(saved.isSuccess, "\(saved.error ?? "")")
+        #expect(Self.names(.savedPalettes, from: core) == ["Mine"])
+        #expect(
+            Self.names(.palettes, from: core)
+                == core.bundledPalettes.map(\.name) + ["Mine"]
+        )
+    }
+
     @Test("forget_monitor_set offers the stored setups' screens")
     func storedScreens() {
         let core = makeTestCore()

@@ -80,6 +80,8 @@ struct CommandDispatchReachTests {
         "unknown window: ": "a window id no tracked window carries",
         "unknown look: ": "a look name no bundled or saved look "
             + "carries (#1685)",
+        "unknown palette: ": "a palette name no bundled or saved "
+            + "palette carries (#4361)",
         "unknown shortcut: ": "a name the Shortcuts app's list does "
             + "not carry (#3526)",
         "unknown screen: ": "a screen no number, fingerprint or name "

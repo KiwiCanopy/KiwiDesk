@@ -325,6 +325,8 @@ extension KiwiCore {
             // Its own retile where a look is worn; the rest move
             // nothing (#1685).
             return lookCommand(command, args)
+        case let palette where palette.hasPrefix("palette."):
+            return paletteCommand(command, args)
         case let gesture where gesture.hasPrefix("scroll_gesture."):
             // No window moves: the tap's settings change, nothing
             // else, so no retile trailer (#1656).
