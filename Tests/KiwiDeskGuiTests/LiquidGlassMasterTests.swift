@@ -195,7 +195,8 @@ struct LiquidGlassMasterTests {
             !model.liquidGlassMaster.wrappedValue
         let diff = SettingsDraftDiff.between(
             config: model.config,
-            cleanConfig: clean
+            cleanConfig: clean,
+            draftLog: DraftLog()
         )
         #expect(diff.unattributed.isEmpty)
         #expect(diff.changedSettings == [key])

@@ -15,6 +15,8 @@ extension SettingsModel {
             !layerRevertBlocked(stored: stored, page: page)
         case .lens(let stored, let page):
             !lensRevertBlocked(stored: stored, page: page)
+        case .spaceName(let stored, _):
+            !spaceNameRevertBlocked(stored: stored)
         case .live: target == .live && !row.keepIDs.isEmpty
         case .none, .unstated: false
         }
@@ -58,7 +60,7 @@ extension SettingsModel {
         case .lookChanges:
             config.settings = ShelfLook.unpicked(
                 config.settings,
-                to: cleanConfig.settings
+                to: diffBaseline.settings
             )
         case .ruleReach(let app):
             revertRuleReach(of: row.key, app: app)
@@ -76,6 +78,8 @@ extension SettingsModel {
             revertLensFields(page: page)
         case .lensReach(let page, let profile):
             revertLensReach(page: page, profile: profile)
+        case .spaceName(let stored, let page):
+            revertSpaceName(stored: stored, page: page)
         case .none, .unstated:
             break
         }

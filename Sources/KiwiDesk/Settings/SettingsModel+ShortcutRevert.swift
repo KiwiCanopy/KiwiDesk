@@ -7,7 +7,7 @@ import KiwiDeskCore
 extension SettingsModel {
     /// The saved layers on the draft's shortcut base.
     var revertBaseline: [KeyLayer] {
-        cleanConfig.onShortcutBase(config.shortcutBase).layers
+        diffBaseline.onShortcutBase(config.shortcutBase).layers
     }
 
     /// The name the baseline holds the page's layer `page` under.
@@ -43,9 +43,12 @@ extension SettingsModel {
         )
     }
 
-    /// The names of the OTHER bindings `row`'s ↺ takes back, for
-    /// its words — read from the walk the revert runs.
+    /// The names of the OTHER bindings, or Space renames, `row`'s ↺
+    /// takes back, for its words — read from the walk the revert runs.
     func revertCompanions(_ row: SettingsDiffRow) -> [String] {
+        if case .spaceName(let stored, _) = row.revert {
+            return spaceNameCompanions(stored: stored)
+        }
         guard let (layer, lua) = revertedBinding(row) else { return [] }
         let saved = savedLayerName(layer)
         let rows =
@@ -133,7 +136,7 @@ extension SettingsModel {
                 )
                 config.layers = back.layers
                 config.gesture[stored] =
-                    cleanConfig.onShortcutBase(config.shortcutBase)
+                    diffBaseline.onShortcutBase(config.shortcutBase)
                     .gesture[stored]
                 edits.dropRows(back.rows + saved.bindings.map(\.id))
             }

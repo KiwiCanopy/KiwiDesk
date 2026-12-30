@@ -179,6 +179,7 @@ struct BindingNameReachTests {
     }
 
     /// Home has no Space 1: only then does the shared key follow (#4441).
+    /// The name is a deleted Space's, or one row would say it all (#4435).
     @Test("after a Space's rename, both notes name the Space they are for")
     func renamedSpaceIsNamed() throws {
         LocalizationManager.shared.select("en")
@@ -193,6 +194,7 @@ struct BindingNameReachTests {
             ],
             homeSpace: SpaceID("2")
         )
+        model.cleanConfig.spaces.append(SpaceID("One"))
         #expect(model.renameSpace(from: SpaceID("1"), to: SpaceID("One")))
         let notes = model.reachDiffRows().filter {
             $0.instance?.hasPrefix("reach.new.") == true

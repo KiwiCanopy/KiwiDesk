@@ -30,18 +30,12 @@ extension SettingsModel {
         return true
     }
 
-    /// The renames a Save carries: each from a Space the baseline
-    /// lists to one the draft lists, where the new name is no
-    /// untouched stored Space's. The old name may be listed again,
-    /// by a rename (a swap) or a Space added under it. Stricter than a
-    /// lineup's `carrying`: a deleted Space's name keeps its pins at
-    /// the screen counts the draft does not show.
+    /// The renames a Save carries: the ones the change list shows as a
+    /// rename (`replayedSpaces`) whose Space the draft still lists.
+    /// Stricter than a lineup's `carrying`: a deleted Space's name keeps
+    /// its pins at the screen counts the draft does not show.
     var spaceRenamesToCarry: [SpaceID: SpaceID] {
-        let renamed = draftLog.spaces.names
-        let stored = Set(cleanConfig.spaces)
-        return spaceRenamesLive.filter {
-            !stored.contains($0.value) || renamed[$0.value] != nil
-        }
+        replayedSpaces.filter { config.spaces.contains($0.value) }
     }
 
     /// Every rename the Save makes live, one to a deleted Space's name
