@@ -71,7 +71,7 @@ struct RestoreDefaultsElsewhereTests {
         #expect(refused.map { $0["profile"] } == [.string("Home")])
         #expect(entries(answer, "removed_elsewhere").isEmpty)
         let home = try LayerCommandsTests.layers(core, "Home")
-        #expect(home.flatMap(\.bindings).contains(where: \.isSequence))
+        #expect(home.flatMap(\.bindings).contains { $0.isSequence })
     }
 
     /// A resize row carries the number, so an unkept one would stay in
