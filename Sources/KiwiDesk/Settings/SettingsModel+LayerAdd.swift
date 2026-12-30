@@ -32,15 +32,28 @@ extension SettingsModel {
     func layerRenameRefusal(_ old: String, _ new: String) -> String? {
         guard new != old else { return nil }
         if let refusal = layerOnPageRefusal(new) { return refusal }
-        if let holder = layerRenameClash(old, new) {
-            return LayerReachWords.clash(holder, new)
-        }
-        switch layerAdmission(new) {
+        switch layerRenameAdmission(old, new) {
         case .new?, nil: return nil
         case .clash(let holder)?: return LayerReachWords.clash(holder, new)
         case .rejoin?: return LayerReachWords.renameOntoShared(new)
         case .sharedElsewhere?: return LayerReachWords.joinOnLoadedPage
         }
+    }
+
+    /// What the rename would do, the page's own names aside; nil for
+    /// an empty name.
+    func layerRenameAdmission(
+        _ old: String,
+        _ new: String
+    ) -> LayerAdmission? {
+        guard !new.isEmpty else { return nil }
+        return layeredReach?.layerRenameAdmission(
+            old,
+            new,
+            editing: reachProfile,
+            isLoaded: reachIsLoaded,
+            order: profileMenuOrder
+        ) ?? .new
     }
 
     /// Why `name` is refused because the page already has it; nil
@@ -85,15 +98,13 @@ extension SettingsModel {
             recordRejoined([name])
             return true
         case .new?:
-            // Every layer carries the app-chrome rows (#602, #1381),
-            // on the shortcut base (#2460).
-            var layer = KeyLayer(
-                name: name,
-                bindings: DefaultKeybindings.appChromeRows()
-                    .map(config.shortcutBase.rebased)
+            config.layers.append(
+                KeyLayerEdits.newLayer(
+                    name,
+                    icon: icon,
+                    on: config.shortcutBase
+                )
             )
-            layer.icon = icon.flatMap { $0.isEmpty ? nil : $0 }
-            config.layers.append(layer)
             recordCreated([name])
             return true
         case .clash?, .sharedElsewhere?, nil:
@@ -200,32 +211,25 @@ extension SettingsModel {
     }
 
     /// Records each new page layer where a new row starts
-    /// (`RuleReachDraft.defaultReach`).
+    /// (`RuleReachSnapshot.newLayerMembers`).
     private func recordCreated(_ names: [String]) {
         guard !names.isEmpty, let editing = reachProfile,
-            let table = layeredReach?.layerTable
+            let snapshot = layeredReach
         else { return }
         var edits = reachEdits
         for name in names {
-            let members: LayerMembers
-            switch RuleReachDraft.defaultReach(
-                of: name,
-                in: table,
+            let members = snapshot.newLayerMembers(
+                name,
                 editing: editing,
                 isLoaded: reachIsLoaded
-            ) {
-            case .shared:
-                members = LayerMembers(
-                    shared: true,
-                    profiles: Set(table.profiles)
+            )
+            edits.layers[name] = LayerEdit(
+                stored: nil,
+                members: LayerMembers(
+                    shared: members.shared,
+                    profiles: members.profiles
                 )
-            case .listed(let profiles):
-                members = LayerMembers(
-                    shared: false,
-                    profiles: profiles.union([editing])
-                )
-            }
-            edits.layers[name] = LayerEdit(stored: nil, members: members)
+            )
         }
         reachEdits = edits
     }

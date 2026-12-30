@@ -35,7 +35,18 @@ extension KiwiCore {
             return .failure(refuse(Self.unsavedDraft))
         }
         if let reason = missingLayer(wanted, in: snapshot, page) {
-            return .failure(refuse(reason))
+            // An add takes no name another profile's own layer has.
+            switch snapshot.layerAdmission(
+                wanted,
+                editing: page,
+                isLoaded: true,
+                order: profiles.list()
+            ) {
+            case .new, .rejoin:
+                return .failure(refuse(reason + "; add it with layer.add"))
+            case .clash, .sharedElsewhere:
+                return .failure(refuse(reason))
+            }
         }
         return .success((snapshot, page, wanted))
     }
@@ -48,14 +59,11 @@ extension KiwiCore {
     ) -> String? {
         let table = snapshot.layerTable
         guard table.resolved(name, for: page) == nil else { return nil }
-        let holders = profiles.list().filter {
-            table.profiles.contains($0) && table.resolved(name, for: $0) != nil
-        }
+        let holders = snapshot.layerHolders(name, in: profiles.list())
         let elsewhere =
             holders.isEmpty
             ? "" : "; found in \(holders.joined(separator: ", "))"
-        return "no layer named \(name) in \(page); add it with layer.add"
-            + elsewhere
+        return "no layer named \(name) in \(page)" + elsewhere
     }
 
     /// A command's arguments, a list or one by one, and the layer that
@@ -78,5 +86,16 @@ extension KiwiCore {
     static func noShortcutPageReason(_ family: String) -> String {
         "The \(family) verbs need a saved profile live and a "
             + "config that init.lua does not own"
+    }
+}
+
+extension RuleReachSnapshot {
+    /// The profiles of `order` that have layer `name`.
+    func layerHolders(_ name: String, in order: [String]) -> [String] {
+        let table = layerTable
+        return order.filter {
+            table.profiles.contains($0)
+                && table.resolved(name, for: $0) != nil
+        }
     }
 }

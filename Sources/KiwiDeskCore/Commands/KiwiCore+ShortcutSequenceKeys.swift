@@ -47,7 +47,9 @@ extension KiwiCore {
         guard let name = args.dropFirst(2).first?.stringValue else {
             return .fail("expected a name")
         }
+        // The CLI sends text only: its null leaves the icon alone.
         let symbol = args.dropFirst(3).first?.stringValue
+            .flatMap { $0 == "null" ? nil : $0 }
         if let symbol, !symbol.isEmpty, !Self.iconIsSymbol(symbol) {
             return .fail("\(symbol) is not an SF Symbol name")
         }

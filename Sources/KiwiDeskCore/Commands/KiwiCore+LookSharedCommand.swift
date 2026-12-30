@@ -34,22 +34,30 @@ extension KiwiCore {
             keep = named
         }
         let name = profiles.storedName(typed)
+        let profile: Profile
         do {
-            let profile = try profiles.read(name: name)
-            guard (profile.look == nil) != follows else { return .ok() }
-            if let refusal = lookSwitchRefusal { return refusal }
-            // The stored look: live changes were refused above.
-            let sharing =
-                keep == .profile
-                ? (
-                    profile: name,
-                    look: LookBody(of: resolvedSettings(of: profile))
-                ) : nil
-            try saveLookReach([name: follows], sharing: sharing)
+            profile = try profiles.read(name: name)
         } catch {
             return .fail("\(error)")
         }
-        settingsLink.onProfilesChanged(.listed)
+        guard (profile.look == nil) != follows else { return .ok() }
+        if let refusal = lookSwitchRefusal { return refusal }
+        // The stored look: live changes were refused above.
+        let sharing =
+            keep == .profile
+            ? (
+                profile: name,
+                look: LookBody(of: resolvedSettings(of: profile))
+            ) : nil
+        // A write that stops halfway has changed files too.
+        defer { settingsLink.onProfilesChanged(.listed) }
+        do {
+            try saveLookReach([name: follows], sharing: sharing)
+        } catch LookReachError.sharedLookNotWritten {
+            return .fail("the shared look could not be written")
+        } catch {
+            return .fail("\(error)")
+        }
         return .ok()
     }
 

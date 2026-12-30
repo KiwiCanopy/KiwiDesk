@@ -3,6 +3,21 @@
 /// alike. A row that switches to a layer follows it, so every writer
 /// of such a row spells it through `switchLua`.
 public enum KeyLayerEdits {
+    /// A new layer: it starts with the app-chrome rows (#602, #1381)
+    /// on `base` (#2460). An empty icon is none.
+    public static func newLayer(
+        _ name: String,
+        icon: String?,
+        on base: ShortcutBase
+    ) -> KeyLayer {
+        var layer = KeyLayer(
+            name: name,
+            bindings: DefaultKeybindings.appChromeRows().map(base.rebased)
+        )
+        layer.icon = icon.flatMap { $0.isEmpty ? nil : $0 }
+        return layer
+    }
+
     /// The Lua of a row that switches to `name`.
     public static func switchLua(_ name: String) -> String {
         "KiwiDesk.switch_layer(\(LuaLiteral.string(name)))"
@@ -82,7 +97,7 @@ public enum KeyLayerEdits {
     /// that one name: a switch row to a layer `init.lua` defines
     /// reads as dangling to this config. On the live page the rows
     /// leave every profile that shares them, as the layer's own
-    /// rows do (`RuleReachDraft.defaultReach`).
+    /// rows do (`RuleReachTable.defaultReach`).
     public static func deleteLayer(
         in layers: [KeyLayer],
         named name: String
