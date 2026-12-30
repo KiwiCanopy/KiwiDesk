@@ -46,7 +46,7 @@ struct MutateScopeTests {
             printf '{"fileID":"AppTests/%s.swift"}}}\\n' "$suite" >> "$events"
         fi
         case "$suite" in
-            ScanTests) grep -q alpha \(source) notes.txt ;;
+            ScanTests) grep -q alpha \(source) && grep -q alpha notes.txt ;;
             ParityTests) cmp -s \(source) binary ;;
             *) grep -q alpha binary ;;
         esac && word=passed || word=failed
