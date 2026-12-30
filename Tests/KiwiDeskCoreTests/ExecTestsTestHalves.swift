@@ -207,7 +207,7 @@ struct ExecTestsTestHalves {
                 echo "$*" >> calls
                 if [ "$FAULT" = stopbuild ]; then
                     echo "last words"; echo $$ >> calls
-                    kill -TERM $PPID; exec sleep 60
+                    sleep 1; kill -TERM $PPID; exec sleep 60
                 fi
                 [ "$FAULT" != build ]
 
