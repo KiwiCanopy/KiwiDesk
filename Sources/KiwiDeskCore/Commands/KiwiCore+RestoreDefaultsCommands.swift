@@ -5,8 +5,9 @@ import Foundation
 /// gestures' stays live until kept, as `gesture.bind` does. The reply
 /// says what the Settings question would have asked.
 extension KiwiCore {
-    static let restoreShortcutsCommand = "shortcut.restore_defaults"
-    static let restoreGesturesCommand = "gesture.restore_defaults"
+    nonisolated static let restoreShortcutsCommand =
+        "shortcut.restore_defaults"
+    nonisolated static let restoreGesturesCommand = "gesture.restore_defaults"
 
     // MARK: - Shortcuts
 
