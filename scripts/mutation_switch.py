@@ -12,10 +12,17 @@ edit inside one then stays plain Swift: the two never share a scope or
 an expression.
 
 What cannot be switched is left to a rebuild: an edit outside a
-function body, one that changes where a function starts or ends, and
-one the compiler refuses beside the original. `drop` reads the last
-kind from the build's own errors, so one bad mutation costs the others
-nothing but a retry.
+function body, one that changes where a function starts or ends, one
+the compiler refuses beside the original, and one in a function
+returning `some ...`. There a second body changes the hidden type, and
+an incremental build does not recompile a caller in another file: the
+test process then crashes (#4152). `drop` reads what the compiler
+refuses from the build's own errors, so one bad mutation costs the
+others nothing but a retry.
+
+Not seen: a test that starts the built program with an environment of
+its own runs the original code there. `--rebuild` is the answer to a
+switched verdict in doubt.
 
 The positions come from the compiler's own parse. Its JSON form is not
 read: for some closure types it closes the wrong bracket (Swift
@@ -24,16 +31,20 @@ read: for some closure types it closes the wrong bracket (Swift
 
 import re
 import subprocess
+from pathlib import Path
 
 # The package's language mode; 5 refuses a bare /regex/.
-PARSE = ["swiftc", "-frontend", "-dump-parse", "-swift-version", "6", "-"]
+FRONTEND = ["swiftc", "-frontend", "-swift-version", "6"]
 FUNCTIONS = {
     "func_decl",
     "accessor_decl",
     "constructor_decl",
     "destructor_decl",
 }
+RETURNING = {"func_decl", "subscript_decl"}
+OWNERS = RETURNING | {"var_decl", "constructor_decl", "destructor_decl"}
 NODE = re.compile(r"^( *)\((?:\w+=)?(\w+)(.*)")
+GETTER = re.compile(r" get for=")
 RANGE = re.compile(
     r"range=\[<stdin>:(\d+):(\d+) - (?:line|<stdin>):(\d+):(\d+)\]"
 )
@@ -60,26 +71,38 @@ private nonisolated enum KiwiDeskMutant {
 
 
 class Body:
-    """A function body: the bytes between its braces, and whether it is
-    one expression, whose value Swift returns without a `return`."""
+    """A function body: the bytes between its braces, and whether the
+    function has a result, and one of a hidden type (`some`)."""
 
-    def __init__(self, start, end):
-        self.start, self.end, self.kinds = start, end, []
+    def __init__(self, start, end, returns, opaque):
+        self.start, self.end = start, end
+        self.returns, self.opaque = returns, opaque
+        self.kinds = []
 
-    def is_expression(self):
-        return len(self.kinds) == 1 and self.kinds[0].endswith("_expr")
+    def is_result(self, text):
+        """Whether it is one expression, whose value Swift returns
+        without a `return`. The parse leaves out what `#if` holds, and
+        a `return` before that would end the function there."""
+        return (
+            self.returns
+            and len(self.kinds) == 1
+            and self.kinds[0].endswith("_expr")
+            and b"#if" not in text
+        )
 
 
 def bodies(text):
     """Every function body of a Swift file, or None if it does not
     parse. `text` is bytes, as the compiler's columns count them."""
-    parse = subprocess.run(PARSE, input=text, capture_output=True)
+    parse = subprocess.run(
+        [*FRONTEND, "-dump-parse", "-"], input=text, capture_output=True
+    )
     if parse.returncode != 0:
         return None
     starts = [0]
     for line in text.split(b"\n"):
         starts.append(starts[-1] + len(line) + 1)
-    found, open_nodes = [], []
+    found, open_nodes, opaque_at, returns_at = [], [], {}, {}
     for line in parse.stdout.decode(errors="replace").splitlines():
         node = NODE.match(line)
         if not node:
@@ -87,14 +110,34 @@ def bodies(text):
         depth, kind = len(node[1]), node[2]
         while open_nodes and open_nodes[-1][0] >= depth:
             open_nodes.pop()
-        parent = open_nodes[-1] if open_nodes else (0, None, None)
+        parent = open_nodes[-1] if open_nodes else (-1, None, None)
+        if kind in FUNCTIONS:
+            returns_at[depth] = bool(GETTER.search(node[3]))
+        elif "(result=" in line:
+            returns_at[parent[0]] = True
+        # A property's type is a node of its own, before the property.
+        if kind == "pattern_binding_decl" or kind in RETURNING:
+            opaque_at[depth] = False
+        if "type_opaque_return" in line:
+            owner = [
+                at
+                for at, name, _ in [*open_nodes, (depth, kind, None)]
+                if name == "pattern_binding_decl" or name in RETURNING
+            ]
+            if owner:
+                opaque_at[owner[-1]] = True
         if parent[2]:
             parent[2].kinds.append(kind)
         body, place = None, RANGE.search(node[3])
         if kind == "brace_stmt" and parent[1] in FUNCTIONS and place:
             line1, column1, line2, column2 = map(int, place.groups())
+            owner = [at for at, name, _ in open_nodes if name in OWNERS][-1]
+            returns = returns_at.get(parent[0], False)
             body = Body(
-                starts[line1 - 1] + column1, starts[line2 - 1] + column2 - 1
+                starts[line1 - 1] + column1,
+                starts[line2 - 1] + column2 - 1,
+                returns,
+                opaque_at.get(owner, False),
             )
             # A macro's or a synthesized body has no braces of its own.
             if (
@@ -143,6 +186,8 @@ class Switched:
         if not around:
             return "outside a function body"
         body = max(around, key=lambda body: body.start)
+        if any(outer.opaque for outer in around):
+            return "in a function returning `some`"
         mutated = text[:at] + new + text[at + len(old) :]
         end = body.end + len(new) - len(old)
         after = [
@@ -195,11 +240,13 @@ class Switched:
                     + new
                     + text[at + len(old) : body.end]
                 )
-                single = (after if own is body else body).is_expression()
-                branches.append((index, mutated, single))
+                shape = after if own is body else body
+                branches.append((index, mutated, shape.is_result(mutated)))
+            original = text[body.start : body.end]
+            alone = body.is_result(original)
             # Swift returns an expression without a `return` only where
             # every branch is one.
-            mixed = {body.is_expression(), *(b[2] for b in branches)}
+            mixed = {alone, *(branch[2] for branch in branches)}
             told = b"return " if len(mixed) > 1 else b""
             for index, mutated, single in branches:
                 # On lines of its own, so an error names one body.
@@ -208,8 +255,7 @@ class Switched:
                 out += (told if single else b"") + mutated
                 lines.append((begins, out.count(b"\n") + 1, {index}))
                 out += b"\n} else"
-            out += b" {\n" + (told if body.is_expression() else b"")
-            out += text[body.start : body.end] + b"} "
+            out += b" {\n" + (told if alone else b"") + original + b"} "
             whole = {index for index, *_ in branches}
             lines.append((first, out.count(b"\n") + 1, whole))
             done = body.end
@@ -223,28 +269,26 @@ class Switched:
 
     def drop(self, output):
         """Leaves out each mutation the build's errors lie in, or all
-        where they name none. Says whether any is still switched."""
+        where they name none."""
         blamed = set()
         for file, line in ERROR.findall(COLOUR.sub("", output)):
-            spans = {
-                path: found
-                for path, found in self.lines.items()
-                if path.samefile(file)
-            }
-            for path, found in spans.items():
-                # The narrowest: a mutated body before its function.
-                around = sorted(
-                    (last - first, sorted(rows))
-                    for first, last, rows in found
-                    if first <= int(line) <= last
+            # The narrowest: a mutated body before its function.
+            around = sorted(
+                (last - first, sorted(rows))
+                for first, last, rows in self.lines.get(
+                    Path(file).resolve(), []
                 )
-                blamed.update(
-                    around[0][1]
-                    if around
-                    else [i for i, row in self.rows.items() if row[0] == path]
-                )
+                if first <= int(line) <= last
+            )
+            blamed.update(around[0][1] if around else [])
         blamed &= self.rows.keys()
+        why = "it does not compile beside the original"
+        if not blamed:
+            why = "the build with the switches failed and named no mutation"
         for index in blamed or set(self.rows):
-            del self.rows[index]
-            self.left[index] = "it does not compile beside the original"
-        return bool(self.rows)
+            self.leave(index, why)
+
+    def leave(self, index, why):
+        """Gives a mutation up to a build of its own."""
+        del self.rows[index]
+        self.left[index] = why

@@ -69,10 +69,11 @@ builds for every mutation.
 commit once, with every mutation compiled in behind a switch
 (scripts/mutation_switch.py), and each row then runs with its own
 switched on and its text in place, so a guard that reads the source
-sees it too. A row that cannot be switched, and a GREEN whose tests
-never ran the mutated code, is rebuilt in the copy, last. stderr says
-which and why. The spec and the verdicts are the same, this tree is
-only read, and the copy is deleted at the end.
+sees it too. Only two verdicts of such a run count: a red, and a GREEN
+whose tests ran the mutated code. Every other row, and one that cannot
+be switched, is proven as without the option, in the copy with its
+sources back; stderr says which and why. The spec and the verdicts are
+the same, this tree is only read, and the copy is deleted at the end.
 
 A command that goes through `scripts/gate-lock` shares one gate slot
 across the list: it is taken before a file is mutated, kept for
@@ -95,7 +96,7 @@ import time
 from pathlib import Path
 
 from mutation_scope import Scope, tests_run
-from mutation_switch import Switched
+from mutation_switch import FRONTEND, Switched
 
 GATE = "scripts/gate-lock"
 DEFAULT_CMD = GATE + " swift test --filter '{filter}'"
@@ -120,6 +121,7 @@ ISSUE = re.compile(r"^(.*) recorded an issue .*$", re.MULTILINE)
 TESTS_SHOWN = 20
 GRACE_SECONDS = 10
 COPY = "kiwidesk-mutate-"
+SWITCH, REACHED = "KIWIDESK_MUTANT", "KIWIDESK_MUTANT_REACHED"
 
 
 class Stop:
@@ -149,10 +151,12 @@ class Stop:
         for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             signal.signal(signum, signal.SIG_IGN)
         self.restore()
-        fail(f"interrupted by signal {self.signum}; files restored", 130)
+        # Told once: the clean-up on the way out holds signals too.
+        signum, self.signum = self.signum, None
+        fail(f"interrupted by signal {signum}; files restored", 130)
 
     @contextlib.contextmanager
-    def child_starts(self):
+    def held(self):
         self.starting = True
         try:
             yield
@@ -189,7 +193,7 @@ class Slot:
         # One wait decides for the list: the next would be as long.
         if self.refused:
             raise NoSlot
-        with STOP.child_starts():
+        with STOP.held():
             self.holder = subprocess.Popen(
                 [GATE, "/bin/sh", "-c", "echo held; exec cat", KIND],
                 cwd=self.root,
@@ -304,8 +308,7 @@ def parses(path):
     if path.suffix != ".swift":
         return True
     check = subprocess.run(
-        # The package's language mode; 5 refuses a bare /regex/.
-        ["swiftc", "-frontend", "-parse", "-swift-version", "6", str(path)],
+        [*FRONTEND, "-parse", str(path)],
         stdin=subprocess.DEVNULL,
         capture_output=True,
     )
@@ -317,20 +320,35 @@ def scratch_copy(root):
     """A worktree of HEAD in the temp dir, deleted on the way out. One
     a killed run left behind goes first: each holds gigabytes."""
     base = Path(tempfile.gettempdir()).resolve()
-    for old in base.glob(COPY + "*"):
+    # Another session's temp dir may be another folder.
+    trees = git(root, "worktree", "list", "--porcelain").stdout.splitlines()
+    found = {
+        Path(line.partition(" ")[2]).parent
+        for line in trees
+        if line.startswith("worktree ")
+    }
+    for old in {*base.glob(COPY + "*"), *found}:
         owner = old.name.removeprefix(COPY).partition("-")[0]
-        if owner.isdigit() and not is_running(int(owner)):
+        if (
+            old.name.startswith(COPY)
+            and owner.isdigit()
+            and not is_running(int(owner))
+        ):
             delete_copy(root, old)
-    folder = Path(tempfile.mkdtemp(prefix=f"{COPY}{os.getpid()}-", dir=base))
+    folder = None
     try:
-        added = git(
-            root, "worktree", "add", "-q", "--detach", str(folder / "tree")
-        )
+        with STOP.held():
+            prefix = f"{COPY}{os.getpid()}-"
+            folder = Path(tempfile.mkdtemp(prefix=prefix, dir=base))
+            tree = folder / "tree"
+            added = git(root, "worktree", "add", "-q", "--detach", str(tree))
         if added.returncode != 0:
             fail(f"cannot copy the tree: {added.stderr.strip()}", 65)
-        yield folder / "tree"
+        yield tree
     finally:
-        delete_copy(root, folder)
+        if folder:
+            with STOP.held():
+                delete_copy(root, folder)
 
 
 def is_running(pid):
@@ -348,41 +366,49 @@ def delete_copy(root, folder):
     shutil.rmtree(folder, ignore_errors=True)
 
 
-def compile_switched(switched, products, run):
+def compile_switched(switched, scope, run):
     """Builds the copy with every mutation that compiles beside its
     original, then puts the sources back."""
-    commands = [
-        f"{GATE} swift test --filter '^$' --test-product {product}"
-        for product in sorted(products - {None})
-    ]
-    if None in products:
-        commands = [GATE + " swift build --build-tests"]
-    built = False
-    while not built:
+    while switched.rows:
+        products = {
+            scope.product(switched.spec[index]["filter"])
+            for index in switched.rows
+        }
+        commands = [
+            f"{GATE} swift test --filter '^$' --test-product {product}"
+            for product in sorted(products - {None})
+        ]
+        if None in products:
+            commands = [GATE + " swift build --build-tests"]
         switched.write()
         for command in commands:
             # A build that worked ran no test.
             result, output = run(command)
-            built = result == "NO-TESTS"
-            if not built:
+            if result != "NO-TESTS":
                 break
-        if not built and (result != "BUILD-BROKE" or not switched.rows):
-            print(output[-2000:], file=sys.stderr)
-            fail(f"the copy does not build: {result}", 3)
-        if not built:
-            switched.drop(output)
+        else:
+            break
+        if result == "NO-SLOT":
+            fail("no slot for the build; $KIWIDESK_GATE_WAIT waits longer", 3)
+        switched.drop(output)
     switched.restore()
 
 
 def run_tests(root, slot, command, extra=None):
     process = None
+    # A mutant the caller has on would be on in every run here.
+    env = {
+        name: value
+        for name, value in slot.environment().items()
+        if name not in (SWITCH, REACHED)
+    } | (extra or {})
     try:
-        with STOP.child_starts():
+        with STOP.held():
             process = subprocess.Popen(
                 command,
                 shell=True,
                 cwd=root,
-                env={**slot.environment(), **(extra or {})},
+                env=env,
                 preexec_fn=lower_priority if slot.holder else None,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
@@ -507,20 +533,17 @@ def prove_all(args, root, spec):
 
     def prove(index, built, switch=False):
         item = spec[index]
+        extra, reached = {}, root.parent / f"reached-{index}"
         if switch:
-            reached = root.parent / f"reached-{index}"
-            extra = {
-                "KIWIDESK_MUTANT": str(index + 1),
-                "KIWIDESK_MUTANT_REACHED": str(reached),
-            }
-            result, output = attempt(item["filter"], item, built, None, extra)
-            if result == "GREEN" and not reached.exists():
-                switched.left[index] = "GREEN, but its code never ran"
+            extra = {SWITCH: str(index + 1), REACHED: str(reached)}
+        result, output = attempt(item["filter"], item, built, None, extra)
+        if switch and result == "red" and not reached.exists():
+            unreached.append(index)
+        elif switch and result not in ("red", "NO-SLOT"):
+            if result != "GREEN" or not reached.exists():
+                never = ", but its code never ran" * (result == "GREEN")
+                switched.leave(index, f"{result} with the switch{never}")
                 return
-            if result == "red" and not reached.exists():
-                unreached.append(index)
-        else:
-            result, output = attempt(item["filter"], item, built)
         verdicts[index] = result
         if result != "red":
             print(f"--- {item['name']}: {result}", file=sys.stderr)
@@ -567,54 +590,64 @@ def prove_all(args, root, spec):
             return "NO-SLOT", ""
         return run_tests(root, slot, command)
 
-    try:
+    def baselines(indices, built, events):
+        """The filters of these rows, unmutated: which test files each
+        ran, or None where it is not GREEN, and its verdict."""
         ran = {}
+        # A run of every target last: scripts/gate-bin/swift refuses
+        # to reuse one that a narrower run left behind.
+        for test_filter in sorted(
+            dict.fromkeys(spec[index]["filter"] for index in indices),
+            key=lambda f: not (scope and scope.product(f)),
+        ):
+            # Two test targets would write one file in turn.
+            narrow = scope and scope.product(test_filter)
+            result, output = attempt(
+                test_filter, built=built, events=events if narrow else None
+            )
+            ran[test_filter] = tests_run(events)
+            Path(events).unlink(missing_ok=True)
+            if result == "GREEN":
+                continue
+            print(output[-2000:], file=sys.stderr)
+            if not built or result == "NO-SLOT":
+                fail(
+                    f"baseline for '{test_filter}' is {result}, "
+                    "not GREEN; a mutation cannot prove anything "
+                    "against it",
+                    3,
+                )
+            for index in indices:
+                if spec[index]["filter"] == test_filter:
+                    why = f"its tests are {result} with the switches in"
+                    switched.leave(index, why)
+        return ran
+
+    folder = tempfile.TemporaryDirectory()
+    events = str(Path(folder.name) / "events")
+    try:
         if switched:
-            products = {scope.product(item["filter"]) for item in spec}
-            compile_switched(switched, products, gated_run)
+            compile_switched(switched, scope, gated_run)
+            baselines(list(switched.rows), True, events)
+            prove_rows(sorted(switched.rows), built=True, switch=True)
+        rest = [i for i in range(len(spec)) if i not in verdicts]
         if not args.no_baseline:
-            with tempfile.TemporaryDirectory() as folder:
-                events = str(Path(folder) / "events")
-                # A run of every target last: scripts/gate-bin/swift
-                # refuses to reuse one that a narrower run left behind.
-                filters = dict.fromkeys(m["filter"] for m in spec)
-                for test_filter in sorted(
-                    filters, key=lambda f: not (scope and scope.product(f))
-                ):
-                    # Two test targets would write one file in turn.
-                    narrow = scope and scope.product(test_filter)
-                    result, output = attempt(
-                        test_filter,
-                        built=switched is not None,
-                        events=events if narrow else None,
-                    )
-                    if result != "GREEN":
-                        print(output[-2000:], file=sys.stderr)
-                        fail(
-                            f"baseline for '{test_filter}' is {result}, "
-                            "not GREEN; a mutation cannot prove anything "
-                            "against it",
-                            3,
-                        )
-                    ran[test_filter] = tests_run(events)
-                    Path(events).unlink(missing_ok=True)
+            ran = baselines(rest, False, events)
             if scope and not args.rebuild:
                 unbuilt = [
                     index
-                    for index, item in enumerate(spec)
-                    if not (switched and index in switched.rows)
-                    and scope.reads_only(item["file"], ran[item["filter"]])
+                    for index in rest
+                    if scope.reads_only(
+                        spec[index]["file"], ran[spec[index]["filter"]]
+                    )
                 ]
         # First, while the binary is still the one built from HEAD.
-        if switched:
-            prove_rows(sorted(switched.rows), built=True, switch=True)
         prove_rows(unbuilt, built=True)
-        prove_rows(
-            [i for i in range(len(spec)) if i not in verdicts], built=False
-        )
+        prove_rows([i for i in rest if i not in unbuilt], built=False)
     finally:
         restore()
         slot.release()
+        folder.cleanup()
 
     rows = [(m["name"], verdicts[i]) for i, m in enumerate(spec)]
     left = dirty(root)
@@ -653,15 +686,14 @@ def prove_all(args, root, spec):
             file=sys.stderr,
         )
     for index, why in sorted(switched.left.items() if switched else ()):
-        if index not in unbuilt:
-            print(
-                f"mutate: built on its own, {why}: {rows[index][0]}",
-                file=sys.stderr,
-            )
+        print(
+            f"mutate: not switched, {why}: {rows[index][0]}", file=sys.stderr
+        )
     if unreached:
         print(
-            "mutate: the tests read the source and never ran the mutated "
-            "code: " + ", ".join(rows[index][0] for index in unreached),
+            "mutate: red, but the mutated code never ran; proof only where "
+            "the guard reads the source: "
+            + ", ".join(rows[index][0] for index in unreached),
             file=sys.stderr,
         )
     unproven = [name for name, result in rows if result != "red"]
