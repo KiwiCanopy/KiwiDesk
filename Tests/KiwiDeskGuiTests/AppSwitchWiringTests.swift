@@ -72,7 +72,7 @@ struct AppSwitchWiringTests {
         #expect(
             adopters.contains(
                 "core.settingsLink.classifyShortcuts={"
-                    + "KeybindingImportClassifier.classify(&$0)}"
+                    + "KeybindingImportClassifier.classifyForAdoption(&$0)}"
             )
         )
         #expect(
