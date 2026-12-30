@@ -262,7 +262,7 @@ extension KiwiCore {
         tiler.settings.maximize.shareOverride = [:]
         tiler.settings.maximize.anchorOverride = [:]
         tiler.settings.placementOverride = [:]
-        tiler.settings.tiling.startOverride = [:]
+        tiler.settings.tiling.resetSparse()
         tiler.settings.spaceIcons = [:]
         fallbackSpace = nil
         lineups.resetSession()  // re-declared by this load (#3821)

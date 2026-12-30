@@ -4,9 +4,9 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// `scroll_gesture.*` and the one resolve home (#1656): verbs write
-/// the base, a profile's override outranks it, and the tap is
-/// configured with the resolved value.
+/// `scroll_gesture.*` and the one resolve home (#1656): with no
+/// profile live the verbs write the base, a profile's override
+/// outranks it, and the tap is configured with the resolved value.
 @Suite("Scroll gesture verbs", .serialized)
 @MainActor
 struct ScrollGestureVerbTests {

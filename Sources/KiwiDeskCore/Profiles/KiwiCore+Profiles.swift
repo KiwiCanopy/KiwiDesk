@@ -60,10 +60,12 @@ extension KiwiCore {
     /// Deletes the profile `name` and settles what is live without
     /// it; an error leaves the file and the desk as they were.
     public func deleteProfile(named name: String) throws {
+        let wasLive = profiles.currentName == name
         try profiles.delete(name: name)
         // Before the monitor change, which may apply another profile.
         forgetArrangementSession(.profile(name))
         handleMonitorChange()
+        if wasLive, profiles.currentName == nil { dropOwnValues() }
         // A broken profile's issue clears with it.
         refreshConfigIssues()
     }

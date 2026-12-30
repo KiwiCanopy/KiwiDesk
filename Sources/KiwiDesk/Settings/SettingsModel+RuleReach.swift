@@ -43,6 +43,10 @@ extension SettingsModel {
                 config.settings.tiling.offHidesBorders,
                 config.settings.tiling.offHidesBars,
             ],
+            openedTilingOffHides: [
+                cleanConfig.settings.tiling.offHidesBorders,
+                cleanConfig.settings.tiling.offHidesBars,
+            ],
             profile: reachProfile,
             isLoaded: reachIsLoaded,
             switchedBase: switchedShortcutBase,
@@ -196,7 +200,8 @@ extension SettingsModel {
             snapshot.tilingOffHides,
             current: tilingOffHidesPage(
                 config.settings.tiling,
-                over: snapshot.tilingOffHides
+                over: snapshot.tilingOffHides,
+                for: editing
             ),
             editing: editing,
             isLoaded: reachIsLoaded,

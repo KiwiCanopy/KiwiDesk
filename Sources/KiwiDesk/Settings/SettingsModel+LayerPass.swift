@@ -293,6 +293,7 @@ struct EncodedReachCache {
         let tilingStart: Bool?
         let openedTilingStart: Bool?
         let tilingOffHides: [Bool?]
+        let openedTilingOffHides: [Bool?]
         let profile: String?
         let isLoaded: Bool
         let switchedBase: ShortcutBase?

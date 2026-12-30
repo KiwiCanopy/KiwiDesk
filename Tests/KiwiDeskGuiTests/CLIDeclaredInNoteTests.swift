@@ -42,6 +42,28 @@ struct CLIDeclaredInNoteTests {
         #expect(CLIOutput.declaredInNotes(.null).isEmpty)
     }
 
+    /// A shared write the live profile's own value outranks (#4424).
+    @Test("a shared write that changes nothing now says so")
+    func heldSharedWrite() {
+        func note(_ profile: JSONValue, _ inEffect: Bool) -> String? {
+            CLIOutput.reachNote(
+                .object([
+                    "reach": .string("shared"),
+                    "profile": profile,
+                    "in_effect": .bool(inEffect),
+                ])
+            )
+        }
+        #expect(
+            note(.string("Work"), false)
+                == "note: changed the shared value; profile \"Work\" "
+                + "keeps its own, so nothing changes now"
+        )
+        #expect(note(.string("Work"), true) == nil)
+        #expect(note(.null, true) == nil)
+        #expect(CLIOutput.reachNote(.null) == nil)
+    }
+
     /// A source this CLI does not know is still said, never
     /// swallowed — the hint's promise is every re-creator.
     @Test("an unknown source is named rather than dropped")

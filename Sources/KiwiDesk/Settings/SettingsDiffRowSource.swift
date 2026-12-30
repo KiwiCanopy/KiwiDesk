@@ -65,9 +65,15 @@ enum SettingsDiffRowSource {
         // count of the list it opens.
         rows += driftRows(for: model)
         rows += screenNumberRows(for: model)
-        // A Save that ends the session's start value keeps none (#4398).
-        let ended: [SettingKey] =
-            model.savesStoredStart ? [.behaviour(.tilingStart)] : []
+        // A Save that ends a session value keeps none (#4398).
+        typealias Table = SettingsModel.TilingTable
+        let tiling: [(String, SettingKey)] = [
+            (Table.tilingStartKey, .behaviour(.tilingStart)),
+            (Table.offHidesBordersKey, .behaviour(.tilingOffHidesBorders)),
+            (Table.offHidesBarsKey, .behaviour(.tilingOffHidesBars)),
+        ]
+        let ended = tiling.filter { model.savesStoredTiling($0.0) }
+            .map(\.1)
         rows += liveRows(for: model, leaving: diff.changedSettings + ended)
         return lookFolded(rows, for: model)
     }

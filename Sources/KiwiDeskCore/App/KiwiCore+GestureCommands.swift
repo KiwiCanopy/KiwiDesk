@@ -1,74 +1,98 @@
 import Foundation
 
-/// `gesture.bind(input, keys, action, layer)` and
-/// `gesture.unbind(input, keys, layer)` (#3199): they write the
-/// running BASE of `layer`, `default` when it is left out (#3535),
-/// so a profile's own override still wins, and last until the next
-/// config load. No window moves.
+/// `gesture.bind(input, keys, action, layer, reach)` and
+/// `gesture.unbind(input, keys, layer, reach)` (#3199): they write
+/// `layer`, `default` when it is left out (#3535), in the live
+/// profile's map or the base, until the files are next applied
+/// (#4424). No window moves.
 extension KiwiCore {
     func gestureCommand(
         _ command: String,
         _ args: [JSONValue]
     ) -> CommandResponse {
+        withReach(command, args) { args, reach in
+            writeGesture(command, args, reach)
+        }
+    }
+
+    private func writeGesture(
+        _ command: String,
+        _ args: [JSONValue],
+        _ reach: SettingReach
+    ) -> ReachWrite {
         guard let raw = args.first?.stringValue else {
-            return .fail("expected a gesture")
+            return .refused(.fail("expected a gesture"))
         }
         guard let input = GestureInput(rawValue: raw) else {
-            return .expected(GestureInput.self)
+            return .refused(.expected(GestureInput.self))
         }
         let spelling = args.dropFirst().first?.stringValue ?? ""
         guard let keys = ScrollChord(spelling: spelling) else {
-            return .fail(
-                "expected keys like \"control+option\" or \"hyper\", "
-                    + "or \"\""
+            return .refused(
+                .fail(
+                    "expected keys like \"control+option\" or \"hyper\", "
+                        + "or \"\""
+                )
             )
         }
         let key = GestureKey(input, keys)
         let layerIndex = command == "gesture.bind" ? 3 : 2
         let layer: String
-        if args.count > layerIndex {
+        if args.count > layerIndex, args[layerIndex] != .null {
             guard let name = args[layerIndex].stringValue, !name.isEmpty
-            else { return .fail("expected a layer name") }
+            else { return .refused(.fail("expected a layer name")) }
             layer = name
         } else {
             layer = KeyLayer.defaultName
         }
-        var all = mouse.gestures.base
-        var base = all[layer]
+        let base = mouse.gestures.base[layer]
+        let own = mouse.gestures.profileOverride?[layer]
+        let entry: GestureEntry
         switch command {
         case "gesture.unbind":
-            base[key] = .unbound
+            entry = .unbound
         case "gesture.bind":
             guard let action = Self.gestureAction(args.dropFirst(2).first)
             else {
-                return .fail(
-                    "expected a family, \"move\" or \"resize\", Lua, "
-                        + "or a table of directions"
+                return .refused(
+                    .fail(
+                        "expected a family, \"move\" or \"resize\", "
+                            + "Lua, or a table of directions"
+                    )
                 )
             }
             if let refusal = action.refusal(on: key) {
-                return .fail(Self.gestureRefusal(refusal, key))
+                return .refused(.fail(Self.gestureRefusal(refusal, key)))
             }
             if let refusal = GestureSeeds.shadowRefusal(
                 of: key,
                 base: base,
-                profile: mouse.gestures.profileOverride?.maps[layer],
+                profile: own,
                 shortcutBase: mouse.gestures.shortcutBase,
                 layer: layer
             ) {
-                return .fail(Self.gestureRefusal(refusal, key))
+                return .refused(.fail(Self.gestureRefusal(refusal, key)))
             }
-            base[key] = .bound(action)
+            entry = .bound(action)
         default:
-            return .fail("unknown command: \(command)")
+            return .refused(.fail("unknown command: \(command)"))
         }
-        all[layer] = base
+        let held = own?[key] != nil
+        var shared = mouse.gestures.base
+        var profile = mouse.gestures.profileOverride
+        switch reach {
+        case .profile:
+            var value = profile ?? LayerGestures()
+            value[layer][key] = entry
+            profile = value
+        case .shared: shared[layer][key] = entry
+        }
         applyGestures(
-            base: all,
-            profile: mouse.gestures.profileOverride,
+            base: shared,
+            profile: profile,
             scrollProfile: mouse.scroll.profileOverride
         )
-        return .ok()
+        return .wrote(held: held)
     }
 
     /// An action argument: a family or grab name, Lua, or a table

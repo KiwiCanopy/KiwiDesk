@@ -1,6 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Commands/ChangeReport.swift"
+  - "Sources/KiwiDeskCore/Commands/SettingReach.swift"
   - "Sources/KiwiDeskCore/Commands/KeepJudge*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+AppRuleCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ChangeReport.swift"
@@ -128,3 +129,14 @@ fact about its command*. The obligations:
   `tiler.settings` schedules `settleLook`, which alone emits, and a
   boot holds it until `finishBoot` (`LookChangeEventTests`,
   `LookChangeBootWiringTests`).
+
+## A setter of a value a profile may own takes a reach (#4424)
+
+**A command writing one value a profile may keep for itself goes
+through `withReach`** and joins `SettingReach.slots`, so it writes the
+loaded profile's value unless the call says `shared`
+(`SettingReachShapeTests` ▸ `familiesHaveVerbs`,
+`rosterMatchesRecords`). Its live own value goes when the profile does
+(`dropOwnValues`, `SettingReachTests` ▸ `deleteDropsIt`), and a keep
+of it writes that profile alone (`liveOwnRules`,
+`SettingReachShapeTests` ▸ `keepWritesTheProfile`).

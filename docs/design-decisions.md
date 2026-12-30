@@ -10360,6 +10360,19 @@ question beside the profile's row. A Save of the shared value lays
 the Spaces out through the same door the verbs take, since a start
 value moves every Space not toggled this session at once.
 
+*A command changes the loaded profile, and says `shared` to reach the
+rest* (#4424). The two tick verbs, and the eight others that set a
+value a profile may keep for itself, take a last `profile` or
+`shared`, `profile` the default. Until then they wrote the shared
+value, so on a profile with its own value the command answered success
+and changed nothing the user could see. Now it changes what the user
+is looking at, `keep_settings` writes it to that profile alone, and a
+`shared` write the profile outranks says so. While `init.lua` loads
+the default is `shared`, since the file declares for every profile.
+The cost: a shortcut or an event hook in `init.lua` that sets one of
+these now lasts until the next profile switch; adding `"shared"`
+restores the old reach.
+
 *No crossing for the two ticks.* No release stored them: #3008's
 encoder wrote both ticks on every save, but only builds of `main`
 ran it, so the only explicit values are in profiles those builds

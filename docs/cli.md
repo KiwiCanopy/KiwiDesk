@@ -1039,8 +1039,8 @@ does ([Commands](#commands)).
 `scroll_gesture.set_pan` and `scroll_gesture.set_space_step` are
 retired and fail naming `gesture.bind`.
 
-A last argument names the keybinding layer the binding is on,
-`default` when it is left out:
+The argument after those names the keybinding layer the binding is
+on, `default` when it is left out:
 `gesture.bind <input> <keys> <action> [layer]` and
 `gesture.unbind <input> <keys> [layer]`.
 
@@ -1231,6 +1231,18 @@ reach another app through Accessibility, so `success` means the
 press was asked for: an app with no such item, or a window with no
 close button, is refused by a pill on screen, not in the reply —
 see [Opening and Closing Windows](lua-reference.md#opening-and-closing-windows).
+
+:::unreleased
+`set_mode_cycle`, `set_space_history`, `set_focus_wrap`,
+`set_float_automatically`, `gesture.bind`, `gesture.unbind`,
+`scroll_gesture.set_natural_scrolling`,
+`scroll_gesture.set_long_swipes`, `tiling.set_off_hides_borders` and
+`tiling.set_off_hides_bars` take `profile` or `shared` last: the loaded
+profile alone, the default, or every profile without its own value.
+A `shared` value the loaded profile's own outranks prints a note on
+stderr
+([profile or shared](lua-reference.md#profile-or-shared)).
+:::
 
 The `scroll_gesture.*` commands set the scroll gestures; see
 [Gestures](lua-reference.md#gestures).
