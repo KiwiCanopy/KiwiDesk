@@ -94,13 +94,17 @@ struct RevertSettingsTests {
         )
         try core.profiles.save(profile)
         KeepFixture.load("Odd", core)
-        let set = core.execute(
-            "maximize.set_share_override",
-            args: [.string("1"), .string("height"), .string("800pt")]
-        )
-        try #require(set.isSuccess)
-        let unsaved = try #require(core.unsavedLiveSettings())
-        let response = revert(core, Array(unsaved.leaves.keys))
+        // Every report names the share alike, so an id one gave works.
+        let named = ["800pt", "900pt"].map { length in
+            KeepFixture.report(
+                core,
+                "maximize.set_share_override",
+                [.string("1"), .string("height"), .string(length)]
+            ).changes?.touched.map(\.id) ?? []
+        }
+        #expect(named[0].count == 1)
+        #expect(named[0] == named[1])
+        let response = revert(core, named[1])
         #expect(ids(response.data, "reverted").count == 1)
         #expect(refusals(response.data).isEmpty)
         #expect(

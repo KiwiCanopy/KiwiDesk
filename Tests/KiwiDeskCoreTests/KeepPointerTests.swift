@@ -42,6 +42,31 @@ struct KeepPointerTests {
         let table = object(["height": object(["points": .number(800)])])
         #expect(KeepPointer.diff(plain, table) == [["height"]])
         #expect(KeepPointer.diff(table, plain) == [["height"]])
+        let longer = object(["height": object(["points": .number(900)])])
+        for other in [longer, object([:])] {
+            #expect(KeepPointer.diff(table, other) == [["height"]])
+            #expect(KeepPointer.diff(other, table) == [["height"]])
+        }
+    }
+
+    @Test("a wallpaper is one leaf, whatever its shape")
+    func wallpaperIsOneLeaf() throws {
+        let shapes: [LookWallpaper?] = [
+            nil, .all("a.jpg"), .perScreen([1: "a.jpg", 2: "b.jpg"]),
+            .perScreen([1: "a.jpg", 2: "c.jpg"]),
+        ]
+        for old in shapes {
+            for new in shapes where new != old {
+                var before = TilingSettings()
+                before.lookWallpaper = old
+                var after = TilingSettings()
+                after.lookWallpaper = new
+                #expect(
+                    KeepPointer.diff(before.keepJSON, after.keepJSON)
+                        == [["look_wallpaper"]]
+                )
+            }
+        }
     }
 
     @Test("an edit between a fraction and a length survives a rebase")

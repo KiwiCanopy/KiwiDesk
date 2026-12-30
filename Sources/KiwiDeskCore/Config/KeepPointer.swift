@@ -30,16 +30,17 @@ public enum KeepPointer {
     /// The leaf paths where `old` and `new` differ. An object key
     /// present on one side only is compared against an empty
     /// object, so a group a sparse encoder omits yields its leaves
-    /// rather than itself; an array is one leaf, and so is a value
-    /// stored plain on one side and as an object on the other, as a
-    /// `MaximizeLength` is (#4481).
+    /// rather than itself; an array is one leaf, and so is a
+    /// value some of whose cases are stored as an object (#4481).
     public static func diff(
         _ old: JSONValue?,
         _ new: JSONValue?,
         at path: [String] = []
     ) -> [[String]] {
         if old == new { return [] }
-        guard isGroup(old), isGroup(new) else { return [path] }
+        guard isGroup(old, at: path), isGroup(new, at: path) else {
+            return [path]
+        }
         switch (old, new) {
         case (.object, _), (_, .object):
             let before = members(old) ?? [:]
@@ -94,11 +95,26 @@ public enum KeepPointer {
 
     /// Whether `value` holds leaves or is absent, rather than being
     /// one itself.
-    private static func isGroup(_ value: JSONValue?) -> Bool {
+    private static func isGroup(
+        _ value: JSONValue?,
+        at path: [String]
+    ) -> Bool {
         switch value {
-        case nil, .null?, .object?: true
+        case nil, .null?: true
+        case .object(let map)?: !isStoredValue(map, at: path)
         default: false
         }
+    }
+
+    /// Whether an object is one value: a `MaximizeLength` in points or
+    /// a `LookWallpaper`, whose other cases are stored plain. A leaf
+    /// that took its id from the shape would have two (#4481).
+    private static func isStoredValue(
+        _ map: [String: JSONValue],
+        at path: [String]
+    ) -> Bool {
+        path.last == TilingSettings.CodingKeys.lookWallpaper.rawValue
+            || map.count == 1 && map["points"]?.numberValue != nil
     }
 
     private static func members(_ value: JSONValue?) -> [String: JSONValue]? {

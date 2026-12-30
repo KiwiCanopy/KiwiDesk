@@ -51,6 +51,19 @@ struct ResetSpaceOverridesTests {
         #expect(core.sessionRatios(of: "1").masterRatio == nil)
     }
 
+    @Test("a dragged size stays where the Space had none of its own")
+    func draggedOverShared() throws {
+        let core = try KeepFixture.core()
+        var stack = StackOverride()
+        stack.masterCount = 2
+        core.tiler.settings.stack.override["1"] = stack
+        core.writeMasterRatio(0.6, for: "1")
+        try #require(core.sessionRatios(of: "1").masterRatio == 0.6)
+        #expect(reset(core, "1", "stack"))
+        #expect(core.tiler.settings.stack.override["1"] == nil)
+        #expect(core.sessionRatios(of: "1").masterRatio == 0.6)
+    }
+
     /// The shared count of two leaves window 3 alone on its side
     /// (#4236).
     @Test("a size the shared master count empties goes")
