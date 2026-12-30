@@ -73,7 +73,13 @@ struct KeepFamilyTests {
 
     @Test("every command with a reach has a call here")
     func everyVerbIsCalled() {
-        #expect(Set(Self.calls.keys) == Set(SettingReach.slots.keys))
+        // It has nothing to restore here: RestoreDefaultsCommandsTests
+        // ▸ gesturesKept.
+        let elsewhere = [KiwiCore.restoreGesturesCommand]
+        #expect(
+            Set(Self.calls.keys)
+                == Set(SettingReach.slots.keys).subtracting(elsewhere)
+        )
     }
 
     @Test("a kept value lasts", arguments: SettingReach.allCases)

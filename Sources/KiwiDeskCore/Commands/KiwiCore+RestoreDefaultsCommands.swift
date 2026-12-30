@@ -164,7 +164,7 @@ extension KiwiCore {
             )
             return .wrote(held: held)
         }
-        guard answer.isSuccess, case .object(var data)? = answer.data else {
+        guard answer.isSuccess, var data = answer.data?.objectValue else {
             return answer
         }
         data["changed_elsewhere"] = .array(

@@ -116,8 +116,7 @@ struct LookSharedCommandTests {
         let colors = ColorPaletteKeys.extract(from: core.tiler.settings)
         let look = try #require(
             core.bundledLooks.first {
-                $0.name != LookCatalog.defaultName
-                    && !$0.isApplied(to: core.tiler.settings)
+                $0.style != LookKeys.extract(from: core.tiler.settings)
             }
         )
         #expect(
@@ -135,7 +134,7 @@ struct LookSharedCommandTests {
         #expect(
             ColorPaletteKeys.extract(from: core.tiler.settings) == colors
         )
-        #expect(core.tiler.settings.lookOrigin?.name == look.name)
+        #expect(LookKeys.extract(from: core.tiler.settings) == look.style)
         #expect(
             core.execute("look.apply", args: [.string(look.name)])
                 .isSuccess
