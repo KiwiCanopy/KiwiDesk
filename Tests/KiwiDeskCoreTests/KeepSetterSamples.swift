@@ -69,6 +69,17 @@ enum KeepSetterSamples {
         "clipboard.set_record_remote_copies": clipboard,
     ]
 
+    /// The setters with one value to give, so none can change it.
+    static let oneValue: Set<String> = ["quit.set_layout"]
+
+    /// One surface's Liquid Glass: the shared look writes every
+    /// surface's from its one switch (#1307), so only a profile with
+    /// its own look stores it.
+    static let ownLook: Set<String> = [
+        "drag.set_liquid_glass", "set_shortcut_panel_liquid_glass",
+        "sticky.set_liquid_glass",
+    ]
+
     /// The rows safe to run, in order: each writes its value and no
     /// file.
     static let unreported = [

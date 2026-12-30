@@ -15,7 +15,9 @@ struct KeepSetterSweepTests {
     }
 
     /// A screen wide enough to split.
-    private func makeCore() throws -> KiwiCore {
+    private func makeCore(
+        look: LookReference? = nil
+    ) throws -> KiwiCore {
         let core = try KeepFixture.core()
         core.state.workspaces.upsertDisplay(
             Display(
@@ -25,7 +27,7 @@ struct KeepSetterSweepTests {
             )
         )
         try core.profiles.save(
-            KeepFixture.profile("Work", look: nil, screen: "A:3000x1000")
+            KeepFixture.profile("Work", look: look, screen: "A:3000x1000")
         )
         KeepFixture.load("Work", core)
         return core
@@ -53,6 +55,10 @@ struct KeepSetterSweepTests {
         let unkept = Set(KeepSetterSamples.unkept.keys)
         #expect(samples.union(unkept).subtracting(Self.setters).isEmpty)
         #expect(samples.isDisjoint(with: unkept))
+        let apart = KeepSetterSamples.oneValue
+            .union(KeepSetterSamples.ownLook)
+        #expect(apart.isSubset(of: Self.setters))
+        #expect(apart.isDisjoint(with: samples.union(unkept)))
         // Each row is run below, or writes a file.
         let run = KeepSetterSamples.unreported.map(\.verb)
         #expect(KeepSetterSamples.writing.union(run) == unkept)
@@ -61,9 +67,39 @@ struct KeepSetterSweepTests {
 
     @Test("each setter's changes are reported, and a keep stores them")
     func settersAreKept() throws {
-        let core = try makeCore()
-        for verb in Self.setters
-        where KeepSetterSamples.unkept[verb] == nil {
+        let apart = KeepSetterSamples.oneValue
+            .union(KeepSetterSamples.ownLook)
+        try sweep(
+            Self.setters.filter {
+                KeepSetterSamples.unkept[$0] == nil && !apart.contains($0)
+            },
+            in: makeCore()
+        )
+    }
+
+    @Test("one surface's glass is kept by a profile with its own look")
+    func surfaceGlassIsKept() throws {
+        try sweep(KeepSetterSamples.ownLook, in: makeCore(look: .own))
+    }
+
+    @Test("a setter left out for having one value has no second")
+    func oneValueSetters() throws {
+        for verb in KeepSetterSamples.oneValue {
+            let record = try #require(APIReference.entry(named: verb)?.record)
+            let argument = try #require(record.arguments.first)
+            guard case .choice(let choice) = argument.kind else {
+                Issue.record("\(verb) takes no choice")
+                continue
+            }
+            #expect(choice.values.count == 1, "\(verb)")
+        }
+    }
+
+    private func sweep(
+        _ verbs: some Sequence<String>,
+        in core: KiwiCore
+    ) throws {
+        for verb in verbs {
             for call in KeepSetterSamples.setup[verb] ?? [] {
                 keep(core, touched(core, call))
             }
