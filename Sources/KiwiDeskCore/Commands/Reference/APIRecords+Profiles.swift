@@ -4,8 +4,7 @@ extension APIReference {
     static let profileRecords: [String: APIRecord] = [
         "save_profile": APIRecord(
             "Saves the current configuration to a profile, which "
-                + "claims the connected screen setup; another existing "
-                + "profile's own values are replaced.",
+                + "claims the connected screen setup.",
             .text("name")
         ),
         "load_profile": APIRecord(
