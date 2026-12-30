@@ -96,14 +96,11 @@ extension SettingsModel {
         let reachable = liveOnlyShortcutSpaces.shortcutSpaces(
             after: config.spaces
         )
-        return Set(
-            OrphanedShortcuts.commands(
-                bindings: layer.bindings,
-                spaces: reachable,
-                layers: config.layers.map(\.name),
-                lineups: shortcutLineups.map(\.name)
-            )
-            .map(\.lua)
+        return ShortcutRestore.orphans(
+            in: layer.bindings,
+            spaces: reachable,
+            layers: config.layers.map(\.name),
+            lineups: shortcutLineups.map(\.name)
         )
     }
 
