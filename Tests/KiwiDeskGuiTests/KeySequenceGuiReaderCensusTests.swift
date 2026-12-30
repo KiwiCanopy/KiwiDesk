@@ -87,9 +87,11 @@ struct KeySequenceGuiReaderCensusTests {
             (3, "the open row by its id, or a key inside a sequence"),
         "Settings/SettingsModel+LiveShortcuts.swift":
             (
-                6,
+                7,
                 "a written chord takes a leader's chord as a row's; a"
-                    + " written sequence is found whole, by its leader"
+                    + " written sequence is found whole, by its leader;"
+                    + " the opened chords by id, for the rows a rename"
+                    + " took off the page (#4477)"
             ),
         "Settings/SettingsModel+LiveWrite.swift":
             (2, "a top-up's rows, added beside whatever is there"),

@@ -80,6 +80,7 @@ public struct RenameRecord: Equatable, Sendable {
             // A name no Space has any more is free again.
             $0.spaces = $0.spaces.keeping(Set(before.spaces))
             $0.spaces.log(from: old, to: new)
+            $0.fileSpaces.log(from: old, to: new)
             $0.touchedSpaces.formUnion([old, new])
         }
     }
@@ -93,6 +94,7 @@ public struct RenameRecord: Equatable, Sendable {
         log(PageRenames(lineups: [old: new]), from: before, to: after) {
             $0.lineups = $0.lineups.keeping(Set(before.lineups.map(\.name)))
             $0.lineups.log(from: old, to: new)
+            $0.fileLineups.log(from: old, to: new)
             $0.touchedLineups.formUnion([old, new])
         }
     }
@@ -248,7 +250,7 @@ extension RenameRecord {
         return result
     }
 
-    private static func texts(_ layers: [KeyLayer]) -> [Place: String] {
+    static func texts(_ layers: [KeyLayer]) -> [Place: String] {
         var result: [Place: String] = [:]
         for row in layers.flatMap(\.bindings) {
             _ = row.mappingEndKeys { end in
