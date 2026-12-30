@@ -3,10 +3,10 @@ import Foundation
 /// The `layer.*` verbs (#4367 ▸ Ruling): the live profile's keyboard
 /// layers, through the edits Settings' Save makes, saved at once.
 extension KiwiCore {
-    static let addLayerCommand = "layer.add"
-    static let renameLayerCommand = "layer.rename"
-    static let setLayerIconCommand = "layer.set_icon"
-    static let deleteLayerCommand = "layer.delete"
+    nonisolated static let addLayerCommand = "layer.add"
+    nonisolated static let renameLayerCommand = "layer.rename"
+    nonisolated static let setLayerIconCommand = "layer.set_icon"
+    nonisolated static let deleteLayerCommand = "layer.delete"
 
     /// Makes a defined layer the running one.
     func switchLayerCommand(_ args: [JSONValue]) -> CommandResponse {
