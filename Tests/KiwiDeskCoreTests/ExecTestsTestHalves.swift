@@ -61,11 +61,14 @@ struct ExecTestsTestHalves {
         #expect(!calls.contains("sample"), "\(calls)")
     }
 
-    /// The fixture's second process signals the script, as a cancelled
-    /// job does, and then outstays it.
-    @Test("a stopped run shows its output and leaves no process")
-    func stoppedRunLeavesNothing() throws {
-        let (run, calls) = try halves("stop")
+    /// The fixture's build, or its second process, signals the script,
+    /// as a cancelled job does, and then outstays it.
+    @Test(
+        "a stopped run shows its output and leaves no process",
+        arguments: ["stop", "stopbuild"]
+    )
+    func stoppedRunLeavesNothing(_ fault: String) throws {
+        let (run, calls) = try halves(fault)
         #expect(run.status == 128 + SIGTERM, "\(run.stderr)")
         #expect(run.stdout.contains("last words"), "\(run.stdout)")
         let line = calls.split(separator: "\n").last ?? ""
@@ -161,7 +164,7 @@ struct ExecTestsTestHalves {
                 if fault == "early":
                     os._exit(0)
                 if fault in ("hang", "locked", "stop"):
-                    time.sleep(600)
+                    time.sleep(60)
             say("event", kind="testEnded", testID=place)
         if second and fault == "odd":
             os.write(1, bytes([255, 254, 10]))
@@ -202,6 +205,10 @@ struct ExecTestsTestHalves {
                 #!/bin/sh
                 [ "$1" = build ] && exec echo "$PWD/products"
                 echo "$*" >> calls
+                if [ "$FAULT" = stopbuild ]; then
+                    echo "last words"; echo $$ >> calls
+                    kill -TERM $PPID; exec sleep 60
+                fi
                 [ "$FAULT" != build ]
 
                 """
@@ -220,9 +227,10 @@ struct ExecTestsTestHalves {
         }
         let path = ProcessInfo.processInfo.environment["PATH"] ?? ""
         let run = try spawn(
-            "/usr/bin/env",
+            // A script that never ends must not block the suite.
+            "/usr/bin/perl",
             [
-                "python3",
+                "-e", "alarm 120; exec @ARGV", "python3",
                 scriptFixtureRepoRoot()
                     .appendingPathComponent("scripts/test-halves").path,
                 "swift", "test", "--test-product", "App",

@@ -52,6 +52,8 @@ LIMIT = float(os.environ.get("KIWIDESK_HALVES_LIMIT", "1500"))
 SHOWN = 20
 # Every process started, for a signal to end.
 CHILDREN = []
+SIGNALS = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
+MOVES_BUILD = {"-c", "--configuration", "--scratch-path", "--package-path"}
 QUIET = {"capture_output": True, "timeout": 60}
 
 
@@ -215,7 +217,8 @@ def list_tests(target, skip):
     names = {name for name in text.decode().split("\n") if name}
     wanted = {name for name in names if not re.search(skip, name)}
     if process.returncode != 0 or not wanted:
-        print(notices.decode(errors="replace")[-2000:])
+        for output in (text, notices):
+            print(output.decode(errors="replace")[-2000:])
         stop(f"{target} lists no tests (exit {process.returncode})", 1)
     return wanted
 
@@ -237,9 +240,37 @@ def report(title, tests, shown=SHOWN):
         print(f"test-halves: {title}: {len(tests) - shown} more")
 
 
+def clean_up(halves):
+    """Leaves no process, and shows what a stopped run had printed."""
+    for signum in SIGNALS:
+        signal.signal(signum, signal.SIG_IGN)
+    left = [child for child in CHILDREN if child.returncode is None]
+    for child in left:
+        # The build ends its own children on SIGTERM.
+        child.terminate()
+    for child in left:
+        try:
+            child.wait(3)
+        except subprocess.TimeoutExpired:
+            child.kill()
+    for half in halves:
+        half.show()
+
+
 def main():
-    build = sys.argv[1:]
-    if {"-c", "--configuration", "--scratch-path"} & set(build):
+    halves = []
+    for signum in SIGNALS:
+        # Only leaves: a wait in the handler could never get the lock
+        # the interrupted wait holds.
+        signal.signal(signum, lambda signum, _: sys.exit(128 + signum))
+    try:
+        run(sys.argv[1:], halves)
+    finally:
+        clean_up(halves)
+
+
+def run(build, halves):
+    if MOVES_BUILD & {argument.split("=")[0] for argument in build}:
         stop("the debug build in .build is the one that runs")
     if build[:2] != ["swift", "test"]:
         stop("usage: scripts/test-halves swift test --test-product ...")
@@ -247,23 +278,6 @@ def main():
     target = value(build, "--test-product")
     # Built through `swift test`, so its flags mean what they always do.
     build += ["--test-product", target, "--filter", "^$"]
-    halves = []
-
-    def quit(signum, _):
-        for child in CHILDREN:
-            if child.returncode is None:
-                # The build ends its own children on SIGTERM.
-                child.terminate()
-                try:
-                    child.wait(3)
-                except subprocess.TimeoutExpired:
-                    child.kill()
-        for half in halves:
-            half.show()
-        sys.exit(128 + signum)
-
-    for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-        signal.signal(signum, quit)
     status = start(build).wait()
     if status != 0:
         sys.exit(1 if status < 0 else status)
@@ -310,9 +324,4 @@ def main():
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    finally:
-        for left in CHILDREN:
-            if left.returncode is None:
-                left.kill()
+    main()
