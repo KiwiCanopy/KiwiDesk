@@ -71,8 +71,6 @@ struct KeySequenceGuiReaderCensusTests {
             (6, "an import's rows by id: a sequence whole (#4421)"),
         "Settings/SettingsModel+KeyReach.swift":
             (2, "the row a checklist asks about, by its id"),
-        "Settings/SettingsModel+LayerPass.swift":
-            (1, "the base pass keeps rows by chord: a sequence whole"),
         "Settings/SettingsModel+LayerReach.swift":
             (
                 2,

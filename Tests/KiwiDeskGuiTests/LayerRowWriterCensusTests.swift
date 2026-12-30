@@ -74,6 +74,12 @@ struct LayerRowWriterCensusTests {
                 "reset: drops every user row on a shipped verb"
                     + " (driven)"
             ),
+        "KiwiDeskCore/Commands/KiwiCore+ShortcutBaseCommand.swift":
+            (
+                1,
+                "set_shortcut_base's answer (#4363): a copy of the shared"
+                    + " rows, less the page's, never stored"
+            ),
         "KiwiDeskCore/Commands/KiwiCore+RestoreDefaultsCommands.swift":
             (
                 1,

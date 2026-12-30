@@ -16,10 +16,10 @@ enum MCPWording {
     static let shortcutsSave =
         "shortcut.set, shortcut.remove, shortcut.remove_sequence, "
         + "shortcut.set_sequence_key, shortcut.name_sequence_key, "
-        + "shortcut.remove_sequence_key, shortcut.restore_defaults and "
-        + "every layer.* command save at once and are not undone by a "
-        + "reload: show the user the whole mapping and get a yes before "
-        + "calling them."
+        + "shortcut.remove_sequence_key, shortcut.restore_defaults, "
+        + "set_shortcut_base and every layer.* command save at once and "
+        + "are not undone by a reload: show the user the whole mapping "
+        + "and get a yes before calling them."
 
     /// The clipboard history's settings are no profile's (#4167), and
     /// the ones that may delete go through `run_destructive`.

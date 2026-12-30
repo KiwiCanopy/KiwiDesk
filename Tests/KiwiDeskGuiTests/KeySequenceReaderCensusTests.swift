@@ -32,6 +32,14 @@ struct KeySequenceReaderCensusTests {
             (1, "the row on a chord, a sequence by its leader"),
         "KiwiDeskCore/Commands/KiwiCore+RestoreDefaultsCommands.swift":
             (2, "the restored layer's rows: a sequence is one of them"),
+        "KiwiDeskCore/Commands/KiwiCore+ShortcutBaseCommand.swift":
+            (
+                5,
+                "the answer's rows moved and left, a sequence by its"
+                    + " leader's chord"
+            ),
+        "KiwiDeskCore/Profiles/RuleReachSnapshot+BaseSwitch.swift":
+            (1, "the base pass keeps rows by chord: a sequence whole"),
         "KiwiDeskCore/Config/DesktopBindingsFile.swift":
             (1, "a MachineConfig destination case, no layer"),
         "KiwiDeskCore/Config/MachineConfig.swift":
