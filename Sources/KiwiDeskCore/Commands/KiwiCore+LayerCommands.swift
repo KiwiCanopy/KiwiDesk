@@ -259,8 +259,7 @@ extension KiwiCore {
     // MARK: - Shared
 
     /// Saves `edit` with the live gesture maps moved the same way
-    /// first, since registering the keys resolves the running layer's
-    /// gestures; a failed save puts them back. `running` names the
+    /// first (`withLiveGestures`). `running` names the
     /// layer the keys come back on, nil for the running one.
     private func savingLayers(
         _ stored: RuleReachSnapshot,
@@ -272,24 +271,20 @@ extension KiwiCore {
     ) -> CommandResponse {
         let base = mouse.gestures.base
         let own = mouse.gestures.profileOverride
-        func applyLive(_ base: LayerGestures, _ own: LayerGestures?) {
-            applyGestures(
-                base: base,
-                profile: own,
-                scrollProfile: mouse.scroll.profileOverride
-            )
-        }
         var snapshot = stored
         do {
             try edit(&snapshot)
-            applyLive(liveBase() ? live(base) : base, own.map(live))
-            try saveRuleReach(
-                snapshot,
-                origin: .outside,
-                runningLayer: running
-            )
+            try withLiveGestures(
+                liveBase() ? live(base) : base,
+                own: own.map(live)
+            ) {
+                try saveRuleReach(
+                    snapshot,
+                    origin: .outside,
+                    runningLayer: running
+                )
+            }
         } catch {
-            applyLive(base, own)
             return .fail("layers not saved: \(error)")
         }
         return finish(snapshot)
