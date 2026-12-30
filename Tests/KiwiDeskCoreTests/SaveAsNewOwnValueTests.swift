@@ -90,7 +90,9 @@ struct SaveAsNewOwnValueTests {
     /// Whether both hold one value, and hold one at all.
     private func same(_ one: Any, _ other: Any) -> Bool {
         func open<T: Equatable>(_ value: T) -> Bool { value == other as? T }
-        guard let value = one as? any Equatable else { return false }
+        guard Mirror(reflecting: one).children.first != nil,
+            let value = one as? any Equatable
+        else { return false }
         return open(value)
     }
 
@@ -184,6 +186,16 @@ struct SaveAsNewOwnValueTests {
         let saved = try save(core, "Home")
         #expect(saved.focusWrap == .thisScreen)
         #expect(saved.appRules == nil && saved.layers == nil)
+    }
+
+    @Test("a save that rebuilds an unreadable profile fills nothing in")
+    func brokenNameTakesNothing() throws {
+        let core = try makeCore()
+        let url = try core.profiles.fileURL(name: "Home")
+        try Data("{".utf8).write(to: url)
+        try #require(core.profiles.list().contains("Home"))
+        let home = try save(core, "Home")
+        #expect(home.appRules == nil && home.layers == nil)
     }
 
     /// What a command set and nothing kept is not stored (#4461).

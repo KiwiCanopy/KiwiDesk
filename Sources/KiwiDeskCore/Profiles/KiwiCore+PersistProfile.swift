@@ -60,7 +60,10 @@ extension KiwiCore {
                 from: capture,
                 isStarterSetup: false
             )
-            if let own = ownValueSource(profiles.currentName) {
+            // A file this rebuilds could not be read; it is no new name.
+            if !profiles.list().contains(name),
+                let own = ownValueSource(profiles.currentName)
+            {
                 built.takeOwnValues(of: own)
             }
             let claim = try landing {

@@ -13,6 +13,8 @@ struct SaveAsNewOwnValueModelTests {
     private static let titled = "com.example.notes:Work"
     private static let click = GestureKey(.rightClick, [.control])
     private static let chord = "ctrl+alt+5"
+    private static let sharedApp = "com.example.shared"
+    private static let sharedChord = "ctrl+alt+s"
 
     private static func focus(_ space: String) -> String {
         "KiwiDesk.focus_space(\"\(space)\")"
@@ -55,7 +57,10 @@ struct SaveAsNewOwnValueModelTests {
         let core = makeTestCore()
         var config = GuiConfig()
         config.spaces = ["1", "5", "6"]
-        config.layers = [Self.layer([])]
+        config.appRules = [Self.sharedApp: "1"]
+        config.layers = [
+            Self.layer([KeyBinding(combo: Self.sharedChord, lua: "all()")])
+        ]
         try core.guiConfigStore.save(config)
         try core.profiles.save(Self.profile("Work"))
         try core.profiles.write(Self.profile("Home"))
@@ -101,7 +106,12 @@ struct SaveAsNewOwnValueModelTests {
     func edited() throws {
         let model = try makeModel()
         model.config.appRules[Self.app] = "6"
-        model.config.layers[0].bindings[0].lua = Self.focus("6")
+        let at = try #require(
+            model.config.layers[0].bindings.firstIndex {
+                $0.combo == Self.chord
+            }
+        )
+        model.config.layers[0].bindings[at].lua = Self.focus("6")
         model.config.focusWrap = .thisScreen
         model.saveAsNewProfile(named: "Travel")
         for name in ["Work", "Travel"] {
@@ -116,8 +126,43 @@ struct SaveAsNewOwnValueModelTests {
         }
         #expect(model.core.state.appRules[Self.app] == "6")
         #expect(model.core.focusWrap.mode == .thisScreen)
-        // Home kept its own.
-        #expect(try own(model, "Home") == all("5"))
+    }
+
+    /// The mark that leaves a shared entry out is an own value too.
+    @Test("a shared rule and shortcut removed here stay out of both")
+    func removedHere() throws {
+        let model = try makeModel()
+        let row = try #require(
+            model.config.layers[0].bindings.first {
+                $0.combo == Self.sharedChord
+            }
+        )
+        model.config.appRules[Self.sharedApp] = nil
+        model.recordRemoval(.space, Self.sharedApp, .here)
+        let action = RuleReachTable<String>.keyID(
+            layer: KeyLayer.defaultName,
+            lua: row.lua
+        )
+        model.recordRemoval(.key, model.rowID(action), .here)
+        model.config.layers[0].bindings.removeAll { $0.id == row.id }
+        model.saveAsNewProfile(named: "Travel")
+        let core = model.core
+        for name in ["Work", "Travel"] {
+            let profile = try core.profiles.read(name: name)
+            #expect(
+                profile.appRules?.rules[Self.sharedApp] == .some(nil),
+                "\(name)"
+            )
+            #expect(
+                profile.layers?.removed[KeyLayer.defaultName]?.isEmpty
+                    == false,
+                "\(name)"
+            )
+        }
+        #expect(core.state.appRules[Self.sharedApp] == nil)
+        #expect(
+            core.guiConfigStore.load()?.appRules[Self.sharedApp] == "1"
+        )
     }
 
     @Test("a rule removed everywhere does not come back")

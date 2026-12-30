@@ -2,7 +2,6 @@
 paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+PersistProfile.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+SaveAsNewValues.swift"
-  - "Sources/KiwiDeskCore/Profiles/Profile+OwnValues.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileEdit.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+KeepLayouts.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+Tour*.swift"
