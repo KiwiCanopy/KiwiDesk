@@ -109,10 +109,10 @@ enum MCPWording {
     }
 
     static func replaced(_ count: Int) -> String {
-        "Something else — a config reload, a profile load, Settings "
-            + "or another tool — changed \(count) unkept setting(s) "
-            + "since; keep would no longer write this session's value, "
-            + "so they are dropped."
+        "Something else — a config reload, a profile load, a deleted "
+            + "Space, Settings or another tool — changed \(count) "
+            + "unkept setting(s) since; keep would no longer write this "
+            + "session's value, so they are dropped."
     }
 
     static func kept(

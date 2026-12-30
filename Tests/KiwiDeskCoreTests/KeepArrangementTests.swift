@@ -263,6 +263,7 @@ struct KeepArrangementTests {
             #expect(!leaf.stored)
             let cells = leaf.value?.objectValue?["spaces"]?.objectValue
             #expect(cells?.values.first?.stringValue == cell)
+            #expect(leaf.isEmptied == (cell == nil))
         }
     }
 

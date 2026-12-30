@@ -88,6 +88,18 @@ struct KeepArrangement {
     }
 }
 
+extension TouchedLeaf {
+    /// Whether nothing is left to keep: no value, or a lineup that lost
+    /// its last cell, which no command can define.
+    public var isEmptied: Bool {
+        guard let value else { return true }
+        guard let path = KeepPointer.path(id), path.count == 3,
+            KeepArrangement.isLineup(path)
+        else { return false }
+        return value.objectValue?["spaces"]?.objectValue?.isEmpty ?? false
+    }
+}
+
 extension KeepJudge {
     /// Where an arrangement leaf stands. One saved reads as stored,
     /// also where no keep could have written it, or the AI app would

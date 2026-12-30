@@ -10,19 +10,34 @@ struct MCPKeepSpaceDeletionTests {
     private static let id = "/arrangement/lineups/Desk"
 
     private func leaf(_ value: String?) -> TouchedLeaf {
+        leaf(json: value.map(JSONValue.string))
+    }
+
+    private func leaf(
+        json value: JSONValue?,
+        stored: Bool = false
+    ) -> TouchedLeaf {
         TouchedLeaf(
             id: Self.id,
             owner: .profile,
             notKeepable: nil,
-            value: value.map(JSONValue.string)
+            stored: stored,
+            value: value
+        )
+    }
+
+    private func lineup(_ cells: [String: JSONValue]) -> TouchedLeaf {
+        leaf(
+            json: .object(["name": .string("Desk"), "spaces": .object(cells)])
         )
     }
 
     /// The ledger after a define and a `replacing` change of its value.
     private func ledger(
         deletesSpace: Bool,
-        left: String? = "b"
+        left: TouchedLeaf? = nil
     ) -> MCPKeepLedger {
+        let left = left ?? leaf("b")
         let ledger = MCPKeepLedger()
         ledger.absorb(
             ChangeReport(profile: "Work", touched: [leaf("a")], watched: [])
@@ -30,8 +45,8 @@ struct MCPKeepSpaceDeletionTests {
         ledger.absorb(
             ChangeReport(
                 profile: "Work",
-                touched: [leaf(left)],
-                watched: [leaf(left)]
+                touched: [left],
+                watched: [left]
             ),
             replacing: true,
             deletesSpace: deletesSpace
@@ -47,13 +62,33 @@ struct MCPKeepSpaceDeletionTests {
         #expect(status.structure.objectValue?["replaced"] == nil)
     }
 
-    /// A pending removal would erase what the profile stores.
-    @Test("a value the deletion took whole is replaced, not kept")
-    func takenWholeIsReplaced() throws {
-        let ledger = ledger(deletesSpace: true, left: nil)
+    /// Pending, a removal or an empty lineup would erase what the
+    /// profile stores.
+    @Test("a value the deletion emptied is replaced, not kept")
+    func emptiedIsReplaced() throws {
+        for left in [leaf(nil), lineup([:])] {
+            let ledger = ledger(deletesSpace: true, left: left)
+            #expect(ledger.pending.isEmpty)
+            let status = try #require(ledger.status())
+            #expect(status.structure.objectValue?["replaced"] != nil)
+        }
+    }
+
+    @Test("a lineup with a cell left stays pending")
+    func partOfALineupStays() {
+        let left = lineup(["1/1": .string("1")])
+        let ledger = ledger(deletesSpace: true, left: left)
+        #expect(ledger.pending.map(\.id) == [Self.id])
+    }
+
+    @Test("a value gone from live and file alike is settled in silence")
+    func goneFromBothIsSettled() {
+        let left = leaf(json: nil, stored: true)
+        let ledger = ledger(deletesSpace: true, left: left)
         #expect(ledger.pending.isEmpty)
-        let status = try #require(ledger.status())
-        #expect(status.structure.objectValue?["replaced"] != nil)
+        #expect(
+            ledger.status()?.structure.objectValue?["replaced"] == nil
+        )
     }
 
     @Test("another destructive command replaces it")
