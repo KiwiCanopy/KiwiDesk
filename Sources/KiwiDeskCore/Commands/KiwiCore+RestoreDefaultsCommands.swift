@@ -123,7 +123,7 @@ extension KiwiCore {
     }
 
     /// The shortcuts every profile but `page` had and no longer has on
-    /// any keys, each with its profile.
+    /// any keys, a sequence with other steps included, each with its profile.
     static func rowsLost(
         from stored: RuleReachSnapshot,
         to snapshot: RuleReachSnapshot,
@@ -132,8 +132,11 @@ extension KiwiCore {
         stored.keyLayers.profiles.filter { $0 != page }.flatMap { name in
             let left = snapshot.keyLayers.rows(for: name)
             return stored.keyLayers.rows(for: name).filter { row in
+                // A leader names its sequence, whatever tree it opens.
                 !left.contains {
-                    $0.sharesAction(with: row) || $0.id == row.id
+                    row.binding.isSequence
+                        ? $0.runsAs(row)
+                        : $0.sharesAction(with: row) || $0.id == row.id
                 }
             }.map { elsewhere($0, name) }
         }
