@@ -30,11 +30,9 @@ extension RuleReachTable where Value == [LayoutMode] {
         base[Self.modeCycleKey] ?? ModeCycle.defaultList
     }
 
-    /// `profile`'s override against the table's base; nil where it
-    /// follows.
+    /// `profile`'s own value, one equal to the base included (#4461);
+    /// nil where it follows.
     public func modeCycleOverride(for profile: String) -> [LayoutMode]? {
-        resolved(Self.modeCycleKey, for: profile).flatMap {
-            ModeCycle.sparse($0, over: modeCycleBase)
-        }
+        own(Self.modeCycleKey, for: profile)
     }
 }

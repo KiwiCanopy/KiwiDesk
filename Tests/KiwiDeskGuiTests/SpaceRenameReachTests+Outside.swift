@@ -258,4 +258,82 @@ extension SpaceRenameReachTests {
         #expect(row.steps?.map(\.combo) == ["k"])
         #expect(row.steps?.map(\.lua) == [Self.focus("Five")])
     }
+
+    private static let wheel = GestureKey(.wheel, [.control, .option])
+
+    /// `keep_settings` stores gestures too (#4461). One changes, and a
+    /// split arrives with a Space on each arm.
+    @Test("kept gestures land on the renamed Space, saved")
+    func outsideGesturesFollowTheRename() throws {
+        func move(_ space: String) -> String {
+            "KiwiDesk.move_to_space(\"\(space)\")"
+        }
+        func split(_ space: String) -> KiwiDeskCore.GestureEntry {
+            .bound(
+                .split([
+                    .up: LuaAction(lua: Self.focus(space), kind: .custom),
+                    .down: LuaAction(lua: move(space), kind: .custom),
+                ])
+            )
+        }
+        func run(_ space: String) -> KiwiDeskCore.GestureEntry {
+            .bound(.run(LuaAction(lua: move(space), kind: .custom)))
+        }
+        let main = KeyLayer.defaultName
+        let model = try makeModel()
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        try outside(model) {
+            $0.gesture[main][Self.click] = run("5")
+            $0.gesture[main][Self.wheel] = split("5")
+        }
+        let page = model.config.gesture[main]
+        #expect(page[Self.click] == run("Five"))
+        #expect(page[Self.wheel] == split("Five"))
+        let clean = model.cleanConfig.gesture[main]
+        #expect(clean[Self.click] == run("5"))
+        #expect(clean[Self.wheel] == split("5"))
+        let back = model.draftLog.renames.unrenaming(model.config)
+        #expect(back.gesture[main][Self.wheel] == split("5"))
+        model.updateActiveProfile()
+        let work = try #require(model.layeredReach).gestures
+        let key = model.gestureReachKey(Self.click)
+        #expect(work.resolved(key, for: "Work") == run("Five").action)
+        #expect(work.resolved(key, for: "Home") == run("5").action)
+    }
+
+    /// A swap: the kept gesture's "5" is the page's "1".
+    @Test("a kept gesture under a swap is told apart both ways")
+    func outsideGestureUnderASwap() throws {
+        let main = KeyLayer.defaultName
+        func run(_ space: String) -> KiwiDeskCore.GestureEntry {
+            .bound(.run(LuaAction(lua: Self.focus(space), kind: .custom)))
+        }
+        let model = try makeModel()
+        model.renameSpace(from: "5", to: "spare")
+        model.renameSpace(from: "1", to: "5")
+        model.renameSpace(from: "spare", to: "1")
+        try outside(model) { $0.gesture[main][Self.wheel] = run("1") }
+        #expect(model.config.gesture[main][Self.wheel] == run("5"))
+        #expect(model.config.gesture[main][Self.click] == run("1"))
+        let back = model.draftLog.renames.unrenaming(model.config)
+        #expect(back.gesture[main][Self.wheel] == run("1"))
+        #expect(back.gesture[main][Self.click] == run("5"))
+    }
+
+    /// The page's names no longer lead back to the files' "5" here.
+    @Test("a kept gesture of a renamed, deleted Space reads back")
+    func outsideGestureNamesADeletedSpace() throws {
+        let main = KeyLayer.defaultName
+        func run(_ space: String) -> KiwiDeskCore.GestureEntry {
+            .bound(.run(LuaAction(lua: Self.focus(space), kind: .custom)))
+        }
+        let model = try makeModel(work: ["1", "5", "6"])
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        model.config.removeSpace("Five")
+        #expect(model.renameSpace(from: "6", to: "5"))
+        try outside(model) { $0.gesture[main][Self.wheel] = run("5") }
+        #expect(model.config.gesture[main][Self.wheel] == run("Five"))
+        let back = model.draftLog.renames.unrenaming(model.config)
+        #expect(back.gesture[main][Self.wheel] == run("5"))
+    }
 }

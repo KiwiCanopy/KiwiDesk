@@ -54,6 +54,27 @@ extension RenameRecord {
         ruleHalf.texts[place] = Text(was: space.raw, now: now.raw)
         return now
     }
+
+    /// What the files have for the gesture `key`, every arm of a split
+    /// as the page has it; nil for one they lost.
+    public mutating func take(
+        _ entry: GestureEntry?,
+        at key: LayerGestureKey
+    ) -> GestureEntry? {
+        let spelling = key.spelling
+        ruleHalf.texts = ruleHalf.texts.filter {
+            $0.key.family != .gesture || $0.key.key != spelling
+        }
+        guard case .bound(let action)? = entry else { return entry }
+        let names = ruleHalf.pageNames
+        let taken = action.mappingArms { arm, lua in
+            let now = names.renamed(lua)
+            let place = Place(.gesture, spelling, arm: arm)
+            ruleHalf.texts[place] = Text(was: lua, now: now)
+            return now
+        }
+        return .bound(taken)
+    }
 }
 
 extension KeyLayer {

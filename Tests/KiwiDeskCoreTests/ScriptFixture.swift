@@ -138,8 +138,9 @@ func spawn(
     process.waitUntilExit()
     return ScriptRun(
         status: process.terminationStatus,
-        stdout: String(data: outData, encoding: .utf8) ?? "",
-        stderr: String(data: errData, encoding: .utf8) ?? ""
+        // Lossy, so one odd byte never empties the whole output.
+        stdout: String(decoding: outData, as: UTF8.self),
+        stderr: String(decoding: errData, as: UTF8.self)
     )
 }
 

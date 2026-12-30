@@ -213,7 +213,7 @@ jobs:
       # suites carry the ExecTests prefix (.claude/rules/tests.md).
       - name: Test (GUI)
         run: >-
-          swift test
+          scripts/test-halves swift test
           --test-product KiwiDeskGuiTests --skip ExecTests
 
       - name: Test (GUI ExecTests)

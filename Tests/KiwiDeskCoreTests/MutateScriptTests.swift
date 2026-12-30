@@ -129,6 +129,89 @@ struct MutateScriptTests {
         #expect(result.status == 0, "\(result.stderr)")
         #expect(result.stdout.contains("alpha off  red"))
         #expect(try contents(repo) == "alpha\n")
+        let head = try spawn(
+            "/usr/bin/git",
+            ["rev-parse", "HEAD"],
+            currentDirectory: repo
+        ).stdout
+        #expect(result.stderr.hasSuffix("mutate: ran on \(head)"))
+    }
+
+    /// A prover redirects both streams, and Python holds stdout back.
+    @Test("in one file the commit comes after the verdicts")
+    func oneLogEndsWithTheCommit() throws {
+        let repo = try makeRepo()
+        _ = try spawn(
+            "/bin/sh",
+            [
+                "-c",
+                "python3 \"$0\" spec.json --test-cmd "
+                    + "'sh guard.sh {filter}' > log 2>&1",
+                script.path,
+            ],
+            environment: childEnvironment([:]),
+            currentDirectory: repo
+        )
+        let log = try String(
+            contentsOf: repo.appendingPathComponent("log"),
+            encoding: .utf8
+        ).split(separator: "\n")
+        #expect(log.last?.hasPrefix("mutate: ran on ") == true)
+        #expect(log.dropLast().last == "alpha off  red")
+    }
+
+    @Test("a HEAD that moved gives no verdict")
+    func movedHeadRefuses() throws {
+        let repo = try makeRepo()
+        let commit =
+            "git -c user.name=t -c user.email=t@t commit -q "
+            + "--allow-empty -m next; sh guard.sh {filter}"
+        let result = try run(repo, testCmd: commit)
+        #expect(result.status == 4)
+        #expect(result.stdout.isEmpty)
+        #expect(result.stderr.contains("HEAD moved"))
+    }
+
+    /// Whose failure it was is the reader's to judge, so no test may
+    /// push another out of the log.
+    @Test("a red names every failed test once")
+    func redNamesEachTest() throws {
+        let repo = try makeRepo()
+        let noise = String(
+            repeating: "x Test \"other\" recorded an issue at A:1:1\n",
+            count: 9
+        )
+        try fault(
+            repo,
+            noise + "x Test \"own\" recorded an issue at B:2:2\n"
+                + Self.failed,
+            status: 1
+        )
+        let log = try run(repo).stderr
+        #expect(log.contains("2 failed test(s)"))
+        #expect(log.components(separatedBy: "at A:1:1").count == 2)
+        #expect(log.contains("Test \"own\" recorded an issue at B:2:2"))
+    }
+
+    /// The mutant's run left something behind, so its red may come
+    /// from that and not from the mutation.
+    @Test("a red that outlives its mutation proves nothing")
+    func lastingRedIsUnsteady() throws {
+        let repo = try makeRepo()
+        try """
+        grep -q "$1" a.txt || touch stuck
+        [ -e stuck ] || { echo '\(Self.passed)'; exit 0; }
+        echo '\(Self.failed)'
+        exit 1
+        """.write(
+            to: repo.appendingPathComponent("guard.sh"),
+            atomically: true,
+            encoding: .utf8
+        )
+        let result = try run(repo)
+        #expect(result.status == 1)
+        #expect(result.stdout == "alpha off  UNSTEADY\n")
+        #expect(try contents(repo) == "alpha\n")
     }
 
     @Test("a guard that stays green fails the run, file restored")
@@ -241,6 +324,7 @@ struct MutateScriptTests {
         let repo = try makeRepo()
         let result = try run(repo, testCmd: testCmd)
         #expect(result.status == 3)
+        #expect(!result.stderr.contains("ran on"))
         #expect(try contents(repo) == "alpha\n")
     }
 }
