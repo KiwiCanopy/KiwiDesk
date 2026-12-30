@@ -58,7 +58,7 @@ struct LookWallpaperCommandTests {
         )
         #expect(desk.saved("Mine")?.wallpaper != nil)
         let off = await answer(desk.core, "Mine", "none")
-        #expect(off.data?["copied"] == .bool(false))
+        #expect(off.data?.objectValue?["copied"] == .bool(false))
         #expect(desk.saved("Mine")?.wallpaper == nil)
     }
 
@@ -72,8 +72,8 @@ struct LookWallpaperCommandTests {
             "file",
             try picture().path
         )
-        #expect(reply.data?["look"] == .string("Glass 2"))
-        #expect(reply.data?["copied"] == .bool(true))
+        #expect(reply.data?.objectValue?["look"] == .string("Glass 2"))
+        #expect(reply.data?.objectValue?["copied"] == .bool(true))
         #expect(desk.glass == shipped)
         #expect(desk.live == desk.saved("Glass 2")?.wallpaper)
         #expect(desk.live != nil)
@@ -84,7 +84,7 @@ struct LookWallpaperCommandTests {
         let desk = Fixture(Fixture.wide)
         await desk.report()
         let reply = await answer(desk.core, "Pill", "own")
-        #expect(reply.data?["look"] == .string("Pill 2"))
+        #expect(reply.data?.objectValue?["look"] == .string("Pill 2"))
         guard case .drawn("Pill", _)? = desk.saved("Pill 2")?.wallpaper
         else {
             Issue.record("no drawing on the copy")
@@ -99,7 +99,7 @@ struct LookWallpaperCommandTests {
         desk.shown[DisplayID(1)] = try picture()
         let reply = await answer(desk.core, "Mine", "current")
         #expect(
-            reply.data?["wallpaper_screens"]
+            reply.data?.objectValue?["wallpaper_screens"]
                 == .object([
                     "1": .string("stored"),
                     "2": .string("not_picture_file"),
