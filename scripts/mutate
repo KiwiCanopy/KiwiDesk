@@ -378,7 +378,10 @@ def is_running(pid):
 
 def delete_copy(root, folder):
     git(root, "worktree", "remove", "--force", str(folder / "tree"))
-    shutil.rmtree(folder, ignore_errors=True)
+    # The owner's file goes last: without it, a rest is never found.
+    shutil.rmtree(folder / "tree", ignore_errors=True)
+    if not (folder / "tree").exists():
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 def compile_switched(switched, scope, run):

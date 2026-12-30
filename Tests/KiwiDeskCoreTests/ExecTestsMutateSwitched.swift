@@ -247,7 +247,8 @@ struct ExecTestsMutateSwitched {
         let mine = ProcessInfo.processInfo.processIdentifier
         try desk.write("\(mine)", path, repo)
         let row = ("value", "SizeTests", "1 + 0", "2")
-        _ = try desk.prove(repo, [row])
+        let (run, _) = try desk.prove(repo, [row])
+        #expect(run.stdout == "value  red\n", "\(run.stderr)")
         #expect(try desk.copies(repo) == ["kiwidesk-mutate-live"])
     }
 
