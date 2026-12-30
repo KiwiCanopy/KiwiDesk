@@ -10,6 +10,9 @@ import Foundation
 public final class GestureInputs {
     public private(set) var base = LayerGestures()
     public private(set) var profileOverride: LayerGestures?
+    /// The own gestures a restore took from `profile`, until its
+    /// values are applied again: a keep takes them from its file.
+    var dropped: (profile: String, keys: Set<LayerGestureKey>)?
     public private(set) var shortcutBase = ShortcutBase.standard
     /// The layer `resolved` is the active layer's of.
     public private(set) var layer = KeyLayer.defaultName

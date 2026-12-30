@@ -98,6 +98,7 @@ extension KiwiCore {
     func applyBehaviorOverrides(base: GuiConfig?, profile: Profile?) {
         if let base { captureGlobalWindowRuleBase(from: base) }
         setResolvedWindowRules(WindowRuleOverrides(profile))
+        mouse.gestures.dropped = nil
         applyGestures(
             base: base?.gesture,
             shortcutBase: base?.shortcutBase,
