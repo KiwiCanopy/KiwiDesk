@@ -18,10 +18,15 @@ extension SettingsModel {
     }
 
     /// Gives the new profile `name` the page's own values as the Save
-    /// left them in `page`'s file (#4509); false where the write failed.
-    func giveOwnValues(of page: String, to name: String) -> Bool {
+    /// left them in `page`'s file (#4509), `tiling` naming the tiling-off
+    /// ones it wrote (#4513); false where the write failed.
+    func giveOwnValues(
+        of page: String,
+        to name: String,
+        tiling: Set<String> = []
+    ) -> Bool {
         do {
-            try core.carryOwnValues(from: page, to: name)
+            try core.carryOwnValues(from: page, to: name, tiling: tiling)
             return true
         } catch {
             profileWarning = ProfileFailure.savingFailed(

@@ -149,6 +149,9 @@ reaches (`savesStoredTiling`), commit the page's stored entry
 instead, never the encoded one: its base moves only in
 `settleTilingToggle`, after the commit is live (#4398,
 `ReachSessionStartTests` ▸ `editBackIsSaved`, `rewrittenValueWaits`).
+A Save as New has committed that stored entry to the new profile, so
+hand it the saved one afterwards, through `carryOwnValues`' `tiling`
+keys (#4513, `SaveAsNewTilingOffTests`).
 A live own value is no proof of a stored one, so a page encoder never
 reads it as an edit (#4424, `ReachSessionTickTests`).
 The draft decides nothing of its own: the sidecar reads the encoded

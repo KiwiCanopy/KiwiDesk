@@ -191,6 +191,16 @@ extension SettingsModel {
                 != stored.entries.mapValues { $0[key] }
     }
 
+    private static let tilingOffKeys = [
+        TilingTable.tilingStartKey, TilingTable.offHidesBordersKey,
+        TilingTable.offHidesBarsKey,
+    ]
+
+    /// The tiling-off values a Save writes to the page's file.
+    var savedTilingKeys: Set<String> {
+        Set(Self.tilingOffKeys.filter(savesStoredTiling))
+    }
+
     /// `committing` with the tiling-off values live holds now: with
     /// a checklist those are the tables', which `saveRuleReach`
     /// writes and live then follows, so the commit takes none of the
@@ -203,10 +213,7 @@ extension SettingsModel {
         guard encodedReach != nil else { return committing }
         let live = core.tiler.settings.tiling
         var toggle = committing
-        for key in [
-            TilingTable.tilingStartKey, TilingTable.offHidesBordersKey,
-            TilingTable.offHidesBarsKey,
-        ] {
+        for key in Self.tilingOffKeys {
             let leaf = Self.tilingLeaf(key)
             toggle[keyPath: leaf] = live[keyPath: leaf]
             guard savesStoredTiling(key), let page = reachProfile

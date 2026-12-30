@@ -107,6 +107,7 @@ extension SettingsModel {
             onto: core.tiler.settings
         )
         committing.lineups = committedLineups
+        let tiling = savedTilingKeys
         committing.settings.tiling = keepingLiveTilingToggle(
             committing.settings.tiling
         )
@@ -153,7 +154,9 @@ extension SettingsModel {
         // A refusal stops the Save before that reload, which can load
         // the Desktop's bound profile under these edits (#4071).
         guard saved, saveRuleReach() != .failed,
-            source.map({ giveOwnValues(of: $0, to: name) }) ?? true,
+            source.map({
+                giveOwnValues(of: $0, to: name, tiling: tiling)
+            }) ?? true,
             giveRenamed(renamed, to: name)
         else {
             suppressDirty = true
