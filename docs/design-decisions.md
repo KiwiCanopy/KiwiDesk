@@ -20743,8 +20743,8 @@ setting. Merging the Lua binding over that base was refused: two
 stores would each hold part of one list, and the Settings cards
 could not show where a row came from. The cost is the same as for
 `KiwiDesk.bind`: one gesture line hands the whole setup to
-`init.lua` until Adopt into the GUI, a setup that rewrites a retired
-gesture verb into `gesture.bind` hands itself over the same way, and
+`init.lua` until **Adopt into Visual Editor…**, a setup that rewrites a
+retired gesture verb into `gesture.bind` hands itself over the same way, and
 an aliased receiver (`local g = gesture`) escapes the scan.
 
 **An entry is one drawn picture and one sentence, and the picture
