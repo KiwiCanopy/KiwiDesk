@@ -24,9 +24,9 @@ struct KeepSetterSweepTests {
                 frame: CGRect(x: 0, y: 0, width: 3000, height: 1000)
             )
         )
-        var work = KeepFixture.profile("Work", look: nil)
-        work.monitorSets = [MonitorSet(monitors: ["A:3000x1000"])]
-        try core.profiles.save(work)
+        try core.profiles.save(
+            KeepFixture.profile("Work", look: nil, screen: "A:3000x1000")
+        )
         KeepFixture.load("Work", core)
         return core
     }
