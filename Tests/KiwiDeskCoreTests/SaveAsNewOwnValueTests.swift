@@ -198,6 +198,23 @@ struct SaveAsNewOwnValueTests {
         #expect(home.appRules == nil && home.layers == nil)
     }
 
+    /// Settings carries them once the new profile is loaded, and no
+    /// `gui.json` write may follow to re-read the file.
+    @Test("values carried onto the loaded profile are live")
+    func carriedValuesAreLive() throws {
+        let core = try makeCore()
+        _ = try save(core, "Travel")
+        try #require(core.profiles.currentName == "Travel")
+        var work = try core.profiles.read(name: "Work")
+        work.appRules = AppRuleOverride(rules: ["mail": "2"])
+        work.focusWrap = .thisScreen
+        try core.profiles.write(work)
+        try #require(core.state.appRules["mail"] == "1")
+        try core.carryOwnValues(from: "Work", to: "Travel")
+        #expect(core.state.appRules["mail"] == "2")
+        #expect(core.focusWrap.mode == .thisScreen)
+    }
+
     /// What a command set and nothing kept is not stored (#4461).
     @Test("a value set for the session stays live and out of the file")
     func sessionValueStaysOut() throws {
