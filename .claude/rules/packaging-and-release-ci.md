@@ -116,6 +116,17 @@ local check — off the Build step's. What the ratchet does NOT
 reach is worth stating once: `-Xswiftc` is swiftc's, so
 `Vendor/`'s C stays clang's.
 
+**Before changing `-driver-batch-size-limit`, compare the build's CPU
+time and largest process, and put both in the PR (#4516).** Larger
+batches save type checking and take more memory per process, which a
+runner has little of. `scripts/test-halves` prints both for the GUI
+build; the `profile-tests` skill (steps 7 and 8) says how to compare.
+swiftc hides the option (`-help-hidden`, read 2026-12-31): if a
+toolchain drops it, every ratcheted step stops with an unknown
+argument, and the pair goes from ci.yml and the `verify-gate` check
+together. Keep it out of release.yml, so that cannot fail a tag already
+pushed; the next cut still waits for a green ci.yml.
+
 **A workflow runs other people's code only at a commit, with a
 token it states (#4011).** Pin every `uses:` to the full commit SHA
 with its `# vX.Y.Z` beside it, resolved from the action's own

@@ -147,10 +147,14 @@ committed.
 ## 7. Compile cost
 
 Build into a separate `--scratch-path` in your scratchpad, so the
-flags below do not rebuild the main `.build`.
+flags below do not rebuild the main `.build`. Take `<n>` from
+ci.yml's Build step, since it changes the numbers (#4516). Prefix the
+build with `/usr/bin/time -l` for its largest process, `maximum
+resident set size`.
 
 ```bash
 swift build --build-tests --scratch-path <scratch> \
+  -Xswiftc -driver-batch-size-limit -Xswiftc <n> \
   -Xswiftc -stats-output-dir -Xswiftc <out-dir>/stats
 python3 -I .claude/skills/profile-tests/scripts/frontend-cpu.py \
   <out-dir>/stats
@@ -173,7 +177,9 @@ same conditions.
 - **One CI run cannot confirm a compile change.** Test Core's
   compile (the step's time minus its `Test run with` seconds)
   varied ~460–650 s across identical-shape runs (2026-11-07).
-  Measure locally with step 7.
+  Measure locally with step 7. `scripts/test-halves` prints the
+  GUI build's CPU seconds in CI's log, without the time it waited
+  for a core; compare those over several runs too.
 - **One CI run proves no saving in a test run either.** On
   2026-12-29 the `Test run with` seconds of 25 green GUI runs went
   from 1033 to 1466 (median 1222). Compare medians of many runs to
