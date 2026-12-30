@@ -30,13 +30,16 @@ extension KiwiCore {
                 || path.first == KeepRoot.arrangement
                     && watched.contains(path)
         }
-        let judge =
+        var judge =
             touched.isEmpty && watched.isEmpty
             ? nil
             : keepJudge(
                 live: after,
                 judging: touched + watched
             )
+        // The diff proves the touched ones; a caller watches only ids
+        // an earlier report gave it.
+        judge?.pathsAreReported = true
         response.changes = ChangeReport(
             profile: profiles.currentName,
             touched: touched.compactMap { judge?.verdict(of: $0) },

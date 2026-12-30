@@ -42,6 +42,10 @@ struct KeepJudge {
     /// The app-wide values are in no file yet: a write of one would
     /// end their crossing and replace the live ones (#1741).
     let owesAppWide: Bool
+    /// The paths to judge come from a report, so one neither side
+    /// holds is a value set and cleared again. Typed ids prove
+    /// nothing: there it names no setting (#4482).
+    var pathsAreReported = false
 
     /// Whether the leaf's live value is the stored one — a removal
     /// that landed included, where neither side holds it any more. An
@@ -97,7 +101,9 @@ struct KeepJudge {
         }
         // A path neither side holds names no setting, but for one the
         // profile turned off.
-        if liveValue == nil, storedValue == nil, !liveOwn.contains(path) {
+        if liveValue == nil, storedValue == nil, !liveOwn.contains(path),
+            !pathsAreReported
+        {
             return leaf(.none, .unknown)
         }
         if path.first == KeepRoot.spaceModes {

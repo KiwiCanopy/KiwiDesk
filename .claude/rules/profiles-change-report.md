@@ -34,6 +34,12 @@ fact about its command*. The obligations:
   report and `keep_settings` both read it, so a keep and the
   report it follows never disagree (`ChangeReportTests`,
   `KeepSettingsEdgeTests`).
+- **A path neither side holds is stored in a report and unknown in a
+  keep (#4482).** `answer` alone sets `KeepJudge.pathsAreReported`: its
+  diff, or the report a watched id came from, proves the value was
+  real, while an id typed into `keep_settings` may be a mistake
+  (`ChangeReportTests` ▸ `clearedIsStored`, `KeepSettingsEdgeTests` ▸
+  `unknownPathIsRefused`).
 - **A store latch that refuses a keep is judged in `KeepJudge`
   from a reading taken before the write, never re-derived after
   it (#2490)** — `KeepJudge.latch(of:)` maps each owner to the

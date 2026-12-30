@@ -152,4 +152,45 @@ struct ChangeReportTests {
         let width = KeepFixture.leaf(load, "/settings/border/width")
         #expect(width?.stored == true)
     }
+
+    /// The profile leaves the icon out, so once cleared neither side
+    /// holds it (#4482).
+    @Test("a value set and cleared again is stored, not unknown")
+    func clearedIsStored() throws {
+        let core = try KeepFixture.core()
+        let verb = "set_space_icon"
+        let id = "/settings/space/icon/1"
+        let set = KeepFixture.report(
+            core,
+            verb,
+            [.string("1"), .string("star")]
+        )
+        #expect(KeepFixture.leaf(set, id)?.stored == false)
+        let clear = KeepFixture.report(
+            core,
+            verb,
+            [.string("1"), .string("")]
+        )
+        let leaf = try #require(KeepFixture.leaf(clear, id))
+        #expect(leaf.notKeepable == nil)
+        #expect(leaf.owner != .none)
+        #expect(leaf.stored)
+        let later = core.answer(.reporting("version", watch: [id]))
+        #expect(later.changes?.watched.first?.stored == true)
+        #expect(later.changes?.watched.first?.notKeepable == nil)
+        // An id typed into a keep proves nothing.
+        let path = try #require(KeepPointer.path(id))
+        let typed = core.keepJudge(judging: [path]).verdict(of: path)
+        #expect(typed?.notKeepable == .unknown)
+    }
+
+    @Test("a shared value neither side holds is stored once reported")
+    func clearedSharedIsStored() throws {
+        let core = try KeepFixture.core()
+        let path = ["shared", "gesture", "default", "control+tap5"]
+        var judge = core.keepJudge(judging: [path])
+        #expect(judge.verdict(of: path)?.notKeepable == .unknown)
+        judge.pathsAreReported = true
+        #expect(judge.verdict(of: path)?.stored == true)
+    }
 }
