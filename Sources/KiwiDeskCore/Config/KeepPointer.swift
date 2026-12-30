@@ -113,8 +113,14 @@ public enum KeepPointer {
         _ map: [String: JSONValue],
         at path: [String]
     ) -> Bool {
-        path.last == TilingSettings.CodingKeys.lookWallpaper.rawValue
-            || map.count == 1 && map["points"]?.numberValue != nil
+        if path.last == TilingSettings.CodingKeys.lookWallpaper.rawValue {
+            return true
+        }
+        // Under its group alone: a Space may be named "points".
+        guard path.contains(TilingSettings.CodingKeys.maximize.rawValue),
+            map.count == 1, case .number? = map["points"]
+        else { return false }
+        return true
     }
 
     private static func members(_ value: JSONValue?) -> [String: JSONValue]? {

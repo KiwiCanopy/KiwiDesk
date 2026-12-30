@@ -38,15 +38,33 @@ struct KeepPointerTests {
     /// object (#4481).
     @Test("a value stored plain or as an object is one leaf")
     func plainOrObjectIsOneLeaf() {
-        let plain = object(["height": .number(0.5)])
-        let table = object(["height": object(["points": .number(800)])])
-        #expect(KeepPointer.diff(plain, table) == [["height"]])
-        #expect(KeepPointer.diff(table, plain) == [["height"]])
-        let longer = object(["height": object(["points": .number(900)])])
-        for other in [longer, object([:])] {
-            #expect(KeepPointer.diff(table, other) == [["height"]])
-            #expect(KeepPointer.diff(other, table) == [["height"]])
+        let share = { (value: JSONValue?) in
+            self.object([
+                "maximize": self.object(value.map { ["height": $0] } ?? [:])
+            ])
         }
+        let shapes = [
+            nil, JSONValue.number(0.5),
+            object(["points": .number(800)]),
+            object(["points": .number(900)]),
+        ]
+        for old in shapes {
+            for new in shapes where new != old {
+                #expect(
+                    KeepPointer.diff(share(old), share(new))
+                        == [["maximize", "height"]]
+                )
+            }
+        }
+    }
+
+    @Test("a Space named points is no length")
+    func spaceNamedPoints() {
+        let icons = object(["space_icons": object(["points": .number(5)])])
+        #expect(
+            KeepPointer.diff(object([:]), icons)
+                == [["space_icons", "points"]]
+        )
     }
 
     @Test("a wallpaper is one leaf, whatever its shape")
