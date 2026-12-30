@@ -319,4 +319,21 @@ extension SpaceRenameReachTests {
         #expect(back.gesture[main][Self.wheel] == run("1"))
         #expect(back.gesture[main][Self.click] == run("5"))
     }
+
+    /// The page's names no longer lead back to the files' "5" here.
+    @Test("a kept gesture of a renamed, deleted Space reads back")
+    func outsideGestureNamesADeletedSpace() throws {
+        let main = KeyLayer.defaultName
+        func run(_ space: String) -> KiwiDeskCore.GestureEntry {
+            .bound(.run(LuaAction(lua: Self.focus(space), kind: .custom)))
+        }
+        let model = try makeModel(work: ["1", "5", "6"])
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        model.config.removeSpace("Five")
+        #expect(model.renameSpace(from: "6", to: "5"))
+        try outside(model) { $0.gesture[main][Self.wheel] = run("5") }
+        #expect(model.config.gesture[main][Self.wheel] == run("Five"))
+        let back = model.draftLog.renames.unrenaming(model.config)
+        #expect(back.gesture[main][Self.wheel] == run("5"))
+    }
 }
