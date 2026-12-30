@@ -204,6 +204,7 @@ extension KiwiCore {
             var own = gestures.profileOverride
             let layer = KeyLayer.defaultName
             let held = seeds.keys.contains { own?[layer][$0] != nil }
+            let before = own
             for (key, action) in seeds {
                 switch reach {
                 case .shared:
@@ -228,6 +229,11 @@ extension KiwiCore {
                 profile: own.flatMap { $0.isEmpty ? nil : $0 },
                 scrollProfile: mouse.scroll.profileOverride
             )
+            noteDropped(
+                seeds.keys.filter {
+                    before?[layer][$0] != nil && own?[layer][$0] == nil
+                }.map { LayerGestureKey(layer, $0) }
+            )
             return .wrote(held: held)
         }
         guard answer.isSuccess, var data = answer.data?.objectValue else {
@@ -237,6 +243,26 @@ extension KiwiCore {
             profilesHolding(keys).map(JSONValue.string)
         )
         return .ok(.object(data))
+    }
+
+    private func noteDropped(_ keys: [LayerGestureKey]) {
+        guard !keys.isEmpty, let name = profiles.currentName else { return }
+        let dropped = mouse.gestures.dropped
+        let earlier = dropped?.profile == name ? dropped?.keys : nil
+        mouse.gestures.dropped = (name, (earlier ?? []).union(keys))
+    }
+
+    /// The keep document's paths of the own values a restore took from
+    /// the live profile (`KeepJudge.dropsOwn`).
+    var droppedOwnPaths: Set<[String]> {
+        guard let dropped = mouse.gestures.dropped,
+            dropped.profile == profiles.currentName
+        else { return [] }
+        return Set(
+            dropped.keys.map {
+                [KeepRoot.gesture] + KeepKeys.gestures.path($0.spelling)
+            }
+        )
     }
 
     /// The other saved profiles with a gesture of their own on one of
