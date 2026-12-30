@@ -68,16 +68,16 @@ struct GateReasonPlacementTests {
                 .general(.quitGridTargetDepth),
                 // #2144: the layout plate's switch, the same shape.
                 .shortcuts(.modeCue),
-                // #2142: the app-wide Desktop switch cue, the same
-                // shape on Shortcuts ▸ macOS Desktops (#2655).
+                // #2142: the Desktop switch cue, the same shape.
                 .shortcuts(.desktopCue),
-                // #1870: the Hyper key's recorder and its move offer,
-                // the same shape on the card above the layer header.
+                // #1870: the Hyper key's recorder, on its own card.
                 .shortcuts(.hyperKey),
                 .shortcuts(.shortcutBase),
                 .shortcuts(.modifierSides),  // #2601, the same card
                 .shortcuts(.kiwiHubSides),  // #4166
-                // #4167: off by a row of the card above.
+                // #4460, #4167: off by a row of the Sides card.
+                .desktopOverview(.spaceIcons),
+                .desktopOverview(.layoutSymbols),
                 .clipboard(.removeAfter), .clipboard(.historyLimit),
                 .clipboard(.skipLargerThan),
                 .clipboard(.recordRemoteCopies), .clipboard(.clear),

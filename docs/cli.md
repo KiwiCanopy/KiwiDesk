@@ -1133,6 +1133,12 @@ steps through them: `kiwidesk kiwihub.set_side_order desktops
 windows`. See
 [kiwihub.set_side_order](lua-reference.md#kiwihubset_side_order).
 
+`kiwihub.set_space_parts` takes `icon`, `layout` or both, and sets
+what a Space's row in the Desktop overview shows before its ID:
+`kiwidesk kiwihub.set_space_parts icon layout`. With none it shows
+the ID alone. See
+[kiwihub.set_space_parts](lua-reference.md#kiwihubset_space_parts).
+
 `clipboard.switch_history` takes `true` or `false` and turns the
 clipboard history on or off; **off deletes it, favorites and key
 included**.

@@ -29,6 +29,7 @@ struct SettingsCatalogArgumentTests {
         // #4152: hand-offs pinned by `BehaviourCardWiringTests`.
         "BehaviourCard.swift: row.drawer",
         "ClipboardHistoryCard.swift: control",  // #4167's three menus
+        "DesktopOverviewCard.swift: control",  // #4460's two switches
         "GapsEditor.swift: perAxis",
         // The two role groups share one card view (#1857), which
         // takes its control from `ColorRole.control` — the
@@ -178,11 +179,9 @@ struct SettingsCatalogArgumentTests {
         // 49 since #754: the Borders card, mounted once.
         // 50 since #793, 51 since #794: two panel-mounted scenes.
         // 51 since #875: deleted the install inventory card.
-        // 52 since #1019: Guide link; 53 since #1307: Liquid Glass.
-        // 61 since #1250: General ▸ Files & Reset's eight rows
-        // self-anchor as the drawer's CHILDREN, each mounted
-        // once — the first direct child mounts (the gap rows
-        // reach theirs through an indirect parameter).
+        // 52 since #1019, 53 since #1307, 61 since #1250:
+        // General ▸ Files & Reset's eight rows self-anchor as the
+        // drawer's CHILDREN, each once: the first direct child mounts.
         // 64 since #1365: the Mac Checklist's three section
         // cards, each mounted once; its eleven rows reach their
         // anchors through the indirect parameter above.
@@ -195,8 +194,7 @@ struct SettingsCatalogArgumentTests {
         // 105 since #277: Shortcuts ▸ General's two rows.
         // 98 since #1473: Gaps & Borders' seven rows are at rest
         // in the census too, so their anchors go.
-        // 97 since #1536: the General ▸ About card's anchor left.
-        // 101 since #1516: the four margin rows' anchors.
+        // 97 since #1536: About's anchor left. 101 since #1516: margins.
         // 102 since #1608: App Rules' second card.
         // 101 since #1393: the Profile shortcuts banner's anchor.
         // 90 since #1517: the bars' shared rows' anchors are one
@@ -237,8 +235,9 @@ struct SettingsCatalogArgumentTests {
         // Edge, Position), 153 #2678, 154 #2941, 155 #2971, 161
         // #3062 (Maximize card and rows), 162 its drawer, 164 #2447,
         // 165 #3088, 166 #1871, 167 #3064, 170 #3184, 166 #3199, 163 #3294,
-        // 191 #4152 lane 4, 189, 190 #4166, 191 lane 6, 190 8c, 193 #4167.
-        #expect(direct.values.reduce(0, +) == 193)
+        // 191 #4152 lane 4, 189, 190 #4166, 191 lane 6, 190 8c, 193 #4167,
+        // 194 #4460.
+        #expect(direct.values.reduce(0, +) == 194)
         // One parameterized layout-mode mount, not six literal
         // ones: turn 10's strip mounts the SELECTED layout's card
         // and nothing else, so the six anchor ids come from
