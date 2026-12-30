@@ -671,15 +671,18 @@ its own: a copy takes the picture, and the reply gives its name in
 stored. After `file` it has the picture's size in `bytes`, and
 `large` as `true` past 32 MB; after `current`, what became of each
 screen in `wallpaper_screens`. A look you wear changes the screen at
-once.
+once, and `kept` says whether the profile stored the picture: `false`
+while the look itself is not kept. Keep the look, then set the
+wallpaper again.
 
 `look.set_shared <profile> <true|false> [shared|profile]` sets
 whether a profile wears the shared look. `false` keeps the look it
 wears as its own. `true` gives it the shared look and drops its own;
 with `profile` as the third argument its look becomes the shared one,
 and every profile that wears the shared look changes. It refuses
-while Settings holds unsaved edits and while live settings are not
-kept. CLI only — Lua cannot call either.
+while Settings holds unsaved edits, while live settings are not kept,
+and where `init.lua` owns the settings. CLI only — Lua cannot call
+either.
 
 `reset_all_settings` does what **General ▸ Files & Reset ▸ All
 settings ▸ Reset…** does, with no confirmation: the removed files

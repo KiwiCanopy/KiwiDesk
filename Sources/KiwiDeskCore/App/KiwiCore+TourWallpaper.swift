@@ -17,8 +17,14 @@ extension ShelfLook {
 extension TilingSettings {
     /// Takes `picture` where these settings wear `look`, in any
     /// colours; settings wearing another look keep theirs.
-    mutating func wear(_ picture: LookWallpaper, on look: ShelfLook) {
-        guard look.match(self) != .none else { return }
+    mutating func wear(
+        _ picture: LookWallpaper?,
+        on look: ShelfLook,
+        recoloured: Bool
+    ) {
+        let match = look.match(self)
+        guard match == .applied || recoloured && match != .none
+        else { return }
         lookWallpaper = picture
     }
 
@@ -47,7 +53,9 @@ extension KiwiCore {
         let before = tiler.settings.lookWallpaper
         lookWallpaperSeams.outcomes = [:]
         tiler.settings.lookWallpaper = picture
-        writeThroughLiveProfile(.lookWallpaper(picture, on: look))
+        writeThroughLiveProfile(
+            .lookWallpaper(picture, on: look, recoloured: true)
+        )
         reassertWallpaper(ifUnchangedFrom: before)
         let outcomes = lookWallpaperSeams.outcomes.values
         // A screen in full screen is skipped, unless every one is.

@@ -49,16 +49,13 @@ extension KiwiCore {
 
     /// Puts `wallpaper` on the live settings and the live profile,
     /// which wear `look`'s paint; the hook sets it. A file or a draft
-    /// wearing another look keeps that look's picture.
+    /// wearing another look keeps that look's picture, and a live
+    /// change not kept yet stays (#4368).
     func wearPicture(_ wallpaper: LookWallpaper?, of look: ShelfLook) {
         let admitted = wallpaper?.admitted
-        let paint = look.admitted
         tiler.settings.lookWallpaper = admitted
         writeThroughLiveProfile(
-            .settings {
-                guard paint.match($0) == .applied else { return }
-                $0.lookWallpaper = admitted
-            }
+            .lookWallpaper(admitted, on: look.admitted, recoloured: false)
         )
     }
 

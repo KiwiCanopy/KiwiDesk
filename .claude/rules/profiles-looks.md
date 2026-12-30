@@ -82,7 +82,8 @@ shipped look has that name; never in the holder's or the live colours
 look's name, so renaming a shipped look owes a `ConfigMigration`
 step reaching it in every home of the wallpaper, or its copies stop
 drawing in silence. A binding whose `lua` is exactly
-`look.apply("…")` stores one too, and a saved look may already hold a
+`look.apply("…")`, or that call with `keep_colors` after the name
+(#4368), stores one too, and a saved look may already hold a
 name that becomes bundled, by a rename or a new look: it takes a free
 one, and its shortcuts follow (`LookNamesMigrationTests`, #3927). Read a screen's picture through
 `KiwiCore.wallpaperName(_:on:)`, and hand its `DisplayID` form an

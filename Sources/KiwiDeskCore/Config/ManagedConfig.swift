@@ -98,15 +98,24 @@ public enum ManagedConfig {
             }
         }
         // The clipboard's settings are this Mac's own file's, never
-        // `gui.json`'s, so setting one owns no config (#4167); Lua has
-        // no `look.set_*` (`cliOnly`, #4368).
+        // `gui.json`'s, so setting one owns no config (#4167).
         for ns in APIReference.namespaces.keys
-        where !["clipboard", "look"].contains(ns)
+        where ns != "clipboard" && !settersAreCLIOnly(ns)
             && line.contains("\(ns).set_")
         {
             return true
         }
         return false
+    }
+
+    /// Whether Lua has none of the table's `set_*` verbs (#4368).
+    private static func settersAreCLIOnly(_ namespace: String) -> Bool {
+        let setters = (APIReference.namespaces[namespace] ?? [])
+            .filter { $0.hasPrefix("set_") }
+        return !setters.isEmpty
+            && setters.allSatisfy {
+                APIReference.cliOnly.contains("\(namespace).\($0)")
+            }
     }
 
     /// Whether line opens a foreign construct matching `managedTokens`.

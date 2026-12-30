@@ -127,9 +127,10 @@ itself when a ninth is added.
     no layout, since the change report and the undo step close
     before it runs; nothing checks that, so it is review's. One
     exception: `look.set_wallpaper` (#4368), whose read may wait on
-    macOS's folder prompt, stores what it changes as it lands and
-    tells Settings through that door's own hook, so nothing is left
-    unkept for a report to name. An act
+    macOS's folder prompt, stores what it changes as it lands,
+    tells Settings through that door's own hook, and answers `kept`
+    as false where no profile file took a worn look's picture
+    (`LookWallpaperCommandTests` ▸ `unkeptIsSaid`). An act
     that ends the process goes through `afterReply`, so the caller
     hears first (`SocketAnswerTests`, `AppVerbTests`).
   - **A new command, or one that gains such an act, reads

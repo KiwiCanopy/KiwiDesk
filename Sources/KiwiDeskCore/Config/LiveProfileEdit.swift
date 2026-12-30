@@ -29,9 +29,9 @@ public enum LiveProfileEdit {
     /// the Spaces, their layouts, the fallback and
     /// the live screens' pins, and nothing else.
     case replaceSpaces(SpaceSet)
-    /// A picture for a look already worn (#4115), only where that look
-    /// is worn, in any colours.
-    case lookWallpaper(LookWallpaper, on: ShelfLook)
+    /// A picture for a look already worn (#4115), nil taking it off,
+    /// only where that look is worn: with `recoloured`, in any colours.
+    case lookWallpaper(LookWallpaper?, on: ShelfLook, recoloured: Bool)
 
     /// Whether landing the shared look may repaint the live look:
     /// a keep's values are live already, beside pending ones the
@@ -168,8 +168,8 @@ extension Profile {
                 order: monitorSets.order(matching: monitors)
                     ?? ScreenOrder(monitors)
             )
-        case .lookWallpaper(let picture, let look):
-            settings.wear(picture, on: look)
+        case .lookWallpaper(let picture, let look, let recoloured):
+            settings.wear(picture, on: look, recoloured: recoloured)
         }
     }
 }
@@ -212,8 +212,8 @@ extension GuiConfig {
             spacePins = set.pins.view(count: set.count)
             fallbackSpace = set.fallbackSpace
             lineups = set.lineups(replacing: lineups)
-        case .lookWallpaper(let picture, let look):
-            settings.wear(picture, on: look)
+        case .lookWallpaper(let picture, let look, let recoloured):
+            settings.wear(picture, on: look, recoloured: recoloured)
         }
     }
 }
