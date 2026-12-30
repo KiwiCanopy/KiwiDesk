@@ -99,4 +99,59 @@ extension RuleReachSnapshot {
             $0 != editing && table.resolved(name, for: $0) != nil
         }
     }
+
+    /// The first other profile the rename of `old` reaches that
+    /// already has a layer named `new`. A profile left out of a shared
+    /// layer is reached too: its mark follows the rename, which would
+    /// merge the layer into one of its own by that name.
+    public func layerRenameClash(
+        _ old: String,
+        _ new: String,
+        editing: String,
+        order: [String]
+    ) -> String? {
+        let table = layerTable
+        return order.filter(table.profiles.contains).first {
+            $0 != editing
+                && (table.base[old] != nil
+                    || table.resolved(old, for: $0) != nil)
+                && table.resolved(new, for: $0) != nil
+        }
+    }
+
+    /// Gives layer `content` to `members` and to nobody else, and to
+    /// the base where it is `shared`; one that has the layer keeps its
+    /// own copy. `order` places it (`KeyLayerEdits.insertLayer`).
+    public mutating func setLayerMembers(
+        _ content: KeyLayer,
+        shared: Bool,
+        profiles members: Set<String>,
+        order: [String]
+    ) throws {
+        let name = content.name
+        let table = layerTable
+        let add = {
+            KeyLayerEdits.insertLayer(content, into: $0, order: order)
+        }
+        let drop = { KeyLayerEdits.deleteLayer(in: $0, named: name) }
+        var transforms: [String: ([KeyLayer]) -> [KeyLayer]] = [:]
+        var leaving: [String] = []
+        for profile in table.profiles {
+            let has = table.resolved(name, for: profile) != nil
+            let wants = members.contains(profile)
+            if wants && !has { transforms[profile] = add }
+            if !wants && has {
+                transforms[profile] = drop
+                leaving.append(profile)
+            }
+        }
+        let inBase = table.base[name] != nil
+        let base: (([KeyLayer]) -> [KeyLayer])? =
+            shared == inBase ? nil : (shared ? add : drop)
+        guard !transforms.isEmpty || base != nil else { return }
+        try rewriteLayers(transforms, base: base)
+        // A profile leaving the layer leaves its own gestures there
+        // too; the shared base stays for the members (#3535).
+        try dropGestureLayer(name, profiles: leaving, base: false)
+    }
 }

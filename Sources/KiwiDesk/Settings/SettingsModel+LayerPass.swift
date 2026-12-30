@@ -80,7 +80,12 @@ extension SettingsModel {
                             $0.name == page
                         })
                     else { continue }
-                    try membershipPass(&snapshot, content, members, editing)
+                    try snapshot.setLayerMembers(
+                        content,
+                        shared: members.shared,
+                        profiles: members.profiles.union([editing]),
+                        order: config.layers.map(\.name)
+                    )
                 }
             }
             if let switched { try basePass(&snapshot, onto: switched) }
@@ -157,41 +162,6 @@ extension SettingsModel {
             if let stored = edit.stored, stored != page { map[stored] = page }
         }
         try snapshot.renameLayers(map)
-    }
-
-    private func membershipPass(
-        _ snapshot: inout RuleReachSnapshot,
-        _ content: KeyLayer,
-        _ members: LayerMembers,
-        _ editing: String
-    ) throws {
-        let name = content.name
-        let table = snapshot.layerTable
-        let order = config.layers.map(\.name)
-        let add = {
-            KeyLayerEdits.insertLayer(content, into: $0, order: order)
-        }
-        let drop = { KeyLayerEdits.deleteLayer(in: $0, named: name) }
-        var transforms: [String: ([KeyLayer]) -> [KeyLayer]] = [:]
-        var leaving: [String] = []
-        for profile in table.profiles {
-            let has = table.resolved(name, for: profile) != nil
-            let wants =
-                members.profiles.contains(profile) || profile == editing
-            if wants && !has { transforms[profile] = add }
-            if !wants && has {
-                transforms[profile] = drop
-                leaving.append(profile)
-            }
-        }
-        let inBase = table.base[name] != nil
-        let base: (([KeyLayer]) -> [KeyLayer])? =
-            members.shared == inBase ? nil : (members.shared ? add : drop)
-        guard !transforms.isEmpty || base != nil else { return }
-        try snapshot.rewriteLayers(transforms, base: base)
-        // A profile leaving the layer leaves its own gestures there
-        // too; the shared base stays for the members (#3535).
-        try snapshot.dropGestureLayer(name, profiles: leaving, base: false)
     }
 }
 
