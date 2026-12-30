@@ -203,15 +203,10 @@ struct ExecTestsMutateSwitched {
         let before = try modified(source)
         // What killed runs leave, here and in another session's temp
         // dir: no process has these ids.
-        try desk.write(
-            "",
-            "tmp/kiwidesk-mutate-99999998-aaaaaaaa/tree/x",
-            repo
-        )
-        try desk.addTree(
-            ["--detach", "elsewhere/kiwidesk-mutate-99999999-bbbbbbbb/tree"],
-            repo
-        )
+        let marker = "kiwidesk-mutate.pid"
+        try desk.write("99999998", "tmp/kiwidesk-mutate-a/\(marker)", repo)
+        try desk.addTree(["--detach", "elsewhere/b/tree"], repo)
+        try desk.write("99999999", "elsewhere/b/\(marker)", repo)
         #expect(try desk.copies(repo).count == 2)
         let row = ("value", "SizeTests", "1 + 0", "2")
         let (run, _) = try desk.prove(repo, [row])
@@ -223,26 +218,37 @@ struct ExecTestsMutateSwitched {
         #expect(try desk.copies(repo) == [])
     }
 
-    /// Named alike, on a branch or beside a branch's tree: a lane's
-    /// work, not a copy.
+    /// Named and laid out as a copy, yet without the harness's own
+    /// file: a lane's work, a clone, somebody's notes.
     @Test(
-        "another's worktree is never deleted",
+        "another's folder is never deleted",
         arguments: [
-            "tmp/kiwidesk-mutate-4501",
-            "tmp/kiwidesk-mutate-4501/tree",
-            "elsewhere/kiwidesk-mutate-99999999-cccccccc/tree",
-            "tmp/kiwidesk-mutate-99999999-cccccccc/lane",
+            (["-b", "lane"], "tmp/kiwidesk-mutate-4501"),
+            (["--detach"], "tmp/kiwidesk-mutate-99999999-abcdefgh/tree"),
+            (["--detach"], "elsewhere/kiwidesk-mutate-99999999/tree"),
+            (nil, "tmp/kiwidesk-mutate-99999999-settings"),
         ]
     )
-    func sparesOtherTrees(_ path: String) throws {
+    func sparesOthers(_ tree: [String]?, _ path: String) throws {
         let repo = try desk.makeRepo()
-        try desk.addTree(["-b", "lane", path], repo)
+        if let tree { try desk.addTree(tree + [path], repo) }
         try desk.write("mine", path + "/new.txt", repo)
         let row = ("value", "SizeTests", "1 + 0", "2")
         let (run, _) = try desk.prove(repo, [row])
         #expect(run.stdout == "value  red\n", "\(run.stderr)")
         let kept = repo.appendingPathComponent(path + "/new.txt")
         #expect(try String(contentsOf: kept, encoding: .utf8) == "mine")
+    }
+
+    @Test("a copy whose run is still going stays")
+    func sparesALiveRun() throws {
+        let repo = try desk.makeRepo()
+        let path = "tmp/kiwidesk-mutate-live/kiwidesk-mutate.pid"
+        let mine = ProcessInfo.processInfo.processIdentifier
+        try desk.write("\(mine)", path, repo)
+        let row = ("value", "SizeTests", "1 + 0", "2")
+        _ = try desk.prove(repo, [row])
+        #expect(try desk.copies(repo) == ["kiwidesk-mutate-live"])
     }
 
     @Test("a stopped run deletes its copy")

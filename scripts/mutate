@@ -127,9 +127,8 @@ ISSUE = re.compile(r"^(.*) recorded an issue .*$", re.MULTILINE)
 TESTS_SHOWN = 20
 GRACE_SECONDS = 10
 COPY = "kiwidesk-mutate-"
-# The whole name `scratch_copy` makes, with `mkdtemp`'s eight letters:
-# another's folder that starts alike is not this script's to delete.
-OWN_COPY = re.compile(re.escape(COPY) + r"(\d{1,9})-[a-z0-9_]{8}")
+# In each copy's folder: the id of the process that made it.
+OWNER = "kiwidesk-mutate.pid"
 
 
 class Stop:
@@ -333,8 +332,8 @@ def scratch_copy(root):
     folder = None
     try:
         with STOP.held():
-            prefix = f"{COPY}{os.getpid()}-"
-            folder = Path(tempfile.mkdtemp(prefix=prefix, dir=base))
+            folder = Path(tempfile.mkdtemp(prefix=COPY, dir=base))
+            (folder / OWNER).write_text(str(os.getpid()))
             tree = folder / "tree"
             added = git(root, "worktree", "add", "-q", "--detach", str(tree))
         if added.returncode != 0:
@@ -348,23 +347,23 @@ def scratch_copy(root):
 
 def dead_copies(root, base):
     """The copies of runs that are gone, here and, through git's list,
-    in another session's temp dir. None that holds another worktree."""
-    copies, others = set(base.glob(COPY + "*")), []
+    in another session's temp dir. Only the file a run leaves in its own
+    copy tells: a lane's folder may carry any name."""
     listed = git(root, "worktree", "list", "--porcelain").stdout
-    for entry in listed.strip().split("\n\n"):
-        first, *rest = entry.splitlines()
-        tree = Path(first.removeprefix("worktree "))
-        if tree.name == "tree" and "detached" in rest:
-            copies.add(tree.parent)
-        else:
-            others.append(tree)
-    return [
-        copy
-        for copy in copies
-        if (name := OWN_COPY.fullmatch(copy.name))
-        and not is_running(int(name[1]))
-        and not any(tree.is_relative_to(copy) for tree in others)
-    ]
+    folders = {
+        Path(line.removeprefix("worktree ")).parent
+        for line in listed.splitlines()
+        if line.startswith("worktree ")
+    }
+    dead = []
+    for folder in folders | set(base.glob(COPY + "*")):
+        try:
+            owner = int((folder / OWNER).read_text())
+        except (OSError, ValueError):
+            continue
+        if not is_running(owner):
+            dead.append(folder)
+    return dead
 
 
 def is_running(pid):
