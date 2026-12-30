@@ -45,9 +45,6 @@ final class DesktopKeyPress {
     /// wait, the arrival above, its slide and a margin.
     static let settle: Duration = .milliseconds(1700)
 
-    /// Marks a posted event as KiwiDesk's, for the keyboard tap.
-    nonisolated static let eventTag: Int64 = 0x4B69_7769_4465_736B
-
     var isAvailable: () -> Bool = { SkyLight.drivesSymbolicHotkeys }
     var read: (Int32) -> Shortcut? = { id in
         guard let isOn = SkyLight.symbolicHotkeyEnabled(id),
@@ -195,10 +192,5 @@ final class DesktopKeyPress {
     /// "Switch to Desktop 1" is symbolic hotkey 118.
     nonisolated static func hotkeyID(_ number: Int) -> Int32 {
         Int32(117 + number)
-    }
-
-    /// Whether `event` is a press this type posted.
-    nonisolated static func posted(_ event: CGEvent) -> Bool {
-        event.getIntegerValueField(.eventSourceUserData) == eventTag
     }
 }

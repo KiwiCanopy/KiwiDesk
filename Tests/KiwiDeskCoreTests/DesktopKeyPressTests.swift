@@ -319,9 +319,9 @@ struct DesktopKeyPressTests {
         )
         #expect(ours.count == 2)
         for event in ours {
-            #expect(DesktopKeyPress.posted(event))
+            #expect(KeyPoster.posted(event))
             #expect(!tap.handledForTesting(event.type, event))
         }
-        #expect(!DesktopKeyPress.posted(users))
+        #expect(!KeyPoster.posted(users))
     }
 }

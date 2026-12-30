@@ -77,7 +77,7 @@ struct KeyPosterTests {
         #expect(keyboard.events.map(\.type) == [.keyDown, .keyUp])
         #expect(keyboard.events.first?.flags == .maskControl)
         for event in keyboard.events {
-            #expect(DesktopKeyPress.posted(event))
+            #expect(KeyPoster.posted(event))
             #expect(
                 event.getIntegerValueField(.keyboardEventKeycode) == 20
             )
@@ -104,13 +104,16 @@ struct KeyPosterTests {
 
     /// The flags were read while ⌃ was down, and the user's release
     /// arrives ahead of the press.
-    @Test("a key let go as the press arrives does not stay down")
-    func lateRelease() {
+    @Test(
+        "a key let go as the press arrives does not stay down",
+        arguments: [Self.leftControl, .maskSecondaryFn] as [CGEventFlags]
+    )
+    func lateRelease(held: CGEventFlags) {
         let (poster, keyboard) = make()
-        keyboard.hand(Self.leftControl)
+        keyboard.hand(held)
         keyboard.beforeNext = { keyboard.hand([]) }
         #expect(poster.press(Self.desktop))
-        #expect(keyboard.shown == Self.leftControl)
+        #expect(keyboard.shown == held)
         keyboard.recheck()
         #expect(keyboard.shown == [])
         #expect(keyboard.events.last?.type == .keyUp)
