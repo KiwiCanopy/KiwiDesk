@@ -36,10 +36,11 @@ extension KiwiCore {
         )
         guard !overridden.isEmpty else { return [] }
         let winner = loadWinner(reapplied: reapplied)
-        let judge = keepJudge(
+        var judge = keepJudge(
             live: final,
             judging: overridden
         )
+        judge.pathsAreReported = true
         return overridden.compactMap { path in
             overrideSource(of: path, winner: winner, judge: judge).map {
                 ConfigIssue(

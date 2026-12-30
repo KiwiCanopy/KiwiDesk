@@ -184,10 +184,20 @@ struct ChangeReportTests {
         #expect(typed?.notKeepable == .unknown)
     }
 
+    @Test("a watched layout of a Space that is gone is settled")
+    func goneSpaceLayoutIsStored() throws {
+        let core = try KeepFixture.core()
+        let gone = core.answer(
+            .reporting("version", watch: ["/space_modes/9"])
+        )
+        #expect(gone.changes?.watched.first?.notKeepable == nil)
+        #expect(gone.changes?.watched.first?.stored == true)
+    }
+
     @Test("a shared value neither side holds is stored once reported")
     func clearedSharedIsStored() throws {
         let core = try KeepFixture.core()
-        let path = ["shared", "gesture", "default", "control+tap5"]
+        let path = ["shared", "gesture", "default", "tap5:control"]
         var judge = core.keepJudge(judging: [path])
         #expect(judge.verdict(of: path)?.notKeepable == .unknown)
         judge.pathsAreReported = true

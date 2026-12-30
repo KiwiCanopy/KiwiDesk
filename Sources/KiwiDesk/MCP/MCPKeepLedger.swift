@@ -29,15 +29,20 @@ final class MCPKeepLedger {
     /// destructive, such as a load — sets no value of the
     /// session's: what it touched is judged like any other change, save by
     /// `delete_space`: a held value that lost the Space is still this
-    /// session's (#4480).
+    /// session's (#4480). One the deletion took whole is not, or a
+    /// keep would erase what the profile stores.
     func absorb(
         _ report: ChangeReport,
         replacing: Bool = false,
         deletesSpace: Bool = false
     ) {
         profile = report.profile
-        for leaf in report.touched
-        where !replacing || deletesSpace && leaves[leaf.id] != nil {
+        func isOwn(_ leaf: TouchedLeaf) -> Bool {
+            !replacing
+                || deletesSpace && leaves[leaf.id] != nil
+                    && (leaf.value != nil || leaf.stored)
+        }
+        for leaf in report.touched where isOwn(leaf) {
             leaves[leaf.id] = leaf
             ownValues[leaf.id] = .some(leaf.value)
         }

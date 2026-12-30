@@ -35,10 +35,12 @@ fact about its command*. The obligations:
   report it follows never disagree (`ChangeReportTests`,
   `KeepSettingsEdgeTests`).
 - **A path neither side holds is stored in a report and unknown in a
-  keep (#4482).** `answer` alone sets `KeepJudge.pathsAreReported`: its
-  diff, or the report a watched id came from, proves the value was
-  real, while an id typed into `keep_settings` may be a mistake
-  (`ChangeReportTests` ▸ `clearedIsStored`, `KeepSettingsEdgeTests` ▸
+  keep (#4482).** A reader whose paths come from a diff, or from an
+  earlier report as watched ids do, sets `KeepJudge.pathsAreReported`,
+  since that proves the value was real. A keep never does: an id typed
+  into `keep_settings` may be a mistake (`ChangeReportTests` ▸
+  `clearedIsStored`, `LuaOverrideGuiManagedTests` ▸
+  `clearedGestureNamesTheSidecar`, `KeepSettingsEdgeTests` ▸
   `unknownPathIsRefused`).
 - **A store latch that refuses a keep is judged in `KeepJudge`
   from a reading taken before the write, never re-derived after

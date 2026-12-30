@@ -42,7 +42,7 @@ struct KeepJudge {
     /// The app-wide values are in no file yet: a write of one would
     /// end their crossing and replace the live ones (#1741).
     let owesAppWide: Bool
-    /// The paths to judge come from a report, so one neither side
+    /// The paths to judge come from a diff or a report, so one neither side
     /// holds is a value set and cleared again. Typed ids prove
     /// nothing: there it names no setting (#4482).
     var pathsAreReported = false
@@ -107,7 +107,8 @@ struct KeepJudge {
             return leaf(.none, .unknown)
         }
         if path.first == KeepRoot.spaceModes {
-            return declared.contains(SpaceID(rest[0]))
+            // With no live value the Space is gone, and nothing is left.
+            return liveValue == nil || declared.contains(SpaceID(rest[0]))
                 ? leaf(.profile) : leaf(.none, .temporarySpace)
         }
         if path.first == KeepRoot.appRules
