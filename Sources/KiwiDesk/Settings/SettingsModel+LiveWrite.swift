@@ -90,14 +90,11 @@ extension SettingsModel {
             return
         }
         suppressDirty = true
-        let names = pageNames.keys
         // A staged base (#2460): the draft's copy of a new row takes
         // it, so Save writes one ladder.
         Self.appendToDefault(
-            rows.map { row in
-                var row = config.shortcutBase.rebased(row)
-                row.lua = names.renamed(row.lua)
-                return row
+            rows.map {
+                draftLog.renames.take(config.shortcutBase.rebased($0))
             },
             in: &config.layers
         )
@@ -127,18 +124,19 @@ extension SettingsModel {
         rereadRuleReach()
         if let page = reachPage, let stored = ruleReachStored {
             let old = cleanConfig
+            var none = RenameRecord()
             Self.takeKeptRules(
                 stored,
                 page: page,
                 over: old,
-                names: pageNames.rules.spaces,
+                renames: &draftLog.renames,
                 into: &config
             )
             Self.takeKeptRules(
                 stored,
                 page: page,
                 over: old,
-                names: [:],
+                renames: &none,
                 into: &cleanConfig
             )
         }
@@ -154,21 +152,20 @@ extension SettingsModel {
             let opened = cleanConfig.layers
             // Matched under the files' names, which the draft may have
             // renamed (#4477).
-            let renames = draftLog.renames
+            var renames = draftLog.renames
+            let mine = followingDrops(moved, &renames)
             let drafted = renames.inFileNames(config.layers)
             var layers = drafted
             Self.takeShortcuts(
-                moved,
+                mine,
                 page: page,
                 opened: opened,
                 drafted: drafted,
                 into: &layers
             )
-            config.layers = renames.inPageNames(
-                layers,
-                of: config.layers,
-                names: pageNames.keys
-            )
+            layers = renames.inPageNames(layers, of: config.layers)
+            draftLog.renames = renames
+            config.layers = layers
             Self.takeShortcuts(
                 moved,
                 page: page,
@@ -184,40 +181,31 @@ extension SettingsModel {
         recomputeDirty()
     }
 
-    /// The draft's renames, the files' name → the page's, for text from
-    /// the files (#4477). Rules that landed alone have newer names there.
-    private var pageNames: (rules: PageRenames, keys: PageRenames) {
-        let stored = Set(cleanConfig.spaces)
-        let spaces = draftLog.spaces.names.filter { stored.contains($0.key) }
-        return (
-            PageRenames(
-                spaces: draftLog.renames.spacesSinceLanding ?? spaces
-            ),
-            PageRenames(spaces: spaces, lineups: lineupRenames.names)
-        )
-    }
-
     /// Lays `page`'s rules as the files hold them now over `config`
-    /// wherever they differ from `old`, the draft's last read; `names`
-    /// are the Spaces `config` calls otherwise than the files.
+    /// wherever they differ from `old`, the draft's last read, each under
+    /// the name `renames` says `config` has for its Space.
     static func takeKeptRules(
         _ stored: RuleReachSnapshot,
         page: String,
         over old: GuiConfig,
-        names: [SpaceID: SpaceID],
+        renames: inout RenameRecord,
         into config: inout GuiConfig
     ) {
         let apps = stored.appRules.resolved(for: page)
         for app in Set(old.appRules.keys).union(apps.keys)
         where old.appRules[app] != apps[app] {
-            config.appRules[app] = apps[app].map { names[$0] ?? $0 }
+            config.appRules[app] = renames.take(
+                apps[app],
+                at: .init(.appRule, AppRuleOverride.bareKey(app))
+            )
         }
         let titled = stored.titledAppRules.resolved(for: page)
         for rule in Set(old.titledAppRules.keys).union(titled.keys)
         where old.titledAppRules[rule] != titled[rule] {
-            config.titledAppRules[rule] = titled[rule].map {
-                names[$0] ?? $0
-            }
+            config.titledAppRules[rule] = renames.take(
+                titled[rule],
+                at: .init(.titledRule, AppTitleRule.normalizedRule(rule))
+            )
         }
         let was = Set(old.floatRules.map(AppTitleRule.normalizedRule))
         let now = Set(stored.floatRules.resolved(for: page).values.joined())

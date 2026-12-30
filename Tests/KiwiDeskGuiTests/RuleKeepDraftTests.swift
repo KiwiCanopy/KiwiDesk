@@ -39,11 +39,12 @@ struct RuleKeepDraftTests {
         draft.floatRules.append("com.h")
         // The user's own spelling of the rule the keep adds.
         draft.floatRules.append("Com.N")
+        var renames = RenameRecord()
         SettingsModel.takeKeptRules(
             stored,
             page: "Work",
             over: old,
-            names: [:],
+            renames: &renames,
             into: &draft
         )
         #expect(
@@ -65,7 +66,7 @@ struct RuleKeepDraftTests {
             stored,
             page: "Work",
             over: old,
-            names: [:],
+            renames: &renames,
             into: &clean
         )
         #expect(clean.appRules == base.appRules)

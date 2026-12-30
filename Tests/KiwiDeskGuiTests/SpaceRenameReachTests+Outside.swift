@@ -119,4 +119,94 @@ extension SpaceRenameReachTests {
         )
         #expect(model.cleanConfig.layers[0].bindings.last?.lua == lua)
     }
+
+    private func outside(
+        _ model: SettingsModel,
+        _ edit: (inout GuiConfig) -> Void
+    ) throws {
+        var files = try #require(model.core.guiConfigStore.load())
+        edit(&files)
+        try model.core.guiConfigStore.save(files)
+        model.adoptRuleKeep()
+    }
+
+    /// "5" is the renamed Space's here and the deleted one's in the files.
+    @Test("a kept rule under a reused name is told apart both ways")
+    func outsideUnderAReusedName() throws {
+        let model = try makeModel(work: ["1", "5", "6"], home: ["1", "6"])
+        model.config.removeSpace("5")
+        #expect(model.renameSpace(from: "6", to: "5"))
+        try outside(model) {
+            $0.appRules[Self.app] = "6"
+            $0.appRules[Self.other] = "5"
+        }
+        #expect(model.config.appRules == [Self.app: "5", Self.other: "5"])
+        #expect(
+            model.encodedReach?.appRules.resolved(Self.app, for: "Home")
+                == "6"
+        )
+        let back = model.draftLog.renames.unrenaming(model.config)
+        #expect(back.appRules == [Self.app: "6", Self.other: "5"])
+    }
+
+    @Test(
+        "an outside move or removal reaches a key the rename dropped",
+        arguments: ["ctrl+alt+g", nil]
+    )
+    func outsideOnADroppedKey(chord: String?) throws {
+        let (model, _) = try droppedModel()
+        try outside(model) { files in
+            let at = files.layers[0].bindings.firstIndex {
+                $0.combo == Self.chordF
+            }
+            guard let at else { return }
+            if let chord {
+                files.layers[0].bindings[at].combo = chord
+            } else {
+                files.layers[0].bindings.remove(at: at)
+            }
+        }
+        #expect(
+            model.config.layers[0].bindings.map(\.combo) == [Self.chord]
+        )
+        let back = model.draftLog.renames.unrenaming(model.config)
+        let keys = back.layers[0].bindings.map { "\($0.combo) \($0.lua)" }
+        let moved = chord.map { ["\($0) \(Self.focus("Five"))"] } ?? []
+        #expect(keys == ["\(Self.chord) \(Self.focus("5"))"] + moved)
+    }
+
+    /// The reload emptied the draft's own rename log.
+    @Test("a kept rule after a refused Save still finds the new name")
+    func outsideAfterARefusal() throws {
+        let model = try makeModel()
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        let half = model.heldRuleHalf
+        model.reload()
+        model.restoreRuleHalf(half)
+        try keep(model)
+        #expect(model.config.appRules[Self.other] == "Five")
+        #expect(
+            model.config.layers[0].bindings.map(\.lua)
+                == [Self.focus("Five")]
+        )
+    }
+
+    @Test("a sequence's end keys take the new name")
+    func outsideSequence() throws {
+        func sequence(_ step: String) -> KeyBinding {
+            .sequence(
+                combo: "alt+s",
+                label: "S",
+                steps: [KeyBinding(combo: step, lua: Self.focus("5"))]
+            )
+        }
+        let model = try makeModel(beside: [sequence("h")])
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        try outside(model) { $0.layers[0].bindings[1] = sequence("k") }
+        let row = try #require(
+            model.config.layers.flatMap(\.sequences).first
+        )
+        #expect(row.steps?.map(\.combo) == ["k"])
+        #expect(row.steps?.map(\.lua) == [Self.focus("Five")])
+    }
 }

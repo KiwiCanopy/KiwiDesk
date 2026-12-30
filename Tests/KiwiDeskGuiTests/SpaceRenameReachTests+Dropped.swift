@@ -7,11 +7,11 @@ import Testing
 /// A shortcut a rename took off the page, through the draft's own doors
 /// (#4441, ▸ Ruling); `RenameRecordDroppedTests` has its conditions.
 extension SpaceRenameReachTests {
-    private static let chordF = "ctrl+alt+f"
+    static let chordF = "ctrl+alt+f"
 
     /// Space Five, deleted, left a shortcut that 5 renamed to Five takes
     /// off the page; answers it too.
-    private func droppedModel() throws -> (SettingsModel, KeyBinding) {
+    func droppedModel() throws -> (SettingsModel, KeyBinding) {
         let model = try makeModel(
             work: ["1", "5", "Five"],
             home: ["1"],

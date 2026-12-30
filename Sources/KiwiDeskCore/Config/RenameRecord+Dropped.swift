@@ -97,6 +97,43 @@ extension RenameRecord {
         return left.registered == right.registered
     }
 
+    /// Follows an outside move of `lua`'s chords in `layer` for the rows
+    /// a rename took off `page`: one whose chord went takes a gained one,
+    /// or ends. Answers the move with those chords out of it. `opened`
+    /// has each row's chord as the page was read, on `base`.
+    public mutating func rechord(
+        _ lua: String,
+        in layer: String,
+        on page: GuiConfig,
+        gone: Set<String>,
+        added: Set<String>,
+        opened: [UUID: String],
+        base: ShortcutBase
+    ) -> (gone: Set<String>, added: Set<String>) {
+        var gone = gone
+        var added = added
+        let action = KeyBinding(combo: "", lua: lua)
+        var ended: Set<UUID> = []
+        for at in dropped.indices {
+            let row = dropped[at].row
+            guard let combo = opened[row.id], gone.contains(combo),
+                NavigationChords.sameAction(row, action),
+                let index = keeper(of: dropped[at], on: page),
+                page.layers[index].name == layer
+            else { continue }
+            gone.remove(combo)
+            guard let next = added.min() else {
+                ended.insert(row.id)
+                continue
+            }
+            added.remove(next)
+            dropped[at].row.combo = next
+            dropped[at].base = base
+        }
+        dropped.removeAll { ended.contains($0.row.id) }
+        return (gone, added)
+    }
+
     public var hasDropped: Bool { !dropped.isEmpty }
 
     /// Ends the record of each row `page` has again: a later edit of it
