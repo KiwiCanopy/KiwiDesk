@@ -62,6 +62,10 @@ public struct AppliedEffects: Sendable {
     /// (`ArrivalScreenHomeTests`, #1010).
     var rehomedToScreenSpace: SpaceID?
 
+    /// The Space an arrival kept over the screen it landed on, since
+    /// a screen change left it there (#4451).
+    var keptThroughScreenChange: SpaceID?
+
     /// The Space the create's app rule chose, when it is not the
     /// active one — the launch follow's one input from the fold
     /// (#1599, `LaunchFollowTests`).

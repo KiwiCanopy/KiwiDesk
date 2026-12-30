@@ -254,6 +254,12 @@ struct SettingKeyModelParityTests {
                 .filter { $0.hasPrefix("appWide.") }
                 .map { String($0.dropFirst("appWide.".count)) }
         )
-        #expect(rows == fields)
+        // One row per part of the overview's line (#4460).
+        let parted = "kiwiHubSpaceParts"
+        let parts = KiwiHubSpacePart.allCases.map {
+            "\(parted).\($0.rawValue)"
+        }
+        #expect(fields.contains(parted))
+        #expect(rows == fields.subtracting([parted]).union(parts))
     }
 }

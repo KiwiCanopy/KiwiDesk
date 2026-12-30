@@ -1,0 +1,38 @@
+import Foundation
+
+/// The KiwiHub command records (#1033).
+extension APIReference {
+    static let kiwihubRecords: [String: APIRecord] = [
+        "show": APIRecord(
+            "Opens KiwiHub on a side, switches it there, or closes "
+                + "it if that side is open.",
+            .choice("side", KiwiHubSide.self)
+        ),
+        "show_last_app": APIRecord(
+            "Opens the window switcher on the app used last, or steps "
+                + "it to the next app while it is up."
+        ),
+        "set_key": APIRecord(
+            "Sets a second chord for a KiwiHub key (it also scrolls the "
+                + "sequence panel); no chord clears it.",
+            .choice("key", KiwiHubKey.self),
+            .text("combo", optional: true)
+        ),
+        "set_side": APIRecord(
+            "Turns a KiwiHub side on or off; one always stays on, and "
+                + "clipboard has its own switch.",
+            .choice("side", KiwiHubSide.self),
+            .boolean("enabled")
+        ),
+        "set_side_order": APIRecord(
+            "Sets the order of KiwiHub's sides: a table, or one per "
+                + "argument; no side restores the default.",
+            .choice("sides", KiwiHubSide.self, optional: true)
+        ),
+        "set_space_parts": APIRecord(
+            "Sets which parts show before a Space's ID in the Desktop "
+                + "overview; none shows the ID alone.",
+            .choice("parts", KiwiHubSpacePart.self, optional: true)
+        ),
+    ]
+}

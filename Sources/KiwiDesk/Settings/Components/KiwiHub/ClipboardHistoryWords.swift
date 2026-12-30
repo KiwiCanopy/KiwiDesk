@@ -94,11 +94,7 @@ enum ClipboardHistoryWords {
     {
         switch reason {
         case .off:
-            L(
-                "clipboard.settings.off_reason",
-                "Turn on %1$@ to use these settings.",
-                KiwiHubSide.clipboard.title
-            )
+            KiwiHubSideWords.turnOn(.clipboard)
         case .settingsUnreadable:
             L(
                 "clipboard.settings.unreadable",

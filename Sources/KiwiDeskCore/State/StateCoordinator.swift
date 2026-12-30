@@ -53,6 +53,12 @@ public struct StateCoordinator: Sendable {
     /// Last known space per window for native-Space restores.
     var rememberedSpaces: [WindowID: SpaceMemory] = [:]
 
+    /// Where a screen change left a departed window (#4451):
+    /// `StateCoordinator+ScreenChangePlacement`. Consumed by the
+    /// arrival; ended with the memory above, but kept as its Space
+    /// is renumbered or re-filed.
+    var screenChangePlacements: [WindowID: ScreenChangePlacement] = [:]
+
     /// The departed windows whose departure was a CLOSE (#1414,
     /// #1561): written by `rememberClosedDeparture` from the gone
     /// handler's own classification, consumed by the create fold,

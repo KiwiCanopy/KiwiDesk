@@ -207,6 +207,13 @@ extension KiwiCore {
         return icon
     }
 
+    /// `configuredSpaceIcon(of:)` as a glyph, nil without one:
+    /// KiwiHub's lists draw it beside the Space's name, so no
+    /// fallback may stand in for it (#1875, #4460).
+    func configuredSpaceGlyph(of id: SpaceID) -> SpaceGlyph? {
+        configuredSpaceIcon(of: id).map(Self.iconGlyph)
+    }
+
     /// The identifier ladder, pure — the bar and the Bars preview
     /// both take it, so the preview cannot read an icon its own
     /// way (#1538, #702).
@@ -283,10 +290,7 @@ extension KiwiCore {
     /// else the FULL id — the sticky pill and the menu bar item
     /// (#1413) share it, unlike the bar's monogram above.
     func spaceGlyph(for id: SpaceID) -> SpaceGlyph {
-        if let icon = configuredSpaceIcon(of: id) {
-            return Self.iconGlyph(icon)
-        }
-        return Self.textGlyph(id.raw)
+        configuredSpaceGlyph(of: id) ?? Self.textGlyph(id.raw)
     }
 
     /// The active shortcut layer's glyph — nil on `default`,

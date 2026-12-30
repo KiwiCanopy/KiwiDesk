@@ -79,6 +79,7 @@ extension KiwiCore {
     /// what it shows under the Desktop it was on, and each one it
     /// brings is owed that memory. The Desktops left shown are filed
     /// here, so a swipe ahead of the settle leaves one of them. The
+    /// departed windows are noted for the change (#4451), and the
     /// UUIDs of the screens connected are kept here, since macOS names
     /// no gone screen's. Returns whether the set of screens changed;
     /// never at the first report.
@@ -94,6 +95,12 @@ extension KiwiCore {
         else { return false }
         let reading = desktopMemory.readDesktops()
         let left = prior.filter { !now.values.contains($0.value) }
+        state.noteScreenChange(
+            left: Set(left.keys),
+            arrived: Set(
+                now.filter { !prior.values.contains($0.value) }.keys
+            )
+        )
         if !left.isEmpty {
             rememberSharedDeparture(from: Set(prior.values), in: reading)
         }
@@ -109,6 +116,43 @@ extension KiwiCore {
         onLog("screens changed: Desktops \(reading.currentSpaces)")
         fileSettledDesktops(reading)
         return true
+    }
+
+    /// Reads where the screen changes since the last settle left each
+    /// departed window (#4451). At the settle alone: at the report a
+    /// parked window still lies where the returned screen now is, and
+    /// macOS moves it after.
+    func settleScreenChanges() {
+        var read: [String] = []
+        state.settleScreenChange { id in
+            let screen = windowServer.readWindowBounds(id)
+                .flatMap(desktopMemory.readScreen)
+            let name = screen.map { "\($0.raw)" } ?? "none"
+            read.append("w\(id.raw) on \(name)")
+            return screen
+        }
+        guard !read.isEmpty else { return }
+        onLog(
+            "screens settled: away "
+                + read.sorted().joined(separator: ", ")
+        )
+    }
+
+    /// A window leaving while a returned screen is owed its memory
+    /// left ahead of the retile that takes it home: its Space went
+    /// with the report, so it is noted as one away through it (#4451).
+    /// Not a move verb's own departure, plain or followed, which goes
+    /// by its screen.
+    func noteReturningDeparture(of id: WindowID) {
+        guard let owed = desktopMemory.returnedScreens,
+            !desktopMoveDeparting(id, now: wallClock()),
+            eventLoop.eagerDepartureInFlight?.window != id
+        else { return }
+        state.noteScreenChange(
+            of: id,
+            left: [],
+            arrived: Set(owed.uuids.compactMap(display(forUUID:)))
+        )
     }
 
     /// A shared Desktop files every screen at once, so nothing is

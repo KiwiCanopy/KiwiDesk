@@ -9221,10 +9221,14 @@ KiwiDesk never watched leave is untouched: a snapshot restore
 files windows it is not tracking yet, and that filing IS the
 layout the restore exists to put back — after an undock macOS
 piles windows onto the built-in screen, and following that
-frame would discard it. A **floating** window is untouched
-because the defect is the layout carrying a window home and a
-float is never laid out; its cross-display anchoring stays
-#444's and #412's. A **sticky** window of either scope is
+frame would discard it. A window a **screen change** left where
+it stands is untouched too: after a replug its Space went home and
+it did not, so it returns to that Space, while one moved since
+follows its screen
+([#4451](https://github.com/KiwiCanopy/KiwiDesk/issues/4451)). A
+**floating** window is untouched because the defect is the layout
+carrying a window home and a float is never laid out; its
+cross-display anchoring stays #444's and #412's. A **sticky** window of either scope is
 untouched because re-homing one is precisely the move
 `stickyMoveRefused` gates at every command choke point (#445),
 and neither a pure state fold nor a Desktop verb may make it
@@ -19437,6 +19441,22 @@ while it is selected adds it to the profile with them, the chord that
 keeps a layout on the View side. It is a key and no button, as every
 other act on this side is. KiwiHub stays open, since the lineup takes
 its new name there and an add moves nothing on the screens.
+
+*Amended* (owner, 2026-12-29, #4460): **a Space's row shows its icon
+before its ID, and the layout symbol only on request.** The Space Bar
+draws the icon in place of the ID, so an overview without it left
+nothing to match the two by. The icon leads, as in Settings ▸ Spaces
+and the window switcher. It is a switch, since icons may say something
+the overview says already: a user who gives each Space its lineup's
+number reads that number off the strip. The layout symbol is off by
+default, as on the Space Bar: a row answers which Space and which
+windows, and the symbol took the icon's room for a third question. The
+ID has no switch, so no row can lose its name, and a Space without an
+icon leaves no gap, which would read as a missing one. The icon stands
+in a tile filled with the row's own ink, since an icon may be a digit
+and a bare `1` beside the ID `3` reads as 13. The strip stays names
+only. The cost: the layout symbol goes from setups that had it, until
+its switch is on.
 :::
 
 KiwiDesk keeps no Space set per Desktop (state-and-layout-spaces.md), so
