@@ -206,7 +206,7 @@ extension CurrentWallpaperOutcome {
         switch self {
         case .stored: return "the picture was stored"
         case .notPictureFile: return "the wallpaper is no picture file"
-        case .fullScreenSpace: return "a full-screen app covers it"
+        case .fullScreenSpace: return "a full-screen app is in front of it"
         case .accessRefused: return "macOS refused access to the file"
         case .missing: return "no file is at that path"
         case .unreadable: return "the file could not be read"
