@@ -1658,6 +1658,16 @@ a user switching profiles would find the rule gone. The keep
 answers every profile whose rule it changed, so the AI app can say
 so.
 
+:::unreleased
+A keep stores a fallback Space or a lineup, but never a Screen pin or
+a screen's number (#4480). A pin names a screen by its number in one
+set of screens, and saving a profile settles which profile owns that
+set. A keep of one pin would be a second writer of that ownership, so
+the change report names the pin and says that `save_profile` stores
+it. A kept lineup leaves the session's declarations for the profile's
+own list, or the next save would drop it again.
+:::
+
 ### The landing page argues from the papercut, not from the mess
 
 **[Principle]**

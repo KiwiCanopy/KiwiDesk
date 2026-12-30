@@ -17,8 +17,6 @@ enum KeepSetterSamples {
 
     private static let saves = "saves at once"
     private static let clipboard = "saves at once, in the history's file"
-    private static let arrangement =
-        "changes live, no report names it; save_profile stores it"
     private static let thisMac = "saves at once, in this Mac's own settings"
     private static let session = "lasts this session; no file stores it"
     private static let itself = "is the keep or its twin"
@@ -42,15 +40,9 @@ enum KeepSetterSamples {
         "set_wake_restore_delay": session,
         "animations.set_size_policy": session,
         "animations.set_size_rate": session,
-        "set_fallback_space": arrangement,
-        "define_lineup": arrangement,
-        "delete_lineup": arrangement,
-        "pin_space_to_display": arrangement,
-        "unpin_space": arrangement,
         "set_default_profile": saves,
         "bind_profile_to_desktop": saves,
         "unbind_profile_from_desktop": saves,
-        KiwiCore.renumberScreenCommand: arrangement,
         KiwiCore.renameSpaceCommand: saves,
         KiwiCore.moveSpaceCommand: saves,
         KiwiCore.renameLineupCommand: saves,
@@ -95,20 +87,23 @@ enum KeepSetterSamples {
         Call("set_tiling", [.bool(false)]),
         Call("enable_wake_restore", [.bool(false)]),
         Call("set_wake_restore_delay", [.number(900)]),
-        Call("set_fallback_space", [one]),
-        Call("pin_space_to_display", [one, .number(1)]),
-        Call("unpin_space", [one]),
-        Call(KiwiCore.renumberScreenCommand, [.number(1), .number(2)]),
         Call("animations.set_size_rate", [.number(20)]),
         Call(
             "animations.set_size_policy",
             [.string(SizePolicy.allCases[0].rawValue)]
         ),
-        Call(
-            "define_lineup",
-            [.string("Desk"), .object(["1/1": .string("1")])]
-        ),
-        Call("delete_lineup", [.string("Desk")]),
+    ]
+
+    /// The commands whose value `save_profile` alone stores (#4480),
+    /// in order: each is reported and refused with that reason.
+    static let savedWithProfile = [
+        Call("pin_space_to_display", [one, .number(1)]),
+        Call(KiwiCore.renumberScreenCommand, [.number(1), .number(2)]),
+        Call("unpin_space", [one]),
+    ]
+
+    private static let lineup: [JSONValue] = [
+        .string("Desk"), .object(["1/1": one]),
     ]
 
     private static let app: JSONValue = .string("com.example.app")
@@ -136,6 +131,8 @@ enum KeepSetterSamples {
         "maximize.set_anchor_override": [one, .string("in_place")],
         "border.fit_gaps": [.number(7)],
         "reset_space_overrides": [one],
+        "define_lineup": lineup,
+        "delete_lineup": [.string("Desk")],
         "app_rule.set_space": [app, one],
         "app_rule.remove_space": [app],
         "app_rule.set_float": [app],
@@ -160,6 +157,7 @@ enum KeepSetterSamples {
         "reset_space_overrides": [
             Call("stack.set_master_ratio_override", [one, .number(0.35)])
         ],
+        "delete_lineup": [Call("define_lineup", lineup)],
         "app_rule.remove_space": [Call("app_rule.set_space", [app, one])],
         "app_rule.remove_float": [Call("app_rule.set_float", [app])],
         "kiwivision.delete_lens": [Call("kiwivision.define_lens", [lens])],

@@ -2,7 +2,9 @@
 paths:
   - "Sources/KiwiDeskCore/Commands/ChangeReport.swift"
   - "Sources/KiwiDeskCore/Commands/SettingReach.swift"
+  - "Sources/KiwiDeskCore/Commands/KeepArrangement.swift"
   - "Sources/KiwiDeskCore/Commands/KeepFamily*.swift"
+  - "Sources/KiwiDeskCore/Config/KeptLeaves.swift"
   - "Sources/KiwiDeskCore/Commands/KeepJudge*.swift"
   - "Sources/KiwiDeskCore/Commands/KeepRoot.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+AppRuleCommands.swift"
@@ -32,6 +34,14 @@ fact about its command*. The obligations:
   report and `keep_settings` both read it, so a keep and the
   report it follows never disagree (`ChangeReportTests`,
   `KeepSettingsEdgeTests`).
+- **A path neither side holds is stored in a report and unknown in a
+  keep (#4482).** A reader whose paths come from a diff, or from an
+  earlier report as watched ids do, sets `KeepJudge.pathsAreReported`,
+  since that proves the value was real. A keep never does: an id typed
+  into `keep_settings` may be a mistake (`ChangeReportTests` ▸
+  `clearedIsStored`, `LuaOverrideGuiManagedTests` ▸
+  `clearedGestureNamesTheSidecar`, `KeepSettingsEdgeTests` ▸
+  `unknownPathIsRefused`).
 - **A store latch that refuses a keep is judged in `KeepJudge`
   from a reading taken before the write, never re-derived after
   it (#2490)** — `KeepJudge.latch(of:)` maps each owner to the
@@ -73,6 +83,22 @@ fact about its command*. The obligations:
   not hold is refused in `KeepJudge.appWideVerdict`, never dropped by
   the write (`fadeRefusesTheList`). The three tiling bases stay
   `KeepTilingBase`'s.
+- **An arrangement value joins `KeepArrangement` (#4480).** The
+  fallback Space and the lineups are kept through `LiveProfileEdit.kept`,
+  and a kept lineup leaves the session's declarations in the same step
+  (`LineupStore.settle`), or the next Save undoes the keep
+  (`KeepArrangementTests` ▸ `lineupIsKept`, `deletionIsKept`). A pin and
+  the screen order are refused as `saved_with_profile`, since
+  `persistProfile` alone settles which profile holds the screens. Judge
+  such a value as stored before you refuse it, or an AI app hears of a
+  saved pin for good (`pinIsSaved`), and keep `screen_order` in the
+  document at all times (`screenOrderIsSaved`). A Space's deletion hides
+  its pin and what lost it, unless the caller watches that leaf, and a
+  rename hides neither (`spaceMovesAnUnkeptLineup`). A pin and the
+  screen order never become a Lua-override row, since a slot is read in
+  the order live then (`overrideRows`). A leaf here never
+  carries a fingerprint into the exported log's header
+  (`ProblemReportRootsTests`).
 - **A keep moves nothing live.** Its edit lands the shared look
   without repainting the live one (`LiveProfileEdit.repaintsLiveLook`),
   so a look leaf the keep did not name stays pending rather than

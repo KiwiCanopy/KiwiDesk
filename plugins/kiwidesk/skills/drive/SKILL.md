@@ -37,6 +37,9 @@ leaves out.
 - `keep` writes the pending changes — all of them, or the ids you
   name — and its result says where each went. Tell the user that,
   and why any change could not be kept.
+- `keep` cannot store a Space's screen pin or a screen's number. Only
+  `save_profile` does, and it stores everything else that is live too:
+  say so and ask first.
 - `looks` and `app_rules` bundle the common jobs: trying, saving and
   wearing a look; adding and removing app rules.
 - `kiwivision` turns KiwiVision and its lenses on and off and

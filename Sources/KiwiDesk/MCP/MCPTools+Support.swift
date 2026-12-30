@@ -78,7 +78,12 @@ enum MCPWording {
                 + "only init.lua stores; define that lens without them, "
                 + "then keep the list"
         case .temporarySpace:
-            why = "that Space is not in the profile"
+            why = "it names a Space that is not in the profile"
+        case .savedWithProfile:
+            why =
+                "only save_profile stores it, together with every "
+                + "other live change, and only where no other profile "
+                + "holds these screens; ask the user first"
         case .notWritten:
             why =
                 "the write did not land, so its file was not written; "
@@ -104,10 +109,10 @@ enum MCPWording {
     }
 
     static func replaced(_ count: Int) -> String {
-        "Something else — a config reload, a profile load, Settings "
-            + "or another tool — changed \(count) unkept setting(s) "
-            + "since; keep would no longer write this session's value, "
-            + "so they are dropped."
+        "Something else — a config reload, a profile load, a deleted "
+            + "Space, Settings or another tool — changed \(count) "
+            + "unkept setting(s) since; keep would no longer write this "
+            + "session's value, so they are dropped."
     }
 
     static func kept(

@@ -49,7 +49,9 @@ extension KeepJudge {
         } else if let storedShared {
             // A path neither side holds names no setting.
             let stored = KeepPointer.value(at: path, in: storedShared)
-            refusal = value == nil && stored == nil ? .unknown : nil
+            let isNamed =
+                value != nil || stored != nil || pathsAreReported
+            refusal = isNamed ? nil : .unknown
         } else {
             refusal = .notWritten
         }

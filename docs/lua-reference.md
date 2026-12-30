@@ -506,6 +506,11 @@ stores comes back at the next load after a `delete_lineup`.
 [get_state](#get_state) lists every lineup, which of its cells
 still match where their Spaces lay out, and the one shown.
 
+:::unreleased
+[`keep_settings`](cli.md#raw-ipc-protocol) stores such a lineup, or its
+deletion, in the loaded profile.
+:::
+
 **Example:**
 
 ```lua
@@ -12605,6 +12610,14 @@ them `/space_modes`, `/app_wide`, `/app_rules`, `/float_rules`,
 profile without its own follows, such as `/shared/focus_wrap`. An empty
 pointer names the whole document; a pointer that names nothing, or a value that
 is not a pointer, is refused.
+
+:::unreleased
+`/arrangement` holds the `fallback_space` where one is set, each lineup
+under `lineups`, each Space's pin at the connected screen count under
+`pins`, as a slot such as `2/1`, and `screen_order`, the screens in the
+order `save_profile` stores. `list_monitors` answers the numbers in use
+now, which can differ on screens no profile knows.
+:::
 
 Without a Space, a per-Space override is read at its own pointer
 (`/settings/layout/stack/override/3/stack_position`), and a Space

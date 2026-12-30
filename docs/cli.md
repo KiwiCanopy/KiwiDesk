@@ -326,7 +326,8 @@ holding it; `keep` names every profile whose rule changed.
 Say "keep" and `keep` writes those changes as they are now; a
 change `init.lua` owns, one made while no saved profile is live, or
 one belonging to a Space that is not in the profile is named but
-cannot be kept. An app-wide change is kept in `gui.json`, with or
+cannot be kept. So is a Space's screen pin or a screen's number, which
+only `save_profile` stores. An app-wide change is kept in `gui.json`, with or
 without a saved profile. A change a Settings Save
 stored, or one set back to its saved value, needs no keep. A config
 reload, a profile load, a built-in layout's apply or Settings that
@@ -1887,14 +1888,20 @@ under `watched`. `keep_settings` writes those ids as they are live
 and answers which ones it `kept`, which it could not
 (`not_keepable`), the live `profile`, the profiles wearing a kept
 shared look (`followers`) and the profiles whose rule a kept rule
-changed (`rule_profiles`). A value set for every profile without its
-own is named under `/shared`, such as `/shared/focus_wrap`, and is kept
+changed (`rule_profiles`). A value set for every profile without its own is named under `/shared`, such as `/shared/focus_wrap`, and is kept
 there with no profile loaded too. An `/app_wide` value is kept in
 `gui.json`, with no profile loaded too:
 
 ```sh
 kiwidesk keep_settings /settings/border/width
 ```
+
+:::unreleased
+The fallback Space and a lineup are named under `/arrangement` and kept
+in the profile. A Space's pin and the screens' numbers are named there
+too, but only `save_profile` stores them, with everything else that is
+live (`saved_with_profile`).
+:::
 
 A touched leaf whose value has no effect, or plays as another, on
 some screen or in some layout carries an `effect`: a `reason` and,

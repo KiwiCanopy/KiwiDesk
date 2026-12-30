@@ -42,6 +42,10 @@ struct KeepJudge {
     /// The app-wide values are in no file yet: a write of one would
     /// end their crossing and replace the live ones (#1741).
     let owesAppWide: Bool
+    /// The paths to judge come from a diff or a report, so one neither side
+    /// holds is a value set and cleared again. Typed ids prove
+    /// nothing: there it names no setting (#4482).
+    var pathsAreReported = false
 
     /// Whether the leaf's live value is the stored one — a removal
     /// that landed included, where neither side holds it any more. An
@@ -62,6 +66,9 @@ struct KeepJudge {
     func verdict(of path: [String]) -> TouchedLeaf? {
         if Self.isShared(path) { return sharedVerdict(of: path) }
         if path.first == KeepRoot.appWide { return appWideVerdict(of: path) }
+        if path.first == KeepRoot.arrangement {
+            return arrangementVerdict(of: path)
+        }
         let id = KeepPointer.string(path)
         let liveValue = KeepPointer.value(at: path, in: live)
         let storedValue = self.stored.flatMap {
@@ -94,11 +101,14 @@ struct KeepJudge {
         }
         // A path neither side holds names no setting, but for one the
         // profile turned off.
-        if liveValue == nil, storedValue == nil, !liveOwn.contains(path) {
+        if liveValue == nil, storedValue == nil, !liveOwn.contains(path),
+            !pathsAreReported
+        {
             return leaf(.none, .unknown)
         }
         if path.first == KeepRoot.spaceModes {
-            return declared.contains(SpaceID(rest[0]))
+            // With no live value the Space is gone, and nothing is left.
+            return liveValue == nil || declared.contains(SpaceID(rest[0]))
                 ? leaf(.profile) : leaf(.none, .temporarySpace)
         }
         if path.first == KeepRoot.appRules
