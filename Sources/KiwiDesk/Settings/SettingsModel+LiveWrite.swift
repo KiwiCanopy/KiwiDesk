@@ -171,6 +171,7 @@ extension SettingsModel {
                 drafted: drafted,
                 into: &cleanConfig.layers
             )
+            if !moved.isEmpty { fileShortcuts() }
         }
         if profileEditingBaseLayers != nil {
             profileEditingBaseLayers = core.baseKeyLayers()

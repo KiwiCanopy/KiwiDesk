@@ -13,6 +13,26 @@ struct MovedShortcut: Equatable {
 /// An outside shortcut write laid under a dirty draft
 /// (`adoptRuleKeep`).
 extension SettingsModel {
+    /// Files both sides' rows as a load does, once a write from outside
+    /// moved some: a verb writes a plain Lua row, and a row that stays
+    /// may be drawn elsewhere now (#4518). Both sides know one set of
+    /// names, the draft's and the files' and any a rename gave, so an
+    /// undone edit leaves no row filed on one side alone.
+    func fileShortcuts() {
+        var names = config
+        names.spaces += cleanConfig.spaces
+        names.spaces += draftLog.renames.touchedSpaces
+        names.layers += cleanConfig.layers
+        let open = nav.luaWell?.id
+        for side in [\SettingsModel.config, \SettingsModel.cleanConfig] {
+            KeybindingImportClassifier.classify(
+                &self[keyPath: side],
+                names: names,
+                open: open
+            )
+        }
+    }
+
     /// The shortcuts whose combos on `page` an outside write changed,
     /// by `layer␟lua` key.
     static func movedShortcuts(
