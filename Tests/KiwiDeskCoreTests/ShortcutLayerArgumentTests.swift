@@ -88,8 +88,9 @@ struct ShortcutLayerArgumentTests {
             LayerCommandsTests.run(core, "layer.delete", "Resize").isSuccess
         )
         #expect(
-            set(core, "ctrl+alt+9", layer: .string("Resize")).error?
-                .hasSuffix("; found in Home") == true
+            set(core, "ctrl+alt+9", layer: .string("Resize")).error
+                == "no layer named Resize in Work; found in Home; "
+                + "add it with layer.add"
         )
         #expect(!set(core, "ctrl+alt+9", layer: .number(3)).isSuccess)
     }
