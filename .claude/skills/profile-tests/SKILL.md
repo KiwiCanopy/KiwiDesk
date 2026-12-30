@@ -131,6 +131,18 @@ filtered run moves that cost onto whichever suite runs first. Run
 twice, and compare a suite only against itself in the same shape
 of run.
 
+To rank a whole target, pass the suites in groups of about 45 and
+let the slot go between turns. Split the ranking before reading it:
+main-actor suites run one after another and set the GUI run's
+length, while `.census` scans run beside them and each group pays
+the memo's fill again (2026-12-30, #4478: 512 s against 721 s, and
+the scans did not set the length).
+
+To prove a faster measuring suite still measures the same, print
+each size it reads and compare the old and the new way from one
+build, the two switched by an environment variable that is never
+committed.
+
 ## 7. Compile cost
 
 Build into a separate `--scratch-path` in your scratchpad, so the
@@ -157,6 +169,11 @@ same conditions.
 
 ## 8. Reading the numbers
 
+- **One CI run proves no saving in a test run either.** On
+  2026-12-29, 25 green GUI runs on CI took 1033–1466 s
+  (median 1222 s). Compare medians of many runs to date a growth
+  or confirm a saving, and take a suite's cost from step 6: CI's
+  log reports main-actor tests in batches, so it holds no cost.
 - **One CI run cannot confirm a compile change.** Test Core's
   compile (the step's time minus its `Test run with` seconds)
   varied ~460–650 s across identical-shape runs (2026-11-07).
