@@ -97,7 +97,10 @@ Bash tool's 10-minute cap — run the test step and the ratchet
 check below with `run_in_background`. A step that says "gate busy" is waiting,
 not hung; don't kill it or run around it. It waits up to two hours;
 a leading `KIWIDESK_GATE_WAIT=<seconds>` changes that for one
-command. On low disk the gate
+command. One session queues one heavy command at a time, the short one
+or the one a PR waits on first: every session takes its turn at the same
+slot, so a long list started early holds back your own short ones and
+everybody else's. On low disk the gate
 first clears idle worktrees' build output (`scripts/prune-builds`,
 #3186) and logs one line saying so.
 
