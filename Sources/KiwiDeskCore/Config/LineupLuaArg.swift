@@ -40,12 +40,7 @@ public enum LineupLuaArg {
             layer.bindings.removeAll { target(of: $0.lua) == new }
         }
         return layer.mappingActions { binding in
-            guard target(of: binding.lua) == old else {
-                var binding = binding
-                binding.lua = moveRenamed(binding.lua, from: old, to: new)
-                return binding
-            }
-            return running(focus(new), binding)
+            running(renamed(binding.lua, from: old, to: new), binding)
         }
     }
 
@@ -72,7 +67,18 @@ public enum LineupLuaArg {
         }
     }
 
-    /// `lua` naming `new` where a move call names `old`.
+    /// `lua` naming `new` where it names `old`, either verb: what a
+    /// rename asks.
+    static func renamed(
+        _ lua: String,
+        from old: String,
+        to new: String
+    ) -> String {
+        target(of: lua) == old
+            ? focus(new) : moveRenamed(lua, from: old, to: new)
+    }
+
+    /// The same for a move call alone.
     static func moveRenamed(
         _ lua: String,
         from old: String,
@@ -88,17 +94,17 @@ public enum LineupLuaArg {
     }
 
     /// Where a move call has its lineup's literal: after the Space's,
-    /// so a name inside that one never matches.
+    /// so a name inside that one never matches. None where Lua goes on
+    /// with the literal, as `"a" .. b` does.
     private static func moveName(in lua: String) -> Range<String.Index>? {
-        let string = #""(?:[^"\\]|\\.)*""#
         let start =
             #"\AKiwiDesk\.\#(KiwiCore.moveFollowingLineupCommand)\("#
-            + #"(?:\#(string)|\d+)\s*,\s*"#
+            + #"\#(SpaceLuaArg.argumentPattern)\s*,\s*"#
         guard
             let head = lua.range(of: start, options: .regularExpression)
         else { return nil }
         return lua.range(
-            of: string,
+            of: LuaLiteral.stringPattern + #"(?=\s*[,)])"#,
             options: [.regularExpression, .anchored],
             range: head.upperBound..<lua.endIndex
         )
@@ -111,11 +117,7 @@ public enum LineupLuaArg {
         to new: String
     ) -> LuaAction {
         var action = action
-        guard target(of: action.lua) == old else {
-            action.lua = moveRenamed(action.lua, from: old, to: new)
-            return action
-        }
-        action.lua = focus(new)
+        action.lua = renamed(action.lua, from: old, to: new)
         return action
     }
 }

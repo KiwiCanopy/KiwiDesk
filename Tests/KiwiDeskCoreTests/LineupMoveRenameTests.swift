@@ -30,6 +30,26 @@ struct LineupMoveRenameTests {
         #expect(LineupLuaArg.named(in: quoted + #""Deep")"#) == "Deep")
         #expect(LineupLuaArg.named(in: quoted + " nil, 12)") == nil)
         #expect(LineupLuaArg.named(in: LineupLuaArg.focus("Deep")) == "Deep")
+        // Lua that goes on is the user's own.
+        #expect(LineupLuaArg.named(in: quoted + #""Deep" .. x)"#) == nil)
+    }
+
+    @Test("a Space's bare number and loose spacing are renamed too")
+    func bareNumber() {
+        let verb = "KiwiDesk.\(KiwiCore.moveFollowingLineupCommand)"
+        func renamed(_ arguments: String) -> String {
+            SpaceLuaArg.rename(in: verb + arguments, from: "3", to: "$1\\")
+        }
+        let tail = #"("$1\\""#
+        #expect(renamed(#"(3, "Deep")"#) == verb + tail + #", "Deep")"#)
+        #expect(renamed(#"("3" , "Deep")"#) == verb + tail + #" , "Deep")"#)
+        for kept in [#"(33, "Deep")"#, #"("4", "3")"#, #"(3 + 1, "3")"#] {
+            #expect(renamed(kept) == verb + kept)
+        }
+        #expect(
+            SpaceLuaArg.rename(in: verb + "(3)", from: "03", to: "a")
+                == verb + "(3)"
+        )
     }
 
     /// Space 5 is Five and Focus is Deep on Work's page.
@@ -80,6 +100,36 @@ struct LineupMoveRenameTests {
             lineupHolders: ["Deep": ["Late"]]
         )
         #expect(only.isHeld(row))
+    }
+
+    /// A name renamed and renamed back counts for nothing, though the
+    /// record has touched it.
+    @Test("only a name the shortcut lost keeps a profile's own")
+    func restoredName() {
+        for isSpaceBack in [true, false] {
+            let row = renamed().page.layers[0].bindings[0]
+            var old = row
+            old.lua =
+                isSpaceBack
+                ? Self.call("Five", "Focus") : Self.call("5", "Deep")
+            let touched = RenameReach(
+                RenameRecord(
+                    PageRenames(
+                        spaces: ["5": "Five"],
+                        lineups: ["Focus": "Deep"]
+                    ),
+                    from: [KeyLayer(name: "a", bindings: [old])],
+                    to: [KeyLayer(name: "a", bindings: [row])]
+                ),
+                editing: "Work",
+                spaceHolders: ["5": ["Home"], "Five": ["Home"]],
+                lineupHolders: ["Focus": ["Desk"], "Deep": ["Desk"]]
+            )
+            #expect(
+                touched.keeping(old, as: row)
+                    == (isSpaceBack ? ["Desk"] : ["Home"])
+            )
+        }
     }
 
     @Test("a Space's rename taken back leaves the lineup's")

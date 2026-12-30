@@ -7,6 +7,10 @@ public enum SpaceLuaArg {
         LuaLiteral.string(raw)
     }
 
+    /// The regular expression of a Space argument as a call may spell
+    /// it: every reader of a call with more behind it uses this one.
+    static let argumentPattern = #"(?:\#(LuaLiteral.stringPattern)|\d+)"#
+
     /// The verbs a shortcut calls with a SpaceID argument, each with
     /// its catalogue label around the Space's name.
     public enum Call: String, CaseIterable, Sendable {
@@ -70,24 +74,24 @@ public enum SpaceLuaArg {
     }
 
     /// Renames SpaceID argument in matching Lua call bodies (#13),
-    /// also where a lineup or a window follows it (#4472).
+    /// quoted or a bare number, also where a lineup or a window
+    /// follows it (#4472). The new name is written quoted.
     public static func rename(
         in lua: String,
         from: String,
         to: String
     ) -> String {
-        let old = quote(from)
-        let new = quote(to)
-        var result = lua
-        for call in spaceCalls {
-            for end in [")", ","] {
-                result = result.replacingOccurrences(
-                    of: "\(call)(\(old)\(end)",
-                    with: "\(call)(\(new)\(end)"
-                )
-            }
-        }
-        return result
+        let isNumber = Int(from).map(String.init) == from
+        let old =
+            NSRegularExpression.escapedPattern(for: quote(from))
+            + (isNumber ? "|\(from)" : "")
+        let calls = spaceCalls.joined(separator: "|")
+        return lua.replacingOccurrences(
+            of: #"((?:\#(calls))\()(?:\#(old))(?=\s*[,)])"#,
+            with: "$1"
+                + NSRegularExpression.escapedTemplate(for: quote(to)),
+            options: .regularExpression
+        )
     }
 
     /// The stored label of the row calling `call` on `space`, the
@@ -123,9 +127,9 @@ public enum SpaceLuaArg {
     /// argument quoted or a bare number, and any after it a plain
     /// literal (#4472): Lua that does more is the user's to keep.
     static func names(_ lua: String, _ spaces: Set<SpaceID>) -> Bool {
-        let string = #""(?:[^"\\]|\\.)*""#
+        let string = LuaLiteral.stringPattern
         let call = lua.replacingOccurrences(
-            of: #"\A(KiwiDesk\.\w+\((?:\#(string)|\d+))"#
+            of: #"\A(KiwiDesk\.\w+\(\#(argumentPattern))"#
                 + #"(?:\s*,\s*(?:\#(string)|\d+|nil))+\)\z"#,
             with: "$1)",
             options: .regularExpression

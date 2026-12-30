@@ -15543,7 +15543,9 @@ profiles have as their own follows in those that no longer have it. A
 profile that can't be read counts as having it, a profile with its own
 key for the new name gets no second one, and a tick under "Applies to"
 wins. Gestures, app rules and titled rules follow the same way, and so
-does a lineup's name. Save as new profile… gives the rename to the new
+does a lineup's name. A shortcut that names a Space and a lineup stays
+as it is in a profile that still has either old name, never renamed by
+half (#4472). Save as new profile… gives the rename to the new
 profile, and the one it was drawn from keeps its Space and its
 shortcuts. Keeping the rename in its own profile always is
 rejected: with one profile it would leave dead shared shortcuts behind.

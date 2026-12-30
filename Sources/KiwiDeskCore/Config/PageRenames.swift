@@ -37,9 +37,7 @@ public struct PageRenames: Equatable, Sendable {
         guard let name = LineupLuaArg.named(in: result),
             let new = lineups[name]
         else { return result }
-        return LineupLuaArg.target(of: result) == nil
-            ? LineupLuaArg.moveRenamed(result, from: name, to: new)
-            : LineupLuaArg.focus(new)
+        return LineupLuaArg.renamed(result, from: name, to: new)
     }
 
     public func renamed(_ action: GestureAction) -> GestureAction {
