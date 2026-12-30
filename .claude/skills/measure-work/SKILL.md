@@ -111,12 +111,15 @@ load, and report the deltas. Three readings to keep straight:
 
 **The `ax_*` fields count window id lookups only from #4497 on**
 (7.0.0). A bundle built before it, 6.4.0 included, sent the same
-lookups and left them out of every `ax_*` field, so its counts
-read lower for the same work. Before comparing across that line,
-apply #4497's wrapper in `AXHelper.windowID(of:)` to the older
-bundle's checkout and build it from there; otherwise leave the
-`ax_*` fields out of the comparison. The `frame_ax_*` fields and
-everything else compare unchanged.
+lookups and left them out, so its `ax_*` counts and totals read
+lower for the same work and its per-call means do not compare.
+Before comparing across that line, apply #4497's wrapper in
+`AXHelper.windowID(of:)` in the older commit's throwaway checkout,
+never committed, and build the bundle there; report it as that
+commit or tag *plus #4497's wrapper*. Without that, leave the
+`ax_*` fields out. #4497 changes no other field; one the older
+bundle does not report, such as 6.4.0's `frame_ax_*`, has nothing
+to compare with.
 
 ## 6. A release comparison: the fixed desk (#1910)
 
@@ -135,6 +138,8 @@ $F up <scratch>/<label>/KiwiDesk.app <scratch>/fx-<label> [extra.lua]
 # measure pairs 2↔3, 3↔4 and 5↔6, idle / --load / --gpu-load
 $F down <scratch>/fx-<label>
 ```
+
+A bundle from before #4497 first gets §5's wrapper.
 
 `up` refuses a desk that does not track exactly its fifteen
 windows, since one stray window moves a per-switch count: run
