@@ -8,6 +8,7 @@ paths:
   - "Tests/**/*Routing*Tests*.swift"
   - "Tests/**/SourceScan*.swift"
   - "scripts/mutate"
+  - "scripts/mutation_scope.py"
   - "scripts/gate-hook"
   - "scripts/discard_guard.py"
   - ".claude/agents/guard-prover.md"
@@ -31,7 +32,11 @@ uncommitted fixes several times. The harness refuses a tree
 that differs from HEAD and restores from the bytes it read
 (`MutateScriptTests`), and `scripts/gate-hook` refuses a command
 that runs any other discarding script on a dirty tree
-(`DiscardGuardScriptTests`). The
+(`DiscardGuardScriptTests`). A
+proof that skips the build is `scripts/mutation_scope.py`'s call,
+read from the built object files, never a claim a spec makes: a
+guard comparing source text with compiled code reds without a
+rebuild on a change it cannot see (#4492, `MutateScopeTests`). The
 obligation is stated here whole for a caller outside a review round;
 inside one, [the `review-change`
 skill](../skills/review-change/SKILL.md) owns the sequencing and the
@@ -42,9 +47,8 @@ itself does about it.
 the change's current head first and name that sha in the spawn:
 a prover that ran on an earlier commit reports coverage of code
 later fix rounds changed. The agent runs the whole batch as one
-driver script under one `scripts/gate-lock` slot rather than a
-gate wait per mutation (owner, 2026-10-18) — its own file owns
-the driver. The harness starts an isolated worktree at `main`,
+`scripts/mutate` run rather than a gate wait per mutation (owner,
+2026-10-18). The harness starts an isolated worktree at `main`,
 never at your branch, so the agent proves in a tree of its own
 at that sha, built and removed by its step 0; never brief it to
 check out or detach a commit.

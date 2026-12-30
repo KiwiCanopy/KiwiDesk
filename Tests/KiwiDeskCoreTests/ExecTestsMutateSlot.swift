@@ -83,7 +83,7 @@ struct ExecTestsMutateSlot {
         "a list shares a slot until its time is up",
         arguments: [
             (["KIWIDESK_MUTATE_SLOT": "600"], 1),
-            (["KIWIDESK_MUTATE_SLOT": "0"], 3),
+            (["KIWIDESK_MUTATE_SLOT": "0"], 4),
             ([:], 1),
             (["KIWIDESK_GATE_LOCK_HELD": "1"], 0),
         ]
@@ -117,6 +117,30 @@ struct ExecTestsMutateSlot {
         #expect(result.stdout == "one  NO-SLOT\ntwo  NO-SLOT\n")
         #expect(asked(repo) == "alpha\n")
         #expect(try harness.contents(repo) == "alpha\n")
+    }
+
+    /// The baseline and the mutant had their slot; the last request
+    /// is the one that is refused.
+    @Test("a red that could not run again is unproven")
+    func refusedRerunIsUnproven() throws {
+        let repo = try makeGatedRepo(rows: 1)
+        try """
+        case $(wc -l < asked) in *2) touch busy ;; esac
+        if grep -q "$1" a.txt; then w=passed; else w=failed; fi
+        echo "Test run with 1 test in 1 suite $w after 0.1 seconds."
+        [ $w = passed ]
+        """.write(
+            to: repo.appendingPathComponent("guard.sh"),
+            atomically: true,
+            encoding: .utf8
+        )
+        let result = try harness.run(
+            repo,
+            testCmd: Self.gated,
+            environment: ["KIWIDESK_MUTATE_SLOT": "0"]
+        )
+        #expect(result.status == 1)
+        #expect(result.stdout == "one  NO-SLOT\n", "\(result.stderr)")
     }
 
     /// Python's `nice` stops at 19, where a gated suite gets to.

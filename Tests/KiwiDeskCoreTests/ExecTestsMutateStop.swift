@@ -150,6 +150,7 @@ struct ExecTestsMutateStop {
                     os.kill(os.getpid(), signal.SIGTERM)
         subprocess.Popen = Popen
         sys.argv.pop(0)
+        sys.path.insert(0, os.path.dirname(sys.argv[0]))
         runpy.run_path(sys.argv[0], run_name="__main__")
         """
 
