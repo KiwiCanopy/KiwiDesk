@@ -89,6 +89,7 @@ struct CommandDispatchReachTests {
         "unknown area: ": "an area key no split carries (#3517)",
         "unknown layer: ": "a layer name no define_layer or sequence "
             + "declares (#3830)",
+        "unknown id: ": "a setting's id no reach is kept for (#4369)",
         "unknown profile: ": "a name no profile file has (#4458)",
     ]
 

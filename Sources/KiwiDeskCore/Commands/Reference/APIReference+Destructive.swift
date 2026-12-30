@@ -55,6 +55,9 @@ extension APIReference {
         "shortcut.remove",
         // A layer's shortcuts and gestures go with it (#4367).
         KiwiCore.deleteLayerCommand,
+        // Another profile's own value goes, and a profile taken off a
+        // layer loses the layer (#4369).
+        KiwiCore.setReachCommand,
         // Shortcuts and gestures of the user's own go, and no command
         // knows what they were (#4363).
         KiwiCore.restoreShortcutsCommand,

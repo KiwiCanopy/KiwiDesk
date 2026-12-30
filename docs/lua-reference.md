@@ -10562,6 +10562,11 @@ reads the saved files, where
 [`shortcut.list_groups`](#shortcutlist_groups) reads the shortcuts
 in effect.
 
+:::unreleased
+Each shortcut carries the `id` that
+[`set_reach`](cli.md#commands) takes.
+:::
+
 A [key sequence](#define_sequence) is listed by its leader's
 `chord`, with an empty `lua`, its `label` and its `steps`: each
 step key an entry of its own, a key that opens more keys carrying

@@ -19,6 +19,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+KeepSettings.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+KeepRules.swift"
   - "Sources/KiwiDeskCore/Commands/KeepFamily*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Reach*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile+OwnValues.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
@@ -201,6 +202,9 @@ profile never moves `currentName` (#1249). **A rule write from
 outside Settings takes the same door with the `.outside` origin
 (#1685)**, never `writeThroughLiveProfile`, whose one
 `LiveProfileEdit` cannot reach another profile or the shared base:
+`set_reach` writes the reach its caller names, refused while live has
+a rule change the files do not, since it reads both sides from them
+again (#4369, `ReachCommandTests`);
 an app rule `keep_settings` writes and the `shortcut.*` verbs take
 the encoder's own `RuleReachTable.defaultReach` on the loaded
 profile, while a value with a shared one of its own goes where its

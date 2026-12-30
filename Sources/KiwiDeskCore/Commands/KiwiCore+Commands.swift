@@ -198,6 +198,7 @@ extension KiwiCore {
             return setModifierSides(args)
         case Self.setShortcutBaseCommand:
             return setShortcutBase(args)
+        case Self.setReachCommand: return setReach(args)
         case Self.takeOverHyperRemapCommand:
             return takeOverHyperRemap()
         case Self.exportSetupCommand:
@@ -227,8 +228,7 @@ extension KiwiCore {
         case "set_shortcut_panel_liquid_glass":
             return setShortcutPanelLiquidGlass(args)
         case "help", "list_commands":
-            // With a name, one record; without, the whole
-            // surface grouped (#1033).
+            // Without a name, the whole surface (#1033).
             return APIReference.helpResponse(
                 for: args.first?.stringValue
             )

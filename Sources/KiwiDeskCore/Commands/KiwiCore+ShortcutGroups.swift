@@ -35,6 +35,17 @@ extension KiwiCore {
         return .object(entry)
     }
 
+    /// The entry with the id `set_reach` takes (#4369).
+    static func shortcutEntry(_ binding: KeyBinding, in layer: String)
+        -> JSONValue
+    {
+        var entry = shortcutEntry(binding).objectValue ?? [:]
+        entry["id"] = .string(
+            ReachTarget.shortcutID(binding.combo, layer: layer)
+        )
+        return .object(entry)
+    }
+
     /// The groups the installed shortcuts make, every layer and the
     /// chords whose body was not read back included — read live, as
     /// installed, where `shortcut.list` reads the files.

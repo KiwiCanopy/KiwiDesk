@@ -56,9 +56,9 @@ extension KiwiCore {
                         "name": .string(layer.name),
                         "default": .bool(layer.isDefault),
                         "shortcuts": .array(
-                            layer.bindings.filter { !$0.combo.isEmpty }.map(
-                                Self.shortcutEntry
-                            )
+                            layer.bindings.filter { !$0.combo.isEmpty }.map {
+                                Self.shortcutEntry($0, in: layer.name)
+                            }
                         ),
                     ])
                 }

@@ -633,6 +633,33 @@ Settings holds unsaved changes or a gesture has an unsaved change. CLI
 only — Lua cannot call it.
 :::
 
+:::unreleased
+`set_reach <id> <profile>…` does what **Applies to** in Settings does
+and saves at once: it gives the live profile's value of one setting to
+the profiles you name, the live one among them. `set_reach <id> shared
+[profile…]` makes it every profile's, except where a profile has its
+own; a profile named after `shared` gives its own up. A profile you
+leave out keeps what it has.
+
+The `id` is one that [`get_settings`](lua-reference.md#get_settings)
+takes, for a value a profile may own: an app rule, a gesture or a
+setting such as `/focus_wrap`. A float or tile rule goes with every
+rule of its app. A shortcut is `/shortcuts/<layer>/<chord>`, as
+`shortcut.list` returns it. A layer is `/layers/<name>`, and there a
+profile you leave out loses the layer with its shortcuts.
+
+The reply names the `profiles` that now share the value, the ones that
+have another (`differing`) and the ones the call changed
+(`rule_profiles`). It is refused while Settings holds unsaved changes,
+or while a rule, a gesture or the named setting has a change nothing
+saved. CLI only — Lua cannot call it.
+
+```bash
+kiwidesk set_reach /focus_wrap Work Home
+kiwidesk set_reach /shortcuts/default/control+option+h shared
+```
+:::
+
 `take_over_hyper_remap` takes over a Hyper remap another tool
 left in place when it is exactly the one KiwiDesk would write for
 the chosen key ([`set_hyper_key`](lua-reference.md#set_hyper_key)).

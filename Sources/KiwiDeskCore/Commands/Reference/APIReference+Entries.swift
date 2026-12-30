@@ -143,8 +143,9 @@ extension APIReference {
     /// (#4361) would be written or added again on every load, as a
     /// bundled look's copy would (#4368), and the shared-look switch
     /// writes profiles, as a `layer.*` edit does (#4367), where Lua has
-    /// `define_layer`, and as the shortcut base does (#4363); a
-    /// namespaced name stands in its table's list too.
+    /// `define_layer`, and as the shortcut base (#4363) and a
+    /// row's reach do (#4369); a namespaced name stands in its table's
+    /// list too.
     public static let cliOnly: [String] = [
         socketOnlyCommand,
         ServiceManager.prepareRestartCommand,
@@ -154,6 +155,7 @@ extension APIReference {
         KiwiCore.revertSettingsCommand,
         KiwiCore.takeOverHyperRemapCommand,
         KiwiCore.setShortcutBaseCommand,
+        KiwiCore.setReachCommand,
         KiwiCore.exportSetupCommand,
         KiwiCore.restoreSetupCommand,
         KiwiCore.resetAllSettingsCommand,

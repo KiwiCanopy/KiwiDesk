@@ -44,6 +44,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/RuleReach+GesturePage.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+BaseSwitch.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ShortcutBaseCommand.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ReachPicks.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeyReachColumn.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingImportClassifier.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingNavRow.swift"
