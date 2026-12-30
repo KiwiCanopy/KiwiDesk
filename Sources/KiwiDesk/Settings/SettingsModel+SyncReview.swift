@@ -41,7 +41,8 @@ extension SettingsModel {
     func reviewSyncConflicts() -> Bool {
         let edited = SettingsDraftDiff.between(
             config: config,
-            cleanConfig: cleanConfig
+            cleanConfig: cleanConfig,
+            draftLog: DraftLog()
         ).changedSettings
         // A setting reverted since stops being a question.
         sync.conflicts.removeAll { conflict in
@@ -67,7 +68,7 @@ extension SettingsModel {
         sync.conflicts.removeAll { answered.contains($0.id) }
         for row in review.rows where picks[row.id] == .theirs {
             if let key = row.key {
-                SettingsRevertRegister.writers[key]?.apply(self, nil)
+                takeTheirs(key)
             } else {
                 luaSource = cleanLuaSource
             }
@@ -76,6 +77,13 @@ extension SettingsModel {
         DispatchQueue.main.async { [weak self] in
             self?.performPrimarySave()
         }
+    }
+
+    /// `key` as the other Mac has it. The Space list is theirs with its
+    /// names; what else they changed comes under the draft's (#4435).
+    func takeTheirs(_ key: SettingKey) {
+        guard key != .spaces(.spaceList) else { return revertSpaceList() }
+        SettingsRevertRegister.writers[key]?.apply(self, nil)
     }
 
     /// Cancel: nothing saves, and every conflict waits for the next
@@ -136,8 +144,11 @@ extension SettingsModel {
                 row.key.flatMap { SettingKey.summaryGroups[$0] } ?? []
             )
         }
+        if asked.contains(.spaces(.spaceList)) {
+            asked.insert(.spaces(.spacesName))
+        }
         let others = SettingKey.summarized(
-            edited.filter { !asked.contains($0) },
+            draftDiff.changedSettings.filter { !asked.contains($0) },
             in: config,
             apart: asked
         )

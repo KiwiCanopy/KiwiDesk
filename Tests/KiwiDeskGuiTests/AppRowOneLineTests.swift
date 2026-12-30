@@ -46,12 +46,16 @@ struct AppRowOneLineTests {
         for code in LocaleCatalog.availableLocales() + ["en"] {
             LocalizationManager.shared.select(code)
             for reach in [true, false] {
-                let wide = Self.height(2000, model, reach: reach)
-                let got = Self.height(Self.ordinary, model, reach: reach)
+                // One card, narrow first: one line is also the
+                // unmeasured state, so a card that stopped reading its
+                // width would keep its two.
+                let heights = Self.heights(
+                    [Self.narrow, Self.ordinary, 2000],
+                    model,
+                    reach: reach
+                )
+                let (two, got, wide) = (heights[0], heights[1], heights[2])
                 #expect(wide > 60, "\(code) drew nothing")
-                // One line is also the unmeasured state, so each pass
-                // shows that the card does read its width.
-                let two = Self.height(Self.narrow, model, reach: reach)
                 #expect(two > wide, "\(code), reach \(reach): not read")
                 #expect(got == wide, "\(code), reach \(reach): two lines")
             }
@@ -63,8 +67,8 @@ struct AppRowOneLineTests {
         defer { LocalizationManager.shared.select("en") }
         LocalizationManager.shared.select("de")
         let model = try Self.model()
-        let one = Self.height(2000, model, reach: true)
-        let two = Self.height(Self.narrow, model, reach: true)
+        let heights = Self.heights([2000, Self.narrow], model, reach: true)
+        let (one, two) = (heights[0], heights[1])
         // Every row grows, not only the one that needs it.
         #expect(two - one > 12 * CGFloat(Self.bindings.count))
     }
@@ -179,31 +183,31 @@ struct AppRowOneLineTests {
             .environmentObject(LocalizationManager.shared)
     }
 
-    /// The card's height once it has read its width.
-    private static func height(
-        _ width: CGFloat,
+    /// One card's height at each width in turn, once it has read it.
+    private static func heights(
+        _ widths: [CGFloat],
         _ model: SettingsModel,
         reach: Bool
-    ) -> CGFloat {
-        let view = dressed(group(model, reach: reach), model, reach: reach)
-            .frame(width: width)
-            // Its own height: the card fills any height offered.
-            .fixedSize(horizontal: false, vertical: true)
-        let host = NSHostingController(rootView: view)
-        let window = NSWindow(contentViewController: host)
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
-        var last: CGFloat = -1
-        for pass in 0..<20 {
-            host.view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
-            let now = host.sizeThatFits(
-                in: CGSize(width: width, height: 8000)
-            ).height
-            if now == last, pass >= 4 { break }
-            last = now
+    ) -> [CGFloat] {
+        func card(_ width: CGFloat) -> some View {
+            dressed(group(model, reach: reach), model, reach: reach)
+                .frame(width: width)
+                // Its own height: the card fills any height offered.
+                .fixedSize(horizontal: false, vertical: true)
         }
-        return last
+        let host = FitHost(card(widths[0]), width: 2000)
+        defer { host.close() }
+        return widths.map { width in
+            host.show(card(width))
+            var last: CGFloat = -1
+            for pass in 0..<20 {
+                host.settle(turns: 1)
+                let now = host.size(in: width).height
+                if now == last, pass >= 4 { break }
+                last = now
+            }
+            return last
+        }
     }
 
     private static func model() throws -> SettingsModel {

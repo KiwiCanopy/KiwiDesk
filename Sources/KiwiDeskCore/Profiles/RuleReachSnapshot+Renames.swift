@@ -24,17 +24,12 @@ extension RuleReachSnapshot {
         -> RenameReach
     {
         guard !record.isEmpty else { return .none }
-        let others = profileNames.filter { $0.key != editing }
-        let unread = Set(unreadable)
         func holders<Name: Hashable>(
             _ touched: Set<Name>,
             _ held: KeyPath<ProfileNames, Set<Name>>
         ) -> [Name: Set<String>] {
             touched.reduce(into: [:]) { result, name in
-                let having = others.filter {
-                    $0.value[keyPath: held].contains(name)
-                }
-                result[name] = Set(having.keys).union(unread)
+                result[name] = self.holders(of: name, held, editing: editing)
             }
         }
         return RenameReach(
@@ -43,6 +38,37 @@ extension RuleReachSnapshot {
             spaceHolders: holders(record.touchedSpaces, \.spaces),
             lineupHolders: holders(record.touchedLineups, \.lineups)
         )
+    }
+
+    /// The profiles beside `editing`'s that have `name` and so keep their
+    /// entries through its rename. One that can't be read counts.
+    func holders<Name: Hashable>(
+        of name: Name,
+        _ held: KeyPath<ProfileNames, Set<Name>>,
+        editing: String
+    ) -> Set<String> {
+        let having = profileNames.filter {
+            $0.key != editing && $0.value[keyPath: held].contains(name)
+        }
+        return Set(having.keys).union(unreadable)
+    }
+
+    /// `carryRenames` for a page whose rules and gestures have landed
+    /// under names of their own (`RenameRecord.landRules`): they take
+    /// `rules`, nil where none landed, and the shortcuts take `names`.
+    public mutating func carryRenames(
+        _ names: PageRenames,
+        rules: PageRenames?,
+        editing: String,
+        isLoaded: Bool
+    ) {
+        var landed = self
+        carryRenames(names, editing: editing, isLoaded: isLoaded)
+        guard let rules else { return }
+        landed.carryRenames(rules, editing: editing, isLoaded: isLoaded)
+        appRules = landed.appRules
+        titledAppRules = landed.titledAppRules
+        gestures = landed.gestures
     }
 
     /// Writes `names`, renamed on `editing`'s page, into the rules, the

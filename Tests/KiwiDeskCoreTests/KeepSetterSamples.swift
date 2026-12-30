@@ -17,14 +17,17 @@ enum KeepSetterSamples {
 
     private static let saves = "saves at once"
     private static let clipboard = "saves at once, in the history's file"
+    private static let thisMac = "saves at once, in this Mac's own settings"
     private static let session = "lasts this session; no file stores it"
     private static let itself = "is the keep or its twin"
 
     /// The rows whose command writes a file; every other is run.
     static var writing: Set<String> {
         Set(
-            unkept.filter { [saves, clipboard, itself].contains($0.value) }
-                .keys
+            unkept.filter {
+                [saves, clipboard, thisMac, itself].contains($0.value)
+            }
+            .keys
         )
     }
 
@@ -53,6 +56,10 @@ enum KeepSetterSamples {
         "shortcut.remove": saves,
         "shortcut.remove_sequence": saves,
         "shortcut.remove_sequence_key": saves,
+        KiwiCore.setLanguageCommand: thisMac,
+        KiwiCore.setAppAppearanceCommand: thisMac,
+        KiwiCore.setOpenAtLoginCommand: thisMac,
+        KiwiCore.setAutoInstallCommand: thisMac,
         "clipboard.set_remove_after": clipboard,
         "clipboard.set_history_limit": clipboard,
         "clipboard.set_skip_larger_than": clipboard,

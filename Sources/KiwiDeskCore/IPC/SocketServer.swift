@@ -6,17 +6,17 @@ import Network
 @MainActor
 public final class SocketServer {
     public typealias Handler =
-        @MainActor (CommandRequest) -> CommandResponse
+        @MainActor (CommandRequest) -> SocketAnswer
 
     public var handler: Handler = { _ in
-        .fail("server not wired")
+        .now(.fail("server not wired"))
     }
     public weak var bus: EventBus?
     public var onLog: @MainActor (String) -> Void = CoreLog.write
 
     let path: String
     private var listener: NWListener?
-    private var clients: [UUID: Client] = [:]
+    private var clients: [UUID: SocketServerClient] = [:]
 
     public init(path: String) {
         self.path = path
@@ -119,11 +119,15 @@ public final class SocketServer {
     }
 
     private func accept(_ connection: NWConnection) {
-        let client = Client(connection: connection)
+        let client = SocketServerClient(connection: connection)
         clients[client.id] = client
         client.onLine = { [weak self, weak client] line in
             guard let client else { return }
             self?.process(line, from: client)
+        }
+        client.onEnded = { [weak self, weak client] in
+            guard let client else { return }
+            self?.dropSink(of: client)
         }
         client.onClosed = { [weak self, weak client] in
             guard let client else { return }
@@ -133,19 +137,30 @@ public final class SocketServer {
         client.receive()
     }
 
-    private func disconnect(_ client: Client) {
+    private func disconnect(_ client: SocketServerClient) {
         close(client)
         clients[client.id] = nil
     }
 
-    private func close(_ client: Client) {
-        if let token = client.sinkToken {
-            bus?.removeSink(token)
-        }
+    private func close(_ client: SocketServerClient) {
+        dropSink(of: client)
         client.connection.cancel()
     }
 
-    private func process(_ line: String, from client: Client) {
+    private func dropSink(of client: SocketServerClient) {
+        if let token = client.sinkToken { bus?.removeSink(token) }
+        client.sinkToken = nil
+    }
+
+    /// The connections held, for a test to see one let go.
+    var clientCount: Int { clients.count }
+
+    /// Answers one line, or holds it behind a reply still owed.
+    private func process(_ line: String, from client: SocketServerClient) {
+        guard !client.owesReply else {
+            client.held.append(line)
+            return
+        }
         guard let data = line.data(using: .utf8),
             let request = try? JSONDecoder().decode(
                 CommandRequest.self,
@@ -173,12 +188,35 @@ public final class SocketServer {
             )
             return
         }
-        client.send(handler(request))
+        switch handler(request) {
+        case .now(let response):
+            client.send(response)
+        case .nowThen(let response, let act):
+            client.send(response, then: act)
+        case .later(let work):
+            client.owesReply = true
+            Task { [weak self, weak client] in
+                let response = await work.value
+                guard let client else { return }
+                client.send(response)
+                client.owesReply = false
+                self?.processHeld(of: client)
+                client.readOn()
+            }
+        }
+    }
+
+    /// The lines that arrived behind a late reply, in their order.
+    private func processHeld(of client: SocketServerClient) {
+        let lines = client.held
+        client.held = []
+        // A line may owe a late reply too, and holds those behind it.
+        for line in lines { process(line, from: client) }
     }
 
     /// Subscribes client to requested notifications (`core-boundaries.md`).
     private func subscribe(
-        _ client: Client,
+        _ client: SocketServerClient,
         args: [JSONValue]
     ) -> [String] {
         var events: Set<KiwiNotification> = []
@@ -236,53 +274,5 @@ public final class SocketServer {
             )
         }
         return unknown
-    }
-}
-
-/// One connected socket client.
-@MainActor
-private final class Client {
-    let id = UUID()
-    let connection: NWConnection
-    var sinkToken: UUID?
-    var onLine: @MainActor (String) -> Void = { _ in }
-    var onClosed: @MainActor () -> Void = {}
-
-    private var lines = LineBuffer()
-
-    init(connection: NWConnection) {
-        self.connection = connection
-    }
-
-    func receive() {
-        connection.receive(
-            minimumIncompleteLength: 1,
-            maximumLength: 65_536
-        ) { [weak self] data, _, isComplete, error in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                if let data {
-                    for line in self.lines.append(data) {
-                        self.onLine(line)
-                    }
-                }
-                if isComplete || error != nil {
-                    self.onClosed()
-                } else {
-                    self.receive()
-                }
-            }
-        }
-    }
-
-    func send(_ payload: some Encodable) {
-        guard
-            var data = try? JSONEncoder().encode(payload)
-        else { return }
-        data.append(0x0A)
-        connection.send(
-            content: data,
-            completion: .contentProcessed { _ in }
-        )
     }
 }

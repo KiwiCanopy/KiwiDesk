@@ -89,11 +89,19 @@ enum SettingsRevertRegister {
     private static let spaceList = RevertWriter(
         paths: ["config.spaces"]
     ) { model, instance in
-        let clean = model.cleanConfig
+        let clean = model.diffBaseline
+        let renamed = model.replayedSpaces
         var config = model.config
         if let instance {
-            let space = SpaceID(instance)
-            if clean.spaces.contains(space) {
+            let saved = SpaceID(instance)
+            // A Space renamed and then removed is listed under its saved
+            // name and returns under the other (#4435), which its rules
+            // and shortcuts have; the rename then goes back as its own.
+            let space =
+                renamed[saved].flatMap {
+                    config.spaces.contains($0) ? nil : $0
+                } ?? saved
+            if space != saved || clean.spaces.contains(space) {
                 config.restoreSpace(
                     space,
                     from: model.baseline(restoring: space)
@@ -101,15 +109,22 @@ enum SettingsRevertRegister {
             } else {
                 config.removeSpace(space)
             }
+            model.config = config
+            if space != saved { model.renameSpace(from: space, to: saved) }
         } else {
             config.spaces = clean.spaces
             config.lineups = model.config.carrying(
                 config.lineups,
                 onto: config,
-                renamed: model.draftLog.spaces.inverted,
+                // The list just taken has the other renames' new names.
+                renamed: RenameLog(
+                    model.draftLog.spaces.names.filter {
+                        renamed[$0.key] == nil
+                    }
+                ).inverted,
                 merged: []
             )
+            model.config = config
         }
-        model.config = config
     }
 }

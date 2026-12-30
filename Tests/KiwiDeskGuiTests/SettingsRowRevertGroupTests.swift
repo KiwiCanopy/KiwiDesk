@@ -136,6 +136,7 @@ struct SettingsRowRevertGroupTests {
             (.layerMembers(page: "A", profile: nil), false),
             (.lensFields(page: "B"), false),
             (.lensReach(page: "B", profile: "Work"), false),
+            (.spaceName(stored: "1", page: "Five"), false),
         ] {
             row.revert = revert
             #expect(model.revertTakesGroup(row) == asks)
