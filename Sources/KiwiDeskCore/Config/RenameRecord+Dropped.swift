@@ -80,21 +80,112 @@ extension RenameRecord {
             }
             guard !isActed else { continue }
             let rows = page.layers[at].bindings + back[at]
-            let moved =
-                gone.base == page.shortcutBase
-                ? [] : [page.shortcutBase.rebased(gone.row)]
-            let free = (moved + [gone.row]).first { row in
-                !rows.contains { Self.sameChord($0.combo, row.combo) }
+            if let free = Self.free(gone, beside: rows, on: page.shortcutBase)
+            {
+                back[at].append(free)
             }
-            if let free { back[at].append(free) }
         }
         return back
+    }
+
+    /// `gone`'s row on `base`, or on its own chord where `rows` have that
+    /// one; nil where they have both.
+    private static func free(
+        _ gone: Dropped,
+        beside rows: [KeyBinding],
+        on base: ShortcutBase
+    ) -> KeyBinding? {
+        let moved = gone.base == base ? [] : [base.rebased(gone.row)]
+        return (moved + [gone.row]).first { row in
+            !rows.contains { sameChord($0.combo, row.combo) }
+        }
+    }
+
+    /// `layers`, what an outside change made of `page`'s, with the rows
+    /// only a row it removed kept off the page, under the page's names.
+    public mutating func freeing(
+        _ layers: [KeyLayer],
+        from page: GuiConfig
+    ) -> [KeyLayer] {
+        var layers = layers
+        let shown = Set(layers.flatMap(\.bindings).map(\.id))
+        var waiting: [Dropped] = []
+        for var gone in dropped {
+            guard !shown.contains(gone.keeper),
+                let index = keeper(of: gone, on: page),
+                let at = layers.firstIndex(where: {
+                    $0.name == page.layers[index].name
+                })
+            else {
+                waiting.append(gone)
+                continue
+            }
+            let rows = layers[at].bindings
+            var named = gone.row
+            named.lua = keyHalf.pageNames.renamed(named.lua)
+            if let other = rows.first(where: {
+                !$0.combo.isEmpty && NavigationChords.sameAction($0, named)
+            }) {
+                gone.keeper = other.id
+                // `keeper(of:on:)` reads it; a row added since has none.
+                keyHalf.texts[Place(other)] = Text(
+                    was: unrenamed(other).lua,
+                    now: other.lua
+                )
+                waiting.append(gone)
+            } else if let free = Self.free(
+                gone,
+                beside: rows,
+                on: page.shortcutBase
+            ) {
+                layers[at].bindings.append(take(free))
+            }
+        }
+        dropped = waiting
+        return layers
     }
 
     private static func sameChord(_ a: String, _ b: String) -> Bool {
         guard let left = KeyCombo.parse(a), let right = KeyCombo.parse(b)
         else { return a == b }
         return left.registered == right.registered
+    }
+
+    /// Follows an outside move of `lua`'s chords in `layer` for the rows
+    /// a rename took off `page`: one whose chord went takes a gained one,
+    /// or ends. Answers the move with those chords out of it. `opened`
+    /// has each row's chord as the page was read, on `base`.
+    public mutating func rechord(
+        _ lua: String,
+        in layer: String,
+        on page: GuiConfig,
+        gone: Set<String>,
+        added: Set<String>,
+        opened: [UUID: String],
+        base: ShortcutBase
+    ) -> (gone: Set<String>, added: Set<String>) {
+        var gone = gone
+        var added = added
+        let action = KeyBinding(combo: "", lua: lua)
+        var ended: Set<UUID> = []
+        for at in dropped.indices {
+            let row = dropped[at].row
+            guard let combo = opened[row.id], gone.contains(combo),
+                NavigationChords.sameAction(row, action),
+                let index = keeper(of: dropped[at], on: page),
+                page.layers[index].name == layer
+            else { continue }
+            gone.remove(combo)
+            guard let next = added.min() else {
+                ended.insert(row.id)
+                continue
+            }
+            added.remove(next)
+            dropped[at].row.combo = next
+            dropped[at].base = base
+        }
+        dropped.removeAll { ended.contains($0.row.id) }
+        return (gone, added)
     }
 
     public var hasDropped: Bool { !dropped.isEmpty }
