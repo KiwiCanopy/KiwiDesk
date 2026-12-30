@@ -638,6 +638,7 @@ def prove_all(args, root, spec):
         if scope
         and rows[index][1] == "red"
         and item["file"].endswith(".swift")
+        and not (switched and index in switched.rows)
         and (
             index in unbuilt
             or not scope.compiles(
