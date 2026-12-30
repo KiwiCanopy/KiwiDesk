@@ -54,6 +54,8 @@ extension APIReference {
         // A gesture's binding, stored as a shortcut is (#3199).
         "gesture.bind": .setting,
         "gesture.unbind": .setting,
+        KiwiCore.restoreGesturesCommand: .setting,
+        KiwiCore.restoreShortcutsCommand: .setting,
         // The Screen pin, stored as the Desktop binding is.
         "pin_space_to_display": .setting,
         "unpin_space": .setting,

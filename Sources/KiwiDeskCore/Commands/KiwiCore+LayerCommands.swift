@@ -219,11 +219,8 @@ extension KiwiCore {
         _ stored: RuleReachSnapshot,
         _ page: String
     ) -> CommandResponse {
-        var reach = EditReach.profile
-        if let value = args.dropFirst().first, value != .null {
-            guard let named = value.stringValue.flatMap(EditReach.init)
-            else { return .expected(EditReach.self) }
-            reach = named
+        guard let reach = EditReach.read(args.dropFirst().first) else {
+            return .expected(EditReach.self)
         }
         guard name != KeyLayer.defaultName else {
             return .fail("the default layer cannot be deleted")

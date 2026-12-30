@@ -6,14 +6,12 @@ extension ActionRoutes {
     /// that ships a verb deletes its line.
     static let owed: [String: Int] = [
         "adopt_config": 4372,
-        "gesture.restore_defaults": 4363,
         "get_sync_status": 4370,
         "import_shortcuts": 4367,
         "set_reach": 4369,
         "set_shortcut_base": 4363,
         "set_sync_folder": 4370,
         "set_sync_following": 4370,
-        "shortcut.restore_defaults": 4363,
         "sync_from_folder": 4370,
         "sync_from_this_mac": 4370,
     ]

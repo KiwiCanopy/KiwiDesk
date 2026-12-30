@@ -40,20 +40,18 @@ extension SettingsModel {
         stageShortcutRestore(restore, over: before, reach: reach)
     }
 
-    /// The default layer's rows once restored: the seed, then the
-    /// rows of the user's that outlive it.
+    /// The default layer's rows once restored
+    /// (`ShortcutRestore.rows`).
     func restoredDefaultRows(_ rows: [KeyBinding]) -> [KeyBinding] {
-        let shipped = shippedDefaults(on: config.shortcutBase)
-        let orphanLua = orphanLuaInDefaultLayer
-        return shipped
-            + rows.filter {
-                Self.survivesReset($0, against: shipped, orphans: orphanLua)
-            }
+        ShortcutRestore.rows(
+            rows,
+            over: shippedDefaults(on: config.shortcutBase),
+            orphans: orphanLuaInDefaultLayer
+        )
     }
 
-    /// The seed for this config on `base`, the Desktop tier
-    /// included for the Desktops this Mac has now (#2460), the
-    /// last-app row on the chord the page keeps (#4096).
+    /// The seed for this config on `base`, the last-app row on the
+    /// chord the page keeps (#4096).
     func shippedDefaults(on base: ShortcutBase) -> [KeyBinding] {
         shippedDefaults(
             on: base,
@@ -73,21 +71,12 @@ extension SettingsModel {
         resizeStep: CGFloat,
         switcher: SwitcherChord
     ) -> [KeyBinding] {
-        DefaultKeybindings.bindings(
-            spaces: spaces,
-            resizeStep: Int(resizeStep),
+        ShortcutRestore(
             base: base,
-            undoKey: core.layoutUndoKey
-        )
-        .map { row in
-            guard row.lua == KiwiHubSide.lastAppLua else { return row }
-            var kept = row
-            kept.combo = switcher.combo
-            return kept
-        }
-            + desktops.bindable.compactMap {
-                DefaultKeybindings.desktopRow($0, base: base)
-            }
+            switcher: switcher,
+            undoKey: core.layoutUndoKey,
+            desktops: desktops.bindable
+        ).seed(spaces: spaces, resizeStep: resizeStep)
     }
 
     /// The live Spaces the page's per-Space shortcut rows add
@@ -140,42 +129,6 @@ extension SettingsModel {
             || shortcutsTheResetWouldDiscard > 0
     }
 
-    /// Does `row` outlive a reset? Only rows the SEED authors are
-    /// replaced (owner ruling) — a launcher, or a Desktop row other
-    /// than Go to Desktop, the user invented is not a "customised
-    /// default". Two ways a row
-    /// is the seed's, and both must go: its Lua is a shipped verb
-    /// (leaving it doubles the verb), or its COMBO is a shipped
-    /// chord (the seed reclaims that key — leaving the row puts
-    /// two bindings on it). Combos compare through `KeyCombo`, the
-    /// identity `digitTopUp` uses.
-    private static func survivesReset(
-        _ row: KeyBinding,
-        against shipped: [KeyBinding],
-        orphans: Set<String>
-    ) -> Bool {
-        if isSeedAction(row, shipped) { return false }
-        if orphans.contains(row.lua) {
-            return false
-        }
-        guard let combo = KeyCombo.parse(row.combo) else {
-            return true
-        }
-        return !shipped.contains {
-            KeyCombo.parse($0.combo) == combo
-        }
-    }
-
-    /// Whether `row` runs a shipped row's action, of any kind — the
-    /// seed replaces it, so neither the reset keeps it nor its
-    /// discard count names it (#1807).
-    private static func isSeedAction(
-        _ row: KeyBinding,
-        _ shipped: [KeyBinding]
-    ) -> Bool {
-        shipped.contains { NavigationChords.sameAction($0, row) }
-    }
-
     /// Count of custom shortcuts displaced by restoring defaults.
     var shortcutsTheResetWouldDiscard: Int {
         guard
@@ -184,16 +137,9 @@ extension SettingsModel {
             })
         else { return 0 }
         let shipped = shippedDefaults(on: config.shortcutBase)
-        let orphanLua = orphanLuaInDefaultLayer
-        return layer.bindings.filter { row in
-            if Self.isSeedAction(row, shipped) { return false }
-            if orphanLua.contains(row.lua) { return false }
-            guard let combo = KeyCombo.parse(row.combo) else {
-                return false
-            }
-            return shipped.contains {
-                KeyCombo.parse($0.combo) == combo
-            }
+        let orphans = orphanLuaInDefaultLayer
+        return layer.bindings.filter {
+            ShortcutRestore.displaces($0, shipped, orphans: orphans)
         }
         .count
     }

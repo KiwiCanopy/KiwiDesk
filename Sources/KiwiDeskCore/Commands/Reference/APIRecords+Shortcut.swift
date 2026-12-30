@@ -49,6 +49,11 @@ extension APIReference {
             .text("symbol", optional: true),
             .text("layer", optional: true)
         ),
+        "restore_defaults": APIRecord(
+            "Restores the default layer's shortcuts, for the live "
+                + "profile or every one; saved at once.",
+            .choice("reach", EditReach.self, optional: true)
+        ),
         "remove_sequence_key": APIRecord(
             "Removes one key of a key sequence, with every key under "
                 + "it; saved at once.",

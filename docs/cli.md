@@ -803,6 +803,10 @@ After such a list, and at the end of the other shortcut verbs, a
 layer's name edits that layer instead of the default one:
 `kiwidesk shortcut.set h resize '["x", -50]' resize`.
 
+`shortcut.restore_defaults [profile|every_profile]` puts the default
+layer's shortcuts back
+([`shortcut.restore_defaults`](lua-reference.md#shortcutrestore_defaults)).
+
 These edit the live profile's keybinding layers and save at once. They
 are CLI only — a hand-written config has
 [`define_layer`](lua-reference.md#shortcut-layers) — and refuse while
@@ -1140,6 +1144,12 @@ on, `default` when it is left out:
 `gesture.bind <input> <keys> <action> [layer]` and
 `gesture.unbind <input> <keys> [layer]`.
 
+:::unreleased
+`gesture.restore_defaults <mouse|trackpad>` puts that device's default
+gestures back
+([`gesture.restore_defaults`](lua-reference.md#gesturerestore_defaults)).
+:::
+
 `get_state`'s window objects carry `pocket`: `"pocketed"` or
 `"out"` for the [pocket](lua-reference.md#pocket)'s window, `null`
 for every other.
@@ -1331,6 +1341,7 @@ see [Opening and Closing Windows](lua-reference.md#opening-and-closing-windows).
 :::unreleased
 `set_mode_cycle`, `set_space_history`, `set_focus_wrap`,
 `set_float_automatically`, `gesture.bind`, `gesture.unbind`,
+`gesture.restore_defaults`,
 `scroll_gesture.set_natural_scrolling`,
 `scroll_gesture.set_long_swipes`, `tiling.set_off_hides_borders` and
 `tiling.set_off_hides_bars` take `profile` or `shared` last: the loaded

@@ -22,6 +22,8 @@ paths:
   - "Sources/KiwiDeskCore/Config/ConfigMigration+ShortcutBase.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Shortcut*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+LayerCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+RestoreDefaultsCommands.swift"
+  - "Sources/KiwiDeskCore/Config/ShortcutRestore.swift"
   - "Sources/KiwiDeskCore/Commands/SequenceKeyEdit.swift"
   - "Sources/KiwiDeskCore/Commands/ShortcutCall.swift"
   # Doors these clauses bind past the family's old paths (#3983).

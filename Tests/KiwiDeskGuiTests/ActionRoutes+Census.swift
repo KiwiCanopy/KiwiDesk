@@ -67,7 +67,7 @@ enum ActionRoutes {
         .screens(.defaultProfile): .verb("set_default_profile"),
 
         .shortcuts(.import): .gap("import_shortcuts"),
-        .shortcuts(.restoreDefaults): .gap("shortcut.restore_defaults"),
+        .shortcuts(.restoreDefaults): .verb("shortcut.restore_defaults"),
 
         .spaces(.spacesDelete): .verb("delete_space"),
         .spaces(.spacesAddToProfile): .verb("create_space"),

@@ -24,6 +24,7 @@ public enum ManagedConfig {
         // `KiwiDesk.bind` (`local g = gesture` escapes too).
         "gesture.bind(",
         "gesture.unbind(",
+        "gesture.restore_defaults(",
     ]
 
     /// True if code touches GUI-managed vocabulary (`gui.json` ownership).

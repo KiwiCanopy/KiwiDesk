@@ -78,6 +78,7 @@ other profile follows the shared one:
 [`set_focus_wrap`](#set_focus_wrap),
 [`set_float_automatically`](#set_float_automatically),
 [`gesture.bind`](#gesturebind), [`gesture.unbind`](#gestureunbind),
+[`gesture.restore_defaults`](#gesturerestore_defaults),
 [`scroll_gesture.set_natural_scrolling`](#scroll_gestureset_natural_scrolling),
 [`scroll_gesture.set_long_swipes`](#scroll_gestureset_long_swipes),
 [`tiling.set_off_hides_borders`](#tilingset_off_hides_borders) and
@@ -6833,6 +6834,22 @@ A fourth says who gets it:
 [`profile` or `shared`](#profile-or-shared).
 :::
 
+:::unreleased
+### gesture.restore_defaults
+
+**Expects:** `"mouse"` or `"trackpad"`, then optionally `"profile"` or
+`"shared"` ([profile or shared](#profile-or-shared)).
+
+**Does:** puts that device's default gestures on the `default` layer
+back, live until you save. Gestures you added stay. The
+answer's `changed_elsewhere` lists the other profiles that keep a
+gesture of their own on one of those keys.
+
+```lua
+gesture.restore_defaults("trackpad")
+```
+:::
+
 ### scroll_gesture.set_pan
 
 `scroll_gesture.set_pan` is retired and fails, naming
@@ -10644,6 +10661,20 @@ shortcut.set_sequence_key("ctrl+alt+space", "w,h", "focus", "left")
 shortcut.name_sequence_key("ctrl+alt+space", "w", "Windows", "macwindow")
 shortcut.remove_sequence_key("ctrl+alt+space", "w,h")
 ```
+
+:::unreleased
+#### shortcut.restore_defaults
+
+**Expects:** optionally `"profile"` (default) or `"every_profile"`.
+
+**Does:** puts the default layer's shortcuts back to the ones a new
+setup starts with and saves at once, on the live profile alone or on
+every one. A shortcut of your own stays unless a default takes its
+chord. The answer counts the `restored` shortcuts, lists the
+`removed` ones and names in `changed_elsewhere` the other profiles
+that had changed a default. While Settings holds unsaved changes it is
+refused.
+:::
 
 #### shortcut.list_groups
 

@@ -62,8 +62,8 @@ extension ActionRoutes {
         "deleteLayer": .verb("layer.delete"),
         "renameLayer": .verb("layer.rename"),
         "importCurrentShortcuts": .gap("import_shortcuts"),
-        "resetShortcutsToDefaults": .gap("shortcut.restore_defaults"),
-        "restoreGestureDefaults": .gap("gesture.restore_defaults"),
+        "resetShortcutsToDefaults": .verb("shortcut.restore_defaults"),
+        "restoreGestureDefaults": .verb("gesture.restore_defaults"),
         "clearShortcutsFilter": .exempt(
             .presentation,
             reason: "clears the page's search"

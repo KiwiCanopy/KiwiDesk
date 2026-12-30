@@ -123,6 +123,8 @@ struct FocusedCommandPolicyTests {
         "look.set_shared",
         "look.delete",
         "look.show_picker",
+        "shortcut.restore_defaults",
+        "gesture.restore_defaults",
         "layer.add",
         "layer.rename",
         "layer.set_icon",

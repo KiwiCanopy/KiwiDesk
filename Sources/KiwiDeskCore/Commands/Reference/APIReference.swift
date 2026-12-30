@@ -275,7 +275,7 @@ public enum APIReference {
             "set_natural_scrolling", "set_long_swipes",
             "set_step_length",
         ],
-        "gesture": ["bind", "unbind"],
+        "gesture": ["bind", "unbind", "restore_defaults"],
         "quit": [
             "set_layout", "set_grid_target_depth",
         ],
@@ -341,7 +341,7 @@ public enum APIReference {
         "shortcut": [
             "list", "set", "remove", "remove_sequence", "list_groups",
             "set_sequence_key", "name_sequence_key",
-            "remove_sequence_key",
+            "remove_sequence_key", "restore_defaults",
         ],
     ]
 }

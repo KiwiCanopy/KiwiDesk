@@ -55,6 +55,10 @@ extension APIReference {
         "shortcut.remove",
         // A layer's shortcuts and gestures go with it (#4367).
         KiwiCore.deleteLayerCommand,
+        // Shortcuts and gestures of the user's own go, and no command
+        // knows what they were (#4363).
+        KiwiCore.restoreShortcutsCommand,
+        KiwiCore.restoreGesturesCommand,
         // A whole key sequence, every key under its leader (#3124).
         "shortcut.remove_sequence",
         // A removed branch can hold Lua keys, descriptions and

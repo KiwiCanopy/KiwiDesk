@@ -27,6 +27,8 @@ extension KiwiCore {
             return nameSequenceKey(args)
         case "shortcut.remove_sequence_key":
             return removeSequenceKey(args)
+        case Self.restoreShortcutsCommand:
+            return restoreShortcutDefaults(args)
         case "shortcut.list_groups":
             return .ok(shortcutGroupList())
         default:

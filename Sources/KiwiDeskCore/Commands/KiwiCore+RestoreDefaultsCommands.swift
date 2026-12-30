@@ -1,0 +1,185 @@
+import Foundation
+
+/// Restore Defaults as commands (#4363 ▸ Ruling): the shortcuts'
+/// writes the files at once, as every shortcut verb does, and the
+/// gestures' stays live until kept, as `gesture.bind` does. The reply
+/// says what the Settings question would have asked.
+extension KiwiCore {
+    static let restoreShortcutsCommand = "shortcut.restore_defaults"
+    static let restoreGesturesCommand = "gesture.restore_defaults"
+
+    // MARK: - Shortcuts
+
+    /// Restores the default layer's seeded rows, on the live profile
+    /// or on every one.
+    func restoreShortcutDefaults(_ args: [JSONValue]) -> CommandResponse {
+        guard let reach = EditReach.read(args.first) else {
+            return .expected(EditReach.self)
+        }
+        guard !settingsLink.isDraftDirty() else {
+            return .fail(Self.unsavedDraft)
+        }
+        if reach == .everyProfile {
+            do { try refuseNewerFiles() } catch {
+                return .fail("shortcuts not saved: \(error)")
+            }
+        }
+        guard let (stored, page) = shortcutPage() else {
+            return Self.noShortcutPage
+        }
+        let opened = stored.storedKeyLayers(for: page)
+        guard let at = opened.firstIndex(where: \.isDefault) else {
+            return .fail("no default layer")
+        }
+        let before = opened[at].bindings
+        let restore = ShortcutRestore(
+            base: stored.gestureShortcutBase,
+            switcher: ShortcutRestore.switcher(keptBy: before),
+            undoKey: layoutUndoKey,
+            desktops: bindableDesktops(in: desktopReading())
+        )
+        let seed = restore.seed(
+            spaces: capturedSpaces.map(\.id),
+            resizeStep: tiler.settings.resizeStep
+        )
+        let shared = ShortcutRestore.sharedSeeds(
+            seed,
+            others: profiles.allProfiles().filter { $0.name != page }.map {
+                restore.seed(
+                    spaces: $0.spaces,
+                    resizeStep: $0.settings.resizeStep
+                )
+            }
+        )
+        var draft = KeyPageDraft(
+            profile: page,
+            isLoaded: true,
+            layers: opened,
+            opened: opened,
+            renames: .none
+        )
+        let orphans = ShortcutRestore.orphans(
+            in: before,
+            spaces: liveOnlySpaces.shortcutSpaces(
+                after: capturedSpaces.map(\.id)
+            ),
+            layers: opened.map(\.name),
+            lineups: lineups.effective.map(\.name)
+        )
+        let after = ShortcutRestore.rows(before, over: seed, orphans: orphans)
+        draft.layers[at].bindings = after
+        let reached = ShortcutRestore.reach(
+            of: draft,
+            over: stored,
+            before: before,
+            sharing: reach == .everyProfile ? shared : [:]
+        )
+        draft.picks = reached.picks
+        draft.removals = reached.removals
+        var snapshot = stored
+        snapshot.encodeKeys(draft)
+        do { try saveRuleReach(snapshot, origin: .outside) } catch {
+            return .fail("shortcuts not saved: \(error)")
+        }
+        return .ok(
+            .object([
+                "profile": .string(page),
+                "reach": .string(reach.rawValue),
+                "restored": .number(
+                    Double(Self.missing(seed, from: before).count)
+                ),
+                "removed": .array(
+                    Self.missing(before, from: after).filter { row in
+                        !seed.contains { NavigationChords.sameAction($0, row) }
+                    }.map(Self.shortcutEntry)
+                ),
+                "changed_elsewhere": .array(
+                    stored.keyLayers.profilesAway(from: shared, editing: page)
+                        .map(JSONValue.string)
+                ),
+                "rule_profiles": .array(
+                    Self.profilesReached(by: snapshot, from: stored)
+                        .map(JSONValue.string)
+                ),
+            ])
+        )
+    }
+
+    /// The rows of `rows` whose chord and Lua `held` does not have.
+    private static func missing(
+        _ rows: [KeyBinding],
+        from held: [KeyBinding]
+    ) -> [KeyBinding] {
+        rows.filter { row in
+            !held.contains { $0.combo == row.combo && $0.lua == row.lua }
+        }
+    }
+
+    // MARK: - Gestures
+
+    /// Restores one device's seeded gestures on the default layer, the
+    /// one with seeds (#3535); gestures of the user's own stay.
+    func restoreGestureDefaults(_ args: [JSONValue]) -> CommandResponse {
+        var keys: Set<GestureKey> = []
+        let answer = withReach(Self.restoreGesturesCommand, args) {
+            args,
+            reach in
+            guard
+                let device = args.first?.stringValue.flatMap(
+                    GestureInput.Device.init
+                )
+            else { return .refused(.expected(GestureInput.Device.self)) }
+            let gestures = mouse.gestures
+            let seeds = GestureSeeds.seeds(on: gestures.shortcutBase)
+                .filter { $0.key.input.device == device }
+            keys = Set(seeds.keys)
+            var shared = gestures.base
+            var own = gestures.profileOverride
+            let layer = KeyLayer.defaultName
+            let held = seeds.keys.contains { own?[layer][$0] != nil }
+            for (key, action) in seeds {
+                switch reach {
+                case .shared:
+                    shared[layer][key] = nil
+                case .profile:
+                    // Its own entry goes where the shared one is the
+                    // seed; elsewhere it holds the seed against it.
+                    let differs = shared[layer][key].map {
+                        $0 != .bound(action)
+                    }
+                    let entry: GestureEntry? =
+                        differs == true ? .bound(action) : nil
+                    if entry != nil || own != nil {
+                        var map = own ?? LayerGestures()
+                        map[layer][key] = entry
+                        own = map
+                    }
+                }
+            }
+            applyGestures(
+                base: shared,
+                profile: own.flatMap { $0.isEmpty ? nil : $0 },
+                scrollProfile: mouse.scroll.profileOverride
+            )
+            return .wrote(held: held)
+        }
+        guard answer.isSuccess, case .object(var data)? = answer.data else {
+            return answer
+        }
+        data["changed_elsewhere"] = .array(
+            profilesHolding(keys).map(JSONValue.string)
+        )
+        return .ok(.object(data))
+    }
+
+    /// The other saved profiles with a gesture of their own on one of
+    /// `keys`, which no reach of this command touches.
+    private func profilesHolding(_ keys: Set<GestureKey>) -> [String] {
+        profiles.allProfiles().filter { profile in
+            profile.name != profiles.currentName
+                && keys.contains {
+                    profile.gesture?[KeyLayer.defaultName][$0] != nil
+                }
+        }.map(\.name)
+    }
+}
