@@ -30,6 +30,8 @@ struct KeySequenceReaderCensusTests {
             ),
         "KiwiDeskCore/Commands/KiwiCore+ShortcutCommands.swift":
             (1, "the row on a chord, a sequence by its leader"),
+        "KiwiDeskCore/Commands/KiwiCore+RestoreDefaultsCommands.swift":
+            (2, "the restored layer's rows: a sequence is one of them"),
         "KiwiDeskCore/Config/DesktopBindingsFile.swift":
             (1, "a MachineConfig destination case, no layer"),
         "KiwiDeskCore/Config/MachineConfig.swift":

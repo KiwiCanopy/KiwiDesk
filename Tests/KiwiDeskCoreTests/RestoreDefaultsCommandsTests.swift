@@ -235,4 +235,30 @@ struct RestoreDefaultsCommandsTests {
         #expect(!gestures(core, "keyboard").isSuccess)
         #expect(!gestures(core).isSuccess)
     }
+
+    @Test("a kept restore lasts")
+    func gesturesKept() throws {
+        let core = try KeepFixture.core()
+        let (pad, _) = try keys(core)
+        var file = try #require(core.guiConfigStore.load())
+        file.gesture[KeyLayer.defaultName][pad] = .unbound
+        try core.guiConfigStore.save(file)
+        core.loadConfig()
+        try #require(core.mouse.gestures.resolved[pad] == nil)
+        let report = KeepFixture.report(
+            core,
+            KiwiCore.restoreGesturesCommand,
+            [.string("trackpad"), .string("shared")]
+        )
+        let ids = (report.changes?.touched ?? []).map(\.id)
+        #expect(ids.count == 1, "\(ids)")
+        let kept = core.execute(
+            KiwiCore.keepSettingsCommand,
+            args: ids.map(JSONValue.string)
+        )
+        #expect(kept.isSuccess, "\(kept.error ?? "")")
+        core.loadConfig()
+        let seeds = GestureSeeds.seeds(on: core.mouse.gestures.shortcutBase)
+        #expect(core.mouse.gestures.resolved[pad] == seeds[pad])
+    }
 }

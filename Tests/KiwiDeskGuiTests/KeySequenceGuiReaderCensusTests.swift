@@ -99,12 +99,6 @@ struct KeySequenceGuiReaderCensusTests {
             (1, "bound Desktop moves by exact Lua; a leader is none"),
         "Settings/SettingsModel+Reset.swift":
             (5, "reset keeps a sequence unless the seed takes its leader"),
-        "Settings/SettingsModel+ShortcutRestoreReach.swift":
-            (
-                2,
-                "restore keying (#3248): local copies of the default"
-                    + " layer; a sequence keys by its leader like any row"
-            ),
         "Settings/SettingsModel+RevealLanding.swift":
             (1, "a reveal finds a sequence by id: its card"),
         "Settings/SettingsModel+Root.swift":

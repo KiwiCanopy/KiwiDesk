@@ -137,6 +137,7 @@ struct LookFileCommandTests {
             url.path,
             KiwiCore.includeWallpaperFlag
         )
+        let worn = core.tiler.settings.lookWallpaper
         var told = 0
         core.onLookLibraryChanged = { told += 1 }
         let bare = run(core, "look.import", url.path)
@@ -159,7 +160,7 @@ struct LookFileCommandTests {
         #expect(looks.map { $0.wallpaper != nil } == [true, false, true])
         #expect(told == 2)
         // Nothing is worn by an import.
-        #expect(core.tiler.settings.lookWallpaper == nil)
+        #expect(core.tiler.settings.lookWallpaper == worn)
     }
 
     @Test("a file that is no look says why")
@@ -179,7 +180,10 @@ struct LookFileCommandTests {
             run(core, "look.import", "mine.json").error
                 == "expected an absolute path: mine.json"
         )
-        #expect(run(core, "look.export", "Mine").error == "unknown look: Mine")
+        #expect(
+            run(core, "look.export", "Mine", url.path).error
+                == "unknown look: Mine"
+        )
         #expect(core.userLooks.isEmpty)
     }
 
@@ -190,6 +194,7 @@ struct LookFileCommandTests {
         let core = try pictured()
         let url = scratch()
         _ = run(core, "look.export", "Mine", url.path)
+        core.loadConfig()
         let lua = try #require(core.lua)
         _ = lua.run("look.import('\(url.path)')")
         #expect(core.userLooks.map(\.name) == ["Mine"])
