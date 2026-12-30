@@ -35,11 +35,13 @@ struct RenameSpaceLabelTests {
     func everyVerb() {
         let after = renamed([
             key(.focus, "3"), key(.move, "3"), key(.moveAndFollow, "3"),
+            key(.moveAndFollowLineup, "3"),
         ])
         #expect(
             after.map(\.label) == [
                 "Go to Space Mail", "Move to Space Mail",
                 "Move to Space Mail & follow",
+                "Move to Space Mail & show lineup",
             ]
         )
     }
