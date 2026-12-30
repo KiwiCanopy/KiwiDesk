@@ -62,7 +62,11 @@ fact about its command*. The obligations:
   and a shared keep writes it where it would move, both with
   `RuleReachTable.setOwn`, which stores one equal to the shared value too
   (`KeepOwnAndSharedTests` ▸ `bothAreKept`,
-  `sharedKeepHoldsTheOwnValue`).
+  `sharedKeepHoldsTheOwnValue`). A verb that drops a live own value
+  is kept by taking the file's entry away (`KeepJudge.dropsOwn`), or,
+  where the file's shared value is another, by storing the value in
+  effect as the profile's own, never by writing the shared one
+  (`KeepDroppedOwnTests`).
 - **A keep moves nothing live.** Its edit lands the shared look
   without repainting the live one (`LiveProfileEdit.repaintsLiveLook`),
   so a look leaf the keep did not name stays pending rather than

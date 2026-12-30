@@ -74,11 +74,12 @@ extension KeepJudge {
         guard let leaf = KeepFamily.leaf(at: path) else { return nil }
         let value = KeepPointer.value(at: path, in: live)
         let place: KeepPlace
-        if !leaf.isShared, liveOwn.contains(path) {
+        if dropsOwn(path) {
+            // Over another shared value the file holds, the value in
+            // effect stays the profile's own.
+            place = sharedIsStored(for: path) ? .follow : .own
+        } else if !leaf.isShared, liveOwn.contains(path) {
             place = .own
-        } else if !leaf.isShared, storedOwn.contains(path) {
-            // A restore dropped the profile's own value (#4363).
-            place = .follow
         } else {
             // A followed value is the shared one: every own one stays.
             place = leaf.family.hasShared ? .shared : .page
@@ -95,7 +96,6 @@ extension KeepJudge {
             return nil
         }
         return family.isShared(rules, edit, page)
-            || unsettled(by: [path]).contains(where: Self.isShared)
     }
 
     /// Whether a settings leaf belongs to a look — under one of
@@ -107,15 +107,33 @@ extension KeepJudge {
         }
     }
 
-    /// What a keep of `paths` writes beside them. The live profile's
-    /// own values it would move in the file: each matched the shared
-    /// value there without an entry of its own. And the shared value a
-    /// profile follows again, where the file holds another.
+    /// Whether a restore dropped the live profile's own value at `path`
+    /// and the file still has it (#4363). A value the file alone holds
+    /// for another reason is not a drop: its keep leaves it.
+    func dropsOwn(_ path: [String]) -> Bool {
+        droppedOwn.contains(path) && storedOwn.contains(path)
+            && !liveOwn.contains(path)
+    }
+
+    /// Whether the file has to lose its entry at `path` to hold what is
+    /// live, though the value in effect may be equal.
+    func owesDrop(_ path: [String]) -> Bool {
+        dropsOwn(path) && sharedIsStored(for: path)
+    }
+
+    private func sharedIsStored(for path: [String]) -> Bool {
+        let shared = [KeepRoot.shared] + path
+        guard let storedShared else { return false }
+        return KeepPointer.value(at: shared, in: live)
+            == KeepPointer.value(at: shared, in: storedShared)
+    }
+
+    /// The live profile's own values a keep of `paths` would move in
+    /// its file: each matched the shared value there without an entry
+    /// of its own, so it is written beside the shared one.
     func unsettled(by paths: [[String]]) -> [[String]] {
         paths.compactMap { path in
-            guard Self.isShared(path) else {
-                return unkeptShared(followedAt: path, beside: paths)
-            }
+            guard Self.isShared(path) else { return nil }
             let own = Array(path.dropFirst())
             guard liveOwn.contains(own), !storedOwn.contains(own),
                 !paths.contains(own), let stored,
@@ -124,18 +142,5 @@ extension KeepJudge {
             else { return nil }
             return own
         }
-    }
-
-    private func unkeptShared(
-        followedAt path: [String],
-        beside paths: [[String]]
-    ) -> [String]? {
-        let shared = [KeepRoot.shared] + path
-        guard storedOwn.contains(path), !liveOwn.contains(path),
-            !paths.contains(shared), let storedShared,
-            KeepPointer.value(at: shared, in: live)
-                != KeepPointer.value(at: shared, in: storedShared)
-        else { return nil }
-        return shared
     }
 }

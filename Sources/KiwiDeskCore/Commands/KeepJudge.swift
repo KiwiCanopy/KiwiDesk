@@ -31,6 +31,8 @@ struct KeepJudge {
     let liveOwn: Set<[String]>
     /// The values the live profile's file holds as its own.
     let storedOwn: Set<[String]>
+    /// The own values a restore took from the live profile.
+    let droppedOwn: Set<[String]>
     /// The app-wide values are in no file yet: a write of one would
     /// end their crossing and replace the live ones (#1741).
     let owesAppWide: Bool
@@ -38,13 +40,15 @@ struct KeepJudge {
     /// Whether the leaf's live value is the stored one — a removal
     /// that landed included, where neither side holds it any more. An
     /// own value the file only matches by following the shared one is
-    /// stored only while that one is: keeping that would move it.
+    /// stored only while that one is: keeping that would move it. One
+    /// a command dropped is stored once the file dropped it too.
     func holds(_ path: [String]) -> Bool {
         let isShared = Self.isShared(path)
         guard let side = isShared ? storedShared : stored,
             KeepPointer.value(at: path, in: live)
                 == KeepPointer.value(at: path, in: side)
         else { return false }
+        guard isShared || !owesDrop(path) else { return false }
         return isShared || !liveOwn.contains(path)
             || storedOwn.contains(path)
             || holds([KeepRoot.shared] + path)
