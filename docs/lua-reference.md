@@ -6108,6 +6108,15 @@ look, delete it first.
 
 **Does:** deletes it. A bundled look cannot be deleted.
 
+:::unreleased
+### look.rename
+
+**Expects:** a saved look's name and a new one.
+
+**Does:** renames it. A bundled look cannot be renamed, and a name a
+bundled or saved look already has is refused.
+:::
+
 ### look.show_picker
 
 **Expects:** nothing.
@@ -6153,6 +6162,50 @@ look.apply("Glass")
 border.set_width(4)
 look.save("Glass, thin border")
 ```
+
+:::unreleased
+## Palettes
+
+A palette is the colors alone, as on Settings ▸ Looks & Animations ▸
+Colors. The global `palette` table holds these verbs, under the same
+terms as `look`.
+
+### palette.list
+
+**Expects:** nothing.
+
+**Does:** returns `palettes`, every palette by `name`, the bundled
+ones first, each with `bundled` and, where the screen shows every
+color it sets, `worn` as `"applied"`. Several can be worn at once.
+
+### palette.apply
+
+**Expects:** a palette's name.
+
+**Does:** paints its colors on screen and writes no file, as
+[`look.apply`](#lookapply) does; the look's shape and its wallpaper
+stay.
+
+### palette.save
+
+**Expects:** a new name.
+
+**Does:** saves the colors on screen to your palettes. A name a
+bundled or saved palette already has is refused.
+
+### palette.rename
+
+**Expects:** a saved palette's name and a new one.
+
+**Does:** renames it. A bundled palette cannot be renamed, and a
+taken name is refused.
+
+### palette.delete
+
+**Expects:** a saved palette's name.
+
+**Does:** deletes it. A bundled palette cannot be deleted.
+:::
 
 ## Mouse Resizing
 

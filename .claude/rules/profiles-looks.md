@@ -5,6 +5,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+LookOwnWallpaper.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+WallpaperCleanup.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+LookCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+LookFileCommands.swift"
   - "Sources/KiwiDeskCore/Profiles/LookReference.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+Look*.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+ProfileLook.swift"

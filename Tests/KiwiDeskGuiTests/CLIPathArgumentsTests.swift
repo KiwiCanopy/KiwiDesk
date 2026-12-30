@@ -31,6 +31,35 @@ struct CLIPathArgumentsTests {
         )
     }
 
+    @Test("a name ahead of the path is left alone (#4361)")
+    func nameStays() {
+        #expect(
+            CLIPathArguments.resolved(
+                [KiwiCore.includeWallpaperFlag, "My look", "look.json"],
+                command: KiwiCore.exportLookCommand,
+                directory: "/Users/me"
+            ) == [
+                KiwiCore.includeWallpaperFlag, "My look",
+                "/Users/me/look.json",
+            ]
+        )
+        // A call that misses its path sends the name as typed.
+        #expect(
+            CLIPathArguments.resolved(
+                ["My palette"],
+                command: KiwiCore.exportPaletteCommand,
+                directory: "/Users/me"
+            ) == ["My palette"]
+        )
+        #expect(
+            CLIPathArguments.resolved(
+                ["look.json"],
+                command: KiwiCore.importLookCommand,
+                directory: "/Users/me"
+            ) == ["/Users/me/look.json"]
+        )
+    }
+
     @Test("a flag first, an absolute path or a tilde stays a path")
     func flagFirstAndAbsolute() {
         #expect(

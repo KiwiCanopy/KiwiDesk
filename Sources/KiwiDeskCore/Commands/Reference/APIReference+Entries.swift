@@ -67,7 +67,8 @@ extension APIReference {
                 record: records[command] ?? Self.pendingRecord
             )
         }
-        result += cliOnly.map { name in
+        // One in a namespace is listed with its table.
+        result += cliOnly.filter { !$0.contains(".") }.map { name in
             APIEntry(
                 group: coreGroup,
                 name: name,
@@ -99,7 +100,8 @@ extension APIReference {
                 name: function,
                 command: "\(table).\(function)",
                 aliases: [],
-                channel: .both,
+                channel: cliOnly.contains("\(table).\(function)")
+                    ? .cli : .both,
                 record: records[function] ?? Self.pendingRecord
             )
         }
@@ -137,7 +139,9 @@ extension APIReference {
     /// `export_log` (#4364) would overwrite its file on every load,
     /// and the tour, the report and the quit (#4365) would come back
     /// with each. The app-wide switches (#4366) are Settings' own,
-    /// and a shift moves the Mac's screens.
+    /// and a shift moves the Mac's screens. A look or palette file
+    /// (#4361) would be written or added again on every load; a
+    /// namespaced name stands in its table's list too.
     public static let cliOnly: [String] = [
         socketOnlyCommand,
         ServiceManager.prepareRestartCommand,
@@ -165,5 +169,9 @@ extension APIReference {
         KiwiCore.setOpenAtLoginCommand,
         KiwiCore.setAutoInstallCommand,
         KiwiCore.shiftScreensCommand,
+        KiwiCore.exportLookCommand,
+        KiwiCore.importLookCommand,
+        KiwiCore.exportPaletteCommand,
+        KiwiCore.importPaletteCommand,
     ]
 }

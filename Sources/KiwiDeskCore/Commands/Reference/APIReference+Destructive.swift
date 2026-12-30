@@ -45,6 +45,7 @@ extension APIReference {
         "reset_space_overrides",
         // A saved look is gone; nothing brings it back (#1685).
         "look.delete",
+        "palette.delete",
         // Saved at once, and a shared shortcut leaves every profile
         // holding it (#1685 ▸ Ruling 6c).
         "shortcut.remove",
@@ -65,6 +66,8 @@ extension APIReference {
         // Each overwrites whatever file is at the path it is given.
         KiwiCore.exportSetupCommand,
         KiwiCore.exportLogCommand,
+        KiwiCore.exportLookCommand,
+        KiwiCore.exportPaletteCommand,
         // Unsaved live changes go with the app (#4365).
         KiwiCore.quitAppCommand,
         // No command puts macOS's arrangement back (#4366).

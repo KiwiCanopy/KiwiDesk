@@ -324,7 +324,12 @@ public enum APIReference {
             "use_default_settings", "retry", "current",
         ],
         "look": [
-            "list", "current", "apply", "save", "delete", "show_picker",
+            "list", "current", "apply", "save", "rename", "delete",
+            "export", "import", "show_picker",
+        ],
+        "palette": [
+            "list", "apply", "save", "rename", "delete", "export",
+            "import",
         ],
         "app_rule": [
             "list", "set_space", "remove_space", "set_float",

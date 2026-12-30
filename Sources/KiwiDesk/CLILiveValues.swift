@@ -11,8 +11,11 @@ struct CLILiveValues {
         case windows
         case profiles
         case looks
-        /// The looks a user saved, which alone may be deleted.
+        /// The looks a user saved, which alone may be renamed or
+        /// deleted.
         case savedLooks
+        case palettes
+        case savedPalettes
         /// The screens of every stored setup (#3324).
         case storedScreens
     }
@@ -34,7 +37,13 @@ struct CLILiveValues {
         "bind_profile_to_desktop": ["profile": .profiles],
         "unbind_profile_from_desktop": ["screen": .storedScreens],
         "look.apply": ["name": .looks],
+        "look.export": ["name": .looks],
+        "look.rename": ["name": .savedLooks],
         "look.delete": ["name": .savedLooks],
+        "palette.apply": ["name": .palettes],
+        "palette.export": ["name": .palettes],
+        "palette.rename": ["name": .savedPalettes],
+        "palette.delete": ["name": .savedPalettes],
     ]
 
     /// Seconds a completion waits for the app.
@@ -60,6 +69,8 @@ struct CLILiveValues {
             return CommandRequest(command: "list_profiles")
         case .looks, .savedLooks:
             return CommandRequest(command: "look.list")
+        case .palettes, .savedPalettes:
+            return CommandRequest(command: "palette.list")
         case .storedScreens:
             return CommandRequest(command: "list_monitor_sets")
         }
@@ -77,9 +88,11 @@ struct CLILiveValues {
         case .looks:
             return field("name", of: data["looks"])
         case .savedLooks:
-            guard case .array(let rows)? = data["looks"] else { return [] }
-            let saved = rows.filter { $0["bundled"] != .bool(true) }
-            return field("name", of: .array(saved))
+            return saved(in: data["looks"])
+        case .palettes:
+            return field("name", of: data["palettes"])
+        case .savedPalettes:
+            return saved(in: data["palettes"])
         case .storedScreens:
             guard case .array(let rows) = data else { return [] }
             let screens = rows.flatMap { row -> [String] in
@@ -90,6 +103,13 @@ struct CLILiveValues {
             }
             return Array(Set(screens)).sorted()
         }
+    }
+
+    /// The names of a library's rows that are not bundled.
+    private static func saved(in rows: JSONValue?) -> [String] {
+        guard case .array(let rows)? = rows else { return [] }
+        let saved = rows.filter { $0["bundled"] != .bool(true) }
+        return field("name", of: .array(saved))
     }
 
     private static func field(

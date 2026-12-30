@@ -17,7 +17,7 @@ extension KiwiCore {
         case "look.current":
             return .ok(currentLook())
         case "look.apply":
-            guard let name = lookName(args) else { return noName }
+            guard let name = Self.libraryName(args) else { return noName }
             switch libraryLook(named: name) {
             case .success(let look):
                 wearLook(look)
@@ -29,6 +29,12 @@ extension KiwiCore {
             return saveLiveLook(args)
         case "look.delete":
             return deleteLook(args)
+        case "look.rename":
+            return runRenameLook(args)
+        case Self.exportLookCommand:
+            return runExportLook(args)
+        case Self.importLookCommand:
+            return runImportLook(args)
         case "look.show_picker":
             // The picker is the GUI's; no window moves (#3038).
             uiBridge.onLookShowPicker()
@@ -84,7 +90,7 @@ extension KiwiCore {
 
     /// A bundled look, else a saved one, by exact name; a library
     /// that cannot be read says so rather than naming no look.
-    private func libraryLook(
+    func libraryLook(
         named name: String
     ) -> Result<ShelfLook, LookRefusal> {
         if let bundled = bundledLooks.first(where: { $0.name == name }) {
@@ -110,7 +116,7 @@ extension KiwiCore {
     }
 
     private func saveLiveLook(_ args: [JSONValue]) -> CommandResponse {
-        guard let name = lookName(args) else { return noName }
+        guard let name = Self.libraryName(args) else { return noName }
         switch lookNameVerdict(name) {
         case .bundled:
             return .fail("a bundled look is named \(name)")
@@ -131,7 +137,7 @@ extension KiwiCore {
     }
 
     private func deleteLook(_ args: [JSONValue]) -> CommandResponse {
-        guard let name = lookName(args) else { return noName }
+        guard let name = Self.libraryName(args) else { return noName }
         let library = lookLibrary
         if library.isBuiltinName(name) {
             return .fail("a bundled look cannot be deleted")
@@ -147,13 +153,6 @@ extension KiwiCore {
         } catch {
             return .fail("could not delete look: \(error)")
         }
-    }
-
-    /// The first argument, trimmed; nil when nothing is left.
-    private func lookName(_ args: [JSONValue]) -> String? {
-        let name = args.first?.stringValue?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return name?.isEmpty == false ? name : nil
     }
 
     private var noName: CommandResponse { .fail("expected a look name") }
