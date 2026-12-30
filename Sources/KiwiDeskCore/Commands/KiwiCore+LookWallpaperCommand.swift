@@ -90,7 +90,7 @@ extension KiwiCore {
                     "bytes": .number(Double(picture.bytes))
                 ]
                 // Settings asks first; a command answers instead.
-                if picture.bytes > WallpaperLibrary.largeBytes {
+                if WallpaperLibrary.isLarge(picture.bytes) {
                     extra["large"] = .bool(true)
                 }
                 return core.attach(
@@ -134,13 +134,16 @@ extension KiwiCore {
     }
 
     /// Puts `wallpaper` on the saved look, or on a copy of the bundled
-    /// one, and answers the look that carries it.
+    /// one, and answers the look that carries it. `kept` tells a worn
+    /// look's picture that no profile file took, since the change
+    /// report closed before this ran.
     private func attach(
         _ wallpaper: LookWallpaper?,
         to look: ShelfLook,
         bundled: Bool,
         _ extra: [String: JSONValue] = [:]
     ) -> CommandResponse {
+        let worn = wears(look, in: tiler.settings)
         do {
             var name = look.name
             if bundled, let wallpaper {
@@ -148,10 +151,11 @@ extension KiwiCore {
             } else {
                 try setLookWallpaper(wallpaper, of: name)
             }
-            let answer: [String: JSONValue] = [
+            var answer: [String: JSONValue] = [
                 "look": .string(name),
                 "copied": .bool(bundled),
             ]
+            if worn { answer["kept"] = .bool(keepsLiveWallpaper) }
             return .ok(.object(answer.merging(extra) { $1 }))
         } catch LookStore.StoreError.notFound {
             return LookRefusal.unknown(look.name).response
@@ -161,9 +165,21 @@ extension KiwiCore {
             return .fail("could not save look: \(error)")
         }
     }
+
+    /// Whether the live profile's file holds the live picture.
+    private var keepsLiveWallpaper: Bool {
+        guard let name = profiles.currentName,
+            let stored = try? profiles.read(name: name)
+        else { return false }
+        return resolvedSettings(of: stored).lookWallpaper
+            == tiler.settings.lookWallpaper
+    }
 }
 
 extension WallpaperLibrary {
+    /// Whether a picture of `bytes` is one Settings asks about first.
+    static func isLarge(_ bytes: Int) -> Bool { bytes > largeBytes }
+
     /// The size of picture `name`, 0 while it is not here.
     func byteCount(of name: String) -> Int {
         let values = try? url(of: name)

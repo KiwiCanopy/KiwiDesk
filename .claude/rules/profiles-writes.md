@@ -19,6 +19,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+KeepSettings.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+KeepRules.swift"
   - "Sources/KiwiDeskCore/Commands/KeepFamily*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+LookSharedCommand.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+LookWallpaperCommand.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile+OwnValues.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
@@ -201,7 +203,8 @@ profile never moves `currentName` (#1249). **A rule write from
 outside Settings takes the same door with the `.outside` origin
 (#1685)**, never `writeThroughLiveProfile`, whose one
 `LiveProfileEdit` cannot reach another profile or the shared base:
-an app rule `keep_settings` writes and the `shortcut.*` verbs take
+an app rule `keep_settings` writes, the `shortcut.*` and the
+`layer.*` verbs take
 the encoder's own `RuleReachTable.defaultReach` on the loaded
 profile, while a value with a shared one of its own goes where its
 leaf names it, the shared one with `RuleReachTable.setShared` and no
@@ -223,10 +226,12 @@ outside Settings fires that same hook from its Core door (#3952,
 `SwitcherChordTests` ▸ `tellsTheDraft`).
 
 **The look switch is that door's sibling, with the same
-obligations (#1752, #2820).** The page's Shared or own switch
-writes at once through the one `KiwiCore.saveLookReach`, and only
-while nothing is unsaved — no draft edit and no live change left
-unkept (`SettingsModel.lookSwitchHeld`, `LookReachModelTests`):
+obligations (#1752, #2820).** The page's Shared or own switch and
+`look.set_shared` (#4368) write at once through the one
+`KiwiCore.saveLookReach`, and only while nothing is unsaved — no
+draft edit and no live change left unkept, which each caller asks of
+`UnsavedLiveSettings.holdsLookSwitch` (`SettingsModel.lookSwitchHeld`,
+`LookReachModelTests`; `LookSharedCommandTests` ▸ `held`):
 only a switch that changed is written, a profile going own freezes
 the look it wears into its file, a profile made the shared look's
 source lands the look the page shows through `landSharedLook` (its

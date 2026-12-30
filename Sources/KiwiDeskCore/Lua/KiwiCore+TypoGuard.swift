@@ -85,6 +85,9 @@ extension KiwiCore {
         if let retired = APIReference.retired[qualified] {
             onLog(APIReference.retirement(of: qualified) ?? qualified)
             kind = .retiredCall(name: qualified, replacement: retired)
+        } else if APIReference.cliOnly.contains(qualified) {
+            onLog("'\(qualified)' runs from the command line, not from Lua")
+            kind = .unknownCall(name: qualified, suggestion: nil)
         } else {
             let suggestion = APIReference.suggestion(for: qualified)
             let hint =

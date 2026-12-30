@@ -94,16 +94,19 @@ extension KiwiCore {
             case .sharedElsewhere:
                 return .fail("\(name) is a shared layer")
             case .new:
-                var layer = KeyLayer(
-                    name: name,
-                    bindings: DefaultKeybindings.appChromeRows()
-                        .map(stored.gestureShortcutBase.rebased)
+                let members = stored.newLayerMembers(
+                    name,
+                    editing: page,
+                    isLoaded: true
                 )
-                layer.icon = icon
                 try snapshot.setLayerMembers(
-                    layer,
-                    shared: true,
-                    profiles: Set(table.profiles),
+                    KeyLayerEdits.newLayer(
+                        name,
+                        icon: icon,
+                        on: stored.gestureShortcutBase
+                    ),
+                    shared: members.shared,
+                    profiles: members.profiles,
                     order: order + [name]
                 )
             case .rejoin:
@@ -148,23 +151,15 @@ extension KiwiCore {
             return .fail(missing)
         }
         guard new != old else { return .ok() }
-        let order = profiles.list()
         guard stored.layerTable.resolved(new, for: page) == nil else {
             return .fail(Self.layerTaken(new, by: page))
         }
-        if let holder = stored.layerRenameClash(
+        switch stored.layerRenameAdmission(
             old,
             new,
             editing: page,
-            order: order
-        ) {
-            return .fail(Self.layerTaken(new, by: holder))
-        }
-        switch stored.layerAdmission(
-            new,
-            editing: page,
             isLoaded: true,
-            order: order
+            order: profiles.list()
         ) {
         case .new: break
         case .clash(let holder):
@@ -176,15 +171,12 @@ extension KiwiCore {
             )
         }
         let isRunning = keys.currentLayer == old
-        return savingLayers(stored) {
+        return savingLayers(stored, running: isRunning ? new : nil) {
             try $0.renameLayers([old: new])
         } live: {
             $0.renaming(old, to: new)
         } then: {
-            // The registration under the new name fell back to the
-            // default layer.
-            if isRunning { keys.switchLayer(new) }
-            return .ok()
+            Self.reached($0.layerHolders(new, in: profiles.list()))
         }
     }
 
@@ -202,13 +194,27 @@ extension KiwiCore {
         if let missing = missingLayer(name, in: stored, page) {
             return .fail(missing)
         }
+        func icons(_ snapshot: RuleReachSnapshot) -> [String: String?] {
+            snapshot.keyLayers.profiles.reduce(into: [:]) { icons, profile in
+                icons[profile] =
+                    snapshot.storedKeyLayers(for: profile)
+                    .first { $0.name == name }?.icon
+            }
+        }
         var snapshot = stored
-        return writeShortcuts(&snapshot, page) { draft in
+        let answer = writeShortcuts(&snapshot, page) { draft in
             for at in draft.layers.indices
             where draft.layers[at].name == name {
                 draft.layers[at].icon = icon
             }
         }
+        guard answer.isSuccess, let now = ruleReachSnapshot() else {
+            return answer
+        }
+        let (before, after) = (icons(stored), icons(now))
+        return Self.reached(
+            profiles.list().filter { before[$0] != after[$0] }
+        )
     }
 
     // MARK: - Delete
@@ -225,24 +231,28 @@ extension KiwiCore {
         guard name != KeyLayer.defaultName else {
             return .fail("the default layer cannot be deleted")
         }
-        if let missing = missingLayer(name, in: stored, page) {
+        let holders = stored.layerHolders(name, in: profiles.list())
+        let isAnywhere =
+            !holders.isEmpty || stored.layerTable.base[name] != nil
+        if reach == .profile || !isAnywhere,
+            let missing = missingLayer(name, in: stored, page)
+        {
             return .fail(missing)
         }
-        let alone = reach == .profile ? page : nil
-        var left: [String] = []
-        return savingLayers(stored) { snapshot in
-            try snapshot.deleteLayer(name, from: alone)
-            let table = snapshot.layerTable
-            left = profiles.list().filter {
-                table.profiles.contains($0)
-                    && table.resolved(name, for: $0) != nil
-            }
+        // From its last holder the shared layer goes too, as Settings'
+        // delete does, or a later add would bring the old one back.
+        let everywhere = reach == .everyProfile || holders == [page]
+        return savingLayers(stored) {
+            try $0.deleteLayer(name, from: everywhere ? nil : page)
         } live: {
             $0.removing(name)
         } liveBase: {
-            reach == .everyProfile
+            everywhere
         } then: {
-            .ok(.object(["still_in": .array(left.map(JSONValue.string))]))
+            let left = $0.layerHolders(name, in: profiles.list())
+            return .ok(
+                .object(["still_in": .array(left.map(JSONValue.string))])
+            )
         }
     }
 
@@ -250,13 +260,15 @@ extension KiwiCore {
 
     /// Saves `edit` with the live gesture maps moved the same way
     /// first, since registering the keys resolves the running layer's
-    /// gestures; a failed save puts them back.
+    /// gestures; a failed save puts them back. `running` names the
+    /// layer the keys come back on, nil for the running one.
     private func savingLayers(
         _ stored: RuleReachSnapshot,
+        running: String? = nil,
         _ edit: (inout RuleReachSnapshot) throws -> Void,
         live: (LayerGestures) -> LayerGestures,
         liveBase: () -> Bool = { true },
-        then finish: () -> CommandResponse
+        then finish: (RuleReachSnapshot) -> CommandResponse
     ) -> CommandResponse {
         let base = mouse.gestures.base
         let own = mouse.gestures.profileOverride
@@ -271,12 +283,20 @@ extension KiwiCore {
         do {
             try edit(&snapshot)
             applyLive(liveBase() ? live(base) : base, own.map(live))
-            try saveRuleReach(snapshot, origin: .outside)
+            try saveRuleReach(
+                snapshot,
+                origin: .outside,
+                runningLayer: running
+            )
         } catch {
             applyLive(base, own)
             return .fail("layers not saved: \(error)")
         }
-        return finish()
+        return finish(snapshot)
+    }
+
+    private static func reached(_ profiles: [String]) -> CommandResponse {
+        .ok(.object(["profiles": .array(profiles.map(JSONValue.string))]))
     }
 
     /// The icon `value` names, `.some(nil)` for none; nil for a value

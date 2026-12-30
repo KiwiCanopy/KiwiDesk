@@ -65,6 +65,53 @@ extension RuleReachSnapshot {
         try renameGestureLayers(map)
     }
 
+    /// What renaming `editing`'s layer `old` to `new`, a name its page
+    /// does not have, would do: only `.new` may go on. No other name is
+    /// free, a shared layer's included, which an add joins instead.
+    public func layerRenameAdmission(
+        _ old: String,
+        _ new: String,
+        editing: String?,
+        isLoaded: Bool,
+        order: [String]
+    ) -> LayerAdmission {
+        if let editing,
+            let holder = layerRenameClash(
+                old,
+                new,
+                editing: editing,
+                order: order
+            )
+        {
+            return .clash(holder)
+        }
+        return layerAdmission(
+            new,
+            editing: editing,
+            isLoaded: isLoaded,
+            order: order
+        )
+    }
+
+    /// Who gets the new layer `name` made on `editing`'s page
+    /// (`RuleReachTable.defaultReach`).
+    public func newLayerMembers(
+        _ name: String,
+        editing: String,
+        isLoaded: Bool
+    ) -> (shared: Bool, profiles: Set<String>) {
+        let table = layerTable
+        switch table.defaultReach(
+            of: name,
+            editing: editing,
+            isLoaded: isLoaded
+        ) {
+        case .shared: return (true, Set(table.profiles))
+        case .listed(let profiles):
+            return (false, profiles.union([editing]))
+        }
+    }
+
     /// What adding a layer `name` its page does not have would do.
     /// `editing` is that page's profile, nil for the shared layers
     /// with no profile loaded, and `order` picks the profile a clash
@@ -88,14 +135,14 @@ extension RuleReachSnapshot {
     /// by that name would merge into it. A shared layer is rejoined
     /// instead, so it never clashes. With no page every profile is
     /// another one (#4371).
-    public func layerAddClash(
+    private func layerAddClash(
         _ name: String,
         editing: String?,
         order: [String]
     ) -> String? {
         let table = layerTable
         guard table.base[name] == nil else { return nil }
-        return order.filter(table.profiles.contains).first {
+        return Self.ordered(table.profiles, by: order).first {
             $0 != editing && table.resolved(name, for: $0) != nil
         }
     }
@@ -111,12 +158,21 @@ extension RuleReachSnapshot {
         order: [String]
     ) -> String? {
         let table = layerTable
-        return order.filter(table.profiles.contains).first {
+        return Self.ordered(table.profiles, by: order).first {
             $0 != editing
                 && (table.base[old] != nil
                     || table.resolved(old, for: $0) != nil)
                 && table.resolved(new, for: $0) != nil
         }
+    }
+
+    /// `profiles` in `order`, one it leaves out last.
+    private static func ordered(
+        _ profiles: [String],
+        by order: [String]
+    ) -> [String] {
+        order.filter(profiles.contains)
+            + profiles.filter { !order.contains($0) }
     }
 
     /// Gives layer `content` to `members` and to nobody else, and to

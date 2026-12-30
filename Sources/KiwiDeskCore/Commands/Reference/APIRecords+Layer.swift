@@ -10,14 +10,14 @@ extension APIReference {
             .text("icon", optional: true)
         ),
         "rename": APIRecord(
-            "Renames a keybinding layer and the shortcuts that switch "
-                + "to it; saved at once.",
+            "Renames a keybinding layer, in every profile that shares "
+                + "it, and the shortcuts that switch to it; saved at once.",
             .text("name"),
             .text("new_name")
         ),
         "set_icon": APIRecord(
-            "Sets a layer's icon, an SF Symbol or a short text, empty "
-                + "for none; saved at once.",
+            "Sets a layer's icon, in every profile that shares it: an SF "
+                + "Symbol or a short text, empty for none; saved at once.",
             .text("name"),
             .text("icon")
         ),

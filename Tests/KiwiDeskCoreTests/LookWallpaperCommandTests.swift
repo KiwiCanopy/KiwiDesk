@@ -79,6 +79,58 @@ struct LookWallpaperCommandTests {
         #expect(desk.live != nil)
     }
 
+    /// Glass worn on a profile that follows the shared look.
+    private func following() throws -> Fixture {
+        let desk = Fixture(Fixture.wide)
+        let core = desk.core
+        try core.guiConfigStore.save(GuiConfig())
+        _ = core.execute("save_profile", args: [.string("Work")])
+        core.prepareSharedLook()
+        _ = core.execute("load_profile", args: [.string("Work")])
+        let work = try core.profiles.read(name: "Work")
+        try #require(core.followsSharedLook(work))
+        return desk
+    }
+
+    /// A look put on live only has no file to store its picture in.
+    @Test("a worn look's picture says whether the profile stored it")
+    func unkeptIsSaid() async throws {
+        let desk = try following()
+        let path = try picture().path
+        let stored = await answer(desk.core, "Glass", "file", path)
+        #expect(stored.data?.objectValue?["kept"] == .bool(true))
+        let pill = desk.bundled("Pill")
+        pill.pick(into: &desk.core.tiler.settings)
+        let live = await answer(desk.core, "Pill", "file", path)
+        #expect(live.data?.objectValue?["copied"] == .bool(true))
+        #expect(live.data?.objectValue?["kept"] == .bool(false))
+        let unworn = await answer(desk.core, "Glass", "file", path)
+        #expect(unworn.isSuccess)
+        #expect(unworn.data?.objectValue?["kept"] == nil)
+    }
+
+    /// The shared look is written, and must not be painted back over
+    /// live changes the files do not hold.
+    @Test("a live change not kept yet survives a new picture")
+    func unkeptChangeSurvives() async throws {
+        let desk = try following()
+        let core = desk.core
+        core.tiler.settings.animations.onWindowSwap.toggle()
+        var before = core.tiler.settings
+        let reply = await answer(core, "Glass", "file", try picture().path)
+        #expect(reply.isSuccess)
+        before.lookWallpaper = desk.live
+        #expect(desk.live != nil)
+        #expect(core.sharedLook?.wallpaper == desk.live)
+        #expect(core.tiler.settings == before)
+    }
+
+    @Test("only a picture past 32 MB is large")
+    func largePictures() {
+        #expect(!WallpaperLibrary.isLarge(WallpaperLibrary.largeBytes))
+        #expect(WallpaperLibrary.isLarge(WallpaperLibrary.largeBytes + 1))
+    }
+
     @Test("a bundled look's own background is drawn onto the copy")
     func ownOnBundled() async throws {
         let desk = Fixture(Fixture.wide)

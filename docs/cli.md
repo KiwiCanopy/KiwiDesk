@@ -681,15 +681,18 @@ its own: a copy takes the picture, and the reply gives its name in
 stored. After `file` it has the picture's size in `bytes`, and
 `large` as `true` past 32 MB; after `current`, what became of each
 screen in `wallpaper_screens`. A look you wear changes the screen at
-once.
+once, and `kept` says whether the profile stored the picture: `false`
+while the look itself is not kept. Keep the look, then set the
+wallpaper again.
 
 `look.set_shared <profile> <true|false> [shared|profile]` sets
 whether a profile wears the shared look. `false` keeps the look it
 wears as its own. `true` gives it the shared look and drops its own;
 with `profile` as the third argument its look becomes the shared one,
 and every profile that wears the shared look changes. It refuses
-while Settings holds unsaved edits and while live settings are not
-kept. CLI only — Lua cannot call either.
+while Settings holds unsaved edits, while live settings are not kept,
+and where `init.lua` owns the settings. CLI only — Lua cannot call
+either.
 
 `reset_all_settings` does what **General ▸ Files & Reset ▸ All
 settings ▸ Reset…** does, with no confirmation: the removed files
@@ -805,6 +808,9 @@ kiwidesk shortcut.remove_sequence_key ctrl+alt+space w,h
 ```
 
 :::unreleased
+`null` as the symbol leaves the icon as it is, for a call that names
+only the layer after it.
+
 A JSON list in place of the arguments, in either verb, is the bound
 command's argument list:
 `kiwidesk shortcut.set ctrl+alt+h focus '["left"]'`.
@@ -827,13 +833,16 @@ Settings holds unsaved changes:
   a shared layer by that name, it joins that one again, which keeps
   its own icon, and `rejoined` in the reply is `true`.
 - `layer.rename <name> <new-name>` renames it wherever it is shared,
-  with the shortcuts that switch to it.
+  with the shortcuts that switch to it. `profiles` in the reply names
+  the profiles that have it.
 - `layer.set_icon <name> <icon>` takes an SF Symbol name or a short
-  text; `""` removes the icon.
+  text; `""` removes the icon. A shared layer's icon changes for every
+  profile that shares it; `profiles` in the reply names them.
 - `layer.delete <name> [profile|every_profile]` deletes it with its
   shortcuts, its gestures and the shortcuts that switch to it, from
   the live profile (default) or every one. `still_in` in the reply
-  names the profiles that keep it. Nothing brings it back.
+  names the profiles that keep it. Deleted from the last profile that
+  has it, a shared layer is gone for good.
 
 The default layer can be neither renamed nor deleted.
 [`switch_layer <name>`](lua-reference.md#switch_layer) makes a layer

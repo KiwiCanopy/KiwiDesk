@@ -74,7 +74,8 @@ extension KiwiCore {
     /// refresh's tail and an outside shortcut write (#1685).
     func reregisterStoredKeys(
         _ config: GuiConfig? = nil,
-        profile: Profile? = nil
+        profile: Profile? = nil,
+        running layer: String? = nil
     ) {
         guard isGuiManaged,
             let config = config ?? loadStructuredConfig(),
@@ -84,7 +85,7 @@ extension KiwiCore {
             layers: config.layers,
             profile: profile ?? activeProfileOverrides(),
             lua: lua,
-            preferredLayer: keys.currentLayer
+            preferredLayer: layer ?? keys.currentLayer
         )
     }
 
