@@ -106,7 +106,7 @@ extension KeepFamily {
             isShared: { snapshot, edit, page in
                 switch edit.place {
                 case .shared: return true
-                case .own: return false
+                case .own, .follow: return false
                 case .page:
                     guard let key = keys.key(edit.path) else { return false }
                     return snapshot[keyPath: stored()].defaultReach(
