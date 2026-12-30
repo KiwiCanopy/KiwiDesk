@@ -20,6 +20,17 @@ struct CLIPathArgumentsTests {
         )
     }
 
+    @Test("a log's range stays beside its path")
+    func logRangeStays() {
+        #expect(
+            CLIPathArguments.resolved(
+                ["log.txt", "last_hour"],
+                command: KiwiCore.exportLogCommand,
+                directory: "/Users/me"
+            ) == ["/Users/me/log.txt", "last_hour"]
+        )
+    }
+
     @Test("a flag first, an absolute path or a tilde stays a path")
     func flagFirstAndAbsolute() {
         #expect(

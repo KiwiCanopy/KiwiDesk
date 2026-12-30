@@ -244,7 +244,8 @@ struct ViewPickItemsTests {
             delegate.contains(
                 "core.onAppWideChange={[weakself]in"
                     + "self?.visionReadersChanged()"
-                    + "self?.jumpPanel?.sidesChanged()}"
+                    + "self?.jumpPanel?.sidesChanged()"
+                    + "self?.jumpPanel?.spacePartsChanged()}"
             )
         )
         #expect(

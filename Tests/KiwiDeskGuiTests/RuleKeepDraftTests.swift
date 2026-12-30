@@ -25,6 +25,15 @@ struct RuleKeepDraftTests {
         base.floatAutomatically = false
         base.focusWrap = .allScreens
         base.titledAppRules = ["com.t:Work": "2"]
+        base.tileRules = ["com.n"]
+        base.modeCycle = [.grid, .track]
+        base.spaceHistory = .allScreens
+        base.scrollGesture.longSwipes = false
+        base.scrollGesture.stepLength = 14
+        let kept = GestureKey(.tap5)
+        base.gesture[KeyLayer.defaultName][kept] = .bound(
+            .run(LuaAction(lua: "KiwiDesk.cycle_mode()", kind: .custom))
+        )
         try core.guiConfigStore.save(base)
         let stored = try #require(core.ruleReachSnapshot())
         var old = GuiConfig()
@@ -37,12 +46,16 @@ struct RuleKeepDraftTests {
         draft.appRules["com.d"] = "3"
         draft.titledAppRules["com.t:Own"] = "3"
         draft.floatRules.append("com.h")
+        draft.tileRules = ["com.own"]
+        draft.scrollGesture.naturalMouse = .off
         // The user's own spelling of the rule the keep adds.
         draft.floatRules.append("Com.N")
+        var renames = RenameRecord()
         SettingsModel.takeKeptRules(
             stored,
             page: "Work",
             over: old,
+            renames: &renames,
             into: &draft
         )
         #expect(
@@ -53,6 +66,17 @@ struct RuleKeepDraftTests {
         #expect(Set(normalized) == ["com.f", "com.h", "com.n"])
         #expect(normalized.count == 3)
         #expect(draft.floatAutomatically == false)
+        // Every other family a keep writes (#4461).
+        #expect(draft.tileRules == ["com.own", "com.n"])
+        #expect(draft.modeCycle == [.grid, .track])
+        #expect(draft.spaceHistory == .allScreens)
+        #expect(!draft.scrollGesture.longSwipes)
+        #expect(draft.scrollGesture.stepLength == 14)
+        #expect(draft.scrollGesture.naturalMouse == .off)
+        #expect(
+            draft.gesture[KeyLayer.defaultName][kept]
+                == base.gesture[KeyLayer.defaultName][kept]
+        )
         // An AI app keeps Wrap around too (#4381).
         #expect(draft.focusWrap == .allScreens)
         // The titled family too (#3341).
@@ -64,6 +88,7 @@ struct RuleKeepDraftTests {
             stored,
             page: "Work",
             over: old,
+            renames: &renames,
             into: &clean
         )
         #expect(clean.appRules == base.appRules)
@@ -96,7 +121,12 @@ struct RuleKeepDraftTests {
         model.config.floatRules.append("com.dirty")
         #expect(model.isDirty)
         var snapshot = try #require(core.ruleReachSnapshot())
-        snapshot.appRules.keep("com.x", value: "1", editing: "Work")
+        snapshot.appRules.keep(
+            "com.x",
+            value: "1",
+            at: .page,
+            editing: "Work"
+        )
         try core.saveRuleReach(snapshot, origin: .outside)
         model.adoptRuleKeep()
         #expect(model.config.appRules["com.x"] == "1")
@@ -105,6 +135,30 @@ struct RuleKeepDraftTests {
         #expect(model.isDirty)
         model.config.floatRules.removeAll { $0 == "com.dirty" }
         #expect(!model.isDirty)
+    }
+
+    /// A shared value is kept with no profile loaded too (#4461); a
+    /// draft that did not take it would save the old one back.
+    @Test("a dirty draft with no profile takes a shared keep")
+    @MainActor func draftWithoutAProfile() throws {
+        let core = makeTestCore()
+        try core.guiConfigStore.save(GuiConfig())
+        let model = makeTestModel(core: core)
+        model.reload()
+        #expect(core.profiles.currentName == nil)
+        model.config.floatRules.append("com.dirty")
+        #expect(model.isDirty)
+        #expect(model.config.focusWrap != .off)
+        var snapshot = try #require(core.ruleReachSnapshot())
+        snapshot.focusWrap.setShared(
+            RuleReachTable<FocusWrap>.focusWrapKey,
+            .off
+        )
+        try core.saveRuleReach(snapshot, origin: .outside)
+        model.adoptRuleKeep()
+        #expect(model.config.focusWrap == .off)
+        #expect(model.cleanConfig.focusWrap == .off)
+        #expect(model.config.floatRules.contains("com.dirty"))
     }
 
     /// A shortcut an AI app writes saves at once; a dirty draft

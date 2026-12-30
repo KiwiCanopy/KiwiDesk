@@ -9,7 +9,7 @@ extension SettingsModel {
             reach.focusWrap,
             key,
             reach.unreadable,
-            picked: reachEdits.reach[.wrap]?[key],
+            picked: reachEdits.reach[.wrap]?[key]?.reach,
             FocusWrapWords.value
         )
     }

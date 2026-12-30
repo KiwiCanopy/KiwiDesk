@@ -39,7 +39,7 @@ struct LookEggTests {
             let inks = try Self.inks(pattern, Self.screen)
             let with = try Self.drawing(pattern, inks, eggs: true)
             let without = try Self.drawing(pattern, inks, eggs: false)
-            let changed = Self.changed(with, without)
+            let changed = LookRingProbe.changed(with, without, past: 4)
             #expect(changed.count > 20, "\(pattern): \(changed.count)")
             let astray = changed.filter { !box.contains($0) }
             #expect(astray.isEmpty, "\(pattern): \(astray.prefix(3))")
@@ -115,7 +115,7 @@ struct LookEggTests {
         let with = try Self.drawing(.kiwiOS09, inks, eggs: true)
         let without = try Self.drawing(.kiwiOS09, inks, eggs: false)
         let most = try #require(
-            Self.changed(with, without).max {
+            LookRingProbe.changed(with, without, past: 4).max {
                 Self.apart(with, without, $0) < Self.apart(with, without, $1)
             }
         )
@@ -136,9 +136,10 @@ struct LookEggTests {
         let grow = unit(size) / unit(screen)
         let box = try #require(boxes[pattern], "\(pattern)")
         let inks = try inks(pattern, size)
-        let changed = changed(
+        let changed = LookRingProbe.changed(
             try drawing(pattern, inks, eggs: true, on: size),
-            try drawing(pattern, inks, eggs: false, on: size)
+            try drawing(pattern, inks, eggs: false, on: size),
+            past: 4
         )
         #expect(changed.count > 20, "\(pattern): \(changed.count)")
         let xs = changed.map(\CGPoint.x)
@@ -167,7 +168,7 @@ struct LookEggTests {
         let inks = try Self.inks(.tiler, size)
         let with = try Self.drawing(.tiler, inks, eggs: true, on: size)
         let without = try Self.drawing(.tiler, inks, eggs: false, on: size)
-        let changed = Self.changed(with, without)
+        let changed = LookRingProbe.changed(with, without, past: 4)
         let right = try #require(changed.map(\CGPoint.x).max())
         let ys = changed.map(\CGPoint.y)
         let middle = ((ys.min() ?? 0) + (ys.max() ?? 0)) / 2
@@ -280,29 +281,5 @@ struct LookEggTests {
             .frame(width: size.width, height: size.height),
             scale: 1
         )
-    }
-
-    /// The points whose colour differs by more than 4 levels.
-    private static func changed(
-        _ a: NSBitmapImageRep,
-        _ b: NSBitmapImageRep
-    ) -> [CGPoint] {
-        guard let x = a.bitmapData, let y = b.bitmapData,
-            a.bytesPerRow == b.bytesPerRow, a.pixelsHigh == b.pixelsHigh
-        else { return [CGPoint(x: -1, y: -1)] }
-        let step = a.bitsPerPixel / 8
-        var out: [CGPoint] = []
-        for row in 0..<a.pixelsHigh {
-            for column in 0..<a.pixelsWide {
-                let at = row * a.bytesPerRow + column * step
-                let apart = (0..<3).contains {
-                    abs(Int(x[at + $0]) - Int(y[at + $0])) > 4
-                }
-                if apart {
-                    out.append(CGPoint(x: column, y: row))
-                }
-            }
-        }
-        return out
     }
 }

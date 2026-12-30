@@ -104,6 +104,11 @@ struct CiTreeTestedWorkflowTests {
                     + "&& 'false' || steps.filter.outputs.run }}"
             )
         )
+        // The release build takes the filter's own answer, so main
+        // builds a tree its pull request passed (#4493).
+        #expect(
+            changes.contains("release: ${{ steps.filter.outputs.run }}")
+        )
         #expect(step.contains("BEFORE: ${{ github.event.before }}"))
         // Without its reads `ci-passed` is refused and says no every
         // time, so the skip would stop without a red.
@@ -117,6 +122,24 @@ struct CiTreeTestedWorkflowTests {
         // What the gates above read their answers off.
         #expect(try lines(Self.ask).contains("id: tested"))
         #expect(try lines(Self.compare).contains("id: tree"))
+    }
+
+    /// In a shared group GitHub cancels the waiting run when a third
+    /// arrives, so a merge could lose its release build (#4493).
+    @Test("no push waits behind, or is cancelled by, another")
+    func everyPushHasItsOwnGroup() throws {
+        let yaml = try workflowSource("ci.yml")
+            .split(separator: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .joined(separator: " ")
+        let wanted = """
+            concurrency: group: >- ci-${{ github.event_name == 'push' \
+            && github.sha || github.ref }} cancel-in-progress: >- \
+            ${{ github.event_name != 'push' \
+            && github.ref != 'refs/heads/main' \
+            && !startsWith(github.ref, 'refs/heads/release/') }} jobs:
+            """
+        #expect(yaml.contains(wanted))
     }
 
     /// The judge is the commit before the push: the pushed one's own
@@ -140,7 +163,7 @@ struct CiTreeTestedWorkflowTests {
         try desk.answer(sha, pulls: [.init(head: head)])
         let run = Desk.Run(
             event: "pull_request",
-            jobs: Desk.jobs(suite: "success"),
+            jobs: Desk.jobs(suite: "success", release: "skipped"),
             marks: [Desk.headsOwn]
         )
         try desk.answer(head, [run])

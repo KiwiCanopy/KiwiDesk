@@ -34,6 +34,72 @@ struct KeepPointerTests {
         #expect(KeepPointer.diff(new, old) == [["gap", "inner"]])
     }
 
+    /// `MaximizeLength` stores a fraction plain and a length as an
+    /// object (#4481).
+    @Test("a value stored plain or as an object is one leaf")
+    func plainOrObjectIsOneLeaf() {
+        let share = { (value: JSONValue?) in
+            self.object([
+                "maximize": self.object(value.map { ["height": $0] } ?? [:])
+            ])
+        }
+        let shapes = [
+            nil, JSONValue.number(0.5),
+            object(["points": .number(800)]),
+            object(["points": .number(900)]),
+        ]
+        for old in shapes {
+            for new in shapes where new != old {
+                #expect(
+                    KeepPointer.diff(share(old), share(new))
+                        == [["maximize", "height"]]
+                )
+            }
+        }
+    }
+
+    @Test("a Space named points is no length")
+    func spaceNamedPoints() {
+        let icons = object(["space_icons": object(["points": .number(5)])])
+        #expect(
+            KeepPointer.diff(object([:]), icons)
+                == [["space_icons", "points"]]
+        )
+    }
+
+    @Test("a wallpaper is one leaf, whatever its shape")
+    func wallpaperIsOneLeaf() throws {
+        let shapes: [LookWallpaper?] = [
+            nil, .all("a.jpg"), .perScreen([1: "a.jpg", 2: "b.jpg"]),
+            .perScreen([1: "a.jpg", 2: "c.jpg"]),
+        ]
+        for old in shapes {
+            for new in shapes where new != old {
+                var before = TilingSettings()
+                before.lookWallpaper = old
+                var after = TilingSettings()
+                after.lookWallpaper = new
+                #expect(
+                    KeepPointer.diff(before.keepJSON, after.keepJSON)
+                        == [["look_wallpaper"]]
+                )
+            }
+        }
+    }
+
+    @Test("an edit between a fraction and a length survives a rebase")
+    func rebaseCarriesALength() {
+        let space = SpaceID("1")
+        var fraction = TilingSettings()
+        fraction.maximize.shareOverride[space] = .init(
+            height: .fraction(0.5)
+        )
+        var length = TilingSettings()
+        length.maximize.shareOverride[space] = .init(height: .points(800))
+        #expect(length.rebased(from: fraction, onto: fraction) == length)
+        #expect(fraction.rebased(from: length, onto: length) == fraction)
+    }
+
     @Test("a pointer round-trips a dot, a slash and a tilde")
     func pointerEscapes() {
         let path = ["settings", "edge_override", "A:1.5/x~y"]

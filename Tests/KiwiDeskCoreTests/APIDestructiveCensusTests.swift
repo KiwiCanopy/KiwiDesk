@@ -26,9 +26,9 @@ struct APIDestructiveCensusTests {
     /// Commands whose name reads destructive and which lose
     /// nothing, each with its reason.
     static let ruledSafe: [String: String] = [
-        "gesture.bind": "binds a gesture in the running base; "
+        "gesture.bind": "binds a gesture for the session; "
             + "another bind puts it back (#3199)",
-        "gesture.unbind": "turns a gesture off in the running base; "
+        "gesture.unbind": "turns a gesture off for the session; "
             + "a bind puts it back (#3199)",
         "look.apply": "a live paint like a batch of setters: it "
             + "writes nothing, and a set or another apply puts the "

@@ -108,8 +108,14 @@ struct TilingOffReachTests {
         core.state.workspaces.activate(space)
         core.execute("set_tiling", args: [.bool(false)])
         #expect(!core.tilingOffHidesRings(on: space))
-        core.execute("tiling.set_off_hides_borders", args: [.bool(true)])
-        core.execute("tiling.set_off_hides_bars", args: [.bool(true)])
+        core.execute(
+            "tiling.set_off_hides_borders",
+            args: [.bool(true), .string("shared")]
+        )
+        core.execute(
+            "tiling.set_off_hides_bars",
+            args: [.bool(true), .string("shared")]
+        )
         #expect(core.appWide.tilingOffHidesBorders)
         #expect(core.appWide.tilingOffHidesBars)
         #expect(core.tiler.settings.tiling.offHidesBorders == nil)

@@ -146,6 +146,7 @@ public enum APIReference {
             ("debug_log", "debug_log"),
             ("reload_config", "reload_config"),
             ("open_settings", "open_settings"),
+            ("open_config_issues", "open_config_issues"),
             ("open_whats_new", "open_whats_new"),
             ("check_for_updates", "check_for_updates"),
             ("set_mouse_resize", "set_mouse_resize"),
@@ -315,7 +316,7 @@ public enum APIReference {
         ],
         "kiwihub": [
             "show", "show_last_app", "set_key", "set_side",
-            "set_side_order",
+            "set_side_order", "set_space_parts",
         ],
         "clipboard": [
             "switch_history", "clear_history", "set_remove_after",

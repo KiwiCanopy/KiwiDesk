@@ -7,6 +7,9 @@ import Testing
 
 /// The look picker's smooth backdrops (#3965): each is the live
 /// drawing without its bands, and the picker draws from them.
+///
+/// Main-actor spend: about 5 s alone (2026-12-30), every shipped
+/// look's backdrop drawn in 8 and in 16 bits.
 @Suite("Look picker grounds (#3965)")
 @MainActor
 struct LookPickerGroundTests {

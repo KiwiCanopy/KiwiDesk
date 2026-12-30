@@ -643,6 +643,15 @@ directory; any other caller passes an absolute one. CLI only — Lua
 cannot call them.
 
 :::unreleased
+`export_log <path> [range]` writes the file the log's **Export…** in
+Settings writes, replacing a file already at that path. `range` is
+`last_15_minutes` (default), `last_hour` or `since_launch`. The reply
+comes once the file is there, with its `path` and the number of
+`lines`; it fails where the log has no entry in that time, and while
+another `export_log` runs. Paths resolve as above. The file names the
+apps and windows KiwiDesk managed in that time. CLI only — Lua cannot
+call it.
+
 `reset_all_settings` does what **General ▸ Files & Reset ▸ All
 settings ▸ Reset…** does, with no confirmation: the removed files
 go to the Trash, the config reloads, unsaved edits in an open
@@ -665,9 +674,10 @@ only — Lua cannot call them.
 `rename_space <old> <new>` renames a Space of the live profile: its
 windows stay, and its layout, pin, app rules, shortcuts and gestures
 follow. `rename_lineup <old> <new>` renames one of the profile's
-lineups, and the shortcuts and gestures showing it follow. The
-reply's `rule_profiles` lists the profiles whose app rules, shortcuts
-or gestures changed. Both refuse a taken name, while Settings has
+lineups, and the shortcuts and gestures showing it follow. A shared
+one stays as it is for the other profiles while one of them still has
+the old name. The reply's `rule_profiles` lists the profiles whose app
+rules, shortcuts or gestures changed. Both refuse a taken name, while Settings has
 unsaved changes, and while a newer KiwiDesk wrote `gui.json` or any
 profile. `move_space <space> <position>` and
 `move_lineup <name> <position>` give it another place in the list,
@@ -700,8 +710,35 @@ closes it. See
 [look.show_picker](lua-reference.md#lookshow_picker).
 
 :::unreleased
-`open_settings` opens the Settings window and brings it to the
-front. See [open_settings](lua-reference.md#open_settings).
+`open_settings [page]` opens the Settings window and brings it to
+the front. See [open_settings](lua-reference.md#open_settings).
+
+`open_config_issues` opens the Config Issues window. See
+[open_config_issues](lua-reference.md#open_config_issues).
+
+`open_tour` opens the setup tour. `report_problem` opens the problem
+report in your browser, filled in with your versions; it attaches no
+log and sends nothing. `quit_app` answers and then quits KiwiDesk, so
+unsaved live changes go; it refuses while the Settings window holds
+unsaved edits. All three are CLI only — Lua cannot call them.
+
+These change what General and Screens in Settings change. They are CLI
+only too, and unlike other `set_*` commands each is saved at once:
+
+- `set_language <code>` takes a language code such as `de`, or
+  `system`; a wrong code answers with the list.
+- `set_app_appearance <choice>` takes `system`, `light` or `dark`.
+- `set_open_at_login <true|false>` answers with `state`: `on`, `off`
+  or `requires_approval`, where macOS waits for your approval in
+  System Settings. It fails while `kiwidesk service` opens KiwiDesk at
+  login, and in a copy macOS runs from a temporary location.
+- `set_install_updates_automatically <true|false>` fails in a copy a
+  package manager updates, and while automatic checks are off.
+- `shift_screens` makes the shift Screens offers for a screen boxed in
+  by its neighbors, and answers with the screens it `shifted`; the
+  list is empty where no screen is boxed in, and it fails where no
+  shift helps. It moves the screens in
+  macOS's own arrangement, and no command puts them back.
 
 `open_whats_new [version]` opens What's new on a release, and
 `check_for_updates` checks for updates as Settings does. See
@@ -1039,8 +1076,8 @@ does ([Commands](#commands)).
 `scroll_gesture.set_pan` and `scroll_gesture.set_space_step` are
 retired and fail naming `gesture.bind`.
 
-A last argument names the keybinding layer the binding is on,
-`default` when it is left out:
+The argument after those names the keybinding layer the binding is
+on, `default` when it is left out:
 `gesture.bind <input> <keys> <action> [layer]` and
 `gesture.unbind <input> <keys> [layer]`.
 
@@ -1135,6 +1172,12 @@ that side of KiwiHub on or off. See
 steps through them: `kiwidesk kiwihub.set_side_order desktops
 windows`. See
 [kiwihub.set_side_order](lua-reference.md#kiwihubset_side_order).
+
+`kiwihub.set_space_parts` takes `icon`, `layout` or both, and sets
+what a Space's row in the Desktop overview shows before its ID:
+`kiwidesk kiwihub.set_space_parts icon layout`. With none it shows
+the ID alone. See
+[kiwihub.set_space_parts](lua-reference.md#kiwihubset_space_parts).
 
 `clipboard.switch_history` takes `true` or `false` and turns the
 clipboard history on or off; **off deletes it, favorites and key
@@ -1233,6 +1276,18 @@ reach another app through Accessibility, so `success` means the
 press was asked for: an app with no such item, or a window with no
 close button, is refused by a pill on screen, not in the reply —
 see [Opening and Closing Windows](lua-reference.md#opening-and-closing-windows).
+
+:::unreleased
+`set_mode_cycle`, `set_space_history`, `set_focus_wrap`,
+`set_float_automatically`, `gesture.bind`, `gesture.unbind`,
+`scroll_gesture.set_natural_scrolling`,
+`scroll_gesture.set_long_swipes`, `tiling.set_off_hides_borders` and
+`tiling.set_off_hides_bars` take `profile` or `shared` last: the loaded
+profile alone, the default, or every profile without its own value.
+A `shared` value the loaded profile's own outranks prints a note on
+stderr
+([profile or shared](lua-reference.md#profile-or-shared)).
+:::
 
 The `scroll_gesture.*` commands set the scroll gestures; see
 [Gestures](lua-reference.md#gestures).
@@ -1779,6 +1834,12 @@ Response:
 {"status": "error", "error": "unknown command: ..."}
 ```
 
+:::unreleased
+Replies come in the order of the requests. A command that takes a
+while, such as `export_log`, holds back the replies to later lines on
+its own connection only.
+:::
+
 Unknown commands come back with a did-you-mean suggestion when
 a close match exists.
 
@@ -1796,7 +1857,9 @@ under `watched`. `keep_settings` writes those ids as they are live
 and answers which ones it `kept`, which it could not
 (`not_keepable`), the live `profile`, the profiles wearing a kept
 shared look (`followers`) and the profiles whose rule a kept rule
-changed (`rule_profiles`):
+changed (`rule_profiles`). A value set for every profile without its
+own is named under `/shared`, such as `/shared/focus_wrap`, and is kept
+there with no profile loaded too:
 
 ```sh
 kiwidesk keep_settings /settings/border/width

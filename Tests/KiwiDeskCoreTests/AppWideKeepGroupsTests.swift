@@ -28,6 +28,8 @@ struct AppWideKeepGroupsTests {
             order: ["view"],
             enabled: ["view": false]
         )
+        // The overview's parts are absent at the default (#4460).
+        settings.kiwiHubSpaceParts.set([])
         // KiwiVision's maximize is absent while off (#3064).
         settings.visionMaximize = .full
         // `animationPaceStored` is where the group is, not a value

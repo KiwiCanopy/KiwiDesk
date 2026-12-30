@@ -9,9 +9,8 @@ import Testing
 struct ReleaseCutDesk {
     static let versionFile =
         "Sources/KiwiDeskCore/App/KiwiDeskVersion.swift"
-    static let suiteJobs = [
-        "Build, Lint & Test GUI", "Test Core", "Release Build",
-    ]
+    static let suiteJobs = ["Build, Lint & Test GUI", "Test Core"]
+    static let releaseJob = "Release Build"
     static let filterJob = "Detect relevant changes"
     /// The marks the filter job leaves, as `ci-passed` reads them.
     static let ignored = "Skipped, only ignored paths changed"
@@ -274,15 +273,18 @@ struct ReleaseCutDesk {
         try Data().write(to: answers.appendingPathComponent("torn"))
     }
 
-    /// A run's jobs, with the suite's all ending in `conclusion`.
+    /// A run's jobs, with the suite's all ending in `conclusion` and
+    /// the release build too, unless `release` names its own.
     static func jobs(
         suite conclusion: String?,
+        release: String? = nil,
         filter: String = "success"
     ) -> [String: String?] {
         var jobs: [String: String?] = [filterJob: filter]
         // Green whatever the suite did, which is the trap.
         jobs["Build, Lint & Test"] = "success"
         for name in suiteJobs { jobs[name] = .some(conclusion) }
+        jobs[releaseJob] = .some(release ?? conclusion)
         return jobs
     }
 

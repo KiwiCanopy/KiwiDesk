@@ -1,64 +1,23 @@
 import Foundation
 
-/// The rules, shortcuts and gestures a rename takes along (#4362):
-/// `rename` runs over the loaded page as Settings draws it, and what
-/// it changed is written by the encoders a Settings Save uses, which
-/// alone decide the other profiles a shared entry reaches (#4441).
+/// The rules, shortcuts and gestures a rename by verb takes along
+/// (#4362), written as a Settings Save of the same rename writes them
+/// (`carryRenames`, #4441).
 extension KiwiCore {
-    /// The files as the rename leaves them, for `saveRuleReach`, and
-    /// the profiles whose rules, shortcuts or gestures it changes.
-    /// Writes nothing, so the caller asks before its own first write,
-    /// and asks `refuseNewerFiles` before that. Live
-    /// rules and gestures are the caller's
-    /// (`RuleWriteOrigin.outside`).
+    /// The files as `names`, renamed in the live profile, leaves them, for
+    /// `saveRuleReach`, and the profiles whose rules, shortcuts or
+    /// gestures it changes. Writes nothing, so the caller asks before its
+    /// own first write, and asks `refuseNewerFiles` before that. Live
+    /// rules and gestures are the caller's (`RuleWriteOrigin.outside`).
     func carryRename(
-        _ rename: (inout GuiConfig) -> Void
+        _ names: PageRenames
     ) throws -> (snapshot: RuleReachSnapshot, reached: [String]) {
         guard var snapshot = ruleReachSnapshot(),
             let page = profiles.currentName
         else { throw SidecarError.unreadable }
         let before = snapshot
-        let base = snapshot.gestureShortcutBase
-        var config = GuiConfig()
-        config.appRules = snapshot.appRules.resolved(for: page)
-        config.titledAppRules = snapshot.titledAppRules.resolved(for: page)
-        config.layers = snapshot.storedKeyLayers(for: page)
-        config.gesture = RuleReachTable.gestureMap(
-            over: snapshot.gestures.resolved(for: page),
-            shortcutBase: base
-        )
-        let opened = config
-        rename(&config)
-        for (key, space) in config.appRules
-        where space != opened.appRules[key] {
-            snapshot.appRules.keep(key, value: space, editing: page)
-        }
-        for (key, space) in config.titledAppRules
-        where space != opened.titledAppRules[key] {
-            snapshot.titledAppRules.keep(key, value: space, editing: page)
-        }
-        if config.layers != opened.layers {
-            snapshot.encodeKeys(
-                KeyPageDraft(
-                    profile: page,
-                    isLoaded: true,
-                    layers: config.layers,
-                    opened: opened.layers
-                )
-            )
-        }
-        if config.gesture != opened.gesture {
-            let was = before.gestures.resolved(for: page)
-            let now = RuleReachTable.gestureSeedsUnder(
-                config.gesture,
-                shortcutBase: base
-            )
-            for (key, action) in now where action != was[key] {
-                snapshot.gestures.keep(key, value: action, editing: page)
-            }
-        }
-        let reached = Self.profilesReached(by: snapshot, from: before)
-        return (snapshot, reached)
+        snapshot.carryRenames(names, editing: page, isLoaded: true)
+        return (snapshot, Self.profilesReached(by: snapshot, from: before))
     }
 
     /// Throws where a newer KiwiDesk wrote `gui.json` or any profile.

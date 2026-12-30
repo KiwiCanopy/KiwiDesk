@@ -80,12 +80,7 @@ extension SettingsModel {
             into: &config,
             seededWith: seedSpaces
         )
-        let edited = SettingsDraftDiff.between(
-            config: config,
-            cleanConfig: cleanConfig,
-            luaSource: luaSource,
-            cleanLuaSource: cleanLuaSource
-        ).editedSpaceModes
+        let edited = draftDiff.editedSpaceModes
         // The checklist first (#1752), ahead of the draft reaching
         // the live screen: a profile it unticks keeps the look from
         // BEFORE this Save's edits, its re-resolve cannot paint the
@@ -150,11 +145,20 @@ extension SettingsModel {
                 saved = saveLookReach()
             }
         }
+        let (draft, renames) = (config, draftLog.renames)
+        let isCopy = reachPage != nil && name != reachPage
+        let renamed = isCopy ? takeRenamesBack() : nil
         // Profile files first: the gui.json write below reloads
         // the config, which re-reads the loaded profile's rules.
         // A refusal stops the Save before that reload, which can load
         // the Desktop's bound profile under these edits (#4071).
-        guard saved, saveRuleReach() != .failed else {
+        guard saved, saveRuleReach() != .failed,
+            giveRenamed(renamed, to: name)
+        else {
+            suppressDirty = true
+            config = draft
+            draftLog.renames = renames
+            suppressDirty = false
             let globals = heldGlobals
             let rules = heldRuleHalf
             // A reload drops a look switch that did not land either.

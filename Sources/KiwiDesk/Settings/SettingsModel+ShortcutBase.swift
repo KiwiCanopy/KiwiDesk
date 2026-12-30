@@ -10,7 +10,9 @@ extension SettingsModel {
     /// base, in one draft write (`ShortcutBaseSwitch`).
     func setShortcutBase(_ base: ShortcutBase) {
         guard base != config.shortcutBase else { return }
-        let was = reachEdits.hasGestures ? encodedGestures : nil
+        let was =
+            reachEdits.hasGestures || !pageRenames.isEmpty
+            ? encodedGestures : nil
         ShortcutBaseSwitch.apply(base, to: &config)
         if let was { carryGestures(onto: base, from: was) }
     }

@@ -60,7 +60,7 @@ enum RuleFamily: CaseIterable {
 /// only who they reach, so a later value edit lands on the same
 /// profiles.
 struct RuleReachEdits: Equatable {
-    var reach: [RuleFamily: [String: RuleReach]] = [:]
+    var reach: [RuleFamily: [String: ReachPick]] = [:]
     var removal: [RuleFamily: [String: RuleRemoval]] = [:]
     /// The shortcut rows whose key the page alone gave up (#4382), by
     /// id. They stay on the page, so neither `isEmpty` nor `keepsTo`
@@ -91,7 +91,7 @@ struct RuleReachEdits: Equatable {
     func keepsTo(_ page: String) -> Bool {
         layers.isEmpty && deletedLayers.isEmpty && lenses == nil
             && reach.values.allSatisfy { picks in
-                picks.values.allSatisfy { $0 == .listed([page]) }
+                picks.values.allSatisfy { $0.reach == .listed([page]) }
             }
             && removal.values.allSatisfy { removals in
                 removals.values.allSatisfy { $0 == .here }
@@ -109,10 +109,14 @@ struct RuleReachEdits: Equatable {
         var edits = self
         edits.reach = reach.mapValues { rules in
             rules.mapValues { picked in
-                switch picked {
-                case .shared(let joining): .shared(joining: swap(joining))
-                case .listed(let names): .listed(swap(names))
+                var picked = picked
+                switch picked.reach {
+                case .shared(let joining):
+                    picked.reach = .shared(joining: swap(joining))
+                case .listed(let names):
+                    picked.reach = .listed(swap(names))
                 }
+                return picked
             }
         }
         edits.removal = removal.mapValues { rules in
@@ -189,14 +193,22 @@ enum RuleReachDraft {
     }
 
     /// `stored` with the draft applied: `current` is the edited
-    /// profile's values as the page holds them.
+    /// profile's values as the page holds them; `renamed` narrows a
+    /// default reach where a rename turned the stored value into the
+    /// page's (`RenameReach.reach`).
     static func encode<V>(
         _ stored: RuleReachTable<V>,
         current: [String: V],
         editing: String,
         isLoaded: Bool,
         reach: [String: RuleReach],
-        removal: [String: RuleRemoval]
+        removal: [String: RuleRemoval],
+        renamed: (RuleReach, V?, V?, String) -> RuleReach = {
+            reach,
+            _,
+            _,
+            _ in reach
+        }
     ) -> RuleReachTable<V> {
         var table = stored
         let keys = Set(current.keys)
@@ -214,11 +226,16 @@ enum RuleReachDraft {
                 key,
                 value: value,
                 reach: picked
-                    ?? defaultReach(
-                        of: key,
-                        in: stored,
-                        editing: editing,
-                        isLoaded: isLoaded
+                    ?? renamed(
+                        defaultReach(
+                            of: key,
+                            in: stored,
+                            editing: editing,
+                            isLoaded: isLoaded
+                        ),
+                        stored.resolved(key, for: editing),
+                        value,
+                        key
                     ),
                 removal: removal[key]
                     ?? .naming(

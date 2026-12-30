@@ -44,6 +44,8 @@ enum SettingsRowRevert: Hashable {
     case lensFields(page: String)
     /// Whether a lens reaches one saved profile (#2412).
     case lensReach(page: String, profile: String)
+    /// A Space's rename, with the ones it trades names with (#4435).
+    case spaceName(stored: SpaceID, page: SpaceID)
     /// Nothing a revert can undo: profile drift, a live change, a
     /// leaf no key claims, a reach this list only reports.
     case none

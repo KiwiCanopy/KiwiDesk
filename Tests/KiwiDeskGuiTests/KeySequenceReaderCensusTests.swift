@@ -114,6 +114,31 @@ struct KeySequenceReaderCensusTests {
             (2, "a profile following the base switch, by chord"),
         "KiwiDeskCore/Config/KeyPageLink.swift":
             (5, "rows by id, a sequence whole (KeyRowSequenceTests)"),
+        "KiwiDeskCore/Config/RenameRecord.swift":
+            (4, "a rename's texts: a sequence by its end keys (#4441)"),
+        "KiwiDeskCore/Config/RenameRecord+Dropped.swift":
+            (
+                11,
+                "a row a rename took off the page, by id and action; its"
+                    + " way back asks the chords, a leader's too"
+                    + " (RenameRecordDroppedTests)"
+            ),
+        "KiwiDeskCore/Config/RenameRecord+Incoming.swift":
+            (
+                1,
+                "an outside write's texts: a sequence by its end keys"
+                    + " (#4477)"
+            ),
+        "KiwiDeskCore/Config/RenameRecord+TakenBack.swift":
+            (3, "a Space rename's texts: a sequence by its end keys (#4435)"),
+        "KiwiDeskCore/Profiles/RenamedEntries.swift":
+            (
+                4,
+                "a new profile's rows by sameAction, a sequence whole"
+                    + " (RenamedEntriesTests)"
+            ),
+        "KiwiDeskCore/Profiles/RuleReachSnapshot+Renames.swift":
+            (3, "a renamed Space's rows; no sequence turns navigation"),
         "KiwiDeskCore/Config/KeyRowTable+Files.swift":
             (2, "every row in and out of the table, a sequence whole"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+KeyEncode.swift":

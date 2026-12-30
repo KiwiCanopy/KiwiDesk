@@ -44,11 +44,26 @@ extension SettingsModel {
 
     /// A hide row's switch, as `tilingStartOn`.
     func tilingOffHidesOn(_ key: String) -> Bool {
-        let own =
-            key == TilingTable.offHidesBordersKey
-            ? config.settings.tiling.offHidesBorders
-            : config.settings.tiling.offHidesBars
-        return own ?? tilingOffHidesBase(key)
+        config.settings.tiling[keyPath: Self.tilingLeaf(key)]
+            ?? tilingOffHidesBase(key)
+    }
+
+    /// What a hide row's checklist hands on, as `tilingStartReached`.
+    func tilingOffHidesReached(_ key: String) -> Bool {
+        guard let page = reachProfile else { return tilingOffHidesOn(key) }
+        return encodedReach?.tilingOffHides.resolved(key, for: page)
+            ?? tilingOffHidesOn(key)
+    }
+
+    /// The profile's own value behind a tiling-off key.
+    private static func tilingLeaf(
+        _ key: String
+    ) -> WritableKeyPath<TilingToggleSettings, Bool?> {
+        switch key {
+        case TilingTable.offHidesBordersKey: \.offHidesBorders
+        case TilingTable.offHidesBarsKey: \.offHidesBars
+        default: \.start
+        }
     }
 
     /// The start row's checklist.
@@ -59,7 +74,7 @@ extension SettingsModel {
             reach.tilingStart,
             key,
             reach.unreadable,
-            picked: reachEdits.reach[.tilingStart]?[key],
+            picked: reachEdits.reach[.tilingStart]?[key]?.reach,
             TilingOffWords.onOff
         )
     }
@@ -71,16 +86,16 @@ extension SettingsModel {
             reach.tilingOffHides,
             key,
             reach.unreadable,
-            picked: reachEdits.reach[.tilingOffHides]?[key],
+            picked: reachEdits.reach[.tilingOffHides]?[key]?.reach,
             TilingOffWords.onOff
         )
     }
 
     /// The page's values as the tables key them, each over the
     /// stored base, so a page that follows reads as the base. A
-    /// start value nobody edited reads as stored, a pick or none:
-    /// the page follows live (`followLive`), and `tiling.set_start`
-    /// is the session's, never what a tick hands on (#4381).
+    /// value nobody edited reads as stored, a pick or none: the page
+    /// follows live (`followLive`), and a `tiling.*` verb's value is
+    /// the session's, never what a tick hands on (#4381, #4424).
     func tilingStartPage(
         _ toggle: TilingToggleSettings,
         over table: TilingTable,
@@ -88,28 +103,39 @@ extension SettingsModel {
     ) -> [String: Bool] {
         let key = TilingTable.tilingStartKey
         let base = table.tilingBase(key, fallback: tilingStartBase)
-        guard startEdited(toggle) else {
-            return [key: table.resolved(key, for: profile) ?? base]
-        }
-        return [key: toggle.start ?? base]
+        return [key: tilingPage(key, toggle, table, profile, base)]
     }
 
     /// The hide family's page values, as `tilingStartPage`.
     func tilingOffHidesPage(
         _ toggle: TilingToggleSettings,
-        over table: TilingTable
+        over table: TilingTable,
+        for profile: String
     ) -> [String: Bool] {
-        let borders = TilingTable.offHidesBordersKey
-        let bars = TilingTable.offHidesBarsKey
-        return [
-            borders: toggle.offHidesBorders
-                ?? table.tilingBase(
-                    borders,
-                    fallback: tilingOffHidesBase(borders)
-                ),
-            bars: toggle.offHidesBars
-                ?? table.tilingBase(bars, fallback: tilingOffHidesBase(bars)),
-        ]
+        var page: [String: Bool] = [:]
+        for key in [
+            TilingTable.offHidesBordersKey, TilingTable.offHidesBarsKey,
+        ] {
+            let base = table.tilingBase(
+                key,
+                fallback: tilingOffHidesBase(key)
+            )
+            page[key] = tilingPage(key, toggle, table, profile, base)
+        }
+        return page
+    }
+
+    private func tilingPage(
+        _ key: String,
+        _ toggle: TilingToggleSettings,
+        _ table: TilingTable,
+        _ profile: String,
+        _ base: Bool
+    ) -> Bool {
+        guard tilingEdited(key, toggle) else {
+            return table.resolved(key, for: profile) ?? base
+        }
+        return toggle[keyPath: Self.tilingLeaf(key)] ?? base
     }
 
     /// The page's own tiling-off values as the encoded tables
@@ -139,28 +165,37 @@ extension SettingsModel {
         return toggle
     }
 
-    /// Whether the draft edits the page's own start value.
-    private func startEdited(_ toggle: TilingToggleSettings) -> Bool {
-        toggle.start != cleanConfig.settings.tiling.start
+    /// Whether the draft edits the page's own value of `key`.
+    private func tilingEdited(
+        _ key: String,
+        _ toggle: TilingToggleSettings
+    ) -> Bool {
+        let leaf = Self.tilingLeaf(key)
+        return toggle[keyPath: leaf]
+            != cleanConfig.settings.tiling[keyPath: leaf]
     }
 
-    /// Whether a Save ends a session `tiling.set_start`: the draft
-    /// edits the start value or whom it reaches. A pick that changes
-    /// no table counts as none (#4398).
-    var savesStoredStart: Bool {
-        guard let stored = ruleReachStored?.tilingStart,
-            let encoded = encodedReach?.tilingStart
+    /// Whether a Save ends a verb's session value of `key`: the draft
+    /// edits it or whom it reaches. A pick that changes no table
+    /// counts as none (#4398).
+    func savesStoredTiling(_ key: String) -> Bool {
+        let family: KeyPath<RuleReachSnapshot, TilingTable> =
+            key == TilingTable.tilingStartKey
+            ? \.tilingStart : \.tilingOffHides
+        guard let stored = ruleReachStored?[keyPath: family],
+            let encoded = encodedReach?[keyPath: family]
         else { return false }
-        return startEdited(config.settings.tiling)
-            || encoded.base != stored.base
-            || encoded.entries != stored.entries
+        return tilingEdited(key, config.settings.tiling)
+            || encoded.base[key] != stored.base[key]
+            || encoded.entries.mapValues { $0[key] }
+                != stored.entries.mapValues { $0[key] }
     }
 
     /// `committing` with the tiling-off values live holds now: with
     /// a checklist those are the tables', which `saveRuleReach`
     /// writes and live then follows, so the commit takes none of the
-    /// page's (#3089). Where `savesStoredStart`, the start value is
-    /// the page's STORED entry (#4398) — never the encoded one, whose
+    /// page's (#3089). Where `savesStoredTiling`, a value is the
+    /// page's STORED entry (#4398) — never the encoded one, whose
     /// base moves only after this commit is live.
     func keepingLiveTilingToggle(
         _ committing: TilingToggleSettings
@@ -168,15 +203,20 @@ extension SettingsModel {
         guard encodedReach != nil else { return committing }
         let live = core.tiler.settings.tiling
         var toggle = committing
-        toggle.start = live.start
-        if savesStoredStart, let page = reachProfile {
-            toggle.start = ruleReachStored?.tilingStart.tilingOwn(
-                TilingTable.tilingStartKey,
-                for: page
-            )
+        for key in [
+            TilingTable.tilingStartKey, TilingTable.offHidesBordersKey,
+            TilingTable.offHidesBarsKey,
+        ] {
+            let leaf = Self.tilingLeaf(key)
+            toggle[keyPath: leaf] = live[keyPath: leaf]
+            guard savesStoredTiling(key), let page = reachProfile
+            else { continue }
+            let stored =
+                key == TilingTable.tilingStartKey
+                ? ruleReachStored?.tilingStart
+                : ruleReachStored?.tilingOffHides
+            toggle[keyPath: leaf] = stored?.tilingOwn(key, for: page)
         }
-        toggle.offHidesBorders = live.offHidesBorders
-        toggle.offHidesBars = live.offHidesBars
         return toggle
     }
 }

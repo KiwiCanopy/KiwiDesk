@@ -31,16 +31,16 @@ struct FocusWrapKeepTests {
         let set = KeepFixture.report(
             core,
             "set_focus_wrap",
-            [.string("off")]
+            [.string("off"), .string("shared")]
         )
-        let leaf = try #require(KeepFixture.leaf(set, "/focus_wrap"))
+        let leaf = try #require(KeepFixture.leaf(set, "/shared/focus_wrap"))
         #expect(leaf.owner == .sharedRules)
         #expect(!leaf.stored)
         let response = core.execute(
             KiwiCore.keepSettingsCommand,
             args: ids(set).map(JSONValue.string)
         )
-        #expect(kept(response) == ["/focus_wrap"])
+        #expect(kept(response) == ["/shared/focus_wrap"])
         #expect(core.guiConfigStore.load()?.focusWrap == .off)
     }
 
@@ -57,9 +57,9 @@ struct FocusWrapKeepTests {
         let set = KeepFixture.report(
             core,
             "set_focus_wrap",
-            [.string("off")]
+            [.string("off"), .string("shared")]
         )
-        let leaf = try #require(KeepFixture.leaf(set, "/focus_wrap"))
+        let leaf = try #require(KeepFixture.leaf(set, "/shared/focus_wrap"))
         #expect(leaf.owner == .sharedRules)
     }
 }

@@ -198,7 +198,8 @@ flowchart TD
    bound **`Lua`**, whose command verbs call `KiwiCore.execute`; a
    focus or walk pan and a Space swipe instead step without `execute`
    (`input-and-animation-gestures.md`). **`IPC`** (CLI and MCP,
-   over one socket) reaches `KiwiCore.answer`, which calls
+   over one socket) reaches `KiwiCore.socketAnswer` and
+   through it `KiwiCore.answer`, which calls
    `execute` and adds a change report where the request asks
    (#1685). Some menu bar, bar menu and KiwiHub actions call
    `execute` directly. Every other one, a bar click, a window drag
@@ -223,6 +224,8 @@ flowchart TD
 6. **the reply** — a refusal returns to Lua as `nil, message`. The
    CLI prints it on stderr and exits 1. MCP returns a tool result
    marked `isError`. A direct caller gets the `CommandResponse`.
+   Slow work puts the socket's reply off until it ends, and the
+   connection's later lines wait behind it (#4364).
 
 Every retile an explicit `set_*` triggers is an **apply**
 (`retile(pass: .apply)`): it bypasses the ±2 pt tolerance, so a

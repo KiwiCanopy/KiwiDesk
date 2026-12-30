@@ -12,26 +12,30 @@ extension SettingsModel {
     func renameSpace(from: SpaceID, to: SpaceID) -> Bool {
         // Read first: the old name's going closes it.
         let isOpen = nav.openSpace == from
+        var config = config
         guard config.renameSpace(from: from, to: to) else {
             return false
         }
+        // Logged first: the write counts the draft's changes, whose
+        // reach reads the log (#4441).
         draftLog.spaces.log(from: from, to: to)
+        draftLog.renames.log(
+            space: from,
+            to: to,
+            from: self.config,
+            to: config
+        )
+        self.config = config
         if isOpen { nav.openSpace = to }
         return true
     }
 
-    /// The renames a Save carries: each from a Space the baseline
-    /// lists to one the draft lists, where the new name is no
-    /// untouched stored Space's. The old name may be listed again,
-    /// by a rename (a swap) or a Space added under it. Stricter than a
-    /// lineup's `carrying`: a deleted Space's name keeps its pins at
-    /// the screen counts the draft does not show.
+    /// The renames a Save carries: the ones the change list shows as a
+    /// rename (`replayedSpaces`) whose Space the draft still lists.
+    /// Stricter than a lineup's `carrying`: a deleted Space's name keeps
+    /// its pins at the screen counts the draft does not show.
     var spaceRenamesToCarry: [SpaceID: SpaceID] {
-        let renamed = draftLog.spaces.names
-        let stored = Set(cleanConfig.spaces)
-        return spaceRenamesLive.filter {
-            !stored.contains($0.value) || renamed[$0.value] != nil
-        }
+        replayedSpaces.filter { config.spaces.contains($0.value) }
     }
 
     /// Every rename the Save makes live, one to a deleted Space's name
@@ -41,5 +45,25 @@ extension SettingsModel {
             stored: Set(cleanConfig.spaces),
             drafted: Set(config.spaces)
         ).names
+    }
+
+    /// What the renames made of the page's rules, shortcuts and gestures
+    /// (#4441); the pairs a Save carries are `spaceRenamesToCarry`.
+    var pageRenames: RenameRecord { draftLog.renames }
+
+    /// A shortcut a rename took off the page and that is on it again is
+    /// the user's from here on. Every write of the page asks, so the
+    /// log is written only where it has one.
+    func endReturnedRows() {
+        guard draftLog.renames.hasDropped else { return }
+        draftLog.renames.prune(to: config)
+    }
+
+    /// Whom those renames reach.
+    var renameReach: RenameReach {
+        guard let layeredReach, let editing = reachProfile else {
+            return .none
+        }
+        return layeredReach.renameReach(pageRenames, editing: editing)
     }
 }

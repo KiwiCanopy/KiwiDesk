@@ -166,13 +166,16 @@ struct ModeCycleSettingTests {
         #expect(core.modeCycle.list == ModeCycle.defaultList)
     }
 
-    @Test("the verb writes the base, so an override still wins")
+    @Test("a shared write moves the base, and an override still wins")
     func verbWritesTheBase() throws {
         let core = try makeCore()
         reapply(core, cycle: [.stack, .monocle])
         core.execute(
             "set_mode_cycle",
-            args: [.array([.string("grid"), .string("track")])]
+            args: [
+                .array([.string("grid"), .string("track")]),
+                .string("shared"),
+            ]
         )
         #expect(core.modeCycle.base == [.grid, .track])
         #expect(core.modeCycle.list == [.stack, .monocle])

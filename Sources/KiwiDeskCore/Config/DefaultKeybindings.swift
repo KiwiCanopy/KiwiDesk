@@ -193,7 +193,7 @@ public enum DefaultKeybindings {
             lua: "KiwiDesk.focus_space"
                 + "(\(SpaceLuaArg.quote(space.raw)))",
             kind: .navigation,
-            label: "Go to Space \(space.raw)"
+            label: SpaceLuaArg.label(.focus, space)
         )
     }
 
@@ -206,7 +206,7 @@ public enum DefaultKeybindings {
             lua: "KiwiDesk.move_to_space"
                 + "(\(SpaceLuaArg.quote(space.raw)))",
             kind: .navigation,
-            label: "Move to Space \(space.raw)"
+            label: SpaceLuaArg.label(.move, space)
         )
     }
 
@@ -219,7 +219,7 @@ public enum DefaultKeybindings {
             lua: "KiwiDesk.move_to_space_and_follow"
                 + "(\(SpaceLuaArg.quote(space.raw)))",
             kind: .navigation,
-            label: "Move to Space \(space.raw) & follow"
+            label: SpaceLuaArg.label(.moveAndFollow, space)
         )
     }
 

@@ -12,10 +12,9 @@ import Testing
 struct SpaceBarLineupTests {
     private let look = SpaceBarLook()
 
-    init() { LocalizationManager.shared.select("en") }
-
     @Test("the current lineup, by its name cut as a Space's is")
     func namesTheCurrent() throws {
+        LocalizationManager.shared.select("en")
         let desk = try LineupDesk.make()
         desk.show("Mail")
         let cell = try #require(desk.core.spaceBarLineup(style: look))
@@ -33,11 +32,13 @@ struct SpaceBarLineupTests {
         ]
     )
     func ladder(name: String, icon: String?, glyph: SpaceGlyph) {
+        LocalizationManager.shared.select("en")
         #expect(KiwiCore.identifierGlyph(name: name, icon: icon) == glyph)
     }
 
     @Test("the quiet cell stays while no lineup shows")
     func noneShowing() throws {
+        LocalizationManager.shared.select("en")
         let desk = try LineupDesk.make()
         desk.show("Mail")
         desk.go("5")
@@ -46,6 +47,7 @@ struct SpaceBarLineupTests {
 
     @Test("no lineup to show, or the switch off, draws no cell")
     func noCell() throws {
+        LocalizationManager.shared.select("en")
         let desk = try LineupDesk.make()
         var off = look
         off.showLineup = false
@@ -65,6 +67,7 @@ struct SpaceBarLineupTests {
 
     @Test("the list checks the current and greys one with no Space")
     func listRows() throws {
+        LocalizationManager.shared.select("en")
         let desk = try LineupDesk.make()
         desk.define("Lost", ["99", nil])
         desk.show("Mail")
@@ -82,6 +85,7 @@ struct SpaceBarLineupTests {
 
     @Test("a row shows its lineup")
     func rowShows() throws {
+        LocalizationManager.shared.select("en")
         let desk = try LineupDesk.make()
         desk.show("Mail")
         let row = try #require(desk.core.barMenuRows(.lineupList).first)
@@ -95,6 +99,7 @@ struct SpaceBarLineupTests {
 
     @Test("a right-click offers New Lineup above the shelf's rows")
     func rightClick() throws {
+        LocalizationManager.shared.select("en")
         let desk = try LineupDesk.make()
         let rows = desk.core.barMenuRows(.lineup)
         #expect(rows.first?.title == desk.core.newLineupRow().title)
@@ -106,6 +111,7 @@ struct SpaceBarLineupTests {
 
     @Test("a temporary lineup wears the hourglass")
     func temporary() throws {
+        LocalizationManager.shared.select("en")
         let core = try HeldSpaceDesk().docked()
         #expect(core.execute("new_lineup").isSuccess)
         let cell = try #require(core.spaceBarLineup(style: look))
@@ -119,6 +125,7 @@ struct SpaceBarLineupTests {
 
     @Test("a temporary lineup for other screens draws no cell")
     func temporaryElsewhere() throws {
+        LocalizationManager.shared.select("en")
         let desk = try LineupDesk.make()
         for name in ["Project", "Mail"] {
             desk.core.execute("delete_lineup", args: [.string(name)])
@@ -136,6 +143,7 @@ struct SpaceBarLineupTests {
     /// A retile held through a switch drew the old cells.
     @Test("a temporary lineup that followed its Spaces repaints once")
     func followedRepaints() throws {
+        LocalizationManager.shared.select("en")
         let desk = try LineupDesk.make()
         let shown = desk.shown
         try #require(shown.count == 2)
@@ -161,6 +169,7 @@ struct SpaceBarLineupTests {
 
     @Test("VoiceOver never hears the bare name")
     func spoken() {
+        LocalizationManager.shared.select("en")
         let one = SpaceBarLineup(name: "1", glyph: .text("1", tinted: true))
         #expect(SpaceBarLineupView.hoverName(one.name) == "1")
         #expect(SpaceBarLineupView.spoken(one) == "Lineup 1")
@@ -169,6 +178,7 @@ struct SpaceBarLineupTests {
 
     @Test("the hover's one line is the full name")
     func peekContent() {
+        LocalizationManager.shared.select("en")
         let core = makeTestCore()
         let peek = core.barPeekContent(.lineup("Long name"), on: nil)
         #expect(peek?.empty?.title == "Long name")
