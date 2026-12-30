@@ -6841,7 +6841,9 @@ A fourth says who gets it:
 `"shared"` ([profile or shared](#profile-or-shared)).
 
 **Does:** puts that device's default gestures on the `default` layer
-back, live until you save. Gestures you added stay. The
+back, live until you save. Gestures you added stay. A profile with
+its own gesture on one of those keys keeps its own, set to the
+default; one that uses the shared default goes on following it. The
 answer's `kept_elsewhere` lists the other profiles that keep a
 gesture of their own on one of those keys.
 
