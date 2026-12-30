@@ -58,16 +58,10 @@ extension SettingsModel {
             return
         }
         suppressDirty = true
-        draftLog.renames.drop(naming: spaces)
-        config.layers = config.layers.removingRows(naming: spaces).layers
+        // The draft may call another Space by a gone one's name (#4486).
+        draftLog.renames.removeRuns(naming: spaces, from: &config)
         cleanConfig.layers =
             cleanConfig.layers.removingRows(naming: spaces).layers
-        // The resolved maps lie over the seeds alone, so a dropped
-        // run reads as Core's files resolve it (#3870).
-        config.gesture = config.gesture.removingRuns(
-            naming: spaces,
-            over: config.shortcutBase
-        )
         cleanConfig.gesture = cleanConfig.gesture.removingRuns(
             naming: spaces,
             over: cleanConfig.shortcutBase

@@ -209,15 +209,7 @@ extension RenameRecord {
             )
             $0[$1.key] = unrenamed($1.value, at: place)
         }
-        page.gesture = page.gesture.mapLayers { layer, map in
-            var map = map
-            for (key, entry) in map.entries {
-                guard case .bound(let action) = entry else { continue }
-                let place = LayerGestureKey(layer, key).spelling
-                map[key] = .bound(unrenamed(action, at: place))
-            }
-            return map
-        }
+        page.gesture = inFileNames(page.gesture)
         for at in page.layers.indices {
             page.layers[at].bindings = page.layers[at].bindings.map(unrenamed)
             page.layers[at].bindings += back[at]
@@ -238,7 +230,12 @@ extension RenameRecord {
             let key = AppTitleRule.normalizedRule(rule)
             result[Place(.titledRule, key)] = space.raw
         }
-        for (layer, map) in page.gesture.maps {
+        return result.merging(texts(page.gesture)) { $1 }
+    }
+
+    static func texts(_ gestures: LayerGestures) -> [Place: String] {
+        var result: [Place: String] = [:]
+        for (layer, map) in gestures.maps {
             for (key, entry) in map.entries {
                 let spelling = LayerGestureKey(layer, key).spelling
                 _ = entry.action?.mappingArms { arm, lua in
