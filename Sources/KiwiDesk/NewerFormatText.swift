@@ -79,6 +79,13 @@ enum NewerFormatText {
                 "gui.json could not be read."
             )
         }
+        if let refusal = error as? AdoptionRefusal {
+            switch refusal {
+            case .unreadable(let cause): return detail(cause)
+            case .stopped(let issue):
+                return ConfigIssueText.message(for: issue.kind)
+            }
+        }
         guard let refusal = error as? NewerFormatOnDisk else {
             return (error as NSError).localizedDescription
         }

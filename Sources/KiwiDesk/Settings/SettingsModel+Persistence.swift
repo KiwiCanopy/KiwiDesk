@@ -65,23 +65,12 @@ extension SettingsModel {
         profileWarning = nil
         do {
             let adoption = try core.adoptConfigIntoGui {
-                KeybindingImportClassifier.classify(
-                    &$0,
-                    secondKeys: .filed(except: [])
-                )
+                KeybindingImportClassifier.classifyForAdoption(&$0)
             }
-            showLuaEditor = false
-            reload()
-            droppedChords = adoption.dropped
+            showAdopted(adoption.dropped)
             if !adoption.dropped.isEmpty {
                 land(on: SettingsAnchor(destination: .shortcuts))
             }
-            // Adopt recovers the file's keybindings (see
-            // adoptConfigIntoGui / recoverKeybindings), so a
-            // conflict can arrive with the seeded config: set or
-            // clear the banner from the result, matching the
-            // Lua-editor save path.
-            warnIfAnyConflict()
         } catch {
             profileWarning = L(
                 "lua_editor.adopt_failed",
@@ -90,5 +79,19 @@ extension SettingsModel {
             )
             core.onLog("adopt failed: \(error)")
         }
+    }
+
+    /// Shows a configuration just adopted, by the button or by
+    /// `adopt_config` (#4372), which changes no page.
+    func showAdopted(_ dropped: [NavigationChords.Dropped]) {
+        profileWarning = nil
+        showLuaEditor = false
+        reload()
+        droppedChords = dropped
+        // Adopt recovers the file's keybindings (see
+        // adoptConfigIntoGui / recoverKeybindings), so a conflict can
+        // arrive with the seeded config: set or clear the banner from
+        // the result, matching the Lua-editor save path.
+        warnIfAnyConflict()
     }
 }

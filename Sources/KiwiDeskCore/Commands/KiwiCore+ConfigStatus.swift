@@ -104,9 +104,13 @@ extension KiwiCore {
         }
     }
 
-    private func syncStatusJSON() -> JSONValue {
+    /// The two sync choices and the follower's last status, as
+    /// `get_config_status` and the sync verbs answer them (#4370);
+    /// never a read of the folder, which can wait for a download.
+    func syncStatusJSON() -> JSONValue {
         var fields: [String: JSONValue] = [
-            "folder": sync.folder.map { .string($0.path) } ?? .null
+            "folder": sync.chosenFolder().map { .string($0.path) } ?? .null,
+            "following": .bool(sync.followedFolder() != nil),
         ]
         switch sync.status {
         case .off: fields["status"] = .string("off")

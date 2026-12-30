@@ -71,8 +71,8 @@ extension ActionRoutes {
     ]
 
     private static let app: [String: ActionRoute] = [
-        "adoptIntoGui": .gap("adopt_config"),
-        "adoptConfigIntoGui": .gap("adopt_config"),
+        "adoptIntoGui": .verb("adopt_config"),
+        "adoptConfigIntoGui": .verb("adopt_config"),
         "loadConfig": .verb("reload_config"),
         "loadProfile": .verb("load_profile"),
         "deleteProfile": .verb("delete_profile"),
@@ -104,10 +104,9 @@ extension ActionRoutes {
         "restoreSetup": .verb("restore_setup"),
         "exportLog": .verb("export_log"),
         "reportProblem": .verb("report_problem"),
-        "chooseSyncFolder": .gap("set_sync_folder"),
-        "followSyncFolder": .gap("set_sync_following"),
-        "keepFoldersSetup": .gap("sync_from_folder"),
-        "keepThisMacsSetup": .gap("sync_from_this_mac"),
+        "chooseSyncFolder": .verb("set_sync_folder"),
+        "keepFoldersSetup": .verb("sync_from_folder"),
+        "keepThisMacsSetup": .verb("sync_from_this_mac"),
         "follow": .exempt(
             .presentation,
             reason: "shows a What's new row's control"
