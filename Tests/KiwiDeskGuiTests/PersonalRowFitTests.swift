@@ -11,8 +11,9 @@ import Testing
 /// names, a name wraps, and the marks take room only while they draw.
 /// `AppRowOneLineTests` owns the one line at the ordinary width.
 ///
-/// Main-actor spend: four cards laid out twice per catalog, the app
-/// card mounted and settled by a short run-loop spin.
+/// Main-actor spend: about 6 s alone (2026-12-30), four cards laid out
+/// twice per catalog, the app card in a `FitHost`: with and without
+/// sided chords the marks differ, and no language is always the widest.
 @Suite("Personal rows fit the narrowest column (#4152)", .serialized)
 @MainActor
 struct PersonalRowFitTests {
@@ -100,13 +101,13 @@ struct PersonalRowFitTests {
             for sides in [false, true] {
                 model.setAppWide { $0.modifierSides = sides }
                 for part in Self.parts {
-                    let width = Self.size(of: part, model).width
+                    let size = Self.size(of: part, model)
+                    let width = size.width
                     #expect(width > 200, "\(code) \(part) drew nothing")
                     if part == .openApplications {
-                        let tall = Self.size(of: part, model).height
                         let flat = Self.size(of: part, model, room: 2000)
                             .height
-                        #expect(tall > flat, "\(code): never settled")
+                        #expect(size.height > flat, "\(code): never settled")
                     }
                     #expect(
                         width <= Self.column,
@@ -192,10 +193,9 @@ struct PersonalRowFitTests {
         .recorderKeys(model)
         .environmentObject(RecorderCoordinator())
         .environmentObject(LocalizationManager.shared)
-        let proposal = CGSize(width: room, height: 8000)
         guard part == .openApplications else {
             return NSHostingController(rootView: view)
-                .sizeThatFits(in: proposal)
+                .sizeThatFits(in: CGSize(width: room, height: 8000))
         }
         // The card reads its width before it settles on two lines;
         // unsettled, its names give way and any width fits.
@@ -204,16 +204,11 @@ struct PersonalRowFitTests {
             view.frame(width: width)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        let host = NSHostingController(rootView: own(room))
-        let window = NSWindow(contentViewController: host)
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
-        for _ in 0..<5 {
-            host.view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
-        }
-        host.rootView = own(nil)
-        return host.sizeThatFits(in: proposal)
+        let host = FitHost(own(room), width: room)
+        defer { host.close() }
+        host.settle()
+        host.show(own(nil))
+        return host.size(in: room)
     }
 
     private static func twoProfileModel() throws -> SettingsModel {

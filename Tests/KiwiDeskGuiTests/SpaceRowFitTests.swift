@@ -8,8 +8,8 @@ import Testing
 /// A Space row and a lineup row fit the narrowest column in
 /// every catalog (#4152 ▸ lane 8).
 ///
-/// Main-actor spend: the page mounted once per catalog and settled by
-/// a short run-loop spin; the rest is measured as text.
+/// Main-actor spend: the page mounted once per catalog in a
+/// `FitHost`; the rest is measured as text.
 @Suite("Spaces rows fit the narrowest column (#4152)", .serialized)
 @MainActor
 struct SpaceRowFitTests {
@@ -145,15 +145,15 @@ struct SpaceRowFitTests {
     func pageWidthIsThePages() {
         var read: CGFloat?
         let width = Binding(get: { read }, set: { read = $0 })
-        let host = NSHostingController(
-            rootView: ScrollView { Color.clear.frame(width: 600, height: 9) }
+        let host = FitHost(
+            ScrollView { Color.clear.frame(width: 600, height: 9) }
                 .scrollPageWidth(width)
-                .frame(width: 508, height: 400)
+                .frame(width: 508, height: 400),
+            width: 508,
+            height: 400
         )
-        let window = NSWindow(contentViewController: host)
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
-        Self.settle(host.view)
+        defer { host.close() }
+        host.settle()
         #expect(read == 508)
     }
 
@@ -190,14 +190,14 @@ struct SpaceRowFitTests {
 
     /// The first Space's drawn name field, in English.
     private static func nameWidth(_ style: NSScroller.Style) -> CGFloat? {
-        let host = NSHostingController(
-            rootView: page(model(), width: 508, height: 2600)
-                .environment(\.scrollerStyleForced, style)
+        let host = FitHost(
+            page(model(), width: 508, height: 2600)
+                .environment(\.scrollerStyleForced, style),
+            width: 508,
+            height: 2600
         )
-        let window = NSWindow(contentViewController: host)
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
-        settle(host.view)
+        defer { host.close() }
+        host.settle()
         return nameField(in: host.view)?.frame.width
     }
 
@@ -232,15 +232,13 @@ struct SpaceRowFitTests {
         let gutter =
             NSScroller.preferredScrollerStyle == .legacy
             ? LegacyScrollerGutter.width : 0
-        let host = NSHostingController(
-            rootView: framed(SettingsTheme.contentMaxWidth)
-        )
-        let window = NSWindow(contentViewController: host)
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
-        settle(host.view)
-        host.rootView = framed(width + gutter)
-        settle(host.view)
+        let widest = SettingsTheme.contentMaxWidth
+        let host = FitHost(framed(widest), width: widest, height: 400)
+        defer { host.close() }
+        host.settle()
+        host.show(framed(width + gutter))
+        host.resize(width: width + gutter, height: 400)
+        host.settle()
         return document(in: host.view)?.frame.size ?? .zero
     }
 
@@ -252,13 +250,6 @@ struct SpaceRowFitTests {
         SpacesSection(model: model)
             .frame(width: width, height: height)
             .environmentObject(LocalizationManager.shared)
-    }
-
-    private static func settle(_ view: NSView) {
-        for _ in 0..<5 {
-            view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
-        }
     }
 
     private static func document(in view: NSView) -> NSView? {
