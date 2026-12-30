@@ -26,22 +26,19 @@ enum PageFit {
     /// The scroll view's document once `page` has settled in the
     /// narrowest column: a row too wide for the page widens it.
     static func document(_ page: some View) -> CGSize {
-        let host = NSHostingController(
-            rootView: page.frame(width: column, height: 900)
-                .environmentObject(LocalizationManager.shared)
+        let host = FitHost(
+            page.frame(width: column, height: 900)
+                .environmentObject(LocalizationManager.shared),
+            width: column,
+            height: 900
         )
-        let window = NSWindow(contentViewController: host)
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
-        return settledDocument(host.view)
+        defer { host.close() }
+        return settledDocument(host)
     }
 
-    static func settledDocument(_ view: NSView) -> CGSize {
-        for _ in 0..<5 {
-            view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
-        }
-        return vertical(in: view)?.documentView?.frame.size ?? .zero
+    static func settledDocument(_ host: FitHost) -> CGSize {
+        host.settle()
+        return vertical(in: host.view)?.documentView?.frame.size ?? .zero
     }
 
     /// The page's own scroll view, never a strip's inside it.

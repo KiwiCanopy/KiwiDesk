@@ -74,6 +74,22 @@ struct KeySequenceFitTests {
         }
     }
 
+    /// `size` reports a card too wide for its column, or `treeFits`
+    /// proves nothing.
+    @Test("a column too narrow for the tree shows in its measure")
+    func measureSeesAnOverflow() throws {
+        LocalizationManager.shared.select("en")
+        let model = try Self.model()
+        let root = try #require(
+            model.config.layers[0].bindings.first { $0.isSequence }
+        )
+        model.openSequence(root.id)
+        let page =
+            120 + LegacyScrollerGutter.width + SettingsMetrics.paneInset * 2
+        #expect(Self.column(page) == 120)
+        #expect(Self.size(model, page).width > 122)
+    }
+
     /// "Actions: 4" comes in at this width, beside the drawn marks.
     @Test("a sequence's row fits its word at the width that brings it in")
     func wordFits() throws {
@@ -124,18 +140,11 @@ struct KeySequenceFitTests {
             view.frame(width: width)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        let host = NSHostingController(rootView: own(column(page)))
-        let window = NSWindow(contentViewController: host)
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
-        for _ in 0..<5 {
-            host.view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
-        }
-        host.rootView = own(nil)
-        return host.sizeThatFits(
-            in: CGSize(width: column(page), height: 8000)
-        )
+        let host = FitHost(own(column(page)), width: column(page))
+        defer { host.close() }
+        host.settle()
+        host.show(own(nil))
+        return host.size(in: column(page))
     }
 
     private static func model() throws -> SettingsModel {

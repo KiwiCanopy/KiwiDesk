@@ -8,8 +8,6 @@ import Testing
 @Suite("Clipboard words (#4167)")
 @MainActor
 struct ClipboardTextTests {
-    init() { LocalizationManager.shared.select("en") }
-
     private func row(
         _ item: ClipboardItem,
         _ match: ClipboardMatch? = nil
@@ -39,6 +37,7 @@ struct ClipboardTextTests {
 
     @Test("a text shows its line, the found part, or that it is blank")
     func texts() throws {
+        LocalizationManager.shared.select("en")
         let item = ClipboardSideRig.item("Shopping list")
         #expect(ClipboardText.title(try row(item)).text == "Shopping list")
         let found = try match(item, .text, "… two kiwis", "kiwi")
@@ -56,6 +55,7 @@ struct ClipboardTextTests {
 
     @Test("files go by the first, or by the one found")
     func files() throws {
+        LocalizationManager.shared.select("en")
         let one = ClipboardSideRig.item(
             kind: .files,
             files: ["/Users/k/Desktop/a.pdf"]
@@ -86,6 +86,7 @@ struct ClipboardTextTests {
 
     @Test("a date says what its heading does not")
     func dates() throws {
+        LocalizationManager.shared.select("en")
         let day: TimeInterval = 86_400
         #expect(try date(ClipboardSideRig.item(ago: 3_600)) == "2:00 PM")
         #expect(try date(ClipboardSideRig.item(ago: day)) == "3:00 PM")
@@ -106,10 +107,10 @@ struct ClipboardTextTests {
     /// KiwiDesk in English on a German Mac: English words, 24 hours.
     @Test("a date speaks KiwiDesk's language on the system's clock")
     func dateLanguage() throws {
+        LocalizationManager.shared.select("en")
         var german = ClipboardSideRig.calendar
         german.locale = Locale(identifier: "de_DE")
         let date = ClipboardSideRig.now
-        LocalizationManager.shared.select("en")
         let english = ClipboardText.fullDate(date, calendar: german)
         #expect(english == "January 19, 2026 at 15:00")
         let kept = try row(
@@ -156,6 +157,7 @@ struct ClipboardTextTests {
 
     @Test("VoiceOver hears the kind, the app and the date")
     func spoken() throws {
+        LocalizationManager.shared.select("en")
         let words = ClipboardText.spoken(
             try row(ClipboardSideRig.item("Shopping list", favorite: true)),
             app: "Safari",
@@ -176,6 +178,7 @@ struct ClipboardTextTests {
 
     @Test("a denied read is told ahead of a missing grant")
     func warnings() {
+        LocalizationManager.shared.select("en")
         #expect(ClipboardText.warning(.recording, pastes: true) == nil)
         let denied = ClipboardText.warning(.readsDenied, pastes: false)
         #expect(denied?.contains("Paste from Other Apps") == true)

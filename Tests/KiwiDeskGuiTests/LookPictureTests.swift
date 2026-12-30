@@ -309,6 +309,6 @@ struct LookPictureTests {
         let a = try #require(one.dataProvider?.data as Data?)
         let b = try #require(other.dataProvider?.data as Data?)
         try #require(a.count == b.count)
-        return zip(a, b).map { abs(Int($0) - Int($1)) }.max() ?? 0
+        return LookRingProbe.worstGap(a, b)
     }
 }

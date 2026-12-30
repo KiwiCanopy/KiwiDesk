@@ -14,6 +14,8 @@ paths:
   - "Tests/**/TestModel*.swift"
   - "Tests/**/TestScratch*.swift"
   - "Tests/**/HostedSettingsFields*.swift"
+  - "Tests/**/FitHost*.swift"
+  - "Tests/**/LookRingProbe*.swift"
   - "Tests/**/PollUntil*.swift"
   - "Tests/**/PollBlocking*.swift"
   - "Tests/**/WorkflowSource*.swift"
@@ -141,6 +143,16 @@ WindowServer *stateless primitives*:
   commit, asks in the same run loop turn, proves it again after a
   pass, and starts over through `retrying` only when nothing
   answered.
+- *the fit window* in `FitHost.swift` — an off-screen window for a
+  suite that asks whether a view fits (#4478). Admitted on the
+  divergence ground: a copy that let the content size the window
+  measured four widths differently, and one that leaves the view
+  filled on close has it answer the next view's model. Speed is
+  the side effect: six fit suites took 69 s with the window made
+  around the view, 10 ms turns and the view left filled, and 28 s
+  with none of the three, green both ways (2026-12-30). State is per
+  instance; it asserts nothing. A fit test makes no window around a
+  view controller (`FitHostRoutingTests`).
 - *the blocking poll* in `PollBlocking.swift` — `pollBlocking`, the
   prune and mutate suites' wait for a spawned process (#4114),
   extracted at the **third** file that polled for one. Its guard counts
@@ -308,6 +320,11 @@ WindowServer *stateless primitives*:
   suite folding `.appTerminated` alone over live windows passes on
   an order production never sends (#4002). Stateless, no
   assertions.
+- *the bitmap differences* in `LookRingProbe+Changes.swift` — which
+  pixels of two drawings differ, and by how much at most (#4478).
+  Admitted on the divergence ground: it passes over equal rows, and a
+  copy that passed over one row too many would let an egg stray unseen
+  (`LookRingProbeChangesTests`). Stateless, no assertions.
 - *the clipboard desk* in `ClipboardFixture.swift` — a scratch
   folder with an in-memory key store (#4167). Admitted on the
   OMISSION ground: a suite that built its own store with the live
