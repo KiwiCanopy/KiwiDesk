@@ -12,6 +12,11 @@ extension SettingsWindowController {
         model.sync.status = status
     }
 
+    /// `set_sync_folder` or `set_sync_following` ran (#4370).
+    func syncChoiceChanged() {
+        model.syncChoiceChanged()
+    }
+
     /// Shows Settings on the Sync across Macs row (#3088).
     func showSyncAcrossMacs() {
         model.land(on: .syncAcrossMacs)

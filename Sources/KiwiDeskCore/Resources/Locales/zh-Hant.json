@@ -950,6 +950,7 @@
   "general.sync.arrived": "你的配置已在%1$@上更改。儲存時，你的編輯內容會套用在其上。",
   "general.sync.arrived.unnamed": "你的配置已在另一部電腦上更改。儲存時，你的編輯內容會套用在其上。",
   "general.sync.caption.chosen": "%1$@ · 只在你選擇「%2$@」時拷貝。",
+  "general.sync.caption.downloading": "此檔案夾中的檔案仍在下載。請稍後再試一次。",
   "general.sync.caption.icloud_off": "這部電腦上的 iCloud Drive 已關閉。",
   "general.sync.caption.missing": "找不到此檔案夾。它可能已被搬移、重新命名或刪除。",
   "general.sync.caption.newer": "較新版本的 KiwiDesk 寫入了此檔案夾。請更新以繼續同步。",

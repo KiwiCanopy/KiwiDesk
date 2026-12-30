@@ -275,6 +275,8 @@ extension KiwiCore {
                 self?.loadConfig()
             }
             return .ok(.string("reloading"))
+        case let sync where Self.syncCommands.contains(sync):
+            return syncCommand(command, args)
         case let app where Self.isAppCommand(app):
             return appCommand(command, args)
         case ServiceManager.prepareRestartCommand:

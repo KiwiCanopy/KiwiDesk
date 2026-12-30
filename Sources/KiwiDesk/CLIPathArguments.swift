@@ -11,6 +11,7 @@ enum CLIPathArguments {
         KiwiCore.exportSetupCommand,
         KiwiCore.restoreSetupCommand,
         KiwiCore.exportLogCommand,
+        KiwiCore.setSyncFolderCommand,
     ]
 
     /// The flags those verbs know; any other argument is the path.
@@ -29,7 +30,9 @@ enum CLIPathArguments {
         guard verbs.contains(command),
             let index = arguments.firstIndex(where: {
                 !flags.contains($0)
-            })
+            }),
+            // Empty is `set_sync_folder`'s "none", no path (#4370).
+            !arguments[index].isEmpty
         else { return arguments }
         var resolved = arguments
         let path = (arguments[index] as NSString).expandingTildeInPath

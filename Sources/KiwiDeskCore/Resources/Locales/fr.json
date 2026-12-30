@@ -950,6 +950,7 @@
   "general.sync.arrived": "Vos données ont changé sur %1$@. L'enregistrement applique vos modifications par-dessus.",
   "general.sync.arrived.unnamed": "Vos données ont changé sur un autre Mac. L'enregistrement applique vos modifications par-dessus.",
   "general.sync.caption.chosen": "%1$@ · Copie uniquement lorsque vous choisissez « %2$@ ».",
+  "general.sync.caption.downloading": "Les fichiers de ce dossier sont encore en cours de téléchargement. Réessayez dans un instant.",
   "general.sync.caption.icloud_off": "iCloud Drive est désactivé sur ce Mac.",
   "general.sync.caption.missing": "Impossible de trouver ce dossier. Il a peut-être été déplacé, renommé ou supprimé.",
   "general.sync.caption.newer": "Un KiwiDesk plus récent a écrit dans ce dossier. Mettez à jour pour continuer la synchronisation.",

@@ -56,9 +56,10 @@ extension KiwiCore {
     /// What a restore did with `init.lua`.
     static func initLuaRestore(
         of bundle: SetupBundle,
-        replaced: Bool
+        incoming: IncomingInitLua
     ) -> InitLuaRestore {
-        if replaced { return .replaced }
+        if incoming.writesSource { return .replaced }
+        if incoming.replaces { return .removed }
         return bundle.initLua == nil ? .notCarried : .leftAlone
     }
 

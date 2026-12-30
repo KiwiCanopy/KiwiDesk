@@ -950,6 +950,7 @@
   "general.sync.arrived": "Your configuration changed on %1$@. Saving keeps your edits on top of it.",
   "general.sync.arrived.unnamed": "Your configuration changed on another Mac. Saving keeps your edits on top of it.",
   "general.sync.caption.chosen": "%1$@ · Copies only when you choose %2$@.",
+  "general.sync.caption.downloading": "The files in this folder are still downloading. Try again in a moment.",
   "general.sync.caption.icloud_off": "iCloud Drive is turned off on this Mac.",
   "general.sync.caption.missing": "Can't find this folder. It may have been moved, renamed or deleted.",
   "general.sync.caption.newer": "A newer KiwiDesk wrote this folder. Update to keep syncing.",
