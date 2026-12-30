@@ -100,6 +100,7 @@ extension SettingsModel {
         page: [KeyLayer],
         opened: [KeyLayer],
         drafted: [KeyLayer],
+        typing: UUID? = nil,
         into layers: inout [KeyLayer]
     ) {
         let was = Dictionary(
@@ -141,8 +142,17 @@ extension SettingsModel {
             func isAction(_ row: KeyBinding) -> Bool {
                 NavigationChords.sameAction(row, written)
             }
-            var rows = layers[at].bindings.filter {
-                isAction($0) || !move.added.contains($0.combo)
+            var rows = layers[at].bindings
+            // The new row being typed in gives its chord up, and stays:
+            // Cancel may take that row (#4521).
+            for index in rows.indices
+            where rows[index].id == typing && was[rows[index].id] == nil
+                && move.added.contains(rows[index].combo)
+            {
+                rows[index].combo = ""
+            }
+            rows.removeAll {
+                !isAction($0) && move.added.contains($0.combo)
             }
             var free = move.added.subtracting(
                 rows.filter(isAction).map(\.combo)
@@ -158,10 +168,12 @@ extension SettingsModel {
                 kept.append(row)
             }
             rows = kept
-            // A row the draft added gives way to a gained chord too.
+            // A row the draft added gives way to a gained chord too,
+            // save the one being typed in.
             for index in rows.indices
             where isAction(rows[index]) && was[rows[index].id] == nil
                 && !free.isEmpty && !move.added.contains(rows[index].combo)
+                && rows[index].id != typing
             {
                 rows[index].combo = free.removeFirst()
             }

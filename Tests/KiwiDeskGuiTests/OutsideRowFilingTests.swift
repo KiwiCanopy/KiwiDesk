@@ -244,6 +244,31 @@ struct OutsideRowFilingTests {
         #expect(model.config.layers == model.cleanConfig.layers)
     }
 
+    /// The row being typed in takes no chord from a command, which
+    /// Cancel would throw away with it (#4521).
+    @Test(
+        "Cancel on a new binding leaves a command's shortcut",
+        arguments: ["", "control+option+9"],
+        [true, false]
+    )
+    func cancelKeepsTheShortcut(chord: String, same: Bool) throws {
+        let model = try makeModel()
+        let typed = same ? Self.focus : "print(1)"
+        let new = KeyBinding(kind: .custom)
+        model.config.layers[0].bindings = [new]
+        model.openLuaWell(new.id, isNew: true)
+        model.writeLuaWell(\.lua, typed, of: new.id)
+        model.config.layers[0].bindings[0].combo = chord
+        run(model, "shortcut.set", ["ctrl+alt+9", "focus_space", "6"])
+        #expect(model.shortcutRow(new.id)?.combo == "")
+        #expect(model.shortcutRow(new.id)?.lua == typed)
+        model.cancelLuaWell()
+        let rows = model.config.layers[0].bindings
+        #expect(rows.map(\.combo) == ["control+option+9"])
+        #expect(rows.map(\.lua) == [Self.focus])
+        #expect(!model.isDirty)
+    }
+
     @Test("a shortcut on Lua of one's own stays a Lua row")
     func ownLuaStays() throws {
         let own = KeyBinding(combo: "alt+j", lua: "print(1)")
