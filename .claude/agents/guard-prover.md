@@ -138,7 +138,8 @@ to that mutation. `NO-SLOT` says nothing about the row: the wait for
 the gate ran out, so run it again with a longer `KIWIDESK_GATE_WAIT`.
 A baseline that is not `GREEN` ends the run with exit 3 and no
 verdicts. Under `--switched` it costs only its own rows, which read
-`NO-BASELINE`, with the verdict of their tests in the log. Only `red` there means that the guard fails on HEAD:
+`NO-BASELINE`, and the log's `--- baseline` line names the verdict of
+their tests. Only `red` there means that the guard fails on HEAD:
 `NO-SLOT` wants a longer wait, `NO-TESTS` a corrected filter, and for
 `BUILD-BROKE` or `CRASHED` report what the log says about HEAD.
 `UNSTEADY` means the
@@ -153,7 +154,8 @@ mutated line would compile.
 The log ends with `mutate: ran on <sha>`. Without that line the run did
 not finish, and with another sha it is not this proof: report neither
 as a result. Only a baseline that stopped the run is reported without
-it, as a result about step 0's sha.
+it, as a result about step 0's sha. A `--switched` run that got no slot
+for its build ends without it too: run it again with a longer wait.
 
 The harness restores each file as it goes. After it exits, run
 `git status --porcelain` yourself: it must be empty. If it is not,

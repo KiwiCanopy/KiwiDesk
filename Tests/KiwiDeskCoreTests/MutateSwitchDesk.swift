@@ -206,6 +206,14 @@ struct MutateSwitchDesk {
         )
     }
 
+    func addTree(_ arguments: [String], _ repo: URL) throws {
+        try spawn(
+            "/usr/bin/git",
+            ["worktree", "add", "-q"] + arguments,
+            currentDirectory: repo
+        )
+    }
+
     /// What a run leaves in its temp dir and in git's list of trees.
     func copies(_ repo: URL) throws -> [String] {
         let folders = try FileManager.default.contentsOfDirectory(

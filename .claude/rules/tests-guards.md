@@ -42,8 +42,8 @@ rebuild on a change it cannot see (#4492, `MutateScopeTests`).
 `ExecTestsMutateSwitched`). Whether a row can be switched is
 `scripts/mutation_switch.py`'s call, never a spec field, and a new
 shape it cannot switch gets a reason of its own that the run prints.
-Accept a switched verdict only where no switch can change it: a red, or
-a GREEN whose mutated code ran; every other row is proven the plain
+Accept a switched verdict only where no switch can change it, as the
+header of `scripts/mutate` lists; every other row is proven the plain
 way. Keep switched source inside the scratch copy, and put the sources
 back before any test runs, since guards read them. `--rebuild` settles
 a verdict in doubt. The

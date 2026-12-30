@@ -50,9 +50,10 @@ RANGE = re.compile(
 )
 ERROR = re.compile(r"^(/[^:\n]+\.swift):(\d+):\d+: .*?error:", re.MULTILINE)
 COLOUR = re.compile(r"\x1b\[[\d;]*m")
+VARIABLES = ("KIWIDESK_MUTANT", "KIWIDESK_MUTANT_REACHED")
 # Appended to each switched file, private to it: a file of its own would
 # have to be told apart in every module that sees another's internals.
-SWITCH = """
+SUPPORT = """
 import Darwin
 private nonisolated enum KiwiDeskMutant {
     static let chosen = getenv("KIWIDESK_MUTANT").map { atoi($0) } ?? 0
@@ -259,7 +260,20 @@ class Switched:
             whole = {index for index, *_ in branches}
             lines.append((first, out.count(b"\n") + 1, whole))
             done = body.end
-        return out + text[done:] + SWITCH.encode()
+        return out + text[done:] + SUPPORT.encode()
+
+    def environment(self, index=None):
+        """What turns one mutation on, or none. No row has number 0,
+        yet a test that minds the variables sees them."""
+        number = 0 if index is None else index + 1
+        return dict(zip(VARIABLES, (str(number), str(self.mark(number)))))
+
+    def ran(self, index):
+        """Whether a run with this mutation on reached its body."""
+        return self.mark(index + 1).exists()
+
+    def mark(self, number):
+        return self.root.parent / f"reached-{number}"
 
     def restore(self):
         """The files as they were: a guard reads them as it runs."""

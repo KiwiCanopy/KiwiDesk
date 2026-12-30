@@ -131,14 +131,16 @@ struct ExecTestsMutateSwitched {
     @Test(
         "a row whose own baseline fails costs only itself",
         arguments: [
-            ("BadTests", "", "NO-BASELINE"),
-            ("LimitTests", "late-no-slot", "NO-SLOT"),
+            ("BadTests", "", "NO-BASELINE", "red"),
+            ("^$", "", "NO-BASELINE", "NO-TESTS"),
+            ("LimitTests", "late-no-slot", "NO-SLOT", "NO-SLOT"),
         ]
     )
     func lateBaselineKeepsTheTable(
         _ filter: String,
         _ fault: String,
-        _ verdict: String
+        _ verdict: String,
+        _ baseline: String
     ) throws {
         let repo = try desk.makeRepo()
         let (run, _) = try desk.prove(
@@ -154,6 +156,8 @@ struct ExecTestsMutateSwitched {
             "\(run.stderr)"
         )
         #expect(run.status == 1)
+        let told = "--- baseline '\(filter)': \(baseline)\n"
+        #expect(run.stderr.contains(told), "\(run.stderr)")
     }
 
     @Test("a filter across two targets builds both, once")
@@ -199,14 +203,14 @@ struct ExecTestsMutateSwitched {
         let before = try modified(source)
         // What killed runs leave, here and in another session's temp
         // dir: no process has these ids.
-        try desk.write("", "tmp/kiwidesk-mutate-99999998-a/tree/x", repo)
-        try spawn(
-            "/usr/bin/git",
-            [
-                "worktree", "add", "-q", "--detach",
-                "elsewhere/kiwidesk-mutate-99999999-b/tree",
-            ],
-            currentDirectory: repo
+        try desk.write(
+            "",
+            "tmp/kiwidesk-mutate-99999998-aaaaaaaa/tree/x",
+            repo
+        )
+        try desk.addTree(
+            ["--detach", "elsewhere/kiwidesk-mutate-99999999-bbbbbbbb/tree"],
+            repo
         )
         #expect(try desk.copies(repo).count == 2)
         let row = ("value", "SizeTests", "1 + 0", "2")
@@ -217,6 +221,28 @@ struct ExecTestsMutateSwitched {
         let (failed, _) = try desk.prove(repo, [row], fault: "no-slot")
         #expect(failed.status == 3, "\(failed.stderr)")
         #expect(try desk.copies(repo) == [])
+    }
+
+    /// Named alike, on a branch or beside a branch's tree: a lane's
+    /// work, not a copy.
+    @Test(
+        "another's worktree is never deleted",
+        arguments: [
+            "tmp/kiwidesk-mutate-4501",
+            "tmp/kiwidesk-mutate-4501/tree",
+            "elsewhere/kiwidesk-mutate-99999999-cccccccc/tree",
+            "tmp/kiwidesk-mutate-99999999-cccccccc/lane",
+        ]
+    )
+    func sparesOtherTrees(_ path: String) throws {
+        let repo = try desk.makeRepo()
+        try desk.addTree(["-b", "lane", path], repo)
+        try desk.write("mine", path + "/new.txt", repo)
+        let row = ("value", "SizeTests", "1 + 0", "2")
+        let (run, _) = try desk.prove(repo, [row])
+        #expect(run.stdout == "value  red\n", "\(run.stderr)")
+        let kept = repo.appendingPathComponent(path + "/new.txt")
+        #expect(try String(contentsOf: kept, encoding: .utf8) == "mine")
     }
 
     @Test("a stopped run deletes its copy")

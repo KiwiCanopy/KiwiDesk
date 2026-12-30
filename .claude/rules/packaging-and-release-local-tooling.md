@@ -25,9 +25,11 @@ build markers — and is their one home. A copy that dropped one
 would delete a `.build` under a running compile or a launched
 binary. It deletes only regenerable folders, never a worktree or a
 branch. The one exception is a script's own scratch worktree, which it
-may delete whole: one whose folder carries the script's name prefix and
-the id of a process that is itself or gone, as `scripts/mutate
---switched` does (`ExecTestsMutateSwitched` ▸ `leavesNothingBehind`).
+may delete whole. Match the exact name the script generates, never a
+prefix, with the id of a process that is itself or gone, and spare a
+folder that holds any other worktree: a lane may be named alike
+(`scripts/mutate` `dead_copies`, `ExecTestsMutateSwitched` ▸
+`sparesOtherTrees`).
 
 **The idle clause takes the newest mtime over all of `.build`'s
 children**, never named build files alone: a marker the toolchain

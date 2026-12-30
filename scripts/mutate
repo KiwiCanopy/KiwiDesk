@@ -29,7 +29,8 @@ says why, and fails the run:
                  every later mutation, and for a red whose tests
                  still had to run again; $KIWIDESK_GATE_WAIT seconds
                  wait longer
-    NO-BASELINE  under `--switched`: its tests fail on HEAD as well
+    NO-BASELINE  under `--switched`: its tests are not GREEN on HEAD
+                 either; the log says what they were
 
 Why a harness: a hand-written driver that restores with
 `git checkout -- <file>` resets the file to HEAD, so any edit not
@@ -71,12 +72,14 @@ commit once, with every mutation compiled in behind a switch
 (scripts/mutation_switch.py), and each row then runs with its own
 switched on and its text in place, so a guard that reads the source
 sees it too. Only two verdicts of such a run count: a red, and a GREEN
-whose tests ran the mutated code. Every other row, and one that cannot
-be switched, is proven as without the option, in the copy with its
-sources back; stderr says which and why. The spec and the verdicts are
-the same, this tree is only read, and the copy is deleted at the end.
-A row whose baseline fails costs only itself here, since the others
-may have their verdicts by then; without the option it ends the run.
+whose tests ran the mutated code, each of tests that pass on the same
+binary with every switch off, a red's before and after it. Every other
+row, and one that cannot be switched, is proven as without the option,
+in the copy with its sources back; stderr says which and why. The spec
+and the verdicts are the same, this tree is only read, and the copy is
+deleted at the end. A row whose baseline fails costs only itself here,
+since the others may have their verdicts by then; without the option it
+ends the run.
 
 A command that goes through `scripts/gate-lock` shares one gate slot
 across the list: it is taken before a file is mutated, kept for
@@ -99,7 +102,7 @@ import time
 from pathlib import Path
 
 from mutation_scope import Scope, tests_run
-from mutation_switch import FRONTEND, Switched
+from mutation_switch import FRONTEND, VARIABLES, Switched
 
 GATE = "scripts/gate-lock"
 DEFAULT_CMD = GATE + " swift test --filter '{filter}'"
@@ -124,7 +127,9 @@ ISSUE = re.compile(r"^(.*) recorded an issue .*$", re.MULTILINE)
 TESTS_SHOWN = 20
 GRACE_SECONDS = 10
 COPY = "kiwidesk-mutate-"
-SWITCH, REACHED = "KIWIDESK_MUTANT", "KIWIDESK_MUTANT_REACHED"
+# The whole name `scratch_copy` makes, with `mkdtemp`'s eight letters:
+# another's folder that starts alike is not this script's to delete.
+OWN_COPY = re.compile(re.escape(COPY) + r"(\d{1,9})-[a-z0-9_]{8}")
 
 
 class Stop:
@@ -323,21 +328,8 @@ def scratch_copy(root):
     """A worktree of HEAD in the temp dir, deleted on the way out. One
     a killed run left behind goes first: each holds gigabytes."""
     base = Path(tempfile.gettempdir()).resolve()
-    # Another session's temp dir may be another folder.
-    trees = git(root, "worktree", "list", "--porcelain").stdout.splitlines()
-    found = {
-        Path(line.partition(" ")[2]).parent
-        for line in trees
-        if line.startswith("worktree ")
-    }
-    for old in {*base.glob(COPY + "*"), *found}:
-        owner = old.name.removeprefix(COPY).partition("-")[0]
-        if (
-            old.name.startswith(COPY)
-            and owner.isdigit()
-            and not is_running(int(owner))
-        ):
-            delete_copy(root, old)
+    for old in dead_copies(root, base):
+        delete_copy(root, old)
     folder = None
     try:
         with STOP.held():
@@ -352,6 +344,27 @@ def scratch_copy(root):
         if folder:
             with STOP.held():
                 delete_copy(root, folder)
+
+
+def dead_copies(root, base):
+    """The copies of runs that are gone, here and, through git's list,
+    in another session's temp dir. None that holds another worktree."""
+    copies, others = set(base.glob(COPY + "*")), []
+    listed = git(root, "worktree", "list", "--porcelain").stdout
+    for entry in listed.strip().split("\n\n"):
+        first, *rest = entry.splitlines()
+        tree = Path(first.removeprefix("worktree "))
+        if tree.name == "tree" and "detached" in rest:
+            copies.add(tree.parent)
+        else:
+            others.append(tree)
+    return [
+        copy
+        for copy in copies
+        if (name := OWN_COPY.fullmatch(copy.name))
+        and not is_running(int(name[1]))
+        and not any(tree.is_relative_to(copy) for tree in others)
+    ]
 
 
 def is_running(pid):
@@ -403,7 +416,7 @@ def run_tests(root, slot, command, extra=None):
     env = {
         name: value
         for name, value in slot.environment().items()
-        if name not in (SWITCH, REACHED)
+        if name not in VARIABLES
     } | (extra or {})
     try:
         with STOP.held():
@@ -533,19 +546,15 @@ def prove_all(args, root, spec):
             restore()
 
     verdicts, unbuilt, unreached = {}, [], []
-    # No row has number 0, yet a test that minds the variables shows.
-    off = {SWITCH: "0", REACHED: str(root.parent / "reached-0")}
 
     def prove(index, built, switch=False):
         item = spec[index]
-        extra, reached = {}, root.parent / f"reached-{index}"
-        if switch:
-            extra = {SWITCH: str(index + 1), REACHED: str(reached)}
+        extra = switched.environment(index) if switch else None
         result, output = attempt(item["filter"], item, built, None, extra)
-        if switch and result == "red" and not reached.exists():
+        if switch and result == "red" and not switched.ran(index):
             unreached.append(index)
         elif switch and result not in ("red", "NO-SLOT"):
-            if result != "GREEN" or not reached.exists():
+            if result != "GREEN" or not switched.ran(index):
                 never = ", but its code never ran" * (result == "GREEN")
                 switched.leave(index, f"{result} with the switch{never}")
                 return
@@ -575,7 +584,9 @@ def prove_all(args, root, spec):
         reds = [index for index in indices if verdicts.get(index) == "red"]
         for test_filter in dict.fromkeys(spec[i]["filter"] for i in reds):
             result, output = attempt(
-                test_filter, built=built, extra=off if switch else None
+                test_filter,
+                built=built,
+                extra=switched.environment() if switch else None,
             )
             if result == "GREEN":
                 continue
@@ -603,9 +614,9 @@ def prove_all(args, root, spec):
             return "NO-SLOT", ""
         return run_tests(root, slot, command)
 
-    def baselines(indices, built, events):
+    def baselines(indices, events, switch=False):
         """The filters of these rows, unmutated, and which test files
-        each ran. `built` runs on the binary with the switches in."""
+        each ran. `switch` runs the binary with the switches in, off."""
         ran = {}
         # A run of every target last: scripts/gate-bin/swift refuses
         # to reuse one that a narrower run left behind.
@@ -617,14 +628,15 @@ def prove_all(args, root, spec):
             narrow = scope and scope.product(test_filter)
             result, output = attempt(
                 test_filter,
-                built=built,
+                built=switch,
                 events=events if narrow else None,
-                extra=off if built else None,
+                extra=switched.environment() if switch else None,
             )
             ran[test_filter] = tests_run(events)
             Path(events).unlink(missing_ok=True)
             if result == "GREEN":
                 continue
+            print(f"--- baseline '{test_filter}': {result}", file=sys.stderr)
             print(output[-2000:], file=sys.stderr)
             if not switched:
                 fail(
@@ -638,7 +650,7 @@ def prove_all(args, root, spec):
                     continue
                 if result == "NO-SLOT":
                     verdicts[index] = result
-                elif built:
+                elif switch:
                     why = f"its tests are {result} with the switches in"
                     switched.leave(index, why)
                 else:
@@ -650,12 +662,12 @@ def prove_all(args, root, spec):
     try:
         if switched:
             compile_switched(switched, scope, gated_run)
-            baselines(list(switched.rows), True, events)
+            baselines(list(switched.rows), events, switch=True)
             able = [i for i in sorted(switched.rows) if i not in verdicts]
             prove_rows(able, built=True, switch=True)
         rest = [i for i in range(len(spec)) if i not in verdicts]
         if not args.no_baseline:
-            ran = baselines(rest, False, events)
+            ran = baselines(rest, events)
             rest = [i for i in rest if i not in verdicts]
             if scope and not args.rebuild:
                 unbuilt = [
