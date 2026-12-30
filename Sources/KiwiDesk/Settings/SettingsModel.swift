@@ -11,6 +11,7 @@ final class SettingsModel: ObservableObject {
     @Published var config: GuiConfig {
         didSet {
             draftMemo.bump()
+            endReturnedRows()
             if oldValue.spaces != config.spaces { settleOpenSpace() }
             if !suppressDirty { recomputeDirty() }
         }

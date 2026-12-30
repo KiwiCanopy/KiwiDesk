@@ -48,14 +48,8 @@ extension GuiConfig {
         }
         // A sequence's end keys are renamed too (#1871).
         layers = layers.map { layer in
-            layer.mappingActions { binding in
-                var binding = binding
-                binding.lua = SpaceLuaArg.rename(
-                    in: binding.lua,
-                    from: from.raw,
-                    to: to.raw
-                )
-                return binding
+            layer.mappingActions {
+                SpaceLuaArg.renamed($0, from: from.raw, to: to.raw)
             }
         }
         // The gestures follow as the shortcuts do (#3855).

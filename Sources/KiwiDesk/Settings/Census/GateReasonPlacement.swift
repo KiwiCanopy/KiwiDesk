@@ -86,7 +86,8 @@ extension SettingRuntimeGate {
             .reduceMotion,
             .reduceTransparency,
             .noBindingStore, .defaultsToRestore, .noPanSwipe,
-            .clipboardOff, .clipboardSettingsUnreadable:
+            .clipboardOff, .clipboardSettingsUnreadable,
+            .desktopsSideOff:
             return true
         case .orphanPinsExist, .screensDisconnected,
             .paletteGlowPairing, .lookReplacedUnsavedColors,
@@ -132,6 +133,9 @@ extension SettingRuntimeGate {
         case .clipboardOff, .clipboardSettingsUnreadable:
             // The switch is a row of the card above, and nothing
             // shows a file that does not read (#4167).
+            return false
+        case .desktopsSideOff:
+            // Its switch is a row of the card above (#4460).
             return false
         case .oneAreaConnected:
             // Nothing in the Lineups card says it counts areas

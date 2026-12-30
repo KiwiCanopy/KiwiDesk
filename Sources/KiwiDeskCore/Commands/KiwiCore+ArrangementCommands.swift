@@ -85,7 +85,7 @@ extension KiwiCore {
             !profile.declaredSpaces.contains(new)
         else { return .fail("space \(new.raw) already exists") }
         let edit = LiveProfileEdit.renameSpace(old, to: new)
-        return renaming(edit) {
+        return renaming(edit, PageRenames(spaces: [old: new])) {
             renameLiveSpaces([old: new])
             tiler.settings.renameSpace(from: old, to: new)
             lineups.rewrite { $0.renameSpace(from: old, to: new) }
@@ -97,9 +97,6 @@ extension KiwiCore {
                 SpaceLuaArg.renamed($0, from: old.raw, to: new.raw)
             }
             syncGuiSpacesToLive()
-        } carrying: {
-            $0.spaces = [old]
-            $0.renameSpace(from: old, to: new)
         } settling: {
             retile(pass: .apply)
             emitSpaceChange()
@@ -164,15 +161,15 @@ extension KiwiCore {
         guard lineups.isFree(new), profile.lineups?.named(new) == nil else {
             return .fail("a lineup named \(new) already exists")
         }
-        return renaming(.renameLineup(old, to: new)) {
+        return renaming(
+            .renameLineup(old, to: new),
+            PageRenames(lineups: [old: new])
+        ) {
             lineups.stored = lineups.stored.renaming(old, to: new)
             followRenames([LineupRename(from: old, to: new)])
             renameLiveGestures {
                 LineupLuaArg.renamed($0, from: old, to: new)
             }
-        } carrying: {
-            $0.lineups = profile.lineups ?? []
-            $0.renameLineup(from: old, to: new)
         } settling: {
             settleLineup()
             repaintLineupCell()
@@ -237,13 +234,13 @@ extension KiwiCore {
     /// profiles those reached.
     private func renaming(
         _ edit: LiveProfileEdit,
+        _ names: PageRenames,
         applying: () -> Void,
-        carrying: (inout GuiConfig) -> Void,
         settling: () -> Void
     ) -> CommandResponse {
         let carried: (snapshot: RuleReachSnapshot, reached: [String])
         do {
-            carried = try carryRename(carrying)
+            carried = try carryRename(names)
         } catch {
             return .fail("nothing was renamed: \(error)")
         }

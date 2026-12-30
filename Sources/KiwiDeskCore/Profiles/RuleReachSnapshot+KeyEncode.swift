@@ -95,7 +95,9 @@ extension RuleReachSnapshot {
             profile: "",
             isLoaded: true,
             layers: layers.spellingSequences(as: storedKeyBase),
-            opened: opened
+            opened: opened,
+            // No profile's Spaces or lineups are on it.
+            renames: .none
         )
         var edit = KeyPageEdit(
             page,

@@ -17,6 +17,15 @@ enum KiwiHubSideWords {
         L("kiwihub.sides.ax.row", "%1$@, %2$@", placed, key)
     }
 
+    /// Why a card about `side` greys while that side is off.
+    static func turnOn(_ side: KiwiHubSide) -> String {
+        L(
+            "kiwihub.sides.off_reason",
+            "Turn on %1$@ to use these settings.",
+            side.title
+        )
+    }
+
     /// Why the last side's box greys.
     static var minimum: String {
         L("kiwihub.sides.minimum", "KiwiHub needs at least one side.")

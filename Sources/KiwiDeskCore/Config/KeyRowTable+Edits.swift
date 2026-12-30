@@ -8,6 +8,8 @@ public struct KeyPageReach: Equatable, Sendable {
         public var standard: RuleReach
         /// The one it is written at.
         public var written: RuleReach
+        /// Whether a rename alone made `standard` narrower (#4441).
+        public var isNarrowed = false
         /// Whether a further own row of an action the page has
         /// elsewhere, shared or picked: no other profile's to tick
         /// (#4302).
@@ -70,6 +72,7 @@ struct KeyPageEdit {
         }
         for at in link.rows.indices where isShared(at) { writeShared(at) }
         reachOthers()
+        settleRenamed()
         settleSharedChords()
         settleMarks()
         // A file marks a chord, so a row without one cannot be left out.
@@ -108,7 +111,7 @@ struct KeyPageEdit {
     // MARK: - Rows that left
 
     func removal(of gone: KeyPageLink.Gone) -> RuleRemoval? {
-        gone.openedID.flatMap { page.removals[$0] }
+        gone.openedID.flatMap { page.removals[$0] } ?? renamedAway(gone)
     }
 
     private mutating func remove(_ gone: KeyPageLink.Gone) {
@@ -167,10 +170,15 @@ struct KeyPageEdit {
     private mutating func decideReaches() {
         for at in link.rows.indices {
             let linked = link.rows[at]
-            let standard = standardReach(linked)
+            let usual = standardReach(linked)
+            let standard = renamed(usual, linked)
             reach.rows[linked.row.id] = KeyPageReach.Row(
                 standard: standard,
-                written: scoped(page.picks[linked.row.id] ?? standard, linked)
+                written: scoped(
+                    page.picks[linked.row.id] ?? standard,
+                    linked
+                ),
+                isNarrowed: standard != usual
             )
         }
         settleReleased()
@@ -212,7 +220,9 @@ struct KeyPageEdit {
         // A new row of an action follows how this page has it: its own
         // where the page leaves a shared one out, else as the others.
         let shown = Set(link.rows.compactMap(\.sharedID))
-        let shared = table.shared.filter { $0.sharesAction(with: linked.row) }
+        let shared = table.shared.filter {
+            $0.sharesAction(with: linked.asked)
+        }
         if shared.contains(where: { row in
             !shown.contains(row.id) && !isUnrecorded(row.id)
         }) {
@@ -220,7 +230,7 @@ struct KeyPageEdit {
         }
         if !shared.isEmpty { return .shared(joining: []) }
         let hadOwn = before.held(by: editing).contains { held in
-            held.isOwn && held.row.sharesAction(with: linked.row)
+            held.isOwn && held.row.sharesAction(with: linked.asked)
                 && !link.gone.contains {
                     $0.row.id == held.row.id && removal(of: $0) == .everywhere
                 }

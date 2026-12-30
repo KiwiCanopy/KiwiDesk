@@ -35,6 +35,16 @@ enum CLIOutput {
         return sources.compactMap(\.stringValue).map(note)
     }
 
+    /// The line for a shared write the live profile's own value
+    /// outranks (#4424), for stderr too.
+    static func reachNote(_ data: JSONValue) -> String? {
+        guard data["in_effect"] == .bool(false),
+            let profile = data["profile"]?.stringValue
+        else { return nil }
+        return "note: changed the shared value; profile \"\(profile)\" "
+            + "keeps its own, so nothing changes now"
+    }
+
     private static func note(for source: String) -> String {
         let profile = "profile:"
         if source.hasPrefix(profile) {

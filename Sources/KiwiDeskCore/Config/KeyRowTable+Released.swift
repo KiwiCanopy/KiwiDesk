@@ -32,7 +32,7 @@ extension KeyPageEdit {
             // A Built-in row leaves the page with its key; its next key
             // is a row of its own.
             return link.gone.contains {
-                isReleased($0) && $0.row.sharesAction(with: linked.row)
+                isReleased($0) && $0.row.sharesAction(with: linked.asked)
             }
         }
         return page.released.contains(linked.row.id)
@@ -55,7 +55,7 @@ extension KeyPageEdit {
         guard !was.binding.combo.isEmpty else { return false }
         return link.rows.contains { taker in
             guard taker.row.layer == was.layer,
-                !Self.isSame(taker.row, was),
+                !Self.isSame(taker.asked, was),
                 KeyCombo.equivalent(
                     taker.row.binding.combo,
                     was.binding.combo

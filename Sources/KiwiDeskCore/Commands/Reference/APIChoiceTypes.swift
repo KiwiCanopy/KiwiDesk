@@ -22,6 +22,7 @@ extension SizePolicy: APIChoiceType {}
 extension QuitLayoutStyle: APIChoiceType {}
 extension SpaceHistoryKind: APIChoiceType {}
 extension FocusWrap: APIChoiceType {}
+extension SettingReach: APIChoiceType {}
 extension SpaceTransition: APIChoiceType {}
 extension ModeCycleDirection: APIChoiceType {}
 extension HyperSourceKey: APIChoiceType {}

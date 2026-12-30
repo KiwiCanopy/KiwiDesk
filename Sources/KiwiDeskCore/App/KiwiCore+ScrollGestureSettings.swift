@@ -37,53 +37,108 @@ extension KiwiCore {
         mouse.scroll.resetInputs()
     }
 
-    /// `scroll_gesture.*`: writes the BASE, so a profile's own
-    /// override still wins, and lasts until the next config load.
-    /// No window moves, so no retile.
+    /// `scroll_gesture.*`: the live profile's value or the base,
+    /// until the files are next applied (#4424). No window moves, so
+    /// no retile.
     func scrollGestureCommand(
         _ command: String,
         _ args: [JSONValue]
     ) -> CommandResponse {
-        var base = mouse.scroll.base
         switch command {
         case "scroll_gesture.set_natural_scrolling":
-            guard let value = Self.naturalScrolling(args.first) else {
-                return .fail("expected boolean or \"system\"")
-            }
-            guard let raw = args.dropFirst().first?.stringValue else {
-                base.naturalTrackpad = value
-                base.naturalMouse = value
-                break
-            }
-            switch ScrollInput(rawValue: raw) {
-            case .trackpad: base.naturalTrackpad = value
-            case .mouse: base.naturalMouse = value
-            case nil: return .expected(ScrollInput.self)
-            }
+            return withReach(command, args, writeNaturalScrolling)
         case "scroll_gesture.set_long_swipes":
-            guard let enabled = args.first?.boolValue else {
-                return .fail("expected boolean")
-            }
-            base.longSwipes = enabled
-        case "scroll_gesture.set_step_length":
-            let range = ScrollGestureBase.stepLengthRange
-            guard let length = args.first?.numberValue,
-                range.contains(length)
-            else {
-                return .fail(
-                    "expected mm from \(Int(range.lowerBound)) "
-                        + "to \(Int(range.upperBound))"
+            return withReach(command, args) { args, reach in
+                guard let enabled = args.first?.boolValue else {
+                    return .refused(.fail("expected boolean"))
+                }
+                let held = mouse.scroll.profileOverride?.longSwipes != nil
+                writeScrollGesture(
+                    reach,
+                    own: { $0.longSwipes = enabled },
+                    base: { $0.longSwipes = enabled }
                 )
+                return .wrote(held: held)
             }
-            base.stepLength = length
+        case "scroll_gesture.set_step_length":
+            return setStepLength(args)
         default:
             return .fail("unknown command: \(command)")
         }
-        applyScrollGestures(
-            base: base,
-            profile: mouse.scroll.profileOverride
+    }
+
+    private func writeNaturalScrolling(
+        _ args: [JSONValue],
+        _ reach: SettingReach
+    ) -> ReachWrite {
+        guard let value = Self.naturalScrolling(args.first) else {
+            return .refused(.fail("expected boolean or \"system\""))
+        }
+        var inputs = ScrollInput.allCases
+        if let raw = args.dropFirst().first, raw != .null {
+            guard let input = raw.stringValue.flatMap(ScrollInput.init)
+            else { return .refused(.expected(ScrollInput.self)) }
+            inputs = [input]
+        }
+        let own = mouse.scroll.profileOverride
+        let held = inputs.allSatisfy { input in
+            switch input {
+            case .trackpad: own?.naturalTrackpad != nil
+            case .mouse: own?.naturalMouse != nil
+            }
+        }
+        for input in inputs {
+            switch input {
+            case .trackpad:
+                writeScrollGesture(
+                    reach,
+                    own: { $0.naturalTrackpad = value },
+                    base: { $0.naturalTrackpad = value }
+                )
+            case .mouse:
+                writeScrollGesture(
+                    reach,
+                    own: { $0.naturalMouse = value },
+                    base: { $0.naturalMouse = value }
+                )
+            }
+        }
+        return .wrote(held: held)
+    }
+
+    /// The one field with no value per profile.
+    private func setStepLength(_ args: [JSONValue]) -> CommandResponse {
+        let range = ScrollGestureBase.stepLengthRange
+        guard let length = args.first?.numberValue, range.contains(length)
+        else {
+            return .fail(
+                "expected mm from \(Int(range.lowerBound)) "
+                    + "to \(Int(range.upperBound))"
+            )
+        }
+        writeScrollGesture(
+            .shared,
+            own: { _ in },
+            base: { $0.stepLength = length }
         )
-        return .ok()
+        return reachAnswer(.shared)
+    }
+
+    private func writeScrollGesture(
+        _ reach: SettingReach,
+        own: (inout ScrollGestureOverride) -> Void,
+        base: (inout ScrollGestureBase) -> Void
+    ) {
+        var shared = mouse.scroll.base
+        var profile = mouse.scroll.profileOverride
+        switch reach {
+        case .profile:
+            var value = profile ?? ScrollGestureOverride()
+            own(&value)
+            profile = value
+        case .shared: base(&shared)
+        }
+        applyScrollGestures(base: shared, profile: profile)
     }
 
     /// A Natural scrolling argument: a boolean pins it, `"system"`

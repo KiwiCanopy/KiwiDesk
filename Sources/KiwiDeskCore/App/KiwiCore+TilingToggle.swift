@@ -123,22 +123,46 @@ extension KiwiCore {
                 return .ok()
             }
             tiler.settings.tiling.startOverride[SpaceID(raw)] = on
-        // The ticks write the app-wide base, as `set_focus_wrap`
-        // does, so a profile's own value still wins (#3089).
         case "tiling.set_off_hides_borders":
-            guard let on = args.first?.boolValue else {
-                return .fail("expected a boolean")
-            }
-            setAppWide(persisting: false) { $0.tilingOffHidesBorders = on }
+            return setOffHides(
+                command,
+                args,
+                own: \.offHidesBorders,
+                base: \.tilingOffHidesBorders
+            )
         case "tiling.set_off_hides_bars":
-            guard let on = args.first?.boolValue else {
-                return .fail("expected a boolean")
-            }
-            setAppWide(persisting: false) { $0.tilingOffHidesBars = on }
+            return setOffHides(
+                command,
+                args,
+                own: \.offHidesBars,
+                base: \.tilingOffHidesBars
+            )
         default:
             return .fail("unknown command: \(command)")
         }
         return .ok()
+    }
+
+    /// A tick in the live profile's `tiling` or the app-wide base
+    /// (#3089, #4424).
+    private func setOffHides(
+        _ command: String,
+        _ args: [JSONValue],
+        own: WritableKeyPath<TilingToggleSettings, Bool?>,
+        base: WritableKeyPath<AppWideSettings, Bool>
+    ) -> CommandResponse {
+        withReach(command, args) { args, reach in
+            guard let on = args.first?.boolValue else {
+                return .refused(.fail("expected a boolean"))
+            }
+            let held = tiler.settings.tiling[keyPath: own] != nil
+            switch reach {
+            case .profile: tiler.settings.tiling[keyPath: own] = on
+            case .shared:
+                setAppWide(persisting: false) { $0[keyPath: base] = on }
+            }
+            return .wrote(held: held)
+        }
     }
 
     /// Redraws the bars and rings a tick hides, for a tick that
