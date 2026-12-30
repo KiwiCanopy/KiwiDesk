@@ -98,6 +98,8 @@ struct MutateScriptTests {
         env["KIWIDESK_GATE_LOCK_HELD"] = nil
         env["KIWIDESK_GATE_WAIT"] = nil
         env["KIWIDESK_MUTATE_SLOT"] = nil
+        env["KIWIDESK_MUTANT"] = nil
+        env["KIWIDESK_MUTANT_REACHED"] = nil
         return env.merging(more) { $1 }
     }
 
