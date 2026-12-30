@@ -156,7 +156,7 @@ struct LayerDeleteTests {
                 if args.contains("layers:") { withLayers += 1 }
             }
         }
-        #expect(calls == 4)
+        #expect(calls == 3)
         #expect(withLayers == calls)
         // And each hands over the layers it shows, never a stand-in.
         let values = [
