@@ -21,13 +21,19 @@ extension KiwiCore {
         focusWrap.profileOverride = profile
     }
 
-    /// `set_focus_wrap`: writes the BASE, so a profile's own
-    /// override still wins, and lasts until the next config load.
+    /// `set_focus_wrap`: the live profile's value or the base, until
+    /// the files are next applied (#4424).
     func setFocusWrap(_ args: [JSONValue]) -> CommandResponse {
-        guard let raw = args.first?.stringValue,
-            let mode = FocusWrap(rawValue: raw)
-        else { return .expected(FocusWrap.self) }
-        focusWrap.base = mode
-        return .ok()
+        withReach("set_focus_wrap", args) { args, reach in
+            guard let raw = args.first?.stringValue,
+                let mode = FocusWrap(rawValue: raw)
+            else { return .refused(.expected(FocusWrap.self)) }
+            let held = focusWrap.profileOverride != nil
+            switch reach {
+            case .profile: focusWrap.profileOverride = mode
+            case .shared: focusWrap.base = mode
+            }
+            return .wrote(held: held)
+        }
     }
 }

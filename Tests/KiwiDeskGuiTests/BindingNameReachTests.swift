@@ -27,7 +27,8 @@ struct BindingNameReachTests {
     /// is Home's own default layer.
     private func makeModel(
         base: [KeyBinding],
-        homeLayer: [KeyBinding]? = nil
+        homeLayer: [KeyBinding]? = nil,
+        homeSpace: SpaceID = SpaceID("1")
     ) throws -> SettingsModel {
         let core = makeTestCore()
         var config = GuiConfig()
@@ -37,7 +38,7 @@ struct BindingNameReachTests {
         ]
         try core.guiConfigStore.save(config)
         try core.profiles.save(profile("Work"))
-        var home = profile("Home")
+        var home = profile("Home", homeSpace)
         if let homeLayer {
             home.layers = KeyLayerOverride(layers: [
                 KeyLayer(name: KeyLayer.defaultName, bindings: homeLayer)
@@ -49,11 +50,14 @@ struct BindingNameReachTests {
         return model
     }
 
-    private func profile(_ name: String) -> Profile {
+    private func profile(
+        _ name: String,
+        _ space: SpaceID = SpaceID("1")
+    ) -> Profile {
         Profile(
             name: name,
             monitorSets: [MonitorSet(monitors: [])],
-            spaces: [SpaceID("1")],
+            spaces: [space],
             spaceModes: [:],
             settings: TilingSettings()
         )
@@ -174,6 +178,7 @@ struct BindingNameReachTests {
         )
     }
 
+    /// Home has no Space 1: only then does the shared key follow (#4441).
     @Test("after a Space's rename, both notes name the Space they are for")
     func renamedSpaceIsNamed() throws {
         LocalizationManager.shared.select("en")
@@ -185,7 +190,8 @@ struct BindingNameReachTests {
                     kind: .navigation,
                     label: "Go to Space 1"
                 )
-            ]
+            ],
+            homeSpace: SpaceID("2")
         )
         #expect(model.renameSpace(from: SpaceID("1"), to: SpaceID("One")))
         let notes = model.reachDiffRows().filter {

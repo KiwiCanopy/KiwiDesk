@@ -218,14 +218,20 @@ extension KiwiCore {
         spaceHistory.profileOverride = profile
     }
 
-    /// `set_space_history`: writes the BASE, so a profile's own
-    /// override still wins, and lasts until the next config load.
+    /// `set_space_history`: the live profile's value or the base,
+    /// until the files are next applied (#4424).
     func setSpaceHistory(_ args: [JSONValue]) -> CommandResponse {
-        guard let raw = args.first?.stringValue,
-            let kind = SpaceHistoryKind(rawValue: raw)
-        else { return .expected(SpaceHistoryKind.self) }
-        spaceHistory.base = kind
-        return .ok()
+        withReach("set_space_history", args) { args, reach in
+            guard let raw = args.first?.stringValue,
+                let kind = SpaceHistoryKind(rawValue: raw)
+            else { return .refused(.expected(SpaceHistoryKind.self)) }
+            let held = spaceHistory.profileOverride != nil
+            switch reach {
+            case .profile: spaceHistory.profileOverride = kind
+            case .shared: spaceHistory.base = kind
+            }
+            return .wrote(held: held)
+        }
     }
 
     /// Puts back the last switch from before a follow of our own,

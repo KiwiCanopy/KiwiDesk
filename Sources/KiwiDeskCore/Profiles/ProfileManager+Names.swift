@@ -24,6 +24,23 @@ extension ProfileManager {
         takenNames.contains(name.lowercased())
     }
 
+    /// `body` on the file of `name`, a missing one answered as the
+    /// unknown profile and not as the system's localized error
+    /// (#4458).
+    static func known<T>(
+        _ name: String,
+        _ body: () throws -> T
+    ) throws -> T {
+        do {
+            return try body()
+        } catch let error as CocoaError
+            where error.code == .fileReadNoSuchFile
+            || error.code == .fileNoSuchFile
+        {
+            throw ProfileError.unknown(name)
+        }
+    }
+
     /// The stored spelling of `typed`: the disk opens a file whatever
     /// its letter case, and all that is keyed by name does not (#4360).
     func storedName(_ typed: String) -> String {

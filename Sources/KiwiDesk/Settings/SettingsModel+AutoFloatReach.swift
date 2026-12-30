@@ -9,7 +9,7 @@ extension SettingsModel {
             reach.tileRules,
             app.lowercased(),
             reach.unreadable,
-            picked: reachEdits.reach[.tile]?[app.lowercased()]
+            picked: reachEdits.reach[.tile]?[app.lowercased()]?.reach
         ) { _ in AutoFloatWords.tiles }
     }
 
@@ -21,7 +21,7 @@ extension SettingsModel {
             reach.floatAutomatically,
             key,
             reach.unreadable,
-            picked: reachEdits.reach[.autoFloat]?[key],
+            picked: reachEdits.reach[.autoFloat]?[key]?.reach,
             AutoFloatWords.value
         )
     }

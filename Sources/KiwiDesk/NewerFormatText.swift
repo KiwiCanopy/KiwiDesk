@@ -66,6 +66,11 @@ enum NewerFormatText {
                     "A profile named “%1$@” already exists.",
                     name
                 )
+            case .unknown(let name):
+                return CocoaError(
+                    .fileReadNoSuchFile,
+                    userInfo: [NSFilePathErrorKey: "\(name).json"]
+                ).localizedDescription
             }
         }
         if case SidecarError.unreadable = error {

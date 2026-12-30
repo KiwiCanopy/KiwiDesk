@@ -309,7 +309,8 @@ extension APIReference {
         "set_mode_cycle": APIRecord(
             "Sets the cycle_mode layouts in order, each once: a "
                 + "table, or one per argument.",
-            .choice("layouts", LayoutMode.self)
+            .choice("layouts", LayoutMode.self),
+            .choice("reach", SettingReach.self, optional: true)
         ),
         "gather": APIRecord(
             "Moves every window of an app into the Space you are "

@@ -152,13 +152,15 @@ struct AutoFloatSettingTests {
         #expect(guess(core).tileRules.isEmpty)
     }
 
-    @Test("the verb writes the base, under a profile's override")
+    @Test("a shared write reaches the base and resolves")
     func verbWritesTheBase() throws {
         let core = try makeCore()
         try load(profile("Home"), into: core)
         #expect(
-            core.execute("set_float_automatically", args: [.bool(false)])
-                .isSuccess
+            core.execute(
+                "set_float_automatically",
+                args: [.bool(false), .string("shared")]
+            ).isSuccess
         )
         #expect(!guess(core).enabled)
         #expect(guess(core).tileRules == [Self.steam])

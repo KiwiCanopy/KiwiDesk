@@ -11,15 +11,20 @@ public struct DesktopOverview: Sendable, Equatable {
     /// The lineups for the connected screen count, in definition
     /// order (#4229).
     public let lineups: [Lineup]
+    /// What each Space's row shows beside its ID (#4460). The lines
+    /// carry every fact; the view leaves out what is off.
+    public let spaceParts: Set<KiwiHubSpacePart>
 
     public init(
         screens: [Screen],
         yours: WindowID?,
-        lineups: [Lineup] = []
+        lineups: [Lineup] = [],
+        spaceParts: Set<KiwiHubSpacePart> = KiwiHubSpaceParts().shown
     ) {
         self.screens = screens
         self.yours = yours
         self.lineups = lineups
+        self.spaceParts = spaceParts
     }
 
     /// One lineup as the connected screens could show it (#4229).
@@ -106,6 +111,8 @@ public struct DesktopOverview: Sendable, Equatable {
     public struct SpaceLine: Sendable, Equatable {
         /// Nil for the windows no Space holds yet.
         public let space: SpaceID?
+        /// The Space's own icon, nil without one (#4460).
+        public let icon: SpaceGlyph?
         public let mode: LayoutMode?
         /// Whether its screen shows this Space — behind a
         /// full-screen Space, the one it returns to.
@@ -117,6 +124,7 @@ public struct DesktopOverview: Sendable, Equatable {
 
         public init(
             space: SpaceID?,
+            icon: SpaceGlyph? = nil,
             mode: LayoutMode?,
             isShown: Bool,
             marker: Marker?,
@@ -124,6 +132,7 @@ public struct DesktopOverview: Sendable, Equatable {
             lastFocused: WindowID?
         ) {
             self.space = space
+            self.icon = icon
             self.mode = mode
             self.isShown = isShown
             self.marker = marker

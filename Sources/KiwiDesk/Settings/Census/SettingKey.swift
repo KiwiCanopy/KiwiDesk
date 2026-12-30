@@ -9,6 +9,7 @@ enum SettingKey: Hashable, CaseIterable {
     case borders(BordersKey)
     case clipboard(ClipboardHistoryKey)
     case colours(ColoursKey)
+    case desktopOverview(DesktopOverviewKey)
     case gaps(GapsKey)
     case general(GeneralKey)
     case kiwishelf(KiwiShelfKey)
@@ -30,6 +31,7 @@ enum SettingKey: Hashable, CaseIterable {
             + BordersKey.allCases.map(Self.borders)
             + ClipboardHistoryKey.allCases.map(Self.clipboard)
             + ColoursKey.allCases.map(Self.colours)
+            + DesktopOverviewKey.allCases.map(Self.desktopOverview)
             + GapsKey.allCases.map(Self.gaps)
             + GeneralKey.allCases.map(Self.general)
             + KiwiShelfKey.allCases.map(Self.kiwishelf)
@@ -54,6 +56,7 @@ enum SettingKey: Hashable, CaseIterable {
         case .borders(let k): return k.rawValue
         case .clipboard(let k): return k.rawValue
         case .colours(let k): return k.rawValue
+        case .desktopOverview(let k): return k.rawValue
         case .gaps(let k): return k.rawValue
         case .general(let k): return k.rawValue
         case .kiwishelf(let k): return k.rawValue
@@ -78,6 +81,7 @@ enum SettingKey: Hashable, CaseIterable {
         case .borders(let k): return k.placement
         case .clipboard(let k): return k.placement
         case .colours(let k): return k.placement
+        case .desktopOverview(let k): return k.placement
         case .gaps(let k): return k.placement
         case .general(let k): return k.placement
         case .kiwishelf(let k): return k.placement
@@ -102,6 +106,7 @@ enum SettingKey: Hashable, CaseIterable {
         case .borders(let k): return k.text
         case .clipboard(let k): return k.text
         case .colours(let k): return k.text
+        case .desktopOverview(let k): return k.text
         case .gaps(let k): return k.text
         case .general(let k): return k.text
         case .kiwishelf(let k): return k.text

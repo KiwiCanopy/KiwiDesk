@@ -31,7 +31,7 @@ struct FocusWrapKeepTests {
         let set = KeepFixture.report(
             core,
             "set_focus_wrap",
-            [.string("off")]
+            [.string("off"), .string("shared")]
         )
         let leaf = try #require(KeepFixture.leaf(set, "/focus_wrap"))
         #expect(leaf.owner == .sharedRules)
@@ -57,7 +57,7 @@ struct FocusWrapKeepTests {
         let set = KeepFixture.report(
             core,
             "set_focus_wrap",
-            [.string("off")]
+            [.string("off"), .string("shared")]
         )
         let leaf = try #require(KeepFixture.leaf(set, "/focus_wrap"))
         #expect(leaf.owner == .sharedRules)

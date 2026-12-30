@@ -112,6 +112,12 @@ struct ReachSessionStartTests {
                     + "on:model.tilingStartReached)"
             )
         )
+        #expect(
+            source.contains(
+                "reading:model.tilingOffHidesReach(key),"
+                    + "on:model.tilingOffHidesReached(key))"
+            )
+        )
     }
 
     @Test(

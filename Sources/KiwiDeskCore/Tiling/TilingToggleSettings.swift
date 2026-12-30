@@ -23,6 +23,14 @@ public struct TilingToggleSettings: Sendable, Equatable {
         TilingStart(global: global, profile: start, spaces: startOverride)
     }
 
+    /// A config load's reset of what a config may leave out, the
+    /// live profile's ticks included (#4424).
+    mutating func resetSparse() {
+        startOverride = [:]
+        offHidesBorders = nil
+        offHidesBars = nil
+    }
+
     /// The border tick over the app-wide `base` — its one reading,
     /// so nil is never read as false (#3089).
     public func offHidesBorders(base: Bool) -> Bool {

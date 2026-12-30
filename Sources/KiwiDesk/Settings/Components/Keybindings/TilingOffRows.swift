@@ -112,7 +112,7 @@ struct TilingOffRows<Key: View>: View {
                     key: key,
                     subject: title,
                     reading: model.tilingOffHidesReach(key),
-                    on: model.tilingOffHidesOn(key)
+                    on: model.tilingOffHidesReached(key)
                 )
             }
         )

@@ -11,10 +11,13 @@ extension KiwiCore {
         let movedIn: (TilingSettings, TilingSettings) -> [SpaceID]
         let clear: (inout SessionRatios) -> Void
 
+        /// `local` is an optional leaf, so a Space with no override
+        /// and one whose override leaves the leaf out read alike
+        /// (#4469).
         init<G: Equatable, O, L: Equatable>(
             _ global: KeyPath<TilingSettings, G>,
             _ overrides: KeyPath<TilingSettings, [SpaceID: O]>,
-            _ local: KeyPath<O, L>,
+            _ local: KeyPath<O, L?>,
             clear: @escaping (inout SessionRatios) -> Void
         ) {
             movedGlobally = {

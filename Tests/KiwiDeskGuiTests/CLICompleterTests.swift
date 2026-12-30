@@ -56,6 +56,28 @@ struct CLICompleterTests {
         #expect(Self.candidates([], "load_") == ["load_profile"])
     }
 
+    /// The reach may stand in an input's place, and layouts repeat
+    /// (#4424).
+    @Test("a reach is offered where the command takes it")
+    func reachValues() {
+        let reaches = ["profile", "shared"]
+        #expect(Self.candidates(["set_focus_wrap", "off"], "") == reaches)
+        #expect(
+            Self.candidates(["set_focus_wrap", "off", "shared"], "") == []
+        )
+        let natural = ["scroll_gesture.set_natural_scrolling", "true"]
+        #expect(
+            Self.candidates(natural, "") == ["trackpad", "mouse"] + reaches
+        )
+        #expect(Self.candidates(natural + ["shared"], "") == [])
+        #expect(Self.candidates(natural + ["mouse"], "") == reaches)
+        let cycle = ["set_mode_cycle", "bsp"]
+        #expect(Self.candidates(cycle, "s") == ["stack", "scrolling"])
+        #expect(!Self.candidates(cycle, "").contains("bsp"))
+        #expect(Self.candidates(cycle + ["grid"], "").contains("shared"))
+        #expect(Self.candidates(["gesture.unbind", "tap3", ""], "") == [])
+    }
+
     @Test("an argument offers its record's values")
     func recordValues() {
         #expect(

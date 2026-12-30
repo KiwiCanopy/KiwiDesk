@@ -194,6 +194,30 @@ struct DesktopsGeometryTests {
         #expect(four.slots == [3, 3, 3, 3])
     }
 
+    /// Off the row's own sizes: an ID of two digits in its capsule
+    /// stays whole behind both parts (#4460).
+    @Test("a second part widens the label, and one app icon folds")
+    func bothPartsWidenTheLabel() {
+        func geometry(_ parts: Set<KiwiHubSpacePart>) -> G {
+            G(
+                overview: DesktopOverview(
+                    screens: (1...4).map { Self.screen($0, spaces: 2) },
+                    yours: nil,
+                    spaceParts: parts
+                ),
+                width: JumpPanelView.width,
+                cap: Self.cap
+            )
+        }
+        for one: Set<KiwiHubSpacePart> in [[], [.icon], [.layout]] {
+            #expect(geometry(one).label == G.labelReserve)
+            #expect(geometry(one).slots == [3, 3, 3, 3])
+        }
+        let both = geometry([.icon, .layout])
+        #expect(both.label == G.labelReserve + SpaceIconTile.side + 4)
+        #expect(both.slots == [2, 2, 2, 2])
+    }
+
     @Test("a line's slots are its screen's")
     func stateTakesTheSlots() throws {
         let overview = T.overview()

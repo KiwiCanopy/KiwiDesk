@@ -37,12 +37,14 @@ extension KeepJudge {
         case KeepRoot.focusWrap?:
             shared = rules.focusWrap.keepIsShared(
                 RuleReachTable<FocusWrap>.focusWrapKey,
-                editing: page
+                editing: page,
+                own: liveOwnRules.contains(KeepRoot.focusWrap)
             )
         default:
             shared = rules.floatAutomatically.keepIsShared(
                 RuleReachTable<Bool>.floatAutomaticallyKey,
-                editing: page
+                editing: page,
+                own: liveOwnRules.contains(KeepRoot.floatAutomatically)
             )
         }
         return leaf(shared ? .sharedRules : .profile, nil)

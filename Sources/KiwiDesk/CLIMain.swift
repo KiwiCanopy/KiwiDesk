@@ -162,7 +162,10 @@ private func runSocketCommand(
             )
         {
             print(text)
-            for note in CLIOutput.declaredInNotes(data) {
+            let notes =
+                CLIOutput.declaredInNotes(data)
+                + [CLIOutput.reachNote(data)].compactMap { $0 }
+            for note in notes {
                 FileHandle.standardError.write(
                     Data("\(note)\n".utf8)
                 )
