@@ -191,6 +191,26 @@ extension SpaceRenameReachTests {
         #expect(back.layers[0].bindings.map(\.lua) == [Self.focus("Five")])
     }
 
+    @Test("a key added since the rename keeps the hidden one waiting")
+    func outsideLeavesAnotherKeeper() throws {
+        let (model, gone) = try droppedModel()
+        model.config.layers[0].bindings.append(
+            KeyBinding(
+                combo: "ctrl+alt+7",
+                lua: Self.focus("Five"),
+                kind: .custom
+            )
+        )
+        try outside(model) { files in
+            files.layers[0].bindings.removeAll { $0.combo == Self.chord }
+        }
+        #expect(
+            model.config.layers[0].bindings.map(\.combo) == ["ctrl+alt+7"]
+        )
+        let back = model.draftLog.renames.unrenaming(model.config)
+        #expect(back.layers[0].bindings.contains { $0.id == gone.id })
+    }
+
     /// The reload emptied the draft's own rename log.
     @Test("a kept rule after a refused Save still finds the new name")
     func outsideAfterARefusal() throws {

@@ -124,9 +124,14 @@ extension RenameRecord {
             var named = gone.row
             named.lua = keyHalf.pageNames.renamed(named.lua)
             if let other = rows.first(where: {
-                NavigationChords.sameAction($0, named)
+                !$0.combo.isEmpty && NavigationChords.sameAction($0, named)
             }) {
                 gone.keeper = other.id
+                // `keeper(of:on:)` reads it; a row added since has none.
+                keyHalf.texts[Place(other)] = Text(
+                    was: unrenamed(other).lua,
+                    now: other.lua
+                )
                 waiting.append(gone)
             } else if let free = Self.free(
                 gone,
