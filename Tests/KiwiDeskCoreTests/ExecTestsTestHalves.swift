@@ -49,6 +49,8 @@ struct ExecTestsTestHalves {
             #expect(run.stdout.contains(line), "\(run.stdout)")
         }
         #expect(!run.stderr.contains("Traceback"), "\(run.stderr)")
+        // Of the stopped thread, only the target's own frames.
+        #expect(!run.stdout.contains("(in dyld)"), "\(run.stdout)")
         #expect(run.stdout.contains("process A-L passed: "))
     }
 
