@@ -68,7 +68,9 @@ extension KiwiCore {
 
     /// What the running values hold and the files do not, over every
     /// setting a profile may own: a verb that writes from the files
-    /// would lose it, or save it with its own change.
+    /// would lose it, or save it with its own change. An own value the
+    /// files match by following is none: `KeepJudge.holds` calls it
+    /// stored, so no keep could clear it.
     func unkeptPaths(_ stored: RuleReachSnapshot, _ page: String)
         -> [[String]]
     {
@@ -77,9 +79,6 @@ extension KiwiCore {
             KeepFamily.document { $0.stored(stored, page) }
         )
         return KeepFamily.diff(live, files)
-            + KeepFamily.own(in: self).symmetricDifference(
-                KeepFamily.own { $0.stored(stored, page) }
-            )
     }
 
     /// `name`'s shortcuts and gestures as the files resolve them.
