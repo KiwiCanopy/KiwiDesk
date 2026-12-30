@@ -654,9 +654,9 @@ have another (`differing`) and the ones the call changed
 (`rule_profiles`). `removed_elsewhere` lists the shortcuts another
 profile lost to a shared one on the same keys; a key sequence is never
 replaced, and the call is refused instead. It is also refused while
-Settings holds unsaved changes. For a rule, a gesture or a setting, so
-does a change to any of them that nothing kept; for one of the
-`tiling` values, a change to one of the three. CLI only — Lua cannot call it.
+Settings holds unsaved changes. A rule, a gesture or a setting is
+refused while any of them has a change nothing kept, and a `tiling`
+value while one of the three has. CLI only — Lua cannot call it.
 
 ```bash
 kiwidesk set_reach /focus_wrap Work Home
