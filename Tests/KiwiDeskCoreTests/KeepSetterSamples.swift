@@ -68,6 +68,8 @@ enum KeepSetterSamples {
         KiwiCore.setAppAppearanceCommand: thisMac,
         KiwiCore.setOpenAtLoginCommand: thisMac,
         KiwiCore.setAutoInstallCommand: thisMac,
+        KiwiCore.setSyncFolderCommand: thisMac,
+        KiwiCore.setSyncFollowingCommand: thisMac,
         "clipboard.set_remove_after": clipboard,
         "clipboard.set_history_limit": clipboard,
         "clipboard.set_skip_larger_than": clipboard,
