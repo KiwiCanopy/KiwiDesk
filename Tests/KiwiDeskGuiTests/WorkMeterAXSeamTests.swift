@@ -27,6 +27,7 @@ struct WorkMeterAXSeamTests {
         "AXUIElementCopyActionNames(",
         "AXUIElementCopyActionDescription(",
         "AXUIElementCopyElementAtPosition(",
+        "_AXUIElementGetWindow(",
     ]
 
     /// The calls Core makes today, each of which the scan must
@@ -37,13 +38,15 @@ struct WorkMeterAXSeamTests {
         "AXUIElementSetAttributeValue(",
         "AXUIElementPerformAction(",
         "AXUIElementCopyMultipleAttributeValues(",
+        "_AXUIElementGetWindow(",
     ]
 
     private static let wrapper = "WorkMeter.shared.ax {"
 
     /// (raw calls, wrapped calls per call) in `text`: a call is
     /// wrapped when the code right before it is the wrapper's
-    /// brace.
+    /// brace. The private symbol's own `func` declaration is no
+    /// call (#4497).
     private static func census(
         in text: String
     ) -> (Int, [String: Int]) {
@@ -60,7 +63,7 @@ struct WorkMeterAXSeamTests {
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                 if before.hasSuffix(wrapper) {
                     wrapped[call, default: 0] += 1
-                } else {
+                } else if !before.hasSuffix(" func") {
                     raw += 1
                 }
             }

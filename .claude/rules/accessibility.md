@@ -47,8 +47,9 @@ row its doors fall under, and add the file to each sibling's
   loops or layout math — snapshot state first, then compute.
 - **Every AX message to another app runs inside
   `WorkMeter.shared.ax { … }`** (#1508) — the attribute reads
-  and writes, the actions and the multi-attribute read, wherever
-  in Core they are spelled. The per-switch AX count is what a
+  and writes, the actions, the multi-attribute read and the
+  window id lookup (`_AXUIElementGetWindow`), wherever in Core
+  they are spelled. The per-switch AX count is what a
   performance change is measured by (the `measure-work` skill),
   and an unmetered call makes that count lie in the change that
   adds it. `WorkMeterAXSeamTests` reds a bare call. **A change

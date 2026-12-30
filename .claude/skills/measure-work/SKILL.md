@@ -109,6 +109,15 @@ load, and report the deltas. Three readings to keep straight:
 `ax_off_main_us_mean` is the per-call cost the load inflates;
 `ax_main_*` is what blocks the main actor.
 
+**The `ax_*` fields count window id lookups only from #4497 on**
+(7.0.0). A bundle built before it, 6.4.0 included, sent the same
+lookups and left them out of every `ax_*` field, so its counts
+read lower for the same work. Before comparing across that line,
+apply #4497's wrapper in `AXHelper.windowID(of:)` to the older
+bundle's checkout and build it from there; otherwise leave the
+`ax_*` fields out of the comparison. The `frame_ax_*` fields and
+everything else compare unchanged.
+
 ## 6. A release comparison: the fixed desk (#1910)
 
 A bundle built since #3121 can run on the test desk instead (the
