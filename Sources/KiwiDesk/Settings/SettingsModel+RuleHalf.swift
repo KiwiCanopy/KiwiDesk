@@ -16,6 +16,9 @@ extension SettingsModel {
         // that base (#3444): kept with it, as the layers are.
         if config.shortcutBase == cleanConfig.shortcutBase {
             cleanConfig.gesture = config.gesture
+        } else {
+            // The files have the new Space names even so (#4435).
+            cleanConfig.gesture = diffBaseline.gesture
         }
         cleanConfig.spaceHistory = config.spaceHistory
         cleanConfig.modeCycle = config.modeCycle

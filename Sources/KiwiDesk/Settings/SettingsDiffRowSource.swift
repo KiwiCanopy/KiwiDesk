@@ -8,6 +8,7 @@ enum SettingsDiffRowSource {
         for model: SettingsModel
     ) -> [SettingsDiffRow] {
         let diff = model.draftDiff
+        let baseline = model.diffBaseline
         var rows: [SettingsDiffRow] = []
         // One control's edges are one row while they agree (#2450),
         // never over an edge the live rows narrate.
@@ -23,13 +24,17 @@ enum SettingsDiffRowSource {
             // (#2412); every other row states its own way back.
             rows += SettingsValueReadout.rows(
                 for: key,
-                old: model.diffBaseline,
+                old: baseline,
                 new: model.config,
                 screenOrder: model.screenOrder,
                 baseScreenOrder: model.baseScreenOrder,
-                lineupRenames: model.lineupRenames
+                lineupRenames: model.lineupRenames,
+                spaceRenames: model.replayedSpaces
             ).map {
                 var row = $0
+                if case .spaceName(let stored, _) = row.revert {
+                    row.reach = model.spaceNameReach(stored: stored)
+                }
                 row.revert =
                     row.revert == .unstated
                     ? .census : model.ownedRevert(row.revert)

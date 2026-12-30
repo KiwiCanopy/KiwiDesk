@@ -7,10 +7,19 @@ extension RenameRecord {
         var texts: [Place: Text] = [:]
         var spaces = RenameLog<SpaceID>()
         var lineups = RenameLog<String>()
+        /// The files' name → the page's, for text from the files. Never
+        /// pruned as the logs above are: a deleted item's old name may be
+        /// another's here.
+        var fileSpaces = RenameLog<SpaceID>()
+        var fileLineups = RenameLog<String>()
         var touchedSpaces: Set<SpaceID> = []
         var touchedLineups: Set<String> = []
 
         var isEmpty: Bool { touchedSpaces.isEmpty && touchedLineups.isEmpty }
+
+        var pageNames: PageRenames {
+            PageRenames(spaces: fileSpaces.names, lineups: fileLineups.names)
+        }
 
         var settled: Half {
             var half = Half()

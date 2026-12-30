@@ -1,8 +1,8 @@
 import Foundation
-import KiwiDeskCore
 import Testing
 
 @testable import KiwiDesk
+@testable import KiwiDeskCore
 
 /// General's gate resolver (#678 turn 14b).
 ///
@@ -138,7 +138,7 @@ struct GeneralGateTests {
             model.autoStart.status = before
             model.autoStart.loaded = true
             if !registerable {
-                model.writeLoginItem = { _ in before }
+                model.core.appVerbs.writeLoginItem = { _ in before }
             }
             model.setLoginItem(
                 !level.opensAtLogin,

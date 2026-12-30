@@ -19,27 +19,34 @@ struct SettingsDraftDiff {
             + (luaChanged ? 1 : 0)
     }
 
+    /// `draftLog`'s Space renames are made on the baseline first, so a
+    /// rename is the one key `.spacesName` (#4435). An empty log compares
+    /// the names as they are, which only a side with no draft wants.
     static func between(
         config: GuiConfig,
         cleanConfig: GuiConfig,
         luaSource: String = "",
-        cleanLuaSource: String = ""
+        cleanLuaSource: String = "",
+        draftLog: DraftLog
     ) -> SettingsDraftDiff {
         var diff = SettingsDraftDiff()
         diff.luaChanged = luaSource != cleanLuaSource
+        let baseline = draftLog.replayed(cleanConfig, onto: config)
+        let renamed = draftLog.replayedSpaces(from: cleanConfig, to: config)
+            .values.contains(where: config.spaces.contains)
         let edited = leaves(of: config)
-        let clean = leaves(of: cleanConfig)
+        let clean = leaves(of: baseline)
         let changedPaths = Set(edited.keys)
             .union(clean.keys)
             .filter { edited[$0] != clean[$0] }
         diff.editedSpaceModes = editedSpaceModes(
             config: config,
-            cleanConfig: cleanConfig
+            cleanConfig: baseline
         )
-        guard !changedPaths.isEmpty else { return diff }
+        guard renamed || !changedPaths.isEmpty else { return diff }
 
         let bases = censusBases()
-        var keys: Set<SettingKey> = []
+        var keys: Set<SettingKey> = renamed ? [.spaces(.spacesName)] : []
         var orphans: Set<String> = []
         for path in changedPaths {
             if let key = resolve(path, in: bases) {
@@ -64,6 +71,9 @@ struct SettingsDraftDiff {
     /// move (`SettingsModel+KeptLayout`).
     /// `.claude/rules/profiles-drafts.md` ▸ "Edited" is one
     /// predicate argues why they must not each derive their own.
+    ///
+    /// `cleanConfig` is under the draft's Space names (#4435): a Save
+    /// and a Keep find the live Space renamed.
     ///
     /// Dense on both sides through `GuiConfig.modes(for:)`, so
     /// the sparse encoding's omitted `.bsp` resolves in one

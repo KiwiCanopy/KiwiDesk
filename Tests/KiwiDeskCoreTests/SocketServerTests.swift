@@ -23,7 +23,7 @@ struct SocketTests {
                     )
                 }
             )
-            return response
+            return .now(response)
         }
         try server.start()
         defer { server.stop() }
@@ -44,13 +44,15 @@ struct SocketTests {
         let path = Self.throwawaySocketPath()
         let server = SocketServer(path: path)
         server.handler = { request in
-            .ok(
-                .object([
-                    "echo": .string(request.command),
-                    "count": .number(
-                        Double(request.args?.count ?? 0)
-                    ),
-                ])
+            .now(
+                .ok(
+                    .object([
+                        "echo": .string(request.command),
+                        "count": .number(
+                            Double(request.args?.count ?? 0)
+                        ),
+                    ])
+                )
             )
         }
         try server.start()
@@ -185,12 +187,8 @@ struct SocketTests {
     /// event was never sent, and the control below proves the
     /// emit machinery works for a client that did subscribe.
     ///
-    /// Its failure mode is a **stalled job**, not a named
-    /// assertion: if delivery to a subscribed client ever broke,
-    /// the final `readLine()` blocks in an uncancellable read.
-    /// That is this suite's shape throughout — `roundTrip` hangs
-    /// the same way if the server never answers — and `Tests/`
-    /// has no `.timeLimit` precedent to follow instead.
+    /// If delivery to a subscribed client ever broke, the final
+    /// `readLine()` answers nil once `socketTestReadLimit` is over.
     @Test("An all-unknown subscribe streams nothing")
     func allUnknownSubscribeStreamsNothing() async throws {
         let path = Self.throwawaySocketPath()
@@ -201,7 +199,7 @@ struct SocketTests {
         defer { server.stop() }
         let run = try await Task.detached {
             () async throws -> (CommandResponse, String?, String?) in
-            let client = try await Self.connect(to: path)
+            let client = try await connectTestSocket(to: path)
             let deaf = try client.roundTrip(
                 CommandRequest(
                     command: "subscribe",
@@ -263,24 +261,6 @@ struct SocketTests {
             ).path
     }
 
-    /// The listener binds asynchronously, off the main queue, so
-    /// connecting retries until it answers. `@concurrent` because a
-    /// client must never be held on the main actor: its reads block,
-    /// and the server it is waiting on processes on the main queue.
-    @concurrent private nonisolated static func connect(
-        to path: String
-    ) async throws -> SocketClient {
-        var client: SocketClient?
-        _ = await pollUntil {
-            client = try? SocketClient(path: path)
-            return client != nil
-        }
-        guard let client else {
-            throw SocketError.connectFailed("timeout")
-        }
-        return client
-    }
-
     /// Blocking client work happens off the main actor; the
     /// server needs the main queue to process.
     private static func roundTrip(
@@ -289,7 +269,7 @@ struct SocketTests {
     ) async throws -> CommandResponse {
         try await Task.detached {
             () async throws -> CommandResponse in
-            try await connect(to: path).roundTrip(request)
+            try await connectTestSocket(to: path).roundTrip(request)
         }.value
     }
 }

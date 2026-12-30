@@ -109,4 +109,26 @@ extension GuiConfig {
         }
         return config
     }
+
+    /// The same for a page whose rules and gestures have landed under
+    /// names of their own (`RenameRecord.landRules`): they take `rules`,
+    /// and the rest takes `renames`.
+    public func replaying(
+        _ renames: PageRenames,
+        rules: PageRenames
+    ) -> GuiConfig {
+        var config = replaying(renames)
+        config.appRules = appRules.mapValues { rules.spaces[$0] ?? $0 }
+        config.titledAppRules = titledAppRules.mapValues {
+            rules.spaces[$0] ?? $0
+        }
+        config.gesture = gesture.mapLayers { _, map in
+            map.mappingRuns { action in
+                var action = action
+                action.lua = rules.renamed(action.lua)
+                return action
+            }
+        }
+        return config
+    }
 }

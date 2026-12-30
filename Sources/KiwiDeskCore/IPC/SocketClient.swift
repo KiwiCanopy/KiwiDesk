@@ -103,6 +103,10 @@ public final class SocketClient {
         }
     }
 
+    /// Closes the sending side alone, as `nc` does once its input
+    /// ends; replies still arrive.
+    func finishSending() { shutdown(fd, SHUT_WR) }
+
     /// Blocks until one full line arrives (nil on EOF).
     public func readLine() throws -> String? {
         while true {

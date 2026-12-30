@@ -62,8 +62,13 @@ extension APIReference {
         // Replaces every saved setting, profile, palette and look,
         // and init.lua when asked; the Trash keeps the old (#2517).
         KiwiCore.restoreSetupCommand,
-        // Overwrites whatever file is at the path it is given.
+        // Each overwrites whatever file is at the path it is given.
         KiwiCore.exportSetupCommand,
+        KiwiCore.exportLogCommand,
+        // Unsaved live changes go with the app (#4365).
+        KiwiCore.quitAppCommand,
+        // No command puts macOS's arrangement back (#4366).
+        KiwiCore.shiftScreensCommand,
         // Replaces every setting and profile; the Trash keeps the
         // old files (#4186).
         KiwiCore.resetAllSettingsCommand,

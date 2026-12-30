@@ -68,15 +68,20 @@ extension SettingsModel {
         var theirs = cleanConfig
         theirs.layers.keepIDs(of: base.layers)
         let theirsLua = cleanLuaSource
-        let mine = SettingsDraftDiff.between(config: yours, cleanConfig: base)
-            .changedSettings
-        let incoming = Set(
-            SettingsDraftDiff.between(config: theirs, cleanConfig: base)
-                .changedSettings
-        )
+        // No draft log: each side is read under the names it has.
+        func changed(_ side: GuiConfig, from: GuiConfig) -> [SettingKey] {
+            SettingsDraftDiff.between(
+                config: side,
+                cleanConfig: from,
+                draftLog: DraftLog()
+            ).changedSettings
+        }
+        let mine = changed(yours, from: base)
+        let incoming = Set(changed(theirs, from: base))
         suppressDirty = true
-        // Each writer copies `cleanConfig` into the draft, so the
-        // draft's own edits are laid back from a baseline of them.
+        // Each writer copies `diffBaseline` into the draft, so the
+        // draft's own edits are laid back from a baseline of them. The
+        // log goes back only after: until then it replays no rename.
         cleanConfig = yours
         for key in mine {
             SettingsRevertRegister.writers[key]?.apply(self, nil)
@@ -111,10 +116,7 @@ extension SettingsModel {
         // draft never touched: that becomes a question, not a loss.
         // It is asked as the edited setting whose writer covers it,
         // since either answer moves both together.
-        let clobbered = Set(
-            SettingsDraftDiff.between(config: config, cleanConfig: theirs)
-                .changedSettings
-        )
+        let clobbered = Set(changed(config, from: theirs))
         for key in incoming
         where !mine.contains(key) && clobbered.contains(key) {
             let owner = mine.first { Self.sharesWriter($0, key) } ?? key

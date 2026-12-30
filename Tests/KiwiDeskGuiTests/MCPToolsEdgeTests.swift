@@ -1,8 +1,8 @@
 import Foundation
-import KiwiDeskCore
 import Testing
 
 @testable import KiwiDesk
+@testable import KiwiDeskCore
 
 /// `kiwidesk mcp`'s tools at their edges (#1685): a name the
 /// binary does not know, an alias, a reply that is no object, an
@@ -176,5 +176,14 @@ struct MCPToolsEdgeTests {
             }
         }
         #expect(checked > 0)
+    }
+
+    @Test("a slow command is waited for as long as it says")
+    func slowCommandsAreWaitedFor() {
+        for slow in SlowCommand.allCases {
+            #expect(MCPTools.timeout(for: slow.rawValue) == slow.answerLimit)
+            #expect(slow.answerLimit > MCPTools.answerTimeout)
+        }
+        #expect(MCPTools.timeout(for: "version") == MCPTools.answerTimeout)
     }
 }

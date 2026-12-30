@@ -128,7 +128,15 @@ struct ProfilesChangeDraftTests {
         #expect(
             source.contains(
                 "core.settingsLink.isDraftDirty={[weakself]in"
-                    + "self?.dashboardIfCreated?.model.isDirty"
+                    + "guardletdashboard=self?.dashboardIfCreatedelse{"
+                    + "returnfalse}"
+            )
+        )
+        // Text still being typed counts as an edit (#4365).
+        #expect(
+            source.contains(
+                "dashboard.commitFocusedField()"
+                    + "returndashboard.model.isDirty"
             )
         )
     }

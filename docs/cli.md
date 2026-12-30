@@ -646,6 +646,15 @@ directory; any other caller passes an absolute one. CLI only — Lua
 cannot call them.
 
 :::unreleased
+`export_log <path> [range]` writes the file the log's **Export…** in
+Settings writes, replacing a file already at that path. `range` is
+`last_15_minutes` (default), `last_hour` or `since_launch`. The reply
+comes once the file is there, with its `path` and the number of
+`lines`; it fails where the log has no entry in that time, and while
+another `export_log` runs. Paths resolve as above. The file names the
+apps and windows KiwiDesk managed in that time. CLI only — Lua cannot
+call it.
+
 `reset_all_settings` does what **General ▸ Files & Reset ▸ All
 settings ▸ Reset…** does, with no confirmation: the removed files
 go to the Trash, the config reloads, unsaved edits in an open
@@ -704,8 +713,35 @@ closes it. See
 [look.show_picker](lua-reference.md#lookshow_picker).
 
 :::unreleased
-`open_settings` opens the Settings window and brings it to the
-front. See [open_settings](lua-reference.md#open_settings).
+`open_settings [page]` opens the Settings window and brings it to
+the front. See [open_settings](lua-reference.md#open_settings).
+
+`open_config_issues` opens the Config Issues window. See
+[open_config_issues](lua-reference.md#open_config_issues).
+
+`open_tour` opens the setup tour. `report_problem` opens the problem
+report in your browser, filled in with your versions; it attaches no
+log and sends nothing. `quit_app` answers and then quits KiwiDesk, so
+unsaved live changes go; it refuses while the Settings window holds
+unsaved edits. All three are CLI only — Lua cannot call them.
+
+These change what General and Screens in Settings change. They are CLI
+only too, and unlike other `set_*` commands each is saved at once:
+
+- `set_language <code>` takes a language code such as `de`, or
+  `system`; a wrong code answers with the list.
+- `set_app_appearance <choice>` takes `system`, `light` or `dark`.
+- `set_open_at_login <true|false>` answers with `state`: `on`, `off`
+  or `requires_approval`, where macOS waits for your approval in
+  System Settings. It fails while `kiwidesk service` opens KiwiDesk at
+  login, and in a copy macOS runs from a temporary location.
+- `set_install_updates_automatically <true|false>` fails in a copy a
+  package manager updates, and while automatic checks are off.
+- `shift_screens` makes the shift Screens offers for a screen boxed in
+  by its neighbors, and answers with the screens it `shifted`; the
+  list is empty where no screen is boxed in, and it fails where no
+  shift helps. It moves the screens in
+  macOS's own arrangement, and no command puts them back.
 
 `open_whats_new [version]` opens What's new on a release, and
 `check_for_updates` checks for updates as Settings does. See
@@ -1791,6 +1827,12 @@ Response:
 {"status": "success"}
 {"status": "error", "error": "unknown command: ..."}
 ```
+
+:::unreleased
+Replies come in the order of the requests. A command that takes a
+while, such as `export_log`, holds back the replies to later lines on
+its own connection only.
+:::
 
 Unknown commands come back with a did-you-mean suggestion when
 a close match exists.

@@ -39,6 +39,13 @@ func pinDesktopReads(_ core: KiwiCore) {
     // write that never reaches the host's screens.
     core.tiler.readArrangement = { _ in [] }
     core.tiler.writeArrangement = { _ in false }
+    // The app switches (#4366): the login item is the CALLING
+    // process, and a language or an answer lands in real defaults.
+    core.appVerbs.setLanguage = { _ in }
+    core.appVerbs.fileShiftAnswer = { _, _ in }
+    core.appVerbs.readAutoStart = { testAutoStart }
+    core.appVerbs.writeLoginItem = { _ in testAutoStart }
+    core.appVerbs.onTestDesk = false
     core.windowIsOnScreen = { _ in nil }
     core.openOrFocus.activationStaysHere = { _ in true }
     // The window actions press another app's AX element (#1518), and
@@ -81,6 +88,13 @@ func pinDesktopReads(_ core: KiwiCore) {
     // pinned to a US board, so a QWERTZ developer seeds `z` too.
     core.keyCodeTyping = { KeyCombo.keyCodes[$0] }
 }
+
+/// A copy that opens at no login, as `pinDesktopReads` pins it.
+private let testAutoStart = AutoStartStatus(
+    level: .off,
+    unavailable: nil,
+    requiresApproval: false
+)
 
 /// `pinDesktopReads`' per-process memo of each display's UUID.
 @MainActor private var testDisplayUUIDs: [DisplayID: String?] = [:]

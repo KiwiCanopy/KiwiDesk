@@ -4,15 +4,29 @@ extension SettingsModel {
     /// Lays `page`'s values as the files hold them now over `config`
     /// wherever they differ from `old`, the draft's last read: every
     /// family a keep can write (`RuleReachGuiParityTests` ▸
-    /// `keptRulesNameEveryFamily`).
+    /// `keptRulesNameEveryFamily`), each under the name `renames` says
+    /// `config` has for its Space or lineup (#4477).
     static func takeKeptRules(
         _ stored: RuleReachSnapshot,
         page: String,
         over old: GuiConfig,
+        renames: inout RenameRecord,
         into config: inout GuiConfig
     ) {
-        takeKeptLists(stored, page: page, over: old, into: &config)
-        takeKeptGestures(stored, page: page, over: old, into: &config)
+        takeKeptLists(
+            stored,
+            page: page,
+            over: old,
+            renames: &renames,
+            into: &config
+        )
+        takeKeptGestures(
+            stored,
+            page: page,
+            over: old,
+            renames: &renames,
+            into: &config
+        )
         let auto =
             stored.floatAutomatically.resolved(
                 RuleReachTable<Bool>.floatAutomaticallyKey,
@@ -45,17 +59,24 @@ extension SettingsModel {
         _ stored: RuleReachSnapshot,
         page: String,
         over old: GuiConfig,
+        renames: inout RenameRecord,
         into config: inout GuiConfig
     ) {
         let apps = stored.appRules.resolved(for: page)
         for app in Set(old.appRules.keys).union(apps.keys)
         where old.appRules[app] != apps[app] {
-            config.appRules[app] = apps[app]
+            config.appRules[app] = renames.take(
+                apps[app],
+                at: .init(.appRule, AppRuleOverride.bareKey(app))
+            )
         }
         let titled = stored.titledAppRules.resolved(for: page)
         for rule in Set(old.titledAppRules.keys).union(titled.keys)
         where old.titledAppRules[rule] != titled[rule] {
-            config.titledAppRules[rule] = titled[rule]
+            config.titledAppRules[rule] = renames.take(
+                titled[rule],
+                at: .init(.titledRule, AppTitleRule.normalizedRule(rule))
+            )
         }
         config.floatRules = moved(
             config.floatRules,
@@ -91,6 +112,7 @@ extension SettingsModel {
         _ stored: RuleReachSnapshot,
         page: String,
         over old: GuiConfig,
+        renames: inout RenameRecord,
         into config: inout GuiConfig
     ) {
         let was = old.scrollGesture.fields
@@ -110,7 +132,10 @@ extension SettingsModel {
             let keys = Set(maps[layer].entries.keys)
                 .union(old.gesture[layer].entries.keys)
             for key in keys where maps[layer][key] != old.gesture[layer][key] {
-                config.gesture[layer][key] = maps[layer][key]
+                config.gesture[layer][key] = renames.take(
+                    maps[layer][key],
+                    at: LayerGestureKey(layer, key)
+                )
             }
         }
     }

@@ -113,17 +113,16 @@ struct AppRuleRowFitTests {
     func followsThePage() throws {
         LocalizationManager.shared.select("de")
         defer { LocalizationManager.shared.select("en") }
-        let host = NSHostingController(
-            rootView: AppRulesSection(model: try Fixture.rules())
-                .environmentObject(LocalizationManager.shared)
+        let host = FitHost(
+            AppRulesSection(model: try Fixture.rules())
+                .environmentObject(LocalizationManager.shared),
+            width: 900,
+            height: 900
         )
-        host.sizingOptions = []
-        let window = NSWindow(contentViewController: host)
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
+        defer { host.close() }
         func page(_ width: CGFloat) -> CGSize {
-            window.setContentSize(NSSize(width: width, height: 900))
-            return PageFit.settledDocument(host.view)
+            host.resize(width: width, height: 900)
+            return PageFit.settledDocument(host)
         }
         let wide = page(900)
         let narrow = page(SettingsShellWidth.narrowestColumn)
