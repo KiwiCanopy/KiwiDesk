@@ -49,6 +49,8 @@ enum KeepPlace: Sendable {
     case shared
     /// The live profile alone, a removal included.
     case own
+    /// The live profile's entry goes, so it follows the shared value.
+    case follow
     /// Where the App Rules page would write it.
     case page
 }
@@ -181,6 +183,9 @@ extension RuleReachTable {
         case .own:
             guard let editing else { return }
             setOwn(key, value, for: editing)
+        case .follow:
+            guard let editing else { return }
+            setEntry(key, for: editing, .none)
         case .page:
             guard let editing else { return }
             apply(
