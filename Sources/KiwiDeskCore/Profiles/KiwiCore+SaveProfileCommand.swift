@@ -9,11 +9,13 @@ extension KiwiCore {
     func saveProfileCommand(_ args: [JSONValue]) -> CommandResponse {
         let name = args.first?.stringValue ?? ""
         let source = profiles.currentName
-        let before = source == name ? nil : try? profiles.read(name: name)
+        let before = try? profiles.read(name: name)
         var answer = claimingProfileCommand(args, landed: "saved") { name in
             try self.persistProfile(named: name, modes: nil)
         }
-        guard let before, let after = try? profiles.read(name: name)
+        // By the file's name: a name in other letters is the same file.
+        guard let before, before.name != source,
+            let after = try? profiles.read(name: name)
         else { return answer }
         let replaced = before.ownValuesReplaced(in: after)
         guard !replaced.isEmpty else { return answer }

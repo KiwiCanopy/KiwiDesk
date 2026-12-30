@@ -10981,11 +10981,12 @@ end)
   :::unreleased
   Saved under any name but the loaded profile's, the profile also takes
   the shortcuts, rules, gestures and other values the loaded profile
-  stores for itself. Another existing profile loses its own ones to
-  them: the answer lists the kinds that went in `replaced_own_values`
-  and the loaded profile, or `null`, in `own_values_from`. Such a
-  save is refused where the loaded profile's file can't be read; one
-  under a new name still works.
+  stores for itself, and has a look of its own or follows the shared
+  look as that profile does. Another existing profile loses its own
+  ones to them: the answer lists the kinds that went, `look` included,
+  in `replaced_own_values` and the loaded profile, or `null`, in
+  `own_values_from`. Such a save is refused where the loaded profile's
+  file can't be read; one under a new name still works.
   :::
 - `load_profile` switches to the named profile and makes its space
   list the authority (see *Space Reconciliation*).

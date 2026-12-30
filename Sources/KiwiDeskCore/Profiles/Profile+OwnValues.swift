@@ -14,10 +14,17 @@ extension Profile {
     }
 
     /// The kinds of own value `self` stores and `after` does not hold
-    /// as they were, by the names a reply uses, sorted.
+    /// as they were, by the names a reply uses, sorted. A look of its
+    /// own is one, though the save and not `takeOwnValues` writes it
+    /// (#4520).
     func ownValuesReplaced(in after: Profile) -> [String] {
-        OwnValue.all.filter { $0.isReplaced(self, after) }.map(\.name)
-            .sorted()
+        var names = OwnValue.all.filter { $0.isReplaced(self, after) }
+            .map(\.name)
+        let sameLook =
+            after.look == look
+            && LookBody(of: after.settings) == LookBody(of: settings)
+        if look == .own, !sameLook { names.append("look") }
+        return names.sorted()
     }
 
     /// Puts back every value `source` had as its own that `page` still

@@ -112,7 +112,12 @@ extension KiwiCore {
         existing.unpinUnlisted()
         existing.settings = fresh.settings
         if stored != nil, profiles.currentName != name {
-            existing.takeOwnValues(of: try loadedOwnValues())
+            let source = try loadedOwnValues()
+            existing.takeOwnValues(of: source)
+            // Or a target that follows would land the live look as the
+            // shared one (#4520). As stored: `fresh` is never a
+            // follower while `init.lua` owns the config.
+            existing.look = source.map(\.look) ?? fresh.look
         }
         existing.savedAt = .now
         let claim = try landing {

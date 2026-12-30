@@ -176,7 +176,7 @@ extension KiwiCore {
             },
             spaceModes: capture.modes,
             settings: capture.settings,
-            look: lookReference(forNew: liveLookReference)
+            look: lookReference(saving: capture.settings)
         )
         profile.lineups = capture.lineups
         return profile

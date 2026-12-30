@@ -25965,8 +25965,12 @@ the door skips one of the two, which is why there is one. A
 follower's look IS the shared one, so every write of it lands
 there — `save_profile`, a Save as, a Settings Save, the tour's paint — or
 the next apply would paint the old shared look over it
-(`SharedLookWriteTests`). A new profile copies the switch of the
-profile it is saved from; a "Save copy" of a follower whose draft
+(`SharedLookWriteTests`). A save under any name but the loaded
+profile's copies that profile's switch, onto an existing profile too,
+so a look of one's own never lands in the shared one. With no loaded
+profile that can be read the target follows only where live wears the
+shared look exactly (`architect-reviewer`, 2026-12-31, #4520,
+`SharedLookWriteTests` ▸ `ownOverFollower`). A "Save copy" of a follower whose draft
 changed the look keeps it as its own, since a copy touches no
 global file.
 
