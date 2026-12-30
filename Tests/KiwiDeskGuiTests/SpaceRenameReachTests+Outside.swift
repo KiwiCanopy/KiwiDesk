@@ -268,7 +268,7 @@ extension SpaceRenameReachTests {
         func move(_ space: String) -> String {
             "KiwiDesk.move_to_space(\"\(space)\")"
         }
-        func split(_ space: String) -> GestureEntry {
+        func split(_ space: String) -> KiwiDeskCore.GestureEntry {
             .bound(
                 .split([
                     .up: LuaAction(lua: Self.focus(space), kind: .custom),
@@ -276,7 +276,7 @@ extension SpaceRenameReachTests {
                 ])
             )
         }
-        func run(_ space: String) -> GestureEntry {
+        func run(_ space: String) -> KiwiDeskCore.GestureEntry {
             .bound(.run(LuaAction(lua: move(space), kind: .custom)))
         }
         let main = KeyLayer.defaultName
@@ -305,7 +305,7 @@ extension SpaceRenameReachTests {
     @Test("a kept gesture under a swap is told apart both ways")
     func outsideGestureUnderASwap() throws {
         let main = KeyLayer.defaultName
-        func run(_ space: String) -> GestureEntry {
+        func run(_ space: String) -> KiwiDeskCore.GestureEntry {
             .bound(.run(LuaAction(lua: Self.focus(space), kind: .custom)))
         }
         let model = try makeModel()
