@@ -171,15 +171,13 @@ packaging-and-release-release-cut.md).
 
 The release build enables the optimizer and stricter concurrency
 diagnostics (e.g. non-Sendable captures in `@Sendable` closures)
-that the debug build silently misses. CI runs it as a parallel
-job on every PR (#532), and that job is a **required status
-check** on `main` — `scripts/protect-main.sh`'s `CONTEXTS` is
-the one copy of which checks are (#487) — so a red release build
-cannot merge. It is therefore **not** a mandatory local step.
+that the debug build silently misses. CI runs it on `main` after
+the merge and never on a PR (#4493), so **this step is the only
+release build before the merge**.
 
 Run it locally when the change touches concurrency, `@Sendable`
-boundaries, or `Sendable` conformances — there the ~2min buys
-back a PR round-trip. Otherwise skip it and let CI catch it, and
+boundaries, or `Sendable` conformances: a miss reds `main` and stops
+the next release cut until it is fixed. Otherwise skip it, and
 say in the report that it was skipped and why. Run it locally
 anyway for anything landing without a PR, where no check gates
 the push.

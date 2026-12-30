@@ -12,10 +12,14 @@ from the JOBS, never from a run's conclusion or the required
 `Build, Lint & Test` check: both are green when the filter skipped
 every macOS job.
 
-  exit 0  every job in REQUIRED succeeded on the commit; or main
-          skipped it by a mark this script knows, and what that
-          mark stands on holds: the parent's answer (IGNORED), or
-          the pull request's (PASSED_BEFORE).
+The release build runs on main alone (#4493), so the pull request
+answers for the suite and never for it.
+
+  exit 0  every job in SUITE, and RELEASE, succeeded on the commit;
+          or main skipped the suite by a mark this script knows, and
+          what that mark stands on holds: the parent's answer
+          (IGNORED), or the pull request's beside RELEASE's own
+          success on main (PASSED_BEFORE).
   exit 1  red, cancelled, unfinished, missing, or skipped with no
           known mark. Prints why and the command that would change
           the answer.
@@ -32,13 +36,13 @@ import time
 WORKFLOW = "ci.yml"
 BRANCH = "main"
 FILTER = "Detect relevant changes"
-# ci.yml's jobs gated on the filter's `run`, held to it by
-# CiPassedTests.
-REQUIRED = [
+# ci.yml's jobs gated on the filter's `run`, and the one gated on its
+# `release`, held to it by CiPassedTests.
+SUITE = [
     "Build, Lint & Test GUI",
     "Test Core",
-    "Release Build",
 ]
+RELEASE = "Release Build"
 # Steps of the FILTER job that run only when what they name holds,
 # held to ci.yml by CiTreeTestedWorkflowTests.
 IGNORED = "Skipped, only ignored paths changed"
@@ -137,7 +141,7 @@ def by_pull_request(sha):
     # may have been another branch.
     if HEADS_OWN not in marks:
         return f"{told} was tested on another tree"
-    if any(results.get(name) != "success" for name in REQUIRED):
+    if any(results.get(name) != "success" for name in SUITE):
         return f"{told} did not pass the whole suite"
     return None
 
@@ -155,8 +159,8 @@ def ran_suite(sha):
     if run is None:
         raise Refused(f"no CI run on {BRANCH} for {short}", dispatch)
     jobs, marks = read_jobs(run)
-    results = [jobs.get(name, "missing") for name in REQUIRED]
-    if all(result == "success" for result in results):
+    results = {name: jobs.get(name, "missing") for name in [*SUITE, RELEASE]}
+    if all(result == "success" for result in results.values()):
         return True
     if run["status"] != "completed":
         raise Refused(
@@ -167,21 +171,25 @@ def ran_suite(sha):
     if (
         run["event"] == "push"
         and jobs.get(FILTER) == "success"
-        and all(result == "skipped" for result in results)
+        and all(results[name] == "skipped" for name in SUITE)
     ):
         if PASSED_BEFORE in marks:
             why = by_pull_request(sha)
-            if why is None:
+            if why is not None:
+                raise Refused(f"CI skipped {short}, but {why}", dispatch)
+            if results[RELEASE] == "success":
                 return True
-            raise Refused(f"CI skipped {short}, but {why}", dispatch)
-        if IGNORED in marks:
+            for name in SUITE:
+                del results[name]
+        elif results[RELEASE] != "skipped":
+            pass
+        elif IGNORED in marks:
             return False
-        raise Refused(f"CI skipped {short} for no known reason", dispatch)
-    told = ", ".join(
-        f"{name}: {result}" for name, result in zip(REQUIRED, results)
-    )
+        else:
+            raise Refused(f"CI skipped {short} for no known reason", dispatch)
+    told = ", ".join(f"{name}: {result}" for name, result in results.items())
     remedy = f"gh run rerun {run['id']}"
-    if "missing" in results or "skipped" in results:
+    if {"missing", "skipped"} & set(results.values()):
         remedy = dispatch
     raise Refused(f"CI did not pass on {short} ({told})", remedy)
 

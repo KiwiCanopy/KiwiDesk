@@ -75,12 +75,14 @@ required `Build, Lint & Test` check are both green when the filter
 skipped every macOS job. A skip counts only by the mark it left, a
 step of the `changes` job: ignored paths pass the question to the
 parent, and a tree its pull request passed (#4012) is asked about on
-that pull request again. **A new reason for a push to `main` to skip
+that pull request again, for the suite alone: the release build
+counts only from `main`'s own run (#4493, `CiTreeTestedTests` ▸
+`releaseBuildIsMainsOwn`). **A new reason for a push to `main` to skip
 the suite gets its own mark, and `ci-passed` learns it in the same
 change**; a skip without a known one refuses the cut, as do red,
 cancelled, unfinished and missing. Only GitHub not answering falls back to the whole local gate, so never turn a
 refusal into that exit. A job `ci.yml` gates on the filter joins
-the script's `REQUIRED` in the same change (`CiPassedTests` ▸
+the script's `SUITE` in the same change (`CiPassedTests` ▸
 `requiredJobsAreCis`; `ReleaseCutTests` runs both phases on a
 scratch repository).
 

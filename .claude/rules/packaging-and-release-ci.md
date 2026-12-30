@@ -34,11 +34,19 @@ long-lived release branch, which is a merge target like `main`:
 **a branch PRs merge into joins both trigger lists before its
 first PR**, or those PRs merge with no CI at all. The macOS jobs are gated on a `changes`
 job, so a change confined to `.github/ci-ignore.txt`'s list leaves
-them skipped. A red build blocks merging. The release build runs
-as a separate job (#532), required on `main` exactly like
-`Build, Lint & Test` — `scripts/protect-main.sh`'s `CONTEXTS`
-names both — and when to run it locally as well is decided by
-the `verify-gate` skill, which owns that call.
+them skipped. A red build blocks merging. The release build is
+a separate job (#532) that runs after the merge, on every push that
+changes code, and never on a pull request (#4493). A pull request
+reports it as skipped, which satisfies the required check
+`scripts/protect-main.sh`'s `CONTEXTS` names, so a release-only
+error is caught before the merge only by a local release build; when
+one is owed is the `verify-gate` skill's call.
+
+**Every push keeps a concurrency group of its own.** In a shared one
+GitHub cancels the waiting run when a third push arrives, and a
+docs-only push would leave the code commit below it without its
+release build (`CiTreeTestedWorkflowTests` ▸
+`everyPushHasItsOwnGroup`).
 
 **A macOS job carries `timeout-minutes`**, since GitHub's default
 lets a hung one hold a runner for 6 h (`XcodePinParityTests` ▸
