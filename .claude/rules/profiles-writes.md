@@ -5,7 +5,13 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+KeepLayouts.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+Tour*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+SpaceReplace.swift"
-  - "Sources/KiwiDeskCore/Config/LiveProfileEdit.swift"
+  - "Sources/KiwiDeskCore/Config/LiveProfileEdit*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ArrangementCommands.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+VisionLensRename.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+RenameReach.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+SpaceRename.swift"
+  - "Sources/KiwiDeskCore/App/SettingsLink.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+ProfilesChange.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfPaint.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+TourWallpaper.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
@@ -84,6 +90,31 @@ to are not the same verb. Keep them apart, in both directions:
   must stay equal (`DraftCaptureTests`). Let `commitDraft` mirror
   the Space list into `gui.json` itself, so no later refusal leaves a
   deleted Space to the next boot (#4071, `DraftSpaceMirrorTests`).
+
+- **A rename re-ids what is live, and never drops it to make another
+  (#4362).** Take a live Space through `renameLiveSpaces` ahead of any
+  prune, in a Settings Save and in `rename_space` alike, or its windows
+  go to the fallback Space (`RenameSpaceCommandTests`,
+  `RenameVerbDraftTests` ▸ `saveKeepsWindows`). `rename_space` and
+  `rename_lineup` carry the rules, shortcuts and gestures at each
+  entry's own reach through `carryRename`, and refuse before any write
+  while Settings holds an unsaved draft (`SettingsLink.isDraftDirty`),
+  which logs its own renames alone. Encode what a rename takes along,
+  and ask whether each of those files can be written, before the first
+  write (`RenameSpaceCommandTests` ▸ `newerFilesRefuse`): once the
+  Space has its new name, a second try finds nothing to rename.
+  `kiwivision.rename_lens` refuses
+  the same way; `rename_profile` does not, since an open draft follows
+  a renamed profile. `kiwivision.rename_lens` is the one lens verb that
+  writes `gui.json`, since what it takes along lives in files, and it
+  stores the name alone (`RenameLensCommandTests` ▸
+  `storesTheNameAlone`).
+
+- **A verb that changes the profiles themselves tells an open Settings
+  window through `SettingsLink.onProfilesChanged` (#4360).** A clean
+  draft re-reads its target; an edited one keeps its edits, follows a
+  renamed profile and takes the pins a claim put back
+  (`ProfilesChangeDraftTests`).
 
 **The stored-profile Save is the third verb, and it is NOT a
 draft commit.** Editing a stored profile seeds the draft from

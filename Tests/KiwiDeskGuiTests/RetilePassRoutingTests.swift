@@ -76,6 +76,13 @@ struct RetilePassRoutingTests {
         // still moves the windows beside it.
         "KiwiDeskCore/Commands/KiwiCore+DisplayAreaCommands.swift":
             Site(applies: 1, reissues: 0),
+        // A Space's rename, as the Save of one applies, and
+        // `reset_space_overrides`, a setter's opposite (#4362).
+        "KiwiDeskCore/Commands/KiwiCore+ArrangementCommands.swift":
+            Site(applies: 2, reissues: 0),
+        // `unpin_space` and `renumber_screen` (#4360), as the pin.
+        "KiwiDeskCore/Commands/KiwiCore+ScreenPinCommands.swift":
+            Site(applies: 2, reissues: 0),
         "KiwiDeskCore/Commands/KiwiCore+GapCommands.swift":
             Site(applies: 3, reissues: 0),
         "KiwiDeskCore/Commands/KiwiCore+LayoutCommands.swift":

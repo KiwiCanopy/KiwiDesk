@@ -25,6 +25,12 @@ extension APIReference {
         // its bound Desktops' entries and its screens' bar edges
         // (#3324); nothing rebuilds them.
         "forget_monitor_set",
+        // The claimant can learn a screen count, and the connected
+        // setup ends unsaved pins and screen numbers; claiming it
+        // back restores neither (#4360).
+        "claim_monitor_set",
+        // Rebuilds the Starter over every edit to it (#4360).
+        KiwiCore.restoreStarterCommand,
         // Overwrites a saved profile of the same name.
         "save_profile",
         // Each replaces the live arrangement, dropping changes
@@ -34,6 +40,9 @@ extension APIReference {
         "reload_config",
         "bind_profile_to_desktop",
         "reset_layout_sizing",
+        // Every layout value of the Space's own, unsaved ones too
+        // (#4362).
+        "reset_space_overrides",
         // A saved look is gone; nothing brings it back (#1685).
         "look.delete",
         // Saved at once, and a shared shortcut leaves every profile

@@ -39,9 +39,18 @@ extension SettingsModel {
     var spaceRenamesToCarry: [SpaceID: SpaceID] {
         let renamed = draftLog.spaces.names
         let stored = Set(cleanConfig.spaces)
-        return draftLog.spaces
-            .pairs(stored: stored, drafted: Set(config.spaces)).names
-            .filter { !stored.contains($0.value) || renamed[$0.value] != nil }
+        return spaceRenamesLive.filter {
+            !stored.contains($0.value) || renamed[$0.value] != nil
+        }
+    }
+
+    /// Every rename the Save makes live, one to a deleted Space's name
+    /// included: its windows stay in it (#4362).
+    var spaceRenamesLive: [SpaceID: SpaceID] {
+        draftLog.spaces.pairs(
+            stored: Set(cleanConfig.spaces),
+            drafted: Set(config.spaces)
+        ).names
     }
 
     /// What the renames made of the page's rules, shortcuts and gestures

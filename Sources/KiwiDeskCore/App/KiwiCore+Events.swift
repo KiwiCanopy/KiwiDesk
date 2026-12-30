@@ -122,6 +122,11 @@ extension KiwiCore {
                         + "another screen — homed to space "
                         + "\(rehomed.raw)"
                 )
+            } else if let kept = effects.keptThroughScreenChange {
+                onLog(
+                    "arrival: w\(window.id.raw) left on another screen "
+                        + "by a screen change, kept in space \(kept.raw)"
+                )
             }
             // #1007: a follow sent this window to a Desktop
             // nobody was showing, and THIS is when it becomes
@@ -225,8 +230,10 @@ extension KiwiCore {
                 wasMinimized: wasMinimized,
                 effects: effects
             )
+            if goneReason == .vanished { noteReturningDeparture(of: id) }
         case .windowHidden(let id):
             handleWindowHidden(id, pid: goneWindowPID, effects: effects)
+            noteReturningDeparture(of: id)  // #4451
         case .windowTitleChanged(let id, _):
             noteVisionTitleChanged(id)
             // A late titled filing retiles, which rebuilds the bars.

@@ -58,6 +58,9 @@ extension KiwiCore {
         retireOrphanedHealSeeds()
         // Read before the choice, whose own apply may focus.
         let owed = unplugFocusStanding()
+        // Never inside `settlingReturns`, which a same-count change
+        // runs in its report's own turn (#4451).
+        settleScreenChanges()
         settlingReturns { handleScreenChange(announcing: true) }
         // A restore follow the choice paid (#3191) outranks it.
         let followed =

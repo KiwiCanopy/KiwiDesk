@@ -123,7 +123,8 @@ extension SettingsModel {
                     toProfile: name,
                     applyingModesFor: edited,
                     screenOrder: screenNumbering.draft,
-                    renamedSpaces: spaceRenamesToCarry
+                    renamedSpaces: spaceRenamesToCarry,
+                    liveRenames: spaceRenamesLive
                 )
             }
         } catch {

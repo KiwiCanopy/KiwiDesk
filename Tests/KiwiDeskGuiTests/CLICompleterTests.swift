@@ -147,6 +147,8 @@ struct CLICompleterTests {
     static let freeText: [String: Set<String>] = [
         "look.save": ["name"],
         "bind_profile_to_desktop": ["screen"],
+        "rename_profile": ["new_name"],
+        "copy_profile": ["new_name"],
     ]
 
     /// A new profile- or look-naming argument joins `textSources`

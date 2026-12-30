@@ -6,8 +6,7 @@ import KiwiDeskCore
 extension SettingsModel {
     /// The names of the lineups of `name`'s screen count, in order.
     func lineupPeers(of name: String) -> [String] {
-        guard let count = config.lineups.named(name)?.count else { return [] }
-        return config.lineups.filter { $0.count == count }.map(\.name)
+        config.lineups.peers(of: name)
     }
 
     /// `name`'s peers with it `delta` places on, nil past an end.
@@ -33,14 +32,7 @@ extension SettingsModel {
     /// stay where they are. No write where `names` is not that
     /// whole group, or changes nothing.
     func reorderLineups(_ names: [String]) {
-        let peers = names.first.map(lineupPeers(of:)) ?? []
-        guard names != peers, names.count == peers.count,
-            Set(names) == Set(peers)
-        else { return }
-        var list = config.lineups
-        let moved = names.compactMap(list.named)
-        let places = list.indices.filter { peers.contains(list[$0].name) }
-        for (place, lineup) in zip(places, moved) { list[place] = lineup }
-        config.lineups = list
+        let list = config.lineups.reordering(names)
+        if list != config.lineups { config.lineups = list }
     }
 }
