@@ -192,6 +192,12 @@ struct ExecTestsMutateSwitched {
         #expect(run.stdout == table, "\(run.stderr)")
         #expect(!run.stderr.contains("not switched"), "\(run.stderr)")
         #expect(builds == 1)
+        // The stub compiles all of it whatever target it is asked for.
+        let calls = try String(
+            contentsOf: repo.appendingPathComponent("calls"),
+            encoding: .utf8
+        )
+        #expect(calls.hasPrefix("build --build-tests\n"), "\(calls)")
     }
 
     @Test("a build that fails without a line leaves every row to its own")
