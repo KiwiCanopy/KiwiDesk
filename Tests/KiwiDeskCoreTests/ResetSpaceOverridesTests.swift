@@ -55,7 +55,7 @@ struct ResetSpaceOverridesTests {
     func draggedOverShared() throws {
         let core = try KeepFixture.core()
         var stack = StackOverride()
-        stack.masterCount = 2
+        stack.masterOrientation = .horizontal
         core.tiler.settings.stack.override["1"] = stack
         core.writeMasterRatio(0.6, for: "1")
         try #require(core.sessionRatios(of: "1").masterRatio == 0.6)
