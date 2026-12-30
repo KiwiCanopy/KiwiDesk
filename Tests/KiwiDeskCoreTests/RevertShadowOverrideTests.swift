@@ -163,7 +163,9 @@ struct RevertShadowOverrideTests {
         let ids = try #require(core.unsavedLiveSettings()).leaves.keys
         try #require(!ids.isEmpty)
         let outcome = core.revertUnsavedLive(Array(ids))
+        // Stored nowhere, so putting it back takes it away (#4481).
         #expect(outcome.refused.isEmpty)
+        #expect(outcome.reverted.count == ids.count)
         #expect(core.tiler.settings.stack.override[space] == nil)
         #expect(core.sessionRatios(of: space).masterRatio == 0.7)
     }

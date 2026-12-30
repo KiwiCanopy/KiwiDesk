@@ -81,8 +81,8 @@ extension KiwiCore {
         }
         let after = keepJudge(judgingRules: false)
         for id in pending {
-            let verdict = KeepPointer.path(id).flatMap(after.verdict(of:))
-            if verdict?.stored == true {
+            // `holds`: a leaf that went counts as put back (#4481).
+            if KeepPointer.path(id).map(after.holds) == true {
                 reverted.append(id)
             } else {
                 refused[id] = .notApplied
