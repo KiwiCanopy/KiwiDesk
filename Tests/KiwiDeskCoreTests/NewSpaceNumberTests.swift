@@ -88,7 +88,12 @@ struct NewSpaceNumberTests {
                 }
             )
         )
-        try core.commitDraft(config, toProfile: "Desk", applyingModesFor: [])
+        try core.commitDraft(
+            config,
+            toProfile: "Desk",
+            applyingModesFor: [],
+            liveRenames: [:]
+        )
         let saved = try core.profiles.read(name: "Desk")
         #expect(Set(saved.spaces).isSuperset(of: ["7", "8"]))
         #expect(saved.lineups == [lineup])

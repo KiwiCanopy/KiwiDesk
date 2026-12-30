@@ -649,8 +649,32 @@ go to the Trash, the config reloads, unsaved edits in an open
 Settings window are dropped, and this Mac stops following a sync
 folder ([Sync](user-guide.md#the-guijson-file)).
 `discard_saved_arrangement` does what **General ▸ Files & Reset ▸
-Saved window arrangement ▸ Discard** does. CLI only — Lua cannot
-call them.
+Saved window arrangement ▸ Discard** does. `restore_starter` rebuilds
+the Starter for the connected screens and loads it, as **Restore…**
+on the Profiles page does, with no confirmation; edits to the Starter
+are gone, and unsaved edits in an open Settings window stay. It
+returns the Starter's name in `profile`, and fails where there is no
+Starter. `renumber_screen <screen> <number>` gives a connected screen
+another Screen number, and the screen that had it takes the old one.
+Pins and per-screen values follow their number; a temporary Space
+and a Space without a pin stay on their screens. It refuses a number
+past the connected screens, and one whose areas do not fit the
+screen. It lasts for the session; `save_profile` stores it. CLI
+only — Lua cannot call them.
+
+`rename_space <old> <new>` renames a Space of the live profile: its
+windows stay, and its layout, pin, app rules, shortcuts and gestures
+follow. `rename_lineup <old> <new>` renames one of the profile's
+lineups, and the shortcuts and gestures showing it follow. The
+reply's `rule_profiles` lists the profiles whose app rules, shortcuts
+or gestures changed. Both refuse a taken name, while Settings has
+unsaved changes, and while a newer KiwiDesk wrote `gui.json` or any
+profile. `move_space <space> <position>` and
+`move_lineup <name> <position>` give it another place in the list,
+counted from 1; a lineup counts among those for as many screens. All
+four write the profile at once. They refuse where `init.lua` owns the
+config, a Space the profile does not store, and a temporary lineup or
+one `define_lineup` declares. CLI only — Lua cannot call them.
 :::
 
 `get_config_status` returns the Config Issues and the sync
@@ -1283,6 +1307,27 @@ screen setup, as `list_monitor_sets` prints them
 "BenQ GW2480:1920x1080"`). A refusal prints its `reason` code,
 writes the reason to stderr and exits 1
 ([Lua reference](lua-reference.md#list_monitor_sets-forget_monitor_set)).
+
+:::unreleased
+`claim_monitor_set` gives a stored or the connected screen setup to a
+profile, named first
+(`kiwidesk claim_monitor_set Desk "BenQ GW2480:1920x1080"`). The reply
+names the profile that lost it, and a setup no profile holds is
+refused ([Lua reference](lua-reference.md#claim_monitor_set)).
+:::
+
+:::unreleased
+[`unpin_space <space>`](lua-reference.md#unpin_space) takes a
+Space's screen pin away, and
+[`reset_space_overrides <space> [layout]`](lua-reference.md#reset_space_overrides)
+drops its own layout values.
+[`rename_profile <name> <new>` and `copy_profile <name> <new>`](lua-reference.md#rename_profile-copy_profile)
+rename or copy a saved profile, and
+[`unbind_profile_from_desktop <desktop> [count | screen…]`](lua-reference.md#unbind_profile_from_desktop)
+removes a Desktop's bindings.
+[`kiwivision.rename_lens <lens> <new>`](lua-reference.md#kiwivisionrename_lens)
+renames a saved lens.
+:::
 
 ¹ placement: `first\|last\|before_focused\|after_focused`
 

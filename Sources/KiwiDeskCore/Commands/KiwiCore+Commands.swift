@@ -77,6 +77,10 @@ extension KiwiCore {
             return moveSpaceToDisplay(args)
         case "pin_space_to_display":
             return pinSpaceToDisplay(args)
+        case "unpin_space":
+            return unpinSpace(args)
+        case Self.renumberScreenCommand:
+            return renumberScreen(args)
         case "set_display_areas":
             return setDisplayAreas(args)
         case "set_display_area_name":
@@ -85,6 +89,10 @@ extension KiwiCore {
             return createSpace(args)
         case "delete_space":
             return deleteSpace(args)
+        case "reset_space_overrides", Self.renameSpaceCommand,
+            Self.moveSpaceCommand, Self.renameLineupCommand,
+            Self.moveLineupCommand:
+            return arrangementCommand(command, args)
         case Self.defineLineupCommand, Self.deleteLineupCommand:
             return lineupCommand(command, args)
         case Self.newLineupCommand:
@@ -220,9 +228,7 @@ extension KiwiCore {
             return setShortcutPanelLiquidGlass(args)
         case "help", "list_commands":
             // With a name, one record; without, the whole
-            // surface grouped (#1033). The argument used to be
-            // ignored, which is why `list_commands focus`
-            // answered with all 262 names.
+            // surface grouped (#1033).
             return APIReference.helpResponse(
                 for: args.first?.stringValue
             )
@@ -287,12 +293,17 @@ extension KiwiCore {
             return profileCommand(command, args)
         case "list_monitor_sets", "forget_monitor_set":
             return monitorSetCommand(command, args)
+        case "rename_profile", "copy_profile", "claim_monitor_set",
+            Self.restoreStarterCommand:
+            return profileFileCommand(command, args)
         case Self.keepSettingsCommand:
             return keepSettings(args)
         case Self.revertSettingsCommand:
             return revertSettings(args)
         case "bind_profile_to_desktop":
             return bindProfileToDesktop(args)
+        case "unbind_profile_from_desktop":
+            return unbindProfileFromDesktop(args)
         case let quit where quit.hasPrefix("quit."):
             // A teardown-only setting: dispatched here (not
             // via layoutCommand's forced-retile trailer)

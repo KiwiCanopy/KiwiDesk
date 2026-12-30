@@ -5017,8 +5017,8 @@ away but comes back — hidden, floated by hand, in the pocket, in full
 screen, minimized, or left behind by a Desktop switch — counts as there. Its own
 share, a Track width included, waits on its departure record and ends
 there too once it divides nothing. The check runs where a window
-leaves for good or changes Space, never on a layout pass, so a size
-written on a Space with one window stands.
+leaves for good or changes Space and where a master count changes, never
+on a layout pass, so a size written on a Space with one window stands.
 
 *Amended (#4236, owner 2026-12-28): a minimized window comes back to its
 old place and size*, by the rank rule a hidden window's return takes. It
@@ -9221,10 +9221,14 @@ KiwiDesk never watched leave is untouched: a snapshot restore
 files windows it is not tracking yet, and that filing IS the
 layout the restore exists to put back — after an undock macOS
 piles windows onto the built-in screen, and following that
-frame would discard it. A **floating** window is untouched
-because the defect is the layout carrying a window home and a
-float is never laid out; its cross-display anchoring stays
-#444's and #412's. A **sticky** window of either scope is
+frame would discard it. A window a **screen change** left where
+it stands is untouched too: after a replug its Space went home and
+it did not, so it returns to that Space, while one moved since
+follows its screen
+([#4451](https://github.com/KiwiCanopy/KiwiDesk/issues/4451)). A
+**floating** window is untouched because the defect is the layout
+carrying a window home and a float is never laid out; its
+cross-display anchoring stays #444's and #412's. A **sticky** window of either scope is
 untouched because re-homing one is precisely the move
 `stickyMoveRefused` gates at every command choke point (#445),
 and neither a pure state fold nor a Desktop verb may make it
@@ -9989,8 +9993,10 @@ Space. The owner's rulings
 Desktop its last window left, shown or not. A window KiwiDesk moves to
 another Desktop counts where it was until macOS shows it elsewhere, so
 a move that never lands holds nothing for ever *(architect-reviewer)*.
-A profile that is not live is checked at its next apply, against the
-windows it then has. Track widths left the ordinary snapshot, so after
+A check owed to a profile that is not live runs at its next apply,
+against the windows it then has; a switch by itself checks nothing, so
+a profile whose master count changed while another was live keeps a size
+until its next check. Track widths left the ordinary snapshot, so after
 a quit or a crash every layout starts from its set sizes; an in-place
 restart and a wake keep them.
 :::
@@ -15485,6 +15491,18 @@ semantics are the storage model's, read aloud:**
   from a page whose header says the profile is not loaded.
 
 :::unreleased
+**A renamed rule is the same rule (#4419).** A new title pattern, or
+new keys for a gesture, moves the row in every profile it is written
+in; every other profile keeps exactly what it had, the old rule or
+none. The ticks at the Save decide, not the ones at the rename.
+Recording a removal of the old rule at the rename is rejected: it is
+wrong as soon as a tick changes after it. A rule trashed and added
+again with the same value is likewise the stored rule, so nothing is
+saved; with another value it is a new rule, and the trash applies. A
+tick set on it meanwhile answers for the stored rule and ends the trash.
+:::
+
+:::unreleased
 *Amended (#4152 ▸ lane 8): the row shows the small profile button
 the Shortcuts rows have, at its trailing edge before the trash, in
 place of the worded menu.* The words took a column every row paid
@@ -18189,10 +18207,11 @@ chord leaves the others without its digit, the lesser harm. The
 rule binds every writer and every navigation action, since a row
 draws one chord for focus-left as much as for a Space: an import
 from Lua and the adoption into Settings keep a Space verb's own
-digit, else the first chord, and name each chord they left out —
-dropping it rather than keeping it as a `custom` row, which the
-classifier turns back into a hidden `navigation` row on the next
-load. A rename over a deleted Space's leftover rows keeps one too,
+digit, else the first chord, and name each chord they left out. A
+second key the user gives an action themselves, on a Lua binding,
+stays: it is listed there, where it can be changed or removed, while
+another binding has the action's row (#4437). A rename over a
+deleted Space's leftover rows keeps one too,
 touching only the renamed Space's verbs and naming nothing, since
 the rename is the act that doubled them. Two rows are never merged:
 a `custom` row, drawn as a row of its own, and an orphan Space verb,

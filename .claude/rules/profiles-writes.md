@@ -5,13 +5,24 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+KeepLayouts.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+Tour*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+SpaceReplace.swift"
-  - "Sources/KiwiDeskCore/Config/LiveProfileEdit.swift"
+  - "Sources/KiwiDeskCore/Config/LiveProfileEdit*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ArrangementCommands.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+VisionLensRename.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+RenameReach.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+SpaceRename.swift"
+  - "Sources/KiwiDeskCore/App/SettingsLink.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+ProfilesChange.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfPaint.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+TourWallpaper.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCreation.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+KeepSettings.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
+  - "Sources/KiwiDeskCore/Profiles/Profile+OwnValues.swift"
+  - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
+  - "Sources/KiwiDesk/Settings/RuleMoves.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+RuleMove.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+TourBars.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LiveWrite.swift"
@@ -70,6 +81,31 @@ to are not the same verb. Keep them apart, in both directions:
   the Space list into `gui.json` itself, so no later refusal leaves a
   deleted Space to the next boot (#4071, `DraftSpaceMirrorTests`).
 
+- **A rename re-ids what is live, and never drops it to make another
+  (#4362).** Take a live Space through `renameLiveSpaces` ahead of any
+  prune, in a Settings Save and in `rename_space` alike, or its windows
+  go to the fallback Space (`RenameSpaceCommandTests`,
+  `RenameVerbDraftTests` ▸ `saveKeepsWindows`). `rename_space` and
+  `rename_lineup` carry the rules, shortcuts and gestures at each
+  entry's own reach through `carryRename`, and refuse before any write
+  while Settings holds an unsaved draft (`SettingsLink.isDraftDirty`),
+  which logs its own renames alone. Encode what a rename takes along,
+  and ask whether each of those files can be written, before the first
+  write (`RenameSpaceCommandTests` ▸ `newerFilesRefuse`): once the
+  Space has its new name, a second try finds nothing to rename.
+  `kiwivision.rename_lens` refuses
+  the same way; `rename_profile` does not, since an open draft follows
+  a renamed profile. `kiwivision.rename_lens` is the one lens verb that
+  writes `gui.json`, since what it takes along lives in files, and it
+  stores the name alone (`RenameLensCommandTests` ▸
+  `storesTheNameAlone`).
+
+- **A verb that changes the profiles themselves tells an open Settings
+  window through `SettingsLink.onProfilesChanged` (#4360).** A clean
+  draft re-reads its target; an edited one keeps its edits, follows a
+  renamed profile and takes the pins a claim put back
+  (`ProfilesChangeDraftTests`).
+
 **The stored-profile Save is the third verb, and it is NOT a
 draft commit.** Editing a stored profile seeds the draft from
 THAT profile's JSON, so its Save is "update this profile", and
@@ -114,7 +150,16 @@ is not rewritten (`RuleReachTableTests` ▸
 table's own entries, never as a difference of resolved values: an
 own value equal to the shared one is still the profile's (#4415,
 `ScrollGestureReachTests` ▸ `editKeepsAnotherOwnValue`), save a
-shortcut's copy, which profiles-keymap.md drops. Call the door BEFORE
+shortcut's copy, which profiles-keymap.md drops. A write that does
+diff, a copy's, puts those values back through `Profile.keepOwnValues`,
+and a family new to it joins there (`ProfileCopyOwnValueTests`, #4417).
+Move a row to another key through `carryPick`, which records the stored
+rule it was opened as; the encode takes that rule from the profiles
+ticked at the Save. A key can hold one stored rule and another row, so
+ask `storedRule(of:)` or `isForeign`, never the key alone, what a row is
+(`RuleMoveOracleTests`, `RuleMoveChainTests`, #4419). Read a draft's
+trashes through `standingEdits`, which leaves out one whose rule was
+added back as it was (`RuleAddedBackTests`). Call the door BEFORE
 any `gui.json` write in the same Save that reloads the config, which
 re-reads the loaded profile's rules (`commitDraft`'s Space mirror
 reloads nothing). Its profile writes stay non-adopting

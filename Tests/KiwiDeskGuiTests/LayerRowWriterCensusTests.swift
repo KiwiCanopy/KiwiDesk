@@ -26,8 +26,7 @@ struct LayerRowWriterCensusTests {
             (1, "Cancel on a new Lua binding removes it (#4152)"),
         "KiwiDesk/Settings/SettingsModel+OpenRow.swift":
             (1, "one open row, by id: a Lua well's fields (#4152)"),
-        "KiwiDeskCore/Config/NavigationChords.swift":
-            (1, "the dedupe itself"),
+        "KiwiDeskCore/Config/NavigationChords.swift": (1, "the dedupe itself"),
         "KiwiDeskCore/Config/KeyBinding+Sequence.swift":
             (
                 1,
@@ -38,6 +37,8 @@ struct LayerRowWriterCensusTests {
             ),
         "KiwiDesk/Settings/SettingsModel+LayerAdd.swift":
             (1, "import: merges, then takes the dedupe (driven)"),
+        "KiwiDesk/Settings/SettingsModel+ImportReach.swift":
+            (1, "import: a new id for a row it placed, adds none (#4421)"),
         "KiwiDeskCore/Profiles/KiwiCore+ShortcutTopUp.swift":
             (
                 1,
@@ -126,13 +127,12 @@ struct LayerRowWriterCensusTests {
                     + " rewrite goes through mappingActions (#3821,"
                     + " LineupRenameTests)"
             ),
-        "KiwiDesk/Settings/Components/Keybindings/"
-            + "KeybindingCatalog+Lenses.swift":
+        "KiwiDeskCore/Config/LensLuaArg.swift":
             (
                 1,
                 "lens rename: drops a stale row of the new name; the"
-                    + " rewrite and the delete go through mappingActions"
-                    + " (#2103, #1871, ShortcutsLensRowsTests)"
+                    + " rewrite goes through mappingActions (#2103,"
+                    + " #1871, ShortcutsLensRowsTests)"
             ),
         "KiwiDesk/Shortcuts/KeySequenceHintController.swift":
             (
@@ -153,8 +153,7 @@ struct LayerRowWriterCensusTests {
                     + " place, adds no row, then takes the dedupe"
                     + " (#2460, ShortcutBaseSwitchTests)"
             ),
-        "KiwiDeskCore/Config/KeyLayer.swift":
-            (1, "the initializer"),
+        "KiwiDeskCore/Config/KeyLayer.swift": (1, "the initializer"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+ShortcutBase.swift":
             (
                 1,
