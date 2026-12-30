@@ -67,7 +67,7 @@ extension SettingsModel {
         sync.conflicts.removeAll { answered.contains($0.id) }
         for row in review.rows where picks[row.id] == .theirs {
             if let key = row.key {
-                SettingsRevertRegister.writers[key]?.apply(self, nil)
+                takeTheirs(key)
             } else {
                 luaSource = cleanLuaSource
             }
@@ -76,6 +76,13 @@ extension SettingsModel {
         DispatchQueue.main.async { [weak self] in
             self?.performPrimarySave()
         }
+    }
+
+    /// `key` as the other Mac has it. The Space list is theirs with its
+    /// names; what else they changed comes under the draft's (#4435).
+    func takeTheirs(_ key: SettingKey) {
+        SettingsRevertRegister.writers[key]?.apply(self, nil)
+        if key == .spaces(.spaceList) { revertSpaceNames() }
     }
 
     /// Cancel: nothing saves, and every conflict waits for the next

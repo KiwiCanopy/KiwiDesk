@@ -52,6 +52,19 @@ extension SettingsModel {
         renameSpace(from: aside, to: stored)
     }
 
+    /// Every Space's saved name back; run on a list no added Space is in,
+    /// so an open chain comes undone from its free end.
+    func revertSpaceNames() {
+        while let (stored, page) = replayedSpaces.first(where: {
+            !spaceNameRevertBlocked(stored: $0.key)
+                && config.spaces.contains($0.value)
+        }) {
+            let before = replayedSpaces.count
+            revertSpaceName(stored: stored, page: page)
+            guard replayedSpaces.count < before else { return }
+        }
+    }
+
     /// The reach column of a rename's row, nil where no other profile's
     /// entries change.
     func spaceNameReach(stored: SpaceID) -> String? {

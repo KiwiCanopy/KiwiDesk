@@ -30,10 +30,25 @@ extension DraftLog {
         let names = replayedSpaces(from: clean, to: draft)
         guard !names.isEmpty else { return clean }
         let all = PageRenames(spaces: names)
-        return clean.replaying(
+        let whole = clean.replaying(
             all,
             rules: renames.spacesSinceLanding.map { PageRenames(spaces: $0) }
                 ?? all
         )
+        // A deleted Space is listed under its saved name, unless another
+        // has it now. Only what the deletion leaves on the page, its
+        // rules, shortcuts and gestures, still has the new one.
+        let drafted = Set(draft.spaces)
+        let taken = Set(names.values)
+        let kept = names.filter { stored, name in
+            drafted.contains(name) || taken.contains(stored)
+        }
+        guard kept.count < names.count else { return whole }
+        var page = clean.replaying(PageRenames(spaces: kept))
+        page.appRules = whole.appRules
+        page.titledAppRules = whole.titledAppRules
+        page.layers = whole.layers
+        page.gesture = whole.gesture
+        return page
     }
 }

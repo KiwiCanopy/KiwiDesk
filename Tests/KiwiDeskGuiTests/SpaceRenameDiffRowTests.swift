@@ -285,13 +285,16 @@ struct SpaceRenameDiffRowTests {
         #expect(try row(.spaces(.spaceList), model).instance == "1")
     }
 
-    @Test("a Space renamed, then deleted, is one removed row")
+    @Test("a Space renamed, then deleted, lists as one only deleted")
     func renamedThenDeleted() throws {
         let model = try makeModel()
         model.renameSpace(from: one, to: five)
         model.removeSpace(five)
         // Its shortcuts and rule stay, and list under neither name.
-        #expect(rows(model).count == 1, "\(rows(model).map(\.label))")
+        let deleted = try makeModel()
+        deleted.removeSpace(one)
+        #expect(rows(model).map(\.label) == rows(deleted).map(\.label))
+        #expect(rows(model).allSatisfy { $0.instance == "1" })
         let removed = try row(.spaces(.spaceList), model)
         #expect(removed.label == "Spaces \u{00B7} 1")
         model.revert(removed)

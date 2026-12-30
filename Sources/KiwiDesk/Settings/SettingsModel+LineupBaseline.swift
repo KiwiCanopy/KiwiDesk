@@ -56,7 +56,7 @@ extension SettingsModel {
     func baseline(restoring space: SpaceID) -> GuiConfig {
         var holding = config
         if !holding.spaces.contains(space) { holding.spaces.append(space) }
-        var clean = diffBaseline
+        var clean = draftLog.replayed(cleanConfig, onto: holding)
         let stored = carried(cleanConfig.lineups, onto: holding)
         let renamed = lineupRenames
         clean.lineups = config.lineups.compactMap { lineup in

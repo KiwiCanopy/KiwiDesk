@@ -101,7 +101,7 @@ enum SettingsRevertRegister {
                 renamed[saved].flatMap {
                     config.spaces.contains($0) ? nil : $0
                 } ?? saved
-            if clean.spaces.contains(space) {
+            if space != saved || clean.spaces.contains(space) {
                 config.restoreSpace(
                     space,
                     from: model.baseline(restoring: space)

@@ -46,6 +46,24 @@ extension SpaceRenameDiffRowTests {
         #expect(follows.reach == "\(words)All profiles")
     }
 
+    /// Space 1's own values can't list under a name Space 2 has.
+    @Test("a deleted Space whose saved name another took comes back")
+    func deletedWithNamePassedOn() throws {
+        let model = try makeModel()
+        model.renameSpace(from: one, to: five)
+        model.renameSpace(from: two, to: one)
+        model.removeSpace(five)
+        let removed = try row(.spaces(.spaceList), model)
+        #expect(removed.instance == "1")
+        #expect(try row(name, model).instance == "1")
+        model.revert(removed)
+        #expect(model.config.spaces == [five, one])
+        #expect(model.config.spaceModes == [five: .monocle])
+        #expect(rows(model).map(\.key) == [name, name])
+        model.revertSpaceNames()
+        #expect(model.config == model.cleanConfig)
+    }
+
     /// The saved name is the new Space's now, so what still names the
     /// deleted one lists as it is.
     @Test("a Space added under a deleted one's saved name ends its replay")
