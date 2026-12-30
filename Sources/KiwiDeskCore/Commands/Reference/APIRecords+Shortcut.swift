@@ -41,8 +41,8 @@ extension APIReference {
             .text("layer", optional: true)
         ),
         "name_sequence_key": APIRecord(
-            "Names a sequence's leader (empty path) or branch and sets "
-                + "its symbol, null leaving it; saved at once.",
+            "Names a sequence's leader (empty path) or branch; a null "
+                + "symbol leaves its icon. Saved at once.",
             .text("leader"),
             .text("path"),
             .text("name"),
