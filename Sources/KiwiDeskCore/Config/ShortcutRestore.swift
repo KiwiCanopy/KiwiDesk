@@ -114,7 +114,8 @@ public struct ShortcutRestore: Sendable {
 
     /// The Lua of `rows` that reaches a Space, a layer or a lineup not
     /// named here (#92, #820); a nil list judges none of its kind. A
-    /// Lua row of the user's own is never one.
+    /// Lua row of the user's own is never one, but for a lineup's call,
+    /// which Settings names by its shape though a command stored it bare.
     public static func orphans(
         in rows: [KeyBinding],
         spaces: [SpaceID],
@@ -122,7 +123,10 @@ public struct ShortcutRestore: Sendable {
         lineups: [String]?
     ) -> Set<String> {
         Set(
-            rows.filter { $0.kind == .navigation }.map(\.lua).filter {
+            rows.filter {
+                $0.kind == .navigation
+                    || LineupLuaArg.target(of: $0.lua) != nil
+            }.map(\.lua).filter {
                 lua in
                 if let layer = KeyLayerEdits.switchTarget(of: lua) {
                     return layers.map { !$0.contains(layer) } ?? false

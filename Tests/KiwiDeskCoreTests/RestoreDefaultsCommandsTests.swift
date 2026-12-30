@@ -154,14 +154,17 @@ struct RestoreDefaultsCommandsTests {
                 lineups: ["Desk"]
             ).isEmpty
         )
-        // The user's own Lua stays, wherever it goes.
+        // The user's own Lua stays; `shortcut.set` stores a lineup's
+        // call as such, and Settings knows it by its shape.
         #expect(
             ShortcutRestore.orphans(
-                in: [KeyBinding(combo: "", lua: space, kind: .custom)],
+                in: [space, switches, lineup].map {
+                    KeyBinding(combo: "", lua: $0, kind: .custom)
+                },
                 spaces: ["1"],
                 layers: [],
                 lineups: []
-            ).isEmpty
+            ) == [lineup]
         )
     }
 
