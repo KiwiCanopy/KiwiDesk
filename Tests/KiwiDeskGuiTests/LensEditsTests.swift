@@ -90,6 +90,17 @@ struct LensEditsTests {
         #expect(moved.isEmpty)
     }
 
+    @Test("a delete of a lens the store lost too is done")
+    func rebaseDropsDoneDelete() {
+        var edits = LensEdits(stored: [named("Writing"), named("Mail")])
+        edits.deleted = ["Mail"]
+        edits.lenses.remove(at: 1)
+        let stored = [named("Writing")]
+        let (next, _) = edits.rebased(onto: stored)
+        #expect(next.deleted.isEmpty)
+        #expect(next.isInert(over: stored))
+    }
+
     /// Reading goes to the stored lens, so Writing has its name back,
     /// which a chain had given to Mail.
     @Test("a name the store took gives the draft's renames back")

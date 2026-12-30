@@ -29,7 +29,21 @@ struct AppWideKeepGroupsTests {
         settings.kiwiHubSpaceParts.set([])
         // KiwiVision's maximize is absent while off (#3064).
         settings.visionMaximize = .full
+        // Text and lists off their default, or a lost one reads as set.
+        settings.spaceTransition = other(settings.spaceTransition)
+        settings.spaceScrollTransition = other(settings.spaceScrollTransition)
+        settings.visionAppearance = other(settings.visionAppearance)
+        settings.visionFadeCurve = other(settings.visionFadeCurve)
+        settings.visionNeverDimmed = ["com.x"]
+        settings.visionLenses = [VisionLens(name: "Writing")]
+        settings.hyperKey = .capsLock
         return settings
+    }
+
+    private func other<Value: CaseIterable & Equatable>(
+        _ value: Value
+    ) -> Value {
+        Value.allCases.first { $0 != value } ?? value
     }
 
     @Test("every member is one leaf of its gui.json group")
@@ -65,6 +79,14 @@ struct AppWideKeepGroupsTests {
             case .number(let number): moved = .number(number + 1)
             default: moved = value
             }
+            // Vacuity: at its default, a dropped value looks kept. The
+            // quit layout has one value.
+            #expect(
+                KeepPointer.value(at: path, in: plain.groupsJSON) != moved
+                    || (path == ["quit", "layout"]
+                        && QuitLayoutStyle.allCases.count == 1),
+                "\(path)"
+            )
             let patched = try #require(plain.patched([path: moved]))
             #expect(
                 KeepPointer.value(at: path, in: patched.groupsJSON) == moved,
