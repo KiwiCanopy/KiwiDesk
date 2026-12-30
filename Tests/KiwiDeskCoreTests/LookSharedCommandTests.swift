@@ -178,9 +178,11 @@ struct LookSharedCommandTests {
     @Test("keep_colors still credits the look picked, and its picture")
     func keepColorsCredits() throws {
         let core = try core()
+        // A name no library gives is never worn.
+        let picture = String(repeating: "a", count: 64) + ".png"
         var look = try core.saveLook(named: "Mine", from: TilingSettings())
         look.author = "Anna"
-        look.wallpaper = .all("a.png")
+        look.wallpaper = .all(picture)
         try core.lookLibrary.save(look)
         core.tiler.settings.kiwishelf.fillColor = odd
         #expect(
@@ -191,7 +193,7 @@ struct LookSharedCommandTests {
         )
         #expect(core.tiler.settings.kiwishelf.fillColor == odd)
         #expect(core.tiler.settings.lookOrigin?.name == "Mine")
-        #expect(core.tiler.settings.lookWallpaper == .all("a.png"))
+        #expect(core.tiler.settings.lookWallpaper == .all(picture))
     }
 
     /// A `look.set_*` line does nothing in `init.lua`, so it takes the
