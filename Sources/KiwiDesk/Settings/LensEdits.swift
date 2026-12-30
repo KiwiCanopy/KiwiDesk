@@ -48,11 +48,12 @@ struct LensEdits: Equatable {
     /// as stored, and an edited one keeps the fields the store did
     /// not change. A name the store took goes to the stored lens.
     /// A lens the draft made under a name now in use is dropped.
-    /// `moved` maps each page name that changed or left to the name
-    /// its chords take: the stored one.
+    /// `moved` maps each page name that changed to the name its chords
+    /// take; the chords of a `dropped` one go, since its name is
+    /// another lens's now.
     func rebased(
         onto stored: [VisionLens]
-    ) -> (edits: LensEdits, moved: [String: String]) {
+    ) -> (edits: LensEdits, moved: [String: String], dropped: Set<String>) {
         var next = LensEdits(stored: stored)
         next.deleted = deleted.filter { gone in
             stored.contains { AppWideSettings.sameLens($0.name, gone) }
@@ -76,26 +77,35 @@ struct LensEdits: Equatable {
             }
         }
         var moved: [String: String] = [:]
+        var dropped: Set<String> = []
         for draft in lenses {
             let page = draft.lens.name
-            let name: String?
-            if let stored = draft.stored {
-                name = next.draft(storedAs: stored)?.lens.name
-                // A lens the store lost names its chords' lens only
-                // while no other lens has that name.
-                let free = next.page(named: stored) == nil
-                if name == nil, free { moved[page] = stored }
-            } else {
-                name = next.page(named: page)
-            }
-            guard let name else { continue }
-            if name != page { moved[page] = name }
-            // A lens the draft made gives way to the one stored.
-            if draft.stored != nil || next.reach[name] == nil {
+            if let name = heir(of: draft, in: next) {
+                if name != page { moved[page] = name }
                 next.reach[name] = reach[page]
+            } else if let stored = draft.stored,
+                next.page(named: stored) == nil
+            {
+                // Lost by the store: its chords name it, and no other.
+                moved[page] = stored
+            } else {
+                dropped.insert(page)
             }
         }
-        return (next, moved)
+        return (next, moved, dropped)
+    }
+
+    /// The page name `draft` has in `next`; nil where it left, a new
+    /// lens whose name went to another of this draft's lenses included.
+    private func heir(of draft: DraftLens, in next: LensEdits) -> String? {
+        if let stored = draft.stored {
+            return next.draft(storedAs: stored)?.lens.name
+        }
+        let same = next.lenses.first {
+            AppWideSettings.sameLens($0.lens.name, draft.lens.name)
+        }
+        guard let stored = same?.stored else { return same?.lens.name }
+        return self.draft(storedAs: stored) == nil ? same?.lens.name : nil
     }
 
     /// The lens stored under `name`.

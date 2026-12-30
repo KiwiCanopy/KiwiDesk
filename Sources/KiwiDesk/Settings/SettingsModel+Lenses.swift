@@ -86,6 +86,11 @@ extension SettingsModel {
             edits.lenses.removeAll { $0.lens.name == page }
             edits.reach[page] = nil
         }
+        dropLensChords(page)
+    }
+
+    /// The chords toggling `page` out of the draft, with their picks.
+    private func dropLensChords(_ page: String) {
         config.layers = KeybindingCatalog.deleteLens(
             in: config.layers,
             named: page
@@ -164,8 +169,10 @@ extension SettingsModel {
         guard let edits = reachEdits.lenses, edits.seed != stored else {
             return
         }
-        let (next, moved) = edits.rebased(onto: stored)
+        let (next, moved, dropped) = edits.rebased(onto: stored)
         reachEdits.lenses = next.isInert(over: stored) ? nil : next
+        // Ahead of the moves: a moved lens may take a dropped name.
+        for page in dropped { dropLensChords(page) }
         if !moved.isEmpty {
             config.layers = LensLuaArg.renamed(in: config.layers, moved)
         }

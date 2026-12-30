@@ -124,6 +124,35 @@ struct KeepAppWideDraftTests {
         #expect(chords == ["Writing"])
     }
 
+    @Test("a dropped new lens's chord never toggles the stored one")
+    func droppedLensTakesItsChord() throws {
+        let model = try makeModel()
+        #expect(model.renameLens("Writing", to: "Notes") == nil)
+        model.addLens(named: "Writing")
+        model.config.layers = ["Notes", "Writing"].map { lens in
+            KeyLayer(
+                name: lens == "Notes" ? KeyLayer.defaultName : "Second",
+                bindings: [
+                    KeyBinding(
+                        combo: "w",
+                        lua: LensLuaArg.toggle(lens),
+                        kind: .navigation
+                    )
+                ]
+            )
+        }
+        _ = model.core.execute(
+            "kiwivision.define_lens",
+            args: [.object(["name": .string("Notes")])]
+        )
+        keepLenses(model)
+        #expect(model.draftLenses.map(\.name) == ["Writing", "Notes"])
+        let chords = model.config.layers.map { layer in
+            layer.bindings.compactMap { LensLuaArg.target(of: $0.lua) }
+        }
+        #expect(chords == [["Writing"], []])
+    }
+
     @Test("a kept deletion leaves the draft's list")
     func deletionLeavesTheDraft() throws {
         let model = try makeModel()
