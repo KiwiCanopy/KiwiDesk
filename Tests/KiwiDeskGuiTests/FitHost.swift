@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 
 /// A view in an off-screen window, for a suite that asks whether it
-/// fits (#4478), and the one way a GUI test puts a view controller in
-/// a window (`FitHostRoutingTests`). Three things keep a sweep over
+/// fits (#4478, `FitHostRoutingTests`). It never becomes key, so a test
+/// of focus or clicks makes its own. Three things keep a sweep over
 /// every language short, each measured alone: the window is made
 /// before it gets the view, a turn waits for nothing, and `close`
 /// empties the view.

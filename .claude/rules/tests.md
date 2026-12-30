@@ -317,20 +317,7 @@ obligations: keep off the main actor everything that does not
 need it — the fix in that second case was to run the catalog
 reads and the source scans off it and memoize the AppKit
 measurement — and state the spend in the new suite's own
-docstring, the shape `UpdateStateTests` uses. A few suites hold
-most of that budget: run one at a time on 2026-12-30, twelve of 636
-main-actor GUI suites took about two thirds of 512 s (#4478). So:
-
-- a randomized or exhaustive suite switches off the work its checks
-  never read (`suppressDirty` took the two `RuleMove` suites from
-  68 s to under 6 s with every case kept);
-- a suite that measures whether views fit, across languages or
-  pages, hosts them in `FitHost` (`FitHostRoutingTests`);
-- a test that takes more than about 5 s alone says why in its
-  suite's docstring, and its review asks for that reason. The
-  `profile-tests` skill's step 6 times one.
-
-Sizing
+docstring, the shape `UpdateStateTests` uses. Sizing
 a deadline against the backlog instead is what the clause above
 forbids; #979 is where that was paid on the mode reveal.
 
@@ -341,3 +328,17 @@ shared state and was not — it was CPU contention against that
 deadline, and no amount of injection-seam hardening would have
 touched it. The measurement behind that is argued once, on
 `SleepWakeManager.pendingReplay`; do not copy it here.
+
+Most of the main-actor budget sat in few suites when they were timed
+one at a time (2026-12-30, #4478: twelve of 636 main-actor GUI
+suites, about two thirds of 512 s). So:
+
+- a randomized or exhaustive suite switches off the work its checks
+  never read (`suppressDirty` took the two `RuleMove` suites from
+  68 s to under 6 s with every case kept);
+- a new suite that measures whether views fit in a window, across
+  languages or pages, takes the fit window
+  ([tests-helpers.md](tests-helpers.md));
+- a new test that takes more than about 5 s alone says why in its
+  suite's docstring, and its review asks for that reason. The
+  `profile-tests` skill ▸ *Rank tests by cost, serially* times one.

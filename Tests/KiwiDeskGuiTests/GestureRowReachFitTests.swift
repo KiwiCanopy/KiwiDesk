@@ -11,8 +11,7 @@ import Testing
 /// the narrowest page column under a legacy scroller in every
 /// catalog, so neither card runs past the column's edge.
 ///
-/// Main-actor spend: two cards hosted in a window per catalog,
-/// each spun for 40 ms.
+/// Main-actor spend: two cards per catalog, each in a `FitHost`.
 @Suite("Gesture cards fit with Applies to (#4152)", .serialized)
 @MainActor
 struct GestureRowReachFitTests {

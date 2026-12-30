@@ -15,6 +15,7 @@ paths:
   - "Tests/**/TestScratch*.swift"
   - "Tests/**/HostedSettingsFields*.swift"
   - "Tests/**/FitHost*.swift"
+  - "Tests/**/LookRingProbe*.swift"
   - "Tests/**/PollUntil*.swift"
   - "Tests/**/PollBlocking*.swift"
   - "Tests/**/WorkflowSource*.swift"
@@ -142,14 +143,16 @@ WindowServer *stateless primitives*:
   commit, asks in the same run loop turn, proves it again after a
   pass, and starts over through `retrying` only when nothing
   answered.
-- *the fit window* in `FitHost.swift` — one off-screen window for
-  the suites that ask whether a view fits (#4478). Admitted on the
-  divergence ground, with the cost on record: six suites with copies
-  that made the window around the view, waited 10 ms a turn and left
-  the view filled on close stayed green and took 69 s, against 28 s
-  (2026-12-30). State is per instance; it asserts nothing. A GUI
-  test puts no other view controller in a window
-  (`FitHostRoutingTests`).
+- *the fit window* in `FitHost.swift` — an off-screen window for a
+  suite that asks whether a view fits (#4478). Admitted on the
+  divergence ground: a copy that let the content size the window
+  measured four widths differently, and one that leaves the view
+  filled on close has it answer the next view's model. Speed is
+  the side effect: six fit suites took 69 s with the window made
+  around the view, 10 ms turns and the view left filled, and 28 s
+  with none of the three, green both ways (2026-12-30). State is per
+  instance; it asserts nothing. A fit test makes no window around a
+  view controller (`FitHostRoutingTests`).
 - *the blocking poll* in `PollBlocking.swift` — `pollBlocking`, the
   prune and mutate suites' wait for a spawned process (#4114),
   extracted at the **third** file that polled for one. Its guard counts

@@ -1,27 +1,45 @@
 import Foundation
 import Testing
 
-/// A suite that hosts its views by hand pays again for what `FitHost`
-/// saves (#4478). The needle is the property and the initializer label
-/// both, so it also stops a controller that is cheap to host. It cannot
-/// see an `NSHostingView` in a window, which most small renders are.
-@Suite("Fit suites share one window (#4478)", .tags(.census))
+/// A window made around its view controller lays out and measures the
+/// view on its own first, which a suite over every language pays each
+/// time (#4478); `FitHost` makes the window before. The needle is that
+/// construction alone, so reading a window's controller and a popover
+/// stay free. It trips on a string that spells it, and cannot see the
+/// other two costs: a view left filled on close, and turns that wait.
+@Suite("No GUI test makes a window around a view (#4478)", .tags(.census))
 struct FitHostRoutingTests {
-    @Test("only FitHost puts a view controller in a window")
-    func oneHome() throws {
+    private static func makesAWindow(_ source: String) -> Bool {
+        SourceScan.stripComments(source)
+            .filter { !$0.isWhitespace }
+            .contains("(contentViewController:")
+    }
+
+    @Test("a fit suite hosts through FitHost")
+    func oneWay() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Tests/KiwiDeskGuiTests")
         let own = URL(fileURLWithPath: #filePath).lastPathComponent
-        var hosts: Set<String> = []
-        for file in try SourceScan.censusSources(under: root)
-        where file.lastPathComponent != own {
-            let source = SourceScan.stripComments(
-                try String(contentsOf: file, encoding: .utf8)
-            )
-            if source.contains("contentViewController") {
-                hosts.insert(file.lastPathComponent)
-            }
+        let files = try SourceScan.censusSources(under: root)
+        #expect(files.count > 1000, "the scan read too little")
+        let making = try files.filter {
+            try $0.lastPathComponent != own
+                && Self.makesAWindow(String(contentsOf: $0, encoding: .utf8))
         }
-        #expect(hosts == ["FitHost.swift"])
+        #expect(
+            making.isEmpty,
+            "use FitHost: \(making.map(\.lastPathComponent))"
+        )
+    }
+
+    @Test("the needle sees the construction and nothing beside it")
+    func needle() {
+        #expect(Self.makesAWindow("NSWindow(contentViewController: host)"))
+        #expect(
+            Self.makesAWindow("NSPanel(\n    contentViewController: host\n)")
+        )
+        #expect(!Self.makesAWindow("window.contentViewController?.view"))
+        #expect(!Self.makesAWindow("popover.contentViewController = host"))
+        #expect(!Self.makesAWindow("// NSWindow(contentViewController: a)"))
     }
 }

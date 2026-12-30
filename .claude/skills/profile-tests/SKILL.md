@@ -131,12 +131,13 @@ filtered run moves that cost onto whichever suite runs first. Run
 twice, and compare a suite only against itself in the same shape
 of run.
 
-To rank a whole target, pass the suites in groups of about 45 and
-let the slot go between turns. Split the ranking before reading it:
-main-actor suites run one after another and set the GUI run's
-length, while `.census` scans run beside them and each group pays
-the memo's fill again (2026-12-30, #4478: 512 s against 721 s, and
-the scans did not set the length).
+To rank a whole target, repeat `--filter` for groups of about 45
+suites, give each group its own events file, and let the slot go
+between turns. Before reading the ranking, separate the two kinds by
+each suite's source: main-actor suites run one after another and add
+to the run's length, while `.census` scans run beside them, and
+their serial times count the memo's fill once per group. In the GUI
+target the scans did not set the length (2026-12-30, #4478).
 
 To prove a faster measuring suite still measures the same, print
 each size it reads and compare the old and the new way from one
@@ -169,15 +170,16 @@ same conditions.
 
 ## 8. Reading the numbers
 
-- **One CI run proves no saving in a test run either.** On
-  2026-12-29, 25 green GUI runs on CI took 1033–1466 s
-  (median 1222 s). Compare medians of many runs to date a growth
-  or confirm a saving, and take a suite's cost from step 6: CI's
-  log reports main-actor tests in batches, so it holds no cost.
 - **One CI run cannot confirm a compile change.** Test Core's
   compile (the step's time minus its `Test run with` seconds)
   varied ~460–650 s across identical-shape runs (2026-11-07).
   Measure locally with step 7.
+- **One CI run proves no saving in a test run either.** On
+  2026-12-29 the `Test run with` seconds of 25 green GUI runs went
+  from 1033 to 1466 (median 1222). Compare medians of many runs to
+  date a growth or confirm a saving, and take a suite's cost from
+  step 6: CI's log reported main-actor tests in batches
+  (2026-12-30), so it holds no cost.
 - **Micro-benchmark costs do not sum to the real build.** A
   per-macro cost measured in a toy file does not predict the
   target; measure on a real rewrite.
