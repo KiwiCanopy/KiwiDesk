@@ -32,10 +32,10 @@ struct PaletteCommandTests {
     private func worn(_ core: KiwiCore) -> [String] {
         guard
             case .array(let rows)? = run(core, "palette.list")
-                .data?["palettes"]
+                .data?.objectValue?["palettes"]
         else { return [] }
-        return rows.filter { $0["worn"] == .string("applied") }
-            .compactMap { $0["name"]?.stringValue }
+        return rows.filter { $0.objectValue?["worn"] == .string("applied") }
+            .compactMap { $0.objectValue?["name"]?.stringValue }
     }
 
     @Test("an apply paints the colours, writes no file, keeps the look")
@@ -63,17 +63,17 @@ struct PaletteCommandTests {
         _ = try core.savePalette(named: "Mine", from: TilingSettings())
         guard
             case .array(let rows)? = run(core, "palette.list")
-                .data?["palettes"]
+                .data?.objectValue?["palettes"]
         else {
             Issue.record("no list")
             return
         }
         #expect(
-            rows.compactMap { $0["name"]?.stringValue }
+            rows.compactMap { $0.objectValue?["name"]?.stringValue }
                 == core.allPalettes.map(\.name)
         )
-        #expect(rows.first?["bundled"] == .bool(true))
-        #expect(rows.last?["bundled"] == .bool(false))
+        #expect(rows.first?.objectValue?["bundled"] == .bool(true))
+        #expect(rows.last?.objectValue?["bundled"] == .bool(false))
     }
 
     @Test("a save files the live colours and never overwrites")
