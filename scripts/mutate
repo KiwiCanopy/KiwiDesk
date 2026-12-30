@@ -29,6 +29,7 @@ says why, and fails the run:
                  every later mutation, and for a red whose tests
                  still had to run again; $KIWIDESK_GATE_WAIT seconds
                  wait longer
+    NO-BASELINE  under `--switched`: its tests fail on HEAD as well
 
 Why a harness: a hand-written driver that restores with
 `git checkout -- <file>` resets the file to HEAD, so any edit not
@@ -74,6 +75,8 @@ whose tests ran the mutated code. Every other row, and one that cannot
 be switched, is proven as without the option, in the copy with its
 sources back; stderr says which and why. The spec and the verdicts are
 the same, this tree is only read, and the copy is deleted at the end.
+A row whose baseline fails costs only itself here, since the others
+may have their verdicts by then; without the option it ends the run.
 
 A command that goes through `scripts/gate-lock` shares one gate slot
 across the list: it is taken before a file is mutated, kept for
@@ -530,6 +533,8 @@ def prove_all(args, root, spec):
             restore()
 
     verdicts, unbuilt, unreached = {}, [], []
+    # No row has number 0, yet a test that minds the variables shows.
+    off = {SWITCH: "0", REACHED: str(root.parent / "reached-0")}
 
     def prove(index, built, switch=False):
         item = spec[index]
@@ -569,7 +574,9 @@ def prove_all(args, root, spec):
             return
         reds = [index for index in indices if verdicts.get(index) == "red"]
         for test_filter in dict.fromkeys(spec[i]["filter"] for i in reds):
-            result, output = attempt(test_filter, built=built)
+            result, output = attempt(
+                test_filter, built=built, extra=off if switch else None
+            )
             if result == "GREEN":
                 continue
             print(
@@ -578,10 +585,16 @@ def prove_all(args, root, spec):
             )
             print(output[-2000:], file=sys.stderr)
             for index in reds:
-                if spec[index]["filter"] == test_filter:
-                    verdicts[index] = (
-                        result if result == "NO-SLOT" else "UNSTEADY"
-                    )
+                if spec[index]["filter"] != test_filter:
+                    continue
+                if result == "NO-SLOT":
+                    verdicts[index] = result
+                elif switch:
+                    del verdicts[index]
+                    why = f"its tests are {result} once a switch was on"
+                    switched.leave(index, why)
+                else:
+                    verdicts[index] = "UNSTEADY"
 
     def gated_run(command):
         try:
@@ -591,8 +604,8 @@ def prove_all(args, root, spec):
         return run_tests(root, slot, command)
 
     def baselines(indices, built, events):
-        """The filters of these rows, unmutated: which test files each
-        ran, or None where it is not GREEN, and its verdict."""
+        """The filters of these rows, unmutated, and which test files
+        each ran. `built` runs on the binary with the switches in."""
         ran = {}
         # A run of every target last: scripts/gate-bin/swift refuses
         # to reuse one that a narrower run left behind.
@@ -603,14 +616,17 @@ def prove_all(args, root, spec):
             # Two test targets would write one file in turn.
             narrow = scope and scope.product(test_filter)
             result, output = attempt(
-                test_filter, built=built, events=events if narrow else None
+                test_filter,
+                built=built,
+                events=events if narrow else None,
+                extra=off if built else None,
             )
             ran[test_filter] = tests_run(events)
             Path(events).unlink(missing_ok=True)
             if result == "GREEN":
                 continue
             print(output[-2000:], file=sys.stderr)
-            if not built or result == "NO-SLOT":
+            if not switched:
                 fail(
                     f"baseline for '{test_filter}' is {result}, "
                     "not GREEN; a mutation cannot prove anything "
@@ -618,9 +634,15 @@ def prove_all(args, root, spec):
                     3,
                 )
             for index in indices:
-                if spec[index]["filter"] == test_filter:
+                if spec[index]["filter"] != test_filter:
+                    continue
+                if result == "NO-SLOT":
+                    verdicts[index] = result
+                elif built:
                     why = f"its tests are {result} with the switches in"
                     switched.leave(index, why)
+                else:
+                    verdicts[index] = "NO-BASELINE"
         return ran
 
     folder = tempfile.TemporaryDirectory()
@@ -629,10 +651,12 @@ def prove_all(args, root, spec):
         if switched:
             compile_switched(switched, scope, gated_run)
             baselines(list(switched.rows), True, events)
-            prove_rows(sorted(switched.rows), built=True, switch=True)
+            able = [i for i in sorted(switched.rows) if i not in verdicts]
+            prove_rows(able, built=True, switch=True)
         rest = [i for i in range(len(spec)) if i not in verdicts]
         if not args.no_baseline:
             ran = baselines(rest, False, events)
+            rest = [i for i in rest if i not in verdicts]
             if scope and not args.rebuild:
                 unbuilt = [
                     index
@@ -671,7 +695,6 @@ def prove_all(args, root, spec):
         if scope
         and rows[index][1] == "red"
         and item["file"].endswith(".swift")
-        and not (switched and index in switched.rows)
         and (
             index in unbuilt
             or not scope.compiles(
@@ -689,6 +712,11 @@ def prove_all(args, root, spec):
         print(
             f"mutate: not switched, {why}: {rows[index][0]}", file=sys.stderr
         )
+    unreached = [
+        index
+        for index in unreached
+        if index in switched.rows and verdicts[index] == "red"
+    ]
     if unreached:
         print(
             "mutate: red, but the mutated code never ran; proof only where "

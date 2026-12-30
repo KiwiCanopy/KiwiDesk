@@ -25,6 +25,7 @@ struct ExecTestsMutateSwitched {
                 ("getter", "SmallTests", "size() < 5", "size() > 5"),
                 ("under #if", "LogTests", "log += \"y\"", ""),
                 ("deleted", "LogTests", "log += \"z\"", ""),
+                ("init", "SeedTests", "seed = 4", ""),
             ]
         )
         #expect(
@@ -37,6 +38,7 @@ struct ExecTestsMutateSwitched {
                 getter     red
                 under #if  red
                 deleted    red
+                init       red
 
                 """,
             "\(run.stderr)"
@@ -61,6 +63,8 @@ struct ExecTestsMutateSwitched {
                 ("broken", "SmallTests", "size() < 5", "size() < \"5\""),
                 ("quiet", "QuietTests", "1 + 0", "2"),
                 ("fragile", "FragileTests", "1 + 0", "2"),
+                ("minds", "MindTests", "1 + 0", "0 + 1"),
+                ("stuck", "StuckTests", "1 + 0", "2"),
                 ("beside", "SmallTests", "size() < 5", "size() > 5"),
             ]
         )
@@ -73,6 +77,8 @@ struct ExecTestsMutateSwitched {
                 broken   BUILD-BROKE
                 quiet    GREEN
                 fragile  red
+                minds    GREEN
+                stuck    red
                 beside   red
 
                 """,
@@ -86,6 +92,8 @@ struct ExecTestsMutateSwitched {
             "it does not compile beside the original: broken",
             "its tests are red with the switches in: quiet",
             "CRASHED with the switch: fragile",
+            "its tests are red with the switches in: minds",
+            "its tests are red once a switch was on: stuck",
         ] {
             #expect(run.stderr.contains(told), "\(told): \(run.stderr)")
         }
@@ -104,6 +112,48 @@ struct ExecTestsMutateSwitched {
         #expect(run.stdout == "scanned  red\n", "\(run.stderr)")
         #expect(run.stderr.contains("the mutated code never ran"))
         #expect(run.stderr.contains("reads the source: scanned\n"))
+    }
+
+    /// No build here compiles the file, so code that cannot compile
+    /// is a red all the same, and has to say so.
+    @Test("a switched red no compiler saw is named")
+    func uncompiledRedIsNamed() throws {
+        let repo = try desk.makeRepo()
+        let (run, _) = try desk.prove(
+            repo,
+            [("side", "SideTests", " 6 ", " missing ")]
+        )
+        #expect(run.stdout == "side  red\n", "\(run.stderr)")
+        #expect(run.stderr.contains("so not type-checked: side\n"))
+    }
+
+    /// The others have their verdicts by then.
+    @Test(
+        "a row whose own baseline fails costs only itself",
+        arguments: [
+            ("BadTests", "", "NO-BASELINE"),
+            ("LimitTests", "late-no-slot", "NO-SLOT"),
+        ]
+    )
+    func lateBaselineKeepsTheTable(
+        _ filter: String,
+        _ fault: String,
+        _ verdict: String
+    ) throws {
+        let repo = try desk.makeRepo()
+        let (run, _) = try desk.prove(
+            repo,
+            [
+                ("value", "SizeTests", "1 + 0", "2"),
+                ("later", filter, "limit = 3", "limit = 4"),
+            ],
+            fault: fault
+        )
+        #expect(
+            run.stdout == "value  red\nlater  \(verdict)\n",
+            "\(run.stderr)"
+        )
+        #expect(run.status == 1)
     }
 
     @Test("a filter across two targets builds both, once")
@@ -158,8 +208,14 @@ struct ExecTestsMutateSwitched {
             ],
             currentDirectory: repo
         )
-        _ = try desk.prove(repo, [("value", "SizeTests", "1 + 0", "2")])
+        #expect(try desk.copies(repo).count == 2)
+        let row = ("value", "SizeTests", "1 + 0", "2")
+        let (run, _) = try desk.prove(repo, [row])
+        #expect(run.stdout == "value  red\n", "\(run.stderr)")
         #expect(try modified(source) == before)
+        #expect(try desk.copies(repo) == [])
+        let (failed, _) = try desk.prove(repo, [row], fault: "no-slot")
+        #expect(failed.status == 3, "\(failed.stderr)")
         #expect(try desk.copies(repo) == [])
     }
 

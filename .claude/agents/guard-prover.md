@@ -137,7 +137,8 @@ each failed test, so narrow the filter where that is not enough. `GREEN` means t
 to that mutation. `NO-SLOT` says nothing about the row: the wait for
 the gate ran out, so run it again with a longer `KIWIDESK_GATE_WAIT`.
 A baseline that is not `GREEN` ends the run with exit 3 and no
-verdicts. Only `red` there means that the guard fails on HEAD:
+verdicts. Under `--switched` it costs only its own rows, which read
+`NO-BASELINE`, with the verdict of their tests in the log. Only `red` there means that the guard fails on HEAD:
 `NO-SLOT` wants a longer wait, `NO-TESTS` a corrected filter, and for
 `BUILD-BROKE` or `CRASHED` report what the log says about HEAD.
 `UNSTEADY` means the

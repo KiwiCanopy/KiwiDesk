@@ -11,6 +11,10 @@ struct MutateSwitchDesk {
 
     static let source = "Sources/App/Rule.swift"
 
+    /// In a module no test target imports, so no build here sees it.
+    private static let side = "Sources/Side/Side.swift"
+    private static let aside = "func aside() -> Int { 6 }\n"
+
     private static let rule = """
         nonisolated(unsafe) var log = ""
         struct Rule {
@@ -34,6 +38,10 @@ struct MutateSwitchDesk {
             func mark() { log += "z" }
             func shape() -> some Equatable { 1 + 1 }
         }
+        struct Seed {
+            var seed: Int?
+            init() { seed = 4 }
+        }
 
         """
 
@@ -43,13 +51,15 @@ struct MutateSwitchDesk {
         rule.mark()
         print("size=\\(rule.size()) name=\\(rule.name()) log=\\(log)")
         print("small=\\(rule.isSmall) limit=\\(rule.limit)")
-        print("shape=\\(rule.shape())")
+        print("shape=\\(rule.shape()) seed=\\(Seed().seed ?? 0)")
 
         """
 
     /// Each suite checks one line of the program's output. `ScanTests`
-    /// reads the source, `QuietTests` fails beside any switch,
-    /// `FragileTests` dies with one on, and no suite runs `idle()`.
+    /// and `SideTests` read a source, `QuietTests` fails beside any
+    /// switch, `MindTests` where its variable is set, `FragileTests`
+    /// dies with one on, `StuckTests` fails from then on until a
+    /// build, `BadTests` always, and no suite runs `idle()`.
     private static let swift = """
         #!/bin/sh
         echo "$*" >> "$CALLS"
@@ -62,11 +72,15 @@ struct MutateSwitchDesk {
             shift
         done
         if [ "$built" = 1 ]; then
+            rm -f stuck
             if grep -q KiwiDeskMutant \(source); then
                 case "$FAULT" in
                     hang) echo $$ > "$CALLS.pid"; exec sleep 900 ;;
                     silent) echo "error: Build failed"; exit 1 ;;
+                    no-slot) exit 75 ;;
                 esac
+            elif [ "$FAULT" = late-no-slot ]; then
+                exit 75
             fi
             swiftc -swift-version 6 -D LOUD -o binary \\
                 "$PWD"/Sources/App/*.swift || exit 1
@@ -81,9 +95,17 @@ struct MutateSwitchDesk {
             LimitTests) ./binary | grep -q limit=3 ;;
             ShapeTests) ./binary | grep -q shape=2 ;;
             ScanTests) grep -q "{ 9 }" \(source) ;;
+            SideTests) grep -q "{ 6 }" \(side) ;;
+            SeedTests) ./binary | grep -q seed=4 ;;
+            BadTests) false ;;
+            MindTests)
+                [ -z "$KIWIDESK_MUTANT" ] && ./binary | grep -q size=1 ;;
+            StuckTests)
+                [ "${KIWIDESK_MUTANT:-0}" = 0 ] || touch stuck
+                [ ! -e stuck ] && ./binary | grep -q size=1 ;;
             QuietTests) ! grep -q KIWIDESK_MUTANT binary ;;
             FragileTests)
-                [ -z "$KIWIDESK_MUTANT" ] || exit 1
+                [ "${KIWIDESK_MUTANT:-0}" = 0 ] || exit 1
                 ./binary | grep -q size=1 ;;
         esac && word=passed || word=failed
         echo "Test run with 1 test in 1 suite $word after 0.1 seconds."
@@ -97,14 +119,17 @@ struct MutateSwitchDesk {
         let gate = "#!/bin/sh\nexec \"$@\"\n"
         try write(Self.rule, Self.source, repo)
         try write(Self.main, "Sources/App/main.swift", repo)
+        try write(Self.aside, Self.side, repo)
         try write(gate, "scripts/gate-lock", repo)
         try write(Self.swift, "bin/swift", repo)
         let suites = [
             "Size", "Name", "Log", "Small", "Limit", "Shape", "Scan",
-            "Quiet", "Fragile", "Idle",
+            "Quiet", "Fragile", "Idle", "Side", "Seed", "Bad", "Mind",
+            "Stuck",
         ]
         try write(
-            suites.map { "struct \($0)Tests {}\n" }.joined(),
+            "import App\n"
+                + suites.map { "struct \($0)Tests {}\n" }.joined(),
             "Tests/AppTests/All.swift",
             repo
         )
@@ -132,8 +157,10 @@ struct MutateSwitchDesk {
     func writeSpec(_ rows: [Row], _ repo: URL) throws {
         let spec = rows.map {
             [
-                "name": $0.name, "file": Self.source, "old": $0.old,
-                "new": $0.new, "filter": $0.filter,
+                "name": $0.name, "old": $0.old, "new": $0.new,
+                "file": Self.aside.contains($0.old)
+                    ? Self.side : Self.source,
+                "filter": $0.filter,
             ]
         }
         try JSONEncoder().encode(spec).write(

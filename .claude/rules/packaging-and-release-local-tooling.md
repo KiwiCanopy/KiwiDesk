@@ -6,6 +6,7 @@ paths:
   - "scripts/gate-bin/**"
   - "scripts/install-hooks.sh"
   - "scripts/pre-commit"
+  - "scripts/mutate"
 ---
 
 # Packaging: build pruning and git hooks
