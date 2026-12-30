@@ -5,6 +5,7 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsCatalog+KiwiHub*.swift"
   - "Sources/KiwiDeskCore/Config/KiwiHubKeys*.swift"
   - "Sources/KiwiDeskCore/Config/KiwiHubSides*.swift"
+  - "Sources/KiwiDeskCore/Config/KiwiHubSpaceParts*.swift"
   - "Sources/KiwiDeskCore/Config/KeyLayer*.swift"
   - "Sources/KiwiDeskCore/Config/LayerGestures*.swift"
   - "Sources/KiwiDeskCore/Config/ShortcutGroup*.swift"

@@ -133,11 +133,13 @@ struct AppRuleKeepTests {
         let set = KeepFixture.report(
             core,
             "set_float_automatically",
-            [.bool(flipped)]
+            [.bool(flipped), .string("shared")]
         )
-        let leaf = KeepFixture.leaf(set, "/float_automatically")
+        let leaf = KeepFixture.leaf(set, "/shared/float_automatically")
         #expect(leaf?.owner == .sharedRules)
-        #expect(kept(keep(core, ids(set))) == ["/float_automatically"])
+        #expect(
+            kept(keep(core, ids(set))) == ["/shared/float_automatically"]
+        )
         #expect(core.guiConfigStore.load()?.floatAutomatically == flipped)
     }
 

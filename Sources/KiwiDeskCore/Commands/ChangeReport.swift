@@ -77,8 +77,8 @@ public enum KeepOwner: String, Codable, Sendable, CaseIterable {
     case profile
     /// `gui.json`'s shared look, worn by every following profile.
     case sharedLook = "shared_look"
-    /// `gui.json`'s shared app rules, which every profile without
-    /// its own rule for that app follows (#1685 ▸ Ruling 6c).
+    /// `gui.json`'s shared value or app rule, which every profile
+    /// without its own follows (#1685 ▸ Ruling 6c, #4461).
     case sharedRules = "shared_rules"
     /// `init.lua`, which no keep writes.
     case initLua = "init_lua"
@@ -100,6 +100,9 @@ public enum NotKeepable: String, Codable, Sendable, CaseIterable {
     /// The write did not land: the profile's file, or `gui.json`
     /// for the shared look, was not written.
     case notWritten = "not_written"
+    /// An app-wide value while none is stored yet, which the next
+    /// profile load does (#1741).
+    case notAdopted = "not_adopted"
     /// The write did not land because a newer KiwiDesk wrote the
     /// file it goes to, which this build leaves read-only (#2490).
     case newerFormat = "newer_format"
@@ -114,7 +117,8 @@ public enum NotKeepable: String, Codable, Sendable, CaseIterable {
     /// leaf kept alone — so a caller holding it asks again.
     public var isLiftable: Bool {
         switch self {
-        case .temporarySpace, .notWritten, .newerFormat, .conflicting:
+        case .temporarySpace, .notWritten, .notAdopted, .newerFormat,
+            .conflicting:
             return true
         case .luaOwned, .noProfile, .appWide, .unknown: return false
         }

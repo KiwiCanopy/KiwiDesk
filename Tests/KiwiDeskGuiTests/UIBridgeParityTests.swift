@@ -29,9 +29,11 @@ import Testing
 @MainActor
 struct UIBridgeParityTests {
     /// `onOpenSettings` -> `open_settings`; a leading namespace
-    /// becomes its table: `onKiwihubShow` -> `kiwihub.show`.
+    /// becomes its table: `onKiwihubShow` -> `kiwihub.show`. A flat
+    /// verb wins over a table it starts like (`quit_app`, `quit.*`).
     private func verbName(forField label: String) -> String {
         let flat = flatName(forField: label)
+        if APIReference.dispatchable.contains(flat) { return flat }
         for table in APIReference.namespaces.keys
         where flat.hasPrefix(table + "_") {
             return table + "." + flat.dropFirst(table.count + 1)

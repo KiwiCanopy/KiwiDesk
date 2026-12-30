@@ -65,7 +65,8 @@ extension SettingsModel {
         for stored in back {
             reachEdits.removal[family]?[stored.key] = nil
             for row in putBack(stored) where restore.after[row.key] != nil {
-                reachEdits.reach[row.family, default: [:]][row.key] = alone
+                reachEdits.reach[row.family, default: [:]][row.key] =
+                    ReachPick(reach: alone)
             }
         }
         for key in restore.moved where sharing[key] == nil {
@@ -78,11 +79,11 @@ extension SettingsModel {
                     isLoaded: reachIsLoaded
                 ) == alone
             reachEdits.reach[family, default: [:]][key] =
-                answered ? nil : alone
+                answered ? nil : ReachPick(reach: alone)
         }
         for key in sharing.keys {
             reachEdits.reach[family, default: [:]][key] =
-                .everyProfile(stored.profiles)
+                ReachPick(reach: .everyProfile(stored.profiles))
         }
         for key in restore.dropped
         where reachEdits.origins[ReachSubject(family: family, key: key)]

@@ -10,15 +10,19 @@
 #   build leaves it, and removes it when it exits 0;
 # - a `build` without --build-tests writes it, whatever its status:
 #   it never relinks the tests;
-# - a `test` that builds removes it when it exits 0;
-# - `test --skip-build` refuses, exit 78, while it is there.
+# - a `test` that builds removes it when it exits 0, but one that
+#   names a --test-product built that target alone, so it writes the
+#   marker with the product's name on a line of its own (#4492);
+# - `test --skip-build` refuses, exit 78, while it is there, unless
+#   its --test-product is a name in it.
 # Every other call, and any that builds nothing (--show-bin-path,
 # --help), passes straight on to the real swift. The real swift runs
 # in the foreground, keeping its stdin and the signals a process
 # group receives.
 #
 # Not seen: a `test` that fails in its own build (its status reads
-# as red tests), an absolute /usr/bin/swift or `xcrun swift`, a run
+# as red tests), an edit between two runs that name different
+# products, an absolute /usr/bin/swift or `xcrun swift`, a run
 # outside gate-lock, a relative --scratch-path beside --package-path
 # (the marker resolves it against the cwd), and a signal sent to the
 # shim's pid alone, which leaves the real swift running.
@@ -41,17 +45,19 @@ for arg in "$@"; do
     esac
 done
 
-package=. build="" config=debug tests=0 skip=0 prev=""
+package=. build="" config=debug tests=0 skip=0 product="" prev=""
 for arg in "$@"; do
     case "$prev" in
         --scratch-path | --build-path) build="$arg" ;;
         --package-path) package="$arg" ;;
         -c | --configuration) config="$arg" ;;
+        --test-product) product="$arg" ;;
     esac
     case "$arg" in
         --scratch-path=* | --build-path=*) build="${arg#*=}" ;;
         --package-path=*) package="${arg#*=}" ;;
         --configuration=*) config="${arg#*=}" ;;
+        --test-product=*) product="${arg#*=}" ;;
         --build-tests) tests=1 ;;
         --skip-build) skip=1 ;;
     esac
@@ -62,7 +68,7 @@ MARK="${build:-$package/.build}/kiwidesk-tests-unbuilt-$config"
 mark() { mkdir -p "$(dirname "$MARK")" && : > "$MARK"; }
 
 if [ "$verb" = test ] && [ "$skip" = 1 ]; then
-    if [ -e "$MARK" ]; then
+    if [ -e "$MARK" ] && ! grep -qxF -- "${product:-.}" "$MARK"; then
         echo "gate-bin: the last build left the test binaries" \
             "unbuilt ($MARK), so --skip-build would test the" \
             "previous ones (#4205). Run \`swift build" \
@@ -78,6 +84,10 @@ fi
 status=$?
 if [ "$status" -eq 0 ] && { [ "$verb" = test ] || [ "$tests" = 1 ]; }
 then
-    rm -f "$MARK"
+    if [ "$verb" = test ] && [ -n "$product" ]; then
+        mkdir -p "$(dirname "$MARK")" && echo "$product" >> "$MARK"
+    else
+        rm -f "$MARK"
+    fi
 fi
 exit "$status"

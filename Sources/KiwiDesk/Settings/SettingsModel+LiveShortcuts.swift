@@ -36,6 +36,36 @@ extension SettingsModel {
         return moved
     }
 
+    /// `moved` for the draft's own rows: a shortcut a rename took off the
+    /// page follows its move in `renames` instead (#4477).
+    func followingDrops(
+        _ moved: [String: MovedShortcut],
+        _ renames: inout RenameRecord
+    ) -> [String: MovedShortcut] {
+        guard renames.hasDropped else { return moved }
+        let opened = Dictionary(
+            cleanConfig.layers.flatMap(\.bindings).map { ($0.id, $0.combo) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        var moved = moved
+        for (key, move) in moved.sorted(by: { $0.key < $1.key })
+        where !RuleReachTable<String>.isSequenceKey(key) {
+            let parts = RuleReachTable<String>.keyParts(key)
+            let left = renames.rechord(
+                parts.lua,
+                in: parts.layer,
+                on: config,
+                gone: move.gone,
+                added: move.added,
+                opened: opened,
+                base: cleanConfig.shortcutBase
+            )
+            moved[key]?.gone = left.gone
+            moved[key]?.added = left.added
+        }
+        return moved
+    }
+
     /// Lays `moved` over `layers`, the newer act winning on the chords
     /// it changed and the draft keeping every other (#4312): a row
     /// opened on a chord that went takes a gained one, or goes; a

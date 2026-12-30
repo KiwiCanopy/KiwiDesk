@@ -169,7 +169,13 @@ struct CiPathFilterTests {
         // `contains` is satisfied by one job keeping its gate
         // while the other loses it — which is exactly the mutation
         // that has to red, and did not until this was split.
-        for job in ["test-gui", "test-core", "release-build"] {
+        for (job, answer, event) in [
+            ("test-gui", "run", ""), ("test-core", "run", ""),
+            (
+                "release-build", "release",
+                "github.event_name != 'pull_request' && "
+            ),
+        ] {
             let block = Self.jobBlock(job, in: yaml)
             #expect(
                 block?.contains("needs: changes") == true,
@@ -177,7 +183,7 @@ struct CiPathFilterTests {
             )
             let gate = Self.jobGate(job, in: yaml) ?? ""
             #expect(
-                gate.contains("needs.changes.outputs.run == 'true'"),
+                gate.contains("needs.changes.outputs.\(answer) == 'true'"),
                 "\(job) is not gated on the changes outcome"
             )
             // A bare `if:` implies success(), so a failed filter
@@ -188,8 +194,9 @@ struct CiPathFilterTests {
             // a run `cancel-in-progress` superseded.
             #expect(
                 gate
-                    == "!cancelled() && (needs.changes.result != "
-                    + "'success' || needs.changes.outputs.run == 'true')",
+                    == "!cancelled() && \(event)(needs.changes.result != "
+                    + "'success' || needs.changes.outputs.\(answer) "
+                    + "== 'true')",
                 "\(job) is skipped, not run, when the filter fails"
             )
         }

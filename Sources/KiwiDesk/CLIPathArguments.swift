@@ -10,6 +10,7 @@ enum CLIPathArguments {
     static let verbs: Set<String> = [
         KiwiCore.exportSetupCommand,
         KiwiCore.restoreSetupCommand,
+        KiwiCore.exportLogCommand,
     ]
 
     /// The flags those verbs know; any other argument is the path.

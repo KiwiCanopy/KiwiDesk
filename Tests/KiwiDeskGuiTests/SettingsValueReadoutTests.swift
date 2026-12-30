@@ -226,14 +226,10 @@ struct SettingsValueReadoutTests {
         edited.spacePins[SpaceID("a")] = ScreenSlotKey(count: 1, number: 1)
         expectRows(.screens(.spacePins), pinBase, edited)
 
-        // Rename pairs positionally (same count, in-place map
-        // — `spacesRenameRows`' zip), so the mutation keeps
-        // the count and changes one name.
-        var renameBase = clean
-        renameBase.spaces = [SpaceID("a")]
-        edited = renameBase
+        // The new name is on both sides (#4435).
+        edited = clean
         edited.spaces = [SpaceID("b")]
-        expectRows(.spaces(.spacesName), renameBase, edited)
+        expectRows(.spaces(.spacesName), edited, edited, renamed: ["a": "b"])
     }
 
     @Test("a value pair narrates both sides")
@@ -308,7 +304,8 @@ struct SettingsValueReadoutTests {
         edited.settings.animations.onScrolling.toggle()
         let diff = SettingsDraftDiff.between(
             config: edited,
-            cleanConfig: clean
+            cleanConfig: clean,
+            draftLog: DraftLog()
         )
         #expect(diff.unattributed.isEmpty)
         for key in diff.changedSettings {
@@ -332,12 +329,14 @@ struct SettingsValueReadoutTests {
         _ key: SettingKey,
         _ old: GuiConfig,
         _ new: GuiConfig,
+        renamed: [SpaceID: SpaceID] = [:],
         sourceLocation: SourceLocation = #_sourceLocation
     ) {
         let rows = SettingsValueReadout.rows(
             for: key,
             old: old,
-            new: new
+            new: new,
+            spaceRenames: renamed
         )
         #expect(
             !rows.isEmpty,

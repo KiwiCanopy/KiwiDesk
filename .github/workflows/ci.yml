@@ -48,13 +48,18 @@ on:
 permissions:
   contents: read
 
-# A superseded PR run is cancelled; a push to main or a release
-# branch always finishes,
-# so every merged commit gets a verdict and the README badge
-# (main's pushes only) never reads a cancelled run as failing.
+# A superseded run of a PR or a topic branch is cancelled; every push
+# gets a group of its own, so each merged commit gets a verdict and the
+# README badge (main's pushes only) never reads a cancelled run as
+# failing. In a shared group GitHub cancels the WAITING run when a
+# third arrives, whatever `cancel-in-progress` says, and a docs-only
+# push would then leave the code commit below it without its release
+# build (#4493).
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main'
+  group: >-
+    ci-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: >-
+    ${{ github.event_name != 'push' && github.ref != 'refs/heads/main'
     && !startsWith(github.ref, 'refs/heads/release/') }}
 
 jobs:
@@ -72,6 +77,9 @@ jobs:
       run: >-
         ${{ steps.tested.outputs.passed == 'true' && 'false'
         || steps.filter.outputs.run }}
+      # The filter's own answer: a pull request that passed this tree
+      # never built it for release (#4493).
+      release: ${{ steps.filter.outputs.run }}
       light: ${{ steps.filter.outputs.light }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -337,7 +345,7 @@ jobs:
       # MachineTouchTests).
       - name: Test (GUI)
         run: >-
-          scripts/warning-gate swift test
+          scripts/warning-gate scripts/test-halves swift test
           --test-product KiwiDeskGuiTests --skip ExecTests
           -Xswiftc -warnings-as-errors
           -Xswiftc -Wwarning -Xswiftc DeprecatedDeclaration
@@ -469,23 +477,19 @@ jobs:
 
   release-build:
     needs: changes
-    # A failed or timed-out filter runs everything: a bare `if:`
-    # implies success(), and the skip it makes passes a required
-    # check with nothing run (#1984).
+    # After the merge, never on a pull request (#4493): there the
+    # skip satisfies the required check. A failed or timed-out filter
+    # runs it all the same (#1984).
     if: >-
-      ${{ !cancelled() && (needs.changes.result != 'success'
-      || needs.changes.outputs.run == 'true') }}
+      ${{ !cancelled() && github.event_name != 'pull_request'
+      && (needs.changes.result != 'success'
+      || needs.changes.outputs.release == 'true') }}
     name: Release Build
-    # A sibling job, not a step in test-gui: `swift test` there
-    # already compiles the tree in debug, so building release in
-    # the same job compiles it twice in series and
-    # grows the pipeline by the release build's full wall clock.
-    # As a parallel job it costs nothing on the critical path.
-    #
-    # This is the gate the verify-gate skill no longer asks every commit to
-    # pay locally: the optimizer turns on concurrency diagnostics
-    # (non-Sendable captures in `@Sendable` closures) the debug
-    # build silently accepts. #532.
+    # The optimizer turns on concurrency diagnostics (non-Sendable
+    # captures in `@Sendable` closures) the debug build silently
+    # accepts (#532). A change that touches concurrency builds release
+    # locally before the merge (the verify-gate skill), and
+    # `scripts/ci-passed` refuses a release without this job's pass.
     runs-on: xcode-27
     timeout-minutes: 45
     steps:

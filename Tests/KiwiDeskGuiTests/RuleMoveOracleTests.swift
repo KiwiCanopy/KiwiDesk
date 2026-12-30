@@ -109,6 +109,8 @@ struct RuleMoveOracleTests {
     @Test("every profile ends as the ruling says", arguments: [true, false])
     func everyCase(_ ticksFirst: Bool) throws {
         let model = try Fixture.makeModel()
+        // As in `RuleMoveChainTests`: nothing here reads the count.
+        model.suppressDirty = true
         let opened = try #require(model.ruleReachStored)
         #expect(cases.count > 1000)
         for c in cases {
@@ -124,13 +126,17 @@ struct RuleMoveOracleTests {
             model.config.titledAppRules = stored.titledAppRules
                 .resolved(for: "Work")
             if ticksFirst, let pick = c.pick {
-                model.reachEdits.reach[.titledSpace] = [old: pick]
+                model.reachEdits.reach[.titledSpace] = [
+                    old: ReachPick(reach: pick)
+                ]
             }
             model.moveSpaceRule(from: Fixture.work, to: Fixture.job) {
                 SpaceRuleEdit.setFragment("Job", of: Fixture.work, in: &$0)
             }
             if !ticksFirst, let pick = c.pick {
-                model.reachEdits.reach[.titledSpace] = [new: pick]
+                model.reachEdits.reach[.titledSpace] = [
+                    new: ReachPick(reach: pick)
+                ]
             }
             let table = try #require(model.encodedReach?.titledAppRules)
             for name in names {

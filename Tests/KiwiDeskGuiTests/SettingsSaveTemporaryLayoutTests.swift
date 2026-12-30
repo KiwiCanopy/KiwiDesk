@@ -26,7 +26,9 @@ struct SettingsSaveTemporaryLayoutTests {
 
     /// A core with two spaces under a saved profile that puts
     /// both on `.bsp`, and a model seeded from it.
-    private func makeSeeded() throws -> (SettingsModel, KiwiCore) {
+    private func makeSeeded(
+        _ mode: LayoutMode = .bsp
+    ) throws -> (SettingsModel, KiwiCore) {
         let core = makeTestCore()
         try? core.guiConfigStore.save(GuiConfig())
         let frame = CGRect(x: 0, y: 0, width: 100, height: 100)
@@ -42,7 +44,7 @@ struct SettingsSaveTemporaryLayoutTests {
             name: "test-profile",
             monitorSets: [MonitorSet(monitors: ["A:100x100"])],
             spaces: [Self.kept, Self.edited],
-            spaceModes: [Self.kept: .bsp, Self.edited: .bsp],
+            spaceModes: [Self.kept: mode, Self.edited: .bsp],
             settings: TilingSettings()
         )
         try core.profiles.save(profile)
@@ -176,7 +178,8 @@ struct SettingsSaveTemporaryLayoutTests {
             config: model.config,
             cleanConfig: model.cleanConfig,
             luaSource: model.luaSource,
-            cleanLuaSource: model.cleanLuaSource
+            cleanLuaSource: model.cleanLuaSource,
+            draftLog: model.draftLog
         )
         let listed = Set(
             SettingsValueReadout.rows(
@@ -198,6 +201,23 @@ struct SettingsSaveTemporaryLayoutTests {
         #expect(listed == [Self.edited])
     }
 
+    /// The live Space takes the new name before the modes apply (#4435).
+    @Test("a rename is no layout edit, and an edit beside it applies")
+    func renamedSpace() throws {
+        let five = SpaceID("Five")
+        for edits in [false, true] {
+            let (model, core) = try makeSeeded(.monocle)
+            if !edits { core.state.workspaces.setMode(Self.kept, .grid) }
+            #expect(model.renameSpace(from: Self.kept, to: five))
+            if edits { model.config.spaceModes[five] = .bsp }
+            model.updateActiveProfile()
+            #expect(try savedMode(core, five) == (edits ? .bsp : .monocle))
+            #expect(
+                core.state.workspaces[five]?.mode == (edits ? .bsp : .grid)
+            )
+        }
+    }
+
     @Test("The edited set names only spaces whose mode moved")
     func editedSetIsExactlyTheChangedModes() throws {
         // The ruling's own obligation 1: apply and persist
@@ -216,7 +236,8 @@ struct SettingsSaveTemporaryLayoutTests {
             config: model.config,
             cleanConfig: model.cleanConfig,
             luaSource: model.luaSource,
-            cleanLuaSource: model.cleanLuaSource
+            cleanLuaSource: model.cleanLuaSource,
+            draftLog: model.draftLog
         )
         #expect(diff.editedSpaceModes == [Self.edited])
         // The unrelated size edit is counted, and it names no

@@ -27,7 +27,7 @@ extension SettingsDiffRowSource {
         var unpicked = model.config
         unpicked.settings = ShelfLook.unpicked(
             model.config.settings,
-            to: model.cleanConfig.settings
+            to: model.diffBaseline.settings
         )
         return Set(changed(model.config, model))
             .subtracting(changed(unpicked, model))
@@ -54,7 +54,8 @@ extension SettingsDiffRowSource {
             config: config,
             cleanConfig: model.cleanConfig,
             luaSource: model.luaSource,
-            cleanLuaSource: model.cleanLuaSource
+            cleanLuaSource: model.cleanLuaSource,
+            draftLog: model.draftLog
         ).changedSettings
     }
 

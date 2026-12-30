@@ -84,6 +84,10 @@ struct SettingsSearchCatalogSynonymTests {
                 "finish",
                 "the retired title of its Fill and glass rows (#4152)"
             ),
+            SettingsCatalog.kiwiHub.overview.id: (
+                "desktop-overview",
+                "the side's own title, not the card's (#4460)"
+            ),
             SettingsCatalog.kiwiHub.clipboardHistory.id: (
                 "clipboard-history",
                 "the names other apps give the feature (#4167)"

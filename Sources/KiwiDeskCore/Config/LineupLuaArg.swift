@@ -45,33 +45,63 @@ public enum LineupLuaArg {
                 binding.lua = moveRenamed(binding.lua, from: old, to: new)
                 return binding
             }
-            var binding = binding
-            binding.lua = focus(new)
-            if binding.label == label(old) { binding.label = label(new) }
-            return binding
+            return running(focus(new), binding)
         }
     }
 
-    /// `lua` with the lineup a `move_to_space_and_follow_lineup` call
-    /// names second following the rename (#4472), where the call is
-    /// spelled with one space after the comma. A name never matches
-    /// inside the Space's literal, whose own quotes are escaped.
+    /// `row` running `lua`: where both show a lineup, the catalogue's
+    /// label follows the name.
+    static func running(_ lua: String, _ row: KeyBinding) -> KeyBinding {
+        var row = row
+        if let old = target(of: row.lua), let new = target(of: lua),
+            row.label == label(old)
+        {
+            row.label = label(new)
+        }
+        row.lua = lua
+        return row
+    }
+
+    /// The lineup `lua` names: the one it shows, or the second argument
+    /// of `move_to_space_and_follow_lineup` (#4472). Whom a rename
+    /// reaches asks this, never `target(of:)`.
+    static func named(in lua: String) -> String? {
+        if let shown = target(of: lua) { return shown }
+        return moveName(in: lua).flatMap {
+            LuaLiteral.parseString(String(lua[$0]))
+        }
+    }
+
+    /// `lua` naming `new` where a move call names `old`.
     static func moveRenamed(
         _ lua: String,
         from old: String,
         to new: String
     ) -> String {
-        guard
-            lua.hasPrefix("KiwiDesk.\(KiwiCore.moveFollowingLineupCommand)(")
+        guard let range = moveName(in: lua),
+            LuaLiteral.parseString(String(lua[range])) == old
         else { return lua }
-        var lua = lua
-        for end in [")", ","] {
-            lua = lua.replacingOccurrences(
-                of: ", \(LuaLiteral.string(old))\(end)",
-                with: ", \(LuaLiteral.string(new))\(end)"
-            )
-        }
-        return lua
+        return lua.replacingCharacters(
+            in: range,
+            with: LuaLiteral.string(new)
+        )
+    }
+
+    /// Where a move call has its lineup's literal: after the Space's,
+    /// so a name inside that one never matches.
+    private static func moveName(in lua: String) -> Range<String.Index>? {
+        let string = #""(?:[^"\\]|\\.)*""#
+        let start =
+            #"\AKiwiDesk\.\#(KiwiCore.moveFollowingLineupCommand)\("#
+            + #"(?:\#(string)|\d+)\s*,\s*"#
+        guard
+            let head = lua.range(of: start, options: .regularExpression)
+        else { return nil }
+        return lua.range(
+            of: string,
+            options: [.regularExpression, .anchored],
+            range: head.upperBound..<lua.endIndex
+        )
     }
 
     /// `action` showing `new` where it showed `old`.

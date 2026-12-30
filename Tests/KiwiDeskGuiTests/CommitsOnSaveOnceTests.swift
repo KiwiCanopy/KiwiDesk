@@ -59,11 +59,16 @@ struct CommitsOnSaveOnceTests {
                 model: makeTestModel()
             )
             defer { hosted.window.orderOut(nil) }
+            let another = makeTestModel()
             hosted.focus(wait: wait)
+            // A focus lost again in the wait commits too, and proves
+            // nothing (#4484).
+            focused.commits = 0
+            other.commits = 0
             hosted.request()
             guard focused.commits > 0 else { return nil }
             focused.commits = 0
-            makeTestModel().commitFocusedField()
+            another.commitFocusedField()
             return (focused, other)
         }
         #expect(focused.commits == 1)

@@ -298,6 +298,9 @@ struct RuleMoveChainTests {
     @Test("every profile ends as the model says")
     func chains() throws {
         let model = try Fixture.makeModel()
+        // Every write would count the draft's changes, which no check
+        // here reads and most of the time went to (#4478).
+        model.suppressDirty = true
         let opened = try #require(model.ruleReachStored)
         var random = Generator(state: 4419)
         var moved = 0

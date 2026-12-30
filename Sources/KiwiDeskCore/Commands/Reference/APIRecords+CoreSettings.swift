@@ -141,17 +141,20 @@ extension APIReference {
         "set_space_history": APIRecord(
             "Sets whether Space history is kept per screen or "
                 + "across every screen.",
-            .choice("kind", SpaceHistoryKind.self)
+            .choice("kind", SpaceHistoryKind.self),
+            .choice("reach", SettingReach.self, optional: true)
         ),
         "set_focus_wrap": APIRecord(
             "Sets what focus does past the last window: stop, wrap, "
                 + "or go on to the next screen.",
-            .choice("mode", FocusWrap.self)
+            .choice("mode", FocusWrap.self),
+            .choice("reach", SettingReach.self, optional: true)
         ),
         "set_float_automatically": APIRecord(
             "Sets whether windows that can't be resized and apps "
                 + "with no Dock icon float without a rule.",
-            .boolean("enabled")
+            .boolean("enabled"),
+            .choice("reach", SettingReach.self, optional: true)
         ),
         "set_shortcut_panel_liquid_glass": APIRecord(
             "Lays Liquid Glass over KiwiHub, the slow-boot notice "
@@ -220,7 +223,8 @@ extension APIReference {
         ),
         "open_settings": APIRecord(
             "Opens the Settings window and brings it to the "
-                + "front."
+                + "front, on the page given.",
+            .choice("page", SettingsPage.self, optional: true)
         ),
         "open_whats_new": APIRecord(
             "Opens What's new on the release given, or the running "

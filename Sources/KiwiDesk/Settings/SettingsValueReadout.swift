@@ -19,7 +19,8 @@ enum SettingsValueReadout {
         new: GuiConfig,
         screenOrder: ScreenOrder? = nil,
         baseScreenOrder: ScreenOrder? = nil,
-        lineupRenames: RenameLog<String> = RenameLog()
+        lineupRenames: RenameLog<String> = RenameLog(),
+        spaceRenames: [SpaceID: SpaceID] = [:]
     ) -> [SettingsDiffRow] {
         switch key {
         case .appBar(let k):
@@ -48,6 +49,9 @@ enum SettingsValueReadout {
         case .clipboard:
             // This Mac's own file, written at once (#4167).
             return []
+        case .desktopOverview:
+            // App-wide, written at once (#4460).
+            return []
         case .kiwiVision:
             // App-wide rows write at once; the lens page's draft
             // narrates through `lensDiffRows` (#2103).
@@ -72,7 +76,7 @@ enum SettingsValueReadout {
         case .spaces(let k):
             return k == .lineups
                 ? lineupRows(key, old: old, new: new, renamed: lineupRenames)
-                : spacesRows(k, old: old, new: new)
+                : spacesRows(k, old: old, new: new, renamed: spaceRenames)
         }
     }
 

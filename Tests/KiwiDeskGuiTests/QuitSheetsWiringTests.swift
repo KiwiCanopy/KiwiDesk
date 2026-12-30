@@ -145,7 +145,7 @@ struct QuitSheetsWiringTests {
         let should = try body(
             of: quit,
             from: "func applicationShouldTerminate(",
-            to: "dashboard.commitFocusedField()"
+            to: "guard dashboard.quitWouldAsk()"
         )
         expectOnce(["if quitsUnasked { return .terminateNow }"], in: should)
         #expect(quit.occurrences(of: "quitsUnasked = true") == 1)
@@ -162,7 +162,7 @@ struct QuitSheetsWiringTests {
         expectOnce(
             [
                 "if dashboard.takeQuitAnswer() { return .terminateNow }",
-                "guard dashboard.quitAsksAboutDraft else { "
+                "guard dashboard.quitWouldAsk() else { "
                     + "return .terminateNow }",
                 "dashboard.askBeforeQuit",
                 "NSApp.terminate(nil)",

@@ -124,6 +124,13 @@ public struct LayerGestureKey: Hashable, Sendable {
             : layer + String(Self.separator) + key.spelling
     }
 
+    /// `layer`'s key a bare gesture `spelling` names; nil for a
+    /// spelling no key has.
+    init?(_ layer: String, spelling: String) {
+        guard let key = GestureKey(spelling: spelling) else { return nil }
+        self.init(layer, key)
+    }
+
     /// The key `spelling` names; nil for a spelling no key has.
     public init?(spelling: String) {
         guard let cut = spelling.lastIndex(of: Self.separator) else {

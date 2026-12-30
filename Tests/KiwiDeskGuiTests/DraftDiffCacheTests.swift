@@ -53,6 +53,7 @@ struct DraftDiffCacheTests {
                 "cleanLuaSource",
                 { model.cleanLuaSource = model.cleanLuaSource }
             ),
+            ("draftLog", { model.draftLog = model.draftLog }),
         ]
         for (name, write) in writes {
             _ = model.draftDiff

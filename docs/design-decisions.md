@@ -10360,6 +10360,21 @@ question beside the profile's row. A Save of the shared value lays
 the Spaces out through the same door the verbs take, since a start
 value moves every Space not toggled this session at once.
 
+*A command changes the loaded profile, and says `shared` to reach the
+rest* (#4424). The two tick verbs, and the eight others that set a
+value a profile may keep for itself, take a last `profile` or
+`shared`, `profile` the default. Until then they wrote the shared
+value, so on a profile with its own value the command answered success
+and changed nothing the user could see. Now it changes what the user
+is looking at, `keep_settings` writes it to that profile alone, and a
+`shared` write the profile outranks says so. A shared value is a leaf
+of its own there, `/shared/focus_wrap`, so it can be kept while the
+profile's own hides it, and with no profile loaded (#4461). While `init.lua` loads
+the default is `shared`, since the file declares for every profile.
+The cost: a shortcut or an event hook in `init.lua` that sets one of
+these now lasts until the next profile switch; adding `"shared"`
+restores the old reach.
+
 *No crossing for the two ticks.* No release stored them: #3008's
 encoder wrote both ticks on every save, but only builds of `main`
 ran it, so the only explicit values are in profiles those builds
@@ -11999,6 +12014,22 @@ with the draft, so the list it was asked to clear empties. Drift is
 the one row it leaves (owner ruling 2026-10-20): drift is about the
 arrangement, and re-applying the saved profile to clear it would
 end a standing temporary layout, which Revert never does (#1179).
+
+:::unreleased
+**A Space's rename is one row (#4435).** The rename moves the Space's
+layout and pin, and its rules, shortcuts and gestures here and in the
+profiles that follow it, and listing each as a change hid that they
+are one act. The list compares the draft with the saved setup under
+the draft's Space names. The row is "Space name · Five", its value is
+"5 → Five", and its reach names the profiles whose shortcuts and rules
+follow. A shortcut edited by hand as well keeps a row of its own. The
+↺ renames the Space back, and is not drawn while another Space has the
+old name, unless the Spaces traded names: those go back together, and
+the ↺ says so. A rename onto the name of a Space the draft deleted
+gets no such row, since the Save does not read it as a rename either.
+Collecting the rows of one rename afterwards is rejected: every other
+↺ would still bring back the old name.
+:::
 
 ### The header search is a field, not a button that opens one
 
@@ -15500,6 +15531,22 @@ wrong as soon as a tick changes after it. A rule trashed and added
 again with the same value is likewise the stored rule, so nothing is
 saved; with another value it is a new rule, and the trash applies. A
 tick set on it meanwhile answers for the stored rule and ends the trash.
+:::
+
+:::unreleased
+**A renamed Space keeps its shortcuts elsewhere (#4441, #4442).** Two
+profiles can each have a Space 5 and share the shortcut to it. Renaming
+Space 5 in one gives that profile a shortcut of its own, and the shared
+one stays for the other. A shared shortcut follows the rename for every
+profile only once no other profile has the old name; one that several
+profiles have as their own follows in those that no longer have it. A
+profile that can't be read counts as having it, a profile with its own
+key for the new name gets no second one, and a tick under "Applies to"
+wins. Gestures, app rules and titled rules follow the same way, and so
+does a lineup's name. Save as new profile… gives the rename to the new
+profile, and the one it was drawn from keeps its Space and its
+shortcuts. Keeping the rename in its own profile always is
+rejected: with one profile it would leave dead shared shortcuts behind.
 :::
 
 :::unreleased
@@ -19428,6 +19475,22 @@ while it is selected adds it to the profile with them, the chord that
 keeps a layout on the View side. It is a key and no button, as every
 other act on this side is. KiwiHub stays open, since the lineup takes
 its new name there and an add moves nothing on the screens.
+
+*Amended* (owner, 2026-12-29, #4460): **a Space's row shows its icon
+before its ID, and the layout symbol only on request.** The Space Bar
+draws the icon in place of the ID, so an overview without it left
+nothing to match the two by. The icon leads, as in Settings ▸ Spaces
+and the window switcher. It is a switch, since icons may say something
+the overview says already: a user who gives each Space its lineup's
+number reads that number off the strip. The layout symbol is off by
+default, as on the Space Bar: a row answers which Space and which
+windows, and the symbol took the icon's room for a third question. The
+ID has no switch, so no row can lose its name, and a Space without an
+icon leaves no gap, which would read as a missing one. The icon stands
+in a tile filled with the row's own ink, since an icon may be a digit
+and a bare `1` beside the ID `3` reads as 13. The strip stays names
+only. The cost: the layout symbol goes from setups that had it, until
+its switch is on.
 :::
 
 KiwiDesk keeps no Space set per Desktop (state-and-layout-spaces.md), so

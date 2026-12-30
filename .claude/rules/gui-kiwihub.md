@@ -282,6 +282,21 @@ and ask `overviewLineupBlock` again at the press.
 name the add gave it** (#4234, `DesktopsTemporaryLineupTests` ▸
 `addsToTheProfile`, `reloadSelectsTheNewName`, `wiring`).
 
+## An overview line leaves out a part, never a fact (#4460)
+
+**Read which parts a Space's line draws from
+`DesktopOverview.spaceParts`, in the view and in `DesktopsGeometry`
+alike, never from the app-wide value beside it**, so the label's
+reserve and the drawn line answer from one reading
+(`DesktopsGeometryTests` ▸ `bothPartsWidenTheLabel`). Core fills a
+line's icon and layout whatever is shown (`DesktopOverviewTests` ▸
+`linesCarryTheirIcon`), and an open overview reads again through
+`spacePartsChanged()` (`KiwiHubSidesPanelTests` ▸
+`openOverviewReadsTheParts`). In a KiwiHub list,
+draw a Space's icon through `SpaceGlyphView`, in a row as in the
+tile, and keep the tile in the line's own ink, so a digit never
+reads as part of the ID.
+
 ## KiwiHub's input stays off the panel body (#4016)
 
 **KiwiHub's per-event input — the held modifiers and the pointer's

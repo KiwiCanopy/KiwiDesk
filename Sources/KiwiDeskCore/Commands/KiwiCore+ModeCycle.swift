@@ -48,12 +48,16 @@ extension KiwiCore {
 
     /// `set_mode_cycle({...})`: the list the cycle walks, in order
     /// — at least two layouts, each once — as one list (a Lua table
-    /// or its JSON) or one argument per layout. Writes the BASE, so a
-    /// profile's own override still wins: a config load resets
-    /// it, and where Settings owns the config every re-apply of
-    /// `gui.json` (a profile apply, a rule write) puts the stored
-    /// list back.
+    /// or its JSON) or one argument per layout; the live profile's or
+    /// the base, until the files are next applied (#4424).
     func setModeCycle(_ args: [JSONValue]) -> CommandResponse {
+        withReach("set_mode_cycle", args, writeModeCycle)
+    }
+
+    private func writeModeCycle(
+        _ args: [JSONValue],
+        _ reach: SettingReach
+    ) -> ReachWrite {
         let items: [JSONValue]
         if let list = args.first?.arrayValue, args.count == 1 {
             items = list
@@ -63,16 +67,22 @@ extension KiwiCore {
         let raws = items.compactMap(\.stringValue)
         let modes = raws.compactMap(LayoutMode.init(rawValue:))
         guard modes.count == items.count else {
-            return .expected(LayoutMode.self)
+            return .refused(.expected(LayoutMode.self))
         }
         guard ModeCycle.isValid(modes) else {
-            return .fail(
-                "expected at least \(ModeCycle.minimumCount) different "
-                    + "layouts"
+            return .refused(
+                .fail(
+                    "expected at least \(ModeCycle.minimumCount) "
+                        + "different layouts"
+                )
             )
         }
-        modeCycle.base = modes
-        return .ok()
+        let held = modeCycle.profileOverride != nil
+        switch reach {
+        case .profile: modeCycle.profileOverride = modes
+        case .shared: modeCycle.base = modes
+        }
+        return .wrote(held: held)
     }
 
     /// The resolve: the base with the live profile's override on

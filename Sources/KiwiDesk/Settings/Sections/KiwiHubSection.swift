@@ -2,7 +2,8 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The KiwiHub page (#4166): which sides it has and their order,
-/// then the clipboard history's settings (#4167).
+/// what the Desktop overview shows (#4460), then the clipboard
+/// history's settings (#4167).
 struct KiwiHubSection: View {
     @ObservedObject var model: SettingsModel
 
@@ -10,6 +11,7 @@ struct KiwiHubSection: View {
         ScrollView {
             SettingsPageColumn {
                 KiwiHubSidesCard(model: model)
+                DesktopOverviewCard(model: model)
                 ClipboardHistoryCard(model: model)
             }
         }

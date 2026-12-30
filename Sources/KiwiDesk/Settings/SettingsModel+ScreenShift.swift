@@ -45,41 +45,7 @@ struct ScreenShiftState: Equatable {
     }
 }
 
-/// What the user answered the offer for one arrangement: a no,
-/// or a yes, stored under the arrangement the yes produced with
-/// the screens it moved.
-enum ScreenShiftAnswer: Equatable {
-    case kept
-    case shifted([String])
-
-    init?(_ stored: String) {
-        if stored == "kept" {
-            self = .kept
-        } else if stored.hasPrefix("shifted:") {
-            self = .shifted(
-                stored.dropFirst("shifted:".count)
-                    .split(separator: ",").map(String.init)
-            )
-        } else {
-            return nil
-        }
-    }
-
-    var stored: String {
-        switch self {
-        case .kept: return "kept"
-        case .shifted(let ids):
-            return "shifted:" + ids.joined(separator: ",")
-        }
-    }
-}
-
 extension SettingsModel {
-    /// `UserDefaults.screens.shift_answers`: the answer per
-    /// arrangement, so a no is not asked again until the
-    /// arrangement changes.
-    static let screenShiftAnswersKey = "screens.shift_answers"
-
     /// Reads the arrangement and its offer from Core, and the
     /// stored answers; on appear, on the app coming forward and on
     /// every screen change. A test hands `screens` in place of
@@ -89,9 +55,7 @@ extension SettingsModel {
         var state = screenShift
         state.screens = screens
         state.offer = ScreenShiftPlan.offer(screens)
-        state.answers =
-            preferences.dictionary(forKey: Self.screenShiftAnswersKey)
-            as? [String: String] ?? [:]
+        state.answers = ScreenShiftAnswer.all(in: preferences)
         // An open alert asks about the arrangement it was planned
         // for; a screen change under it closes it unanswered.
         if state.askingKey != state.arrangementKey {
@@ -125,26 +89,18 @@ extension SettingsModel {
     func applyScreenShift(_ offer: ScreenOffer) {
         screenShift.asking = nil
         screenShift.askingKey = nil
-        guard core.applyScreenShifts(offer.shifts) else {
-            refreshScreenOffer()
-            return
+        let landed = core.applyScreenShift(offer) {
+            storeScreenShiftAnswer($0, for: $1)
         }
-        storeScreenShiftAnswer(
-            .shifted(offer.shifts.map(\.screen)),
-            for: ScreenShiftPlan.arrangementKey(core.arrangedScreens())
-        )
+        if !landed { refreshScreenOffer() }
     }
 
     private func storeScreenShiftAnswer(
         _ answer: ScreenShiftAnswer,
         for key: String
     ) {
-        var answers =
-            preferences.dictionary(forKey: Self.screenShiftAnswersKey)
-            as? [String: String] ?? [:]
-        answers[key] = answer.stored
-        preferences.set(answers, forKey: Self.screenShiftAnswersKey)
-        screenShift.answers = answers
+        answer.file(for: key, in: preferences)
+        screenShift.answers = ScreenShiftAnswer.all(in: preferences)
     }
 
     /// Whether the checklist's boxed-in row shows, and its tick:

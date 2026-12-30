@@ -38,7 +38,8 @@ extension KiwiCore {
             screens: screens,
             yours: jumpFocusedWindow(),
             lineups: overviewLineups,
-            moveLineups: overviewMoveLineups
+            moveLineups: overviewMoveLineups,
+            spaceParts: appWide.kiwiHubSpaceParts.shown
         )
     }
 
@@ -126,6 +127,7 @@ extension KiwiCore {
             }
         return DesktopOverview.SpaceLine(
             space: id,
+            icon: configuredSpaceGlyph(of: id),
             mode: state.workspaces[id]?.mode,
             isShown: isShown,
             marker: marker,

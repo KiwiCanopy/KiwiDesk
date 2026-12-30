@@ -17,13 +17,13 @@ enum LayerRowPicks {
         shared: Bool
     ) {
         for id in rows.map(\.id.uuidString) {
-            switch edits.reach[.key]?[id] {
+            switch edits.reach[.key]?[id]?.reach {
             case .listed(let members)?:
-                edits.reach[.key]?[id] = .listed(
+                edits.reach[.key]?[id]?.reach = .listed(
                     members.intersection(holders)
                 )
             case .shared(let joining)?:
-                edits.reach[.key]?[id] =
+                edits.reach[.key]?[id]?.reach =
                     shared
                     ? .shared(joining: joining.intersection(holders))
                     : .listed(holders)
