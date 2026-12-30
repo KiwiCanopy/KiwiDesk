@@ -83,7 +83,7 @@ struct ExecTestsMutateSlot {
         "a list shares a slot until its time is up",
         arguments: [
             (["KIWIDESK_MUTATE_SLOT": "600"], 1),
-            (["KIWIDESK_MUTATE_SLOT": "0"], 3),
+            (["KIWIDESK_MUTATE_SLOT": "0"], 4),
             ([:], 1),
             (["KIWIDESK_GATE_LOCK_HELD": "1"], 0),
         ]

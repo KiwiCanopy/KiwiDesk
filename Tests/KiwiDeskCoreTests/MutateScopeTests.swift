@@ -52,9 +52,12 @@ struct MutateScopeTests {
         }
         let (run, calls) = try desk.prove(repo, [(suite, file, "beta")])
         #expect(run.stdout == "\(suite)  \(verdict)\n", "\(run.stderr)")
-        try #require(calls.count == 2, "\(calls)")
+        // A red runs once more, on the restored source.
+        try #require(calls.count == (verdict == "red" ? 3 : 2), "\(calls)")
         #expect(!calls[0].contains("--skip-build"))
-        #expect(calls[1].contains("--skip-build") != builds)
+        #expect(
+            calls[1...].allSatisfy { $0.contains("--skip-build") != builds }
+        )
         #expect(calls.allSatisfy { $0.contains("--test-product AppTests") })
     }
 
@@ -73,7 +76,7 @@ struct MutateScopeTests {
         #expect(run.stdout == "BehaviourTests  red\nScanTests       red\n")
         #expect(
             calls.map { $0.contains("--skip-build") }
-                == [false, false, true, false]
+                == [false, false, true, true, false, false]
         )
         #expect(run.stderr.contains("not type-checked: ScanTests\n"))
     }
@@ -86,7 +89,11 @@ struct MutateScopeTests {
         let repo = try desk.makeRepo()
         let flag = doubt.hasPrefix("--")
         if doubt == "nm" {
-            try desk.write("#!/bin/sh\nexit 1\n", "bin/nm", repo)
+            try desk.write(
+                "#!/bin/sh\n/usr/bin/nm \"$@\"\nexit 1\n",
+                "bin/nm",
+                repo
+            )
         } else if !flag {
             try desk.write("", doubt, repo)
         }
@@ -182,7 +189,7 @@ struct MutateScopeTests {
                 ("ScanTests", "notes.txt", "beta"),
             ]
         )
-        try #require(calls.count == 4, "\(calls)")
+        try #require(calls.count == 5, "\(calls)")
         #expect(calls[0].contains("--test-product"))
         #expect(!calls[1].contains("--test-product"))
         #expect(calls[2...].allSatisfy { $0.contains("--skip-build") })

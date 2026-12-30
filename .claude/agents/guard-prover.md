@@ -117,12 +117,18 @@ same suite failing proves nothing. `GREEN` means the guard is inert
 to that mutation. `NO-SLOT` says nothing about the row: the wait for
 the gate ran out, so run it again with a longer `KIWIDESK_GATE_WAIT`.
 A baseline that is not `GREEN` ends the run with exit 3 and no
-verdicts: report that guard as failing on HEAD. Every other verdict
+verdicts: report that guard as failing on HEAD. `UNSTEADY` means the
+tests kept failing once the source was back: find what the mutant left
+behind before you trust any red of that filter. Every other verdict
 proves nothing: redesign the row and run it again. A row the harness
 names as not type-checked was only parsed, so check by reading that the
 mutated line would compile.
 
 ## 5. Restore, and verify
+
+The log ends with `mutate: ran on <sha>`. Without that line the run did
+not finish, and with another sha it is not this proof: report neither
+as a result.
 
 The harness restores each file as it goes. After it exits, run
 `git status --porcelain` yourself: it must be empty. If it is not,
@@ -202,7 +208,7 @@ each time.
 
 ## Output
 
-First line: `proved at: <HEAD sha>`. Then one row per guard:
+First line: `proved at: <sha>`, from the log's last line. Then one row per guard:
 
 ```
 Suite.testName

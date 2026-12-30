@@ -129,6 +129,33 @@ struct MutateScriptTests {
         #expect(result.status == 0, "\(result.stderr)")
         #expect(result.stdout.contains("alpha off  red"))
         #expect(try contents(repo) == "alpha\n")
+        let head = try spawn(
+            "/usr/bin/git",
+            ["rev-parse", "HEAD"],
+            currentDirectory: repo
+        ).stdout
+        #expect(result.stderr.hasSuffix("mutate: ran on \(head)"))
+    }
+
+    /// The mutant's run left something behind, so its red may come
+    /// from that and not from the mutation.
+    @Test("a red that outlives its mutation proves nothing")
+    func lastingRedIsUnsteady() throws {
+        let repo = try makeRepo()
+        try """
+        grep -q "$1" a.txt || touch stuck
+        [ -e stuck ] || { echo '\(Self.passed)'; exit 0; }
+        echo '\(Self.failed)'
+        exit 1
+        """.write(
+            to: repo.appendingPathComponent("guard.sh"),
+            atomically: true,
+            encoding: .utf8
+        )
+        let result = try run(repo)
+        #expect(result.status == 1)
+        #expect(result.stdout == "alpha off  UNSTEADY\n")
+        #expect(try contents(repo) == "alpha\n")
     }
 
     @Test("a guard that stays green fails the run, file restored")
@@ -241,6 +268,7 @@ struct MutateScriptTests {
         let repo = try makeRepo()
         let result = try run(repo, testCmd: testCmd)
         #expect(result.status == 3)
+        #expect(!result.stderr.contains("ran on"))
         #expect(try contents(repo) == "alpha\n")
     }
 }

@@ -24,6 +24,7 @@ says why, and fails the run:
     NO-TESTS     the filter matched no test
     BUILD-BROKE  the mutated source did not compile
     CRASHED      the test process died before it gave a verdict
+    UNSTEADY     red, but the tests fail on the restored source too
     NO-SLOT      scripts/gate-lock gave up waiting, for this and
                  every later mutation; $KIWIDESK_GATE_WAIT seconds
                  wait longer
@@ -40,7 +41,12 @@ yet committed is lost with the mutation. This script therefore:
 - checks at the end that the tree matches HEAD again.
 
 By default each filter first runs unmutated (the baseline), since
-a guard that is red before the mutation proves nothing.
+a guard that is red before the mutation proves nothing. Each filter
+with a red runs unmutated again at the end, since one that a mutant
+left failing proves nothing either. `--no-baseline` skips both.
+
+stderr ends with the commit the verdicts are about; a log without that
+line is of a run that did not finish.
 
 The default test command is
 `scripts/gate-lock swift test --filter '{filter}'`, run from the
@@ -358,6 +364,7 @@ def main():
             2,
         )
 
+    head = git(root, "rev-parse", "HEAD").stdout.strip()
     spec = load(args.spec, root)
     inside = os.environ.get("KIWIDESK_GATE_LOCK_HELD") == "1"
     gated = GATE in args.test_cmd
@@ -420,6 +427,27 @@ def main():
         for issue in issues[:ISSUES_SHOWN]:
             print("    " + issue[:300], file=sys.stderr)
 
+    def prove_rows(indices, built):
+        for index in indices:
+            prove(index, built)
+        if args.no_baseline:
+            return
+        reds = [index for index in indices if verdicts[index] == "red"]
+        for test_filter in dict.fromkeys(spec[i]["filter"] for i in reds):
+            result, output = attempt(test_filter, built=built)
+            if result == "GREEN":
+                continue
+            print(
+                f"--- '{test_filter}' on the restored source: {result}",
+                file=sys.stderr,
+            )
+            print(output[-2000:], file=sys.stderr)
+            for index in reds:
+                if spec[index]["filter"] == test_filter:
+                    verdicts[index] = (
+                        result if result == "NO-SLOT" else "UNSTEADY"
+                    )
+
     try:
         ran = {}
         if not args.no_baseline:
@@ -453,11 +481,10 @@ def main():
                     if scope.reads_only(item["file"], ran[item["filter"]])
                 ]
         # First, while the binary is still the one built from HEAD.
-        for index in unbuilt:
-            prove(index, built=True)
-        for index in range(len(spec)):
-            if index not in verdicts:
-                prove(index, built=False)
+        prove_rows(unbuilt, built=True)
+        prove_rows(
+            [i for i in range(len(spec)) if i not in verdicts], built=False
+        )
     finally:
         restore()
         slot.release()
@@ -500,6 +527,8 @@ def main():
             + ", ".join(unproven),
             file=sys.stderr,
         )
+    print(f"mutate: ran on {head}", file=sys.stderr)
+    if unproven:
         sys.exit(1)
 
 
