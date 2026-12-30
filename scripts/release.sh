@@ -268,7 +268,7 @@ if [ "$SKIP_VERIFY" -eq 1 ]; then
 elif [ "$GATE_ALREADY_PAID" -eq 1 ]; then
     : # 2b explained it and said so on stdout
 else
-    # CI ran the suite and the release build on this commit, so a
+    # CI ran the suite and the release build for this commit, so a
     # pass there leaves the build and the lint for here, on the
     # stamped tree (#4101). `ci-passed` owns what a pass is. Only
     # its "could not ask" falls back to the whole gate; any other

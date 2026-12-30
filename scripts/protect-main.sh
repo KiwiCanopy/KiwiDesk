@@ -81,8 +81,8 @@
 # ci.yml's macOS jobs are gated on its `changes` job rather than
 # on a trigger filter, which is what makes requiring these safe: a
 # PR touching only ignored paths leaves them *skipped*, the judge
-# passes that, and GitHub counts the skipped release build as
-# satisfying a required check. Filtering at the trigger instead would
+# passes that, and GitHub counts the release build, skipped on every
+# PR (#4493), as satisfying a required check. Filtering at the trigger instead would
 # leave the workflow unreported and every such PR stuck on "Expected".
 # A FAILED `changes` job runs them instead, never skips them (#1984).
 # CiPathFilterTests and CiRequiredJobTests keep that shape;

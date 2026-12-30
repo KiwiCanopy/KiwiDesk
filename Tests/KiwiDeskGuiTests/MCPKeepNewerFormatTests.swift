@@ -22,6 +22,13 @@ struct MCPKeepNewerFormatTests {
         #expect(sentence.contains(KiwiCore.configStatusCommand))
     }
 
+    @Test("a value nothing has stored yet says what lifts it")
+    func notAdoptedNamesTheLoad() {
+        let sentence = told(.notAdopted)
+        #expect(sentence.contains("load a profile once"))
+        #expect(!sentence.contains(KiwiCore.configStatusCommand))
+    }
+
     @Test("a plain failed write points at the Config Issues")
     func notWrittenPointsAtTheStatus() {
         let sentence = told(.notWritten)

@@ -118,10 +118,16 @@ struct KeySequenceReaderCensusTests {
             (4, "a rename's texts: a sequence by its end keys (#4441)"),
         "KiwiDeskCore/Config/RenameRecord+Dropped.swift":
             (
-                8,
+                11,
                 "a row a rename took off the page, by id and action; its"
                     + " way back asks the chords, a leader's too"
                     + " (RenameRecordDroppedTests)"
+            ),
+        "KiwiDeskCore/Config/RenameRecord+Incoming.swift":
+            (
+                1,
+                "an outside write's texts: a sequence by its end keys"
+                    + " (#4477)"
             ),
         "KiwiDeskCore/Config/RenameRecord+TakenBack.swift":
             (3, "a Space rename's texts: a sequence by its end keys (#4435)"),

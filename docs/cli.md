@@ -1884,7 +1884,9 @@ under `watched`. `keep_settings` writes those ids as they are live
 and answers which ones it `kept`, which it could not
 (`not_keepable`), the live `profile`, the profiles wearing a kept
 shared look (`followers`) and the profiles whose rule a kept rule
-changed (`rule_profiles`):
+changed (`rule_profiles`). A value set for every profile without its
+own is named under `/shared`, such as `/shared/focus_wrap`, and is kept
+there with no profile loaded too:
 
 ```sh
 kiwidesk keep_settings /settings/border/width

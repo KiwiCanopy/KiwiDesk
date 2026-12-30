@@ -17,6 +17,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCreation.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+KeepSettings.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+KeepRules.swift"
+  - "Sources/KiwiDeskCore/Commands/KeepFamily*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile+OwnValues.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
@@ -133,7 +135,9 @@ reaches a standing temporary layout from Settings. A second
 door into the loaded profile as a stored target reopens that.
 
 **A reach family whose base is app-wide writes that base only
-through the Save's `settleTilingToggle` (#3089)** — the tiling-off
+through `settleTilingToggle` (#3089)**, a Save's and a keep's alike,
+the keep's `.outside` origin laying nothing out again (#4461,
+`KeepFamilyTests` ▸ `startKeepStaysPut`) — the tiling-off
 families, whose base is `gui.json`'s `tiling` group: it stores a
 touched base with `setAppWide(persisting: true)`, after the files,
 and the live profile's own values follow the file it wrote there,
@@ -197,16 +201,24 @@ profile never moves `currentName` (#1249). **A rule write from
 outside Settings takes the same door with the `.outside` origin
 (#1685)**, never `writeThroughLiveProfile`, whose one
 `LiveProfileEdit` cannot reach another profile or the shared base:
-`keep_settings` and the `shortcut.*` verbs write at the encoder's
-own `RuleReachTable.defaultReach` on the loaded profile — a
-shortcut write re-registering the keys from the saved files through
+an app rule `keep_settings` writes and the `shortcut.*` verbs take
+the encoder's own `RuleReachTable.defaultReach` on the loaded
+profile, while a value with a shared one of its own goes where its
+leaf names it, the shared one with `RuleReachTable.setShared` and no
+profile needed (profiles-change-report.md, #4461) — a shortcut write re-registering the keys from the saved files through
 `reregisterStoredKeys` (`ShortcutCommandsTests`) — snapshot
 the files after any `gui.json` write it follows, and the door —
 not the caller — tells an open draft of ANY target through
 `onRulesKept`, whose policy is `SettingsModel.adoptRuleKeep`: a
 clean draft re-reads, a dirty one takes each rule the keep changed
 on its page on both sides of its diff (`AppRuleKeepTests`,
-`RuleKeepDraftTests`). A base row's chord changed in place
+`RuleKeepDraftTests`). A rule, gesture or
+shortcut from the files has the files' names: match it with the draft's
+rows through `RenameRecord.inFileNames`, and write it through that
+record's `take` or `inPageNames`, which own the page's names, and to the
+baseline as it is (#4477, `SpaceRenameReachTests` ▸
+`outsideFollowsTheRename`, `outsideGesturesFollowTheRename`). A base
+row's chord changed in place
 outside Settings fires that same hook from its Core door (#3952,
 `SwitcherChordTests` ▸ `tellsTheDraft`).
 

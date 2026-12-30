@@ -30,13 +30,22 @@ extension KiwiCore {
         KeepRoot.appWide: AppWideSettings().groupsJSON,
         KeepRoot.focusWrap: .string(FocusWrap.defaultMode.rawValue),
         KeepRoot.floatAutomatically: .bool(FloatGuess.enabledByDefault),
+        KeepRoot.modeCycle: JSONValue(encoding: ModeCycle.defaultList)
+            ?? .null,
+        KeepRoot.spaceHistory: .string(
+            SpaceHistoryKind.defaultKind.rawValue
+        ),
+        KeepRoot.scrollGesture: KeepFamily.fields(of: .defaults),
     ]
     /// Listed whole under its own heading: a Space's layout has no
     /// default to differ from.
     static let headerListed = KeepRoot.spaceModes
-    /// A rule list is one leaf, so a diff would print it whole.
+    /// A rule list is one leaf, so a diff would print it whole, and a
+    /// rule names an app, as a gesture's Lua may. The shared values are
+    /// in effect above, or hidden by the profile's own.
     static let headerLeftOut: Set<String> = [
         KeepRoot.appRules, KeepRoot.floatRules, KeepRoot.titledAppRules,
+        KeepRoot.tileRules, KeepRoot.gesture, KeepRoot.shared,
     ]
 
     /// Each Space's layout, `id = layout`, by id.

@@ -93,7 +93,9 @@ extension SettingsModel {
         // A staged base (#2460): the draft's copy of a new row takes
         // it, so Save writes one ladder.
         Self.appendToDefault(
-            rows.map(config.shortcutBase.rebased),
+            rows.map {
+                draftLog.renames.take(config.shortcutBase.rebased($0))
+            },
             in: &config.layers
         )
         Self.appendToDefault(rows, in: &cleanConfig.layers)
@@ -120,37 +122,51 @@ extension SettingsModel {
         suppressDirty = true
         let before = ruleReachStored
         rereadRuleReach()
-        if let page = reachPage, let stored = ruleReachStored {
+        // With no profile loaded the page draws the shared values alone,
+        // which a name no profile has resolves to.
+        let page = reachPage ?? ""
+        if let stored = ruleReachStored {
             let old = cleanConfig
-            Self.takeKeptRules(stored, page: page, over: old, into: &config)
+            var none = RenameRecord()
             Self.takeKeptRules(
                 stored,
                 page: page,
                 over: old,
+                renames: &draftLog.renames,
+                into: &config
+            )
+            Self.takeKeptRules(
+                stored,
+                page: page,
+                over: old,
+                renames: &none,
                 into: &cleanConfig
             )
         }
         if let before, let stored = ruleReachStored {
-            // With no profile loaded the page draws the base alone,
-            // which a name no profile has resolves to.
-            let moved = Self.movedShortcuts(
-                before,
-                stored,
-                page: reachPage ?? ""
-            )
-            let page = stored.storedKeyLayers(for: reachPage ?? "")
+            let moved = Self.movedShortcuts(before, stored, page: page)
+            let filed = stored.storedKeyLayers(for: page)
             let opened = cleanConfig.layers
-            let drafted = config.layers
+            // Matched under the files' names, which the draft may have
+            // renamed (#4477).
+            var renames = draftLog.renames
+            let mine = followingDrops(moved, &renames)
+            let drafted = renames.inFileNames(config.layers)
+            var layers = drafted
             Self.takeShortcuts(
-                moved,
-                page: page,
+                mine,
+                page: filed,
                 opened: opened,
                 drafted: drafted,
-                into: &config.layers
+                into: &layers
             )
+            layers = renames.inPageNames(layers, of: config.layers)
+            layers = renames.freeing(layers, from: config)
+            draftLog.renames = renames
+            config.layers = layers
             Self.takeShortcuts(
                 moved,
-                page: page,
+                page: filed,
                 opened: opened,
                 drafted: drafted,
                 into: &cleanConfig.layers
@@ -161,49 +177,6 @@ extension SettingsModel {
         }
         suppressDirty = false
         recomputeDirty()
-    }
-
-    /// Lays `page`'s rules as the files hold them now over `config`
-    /// wherever they differ from `old`, the draft's last read.
-    static func takeKeptRules(
-        _ stored: RuleReachSnapshot,
-        page: String,
-        over old: GuiConfig,
-        into config: inout GuiConfig
-    ) {
-        let apps = stored.appRules.resolved(for: page)
-        for app in Set(old.appRules.keys).union(apps.keys)
-        where old.appRules[app] != apps[app] {
-            config.appRules[app] = apps[app]
-        }
-        let titled = stored.titledAppRules.resolved(for: page)
-        for rule in Set(old.titledAppRules.keys).union(titled.keys)
-        where old.titledAppRules[rule] != titled[rule] {
-            config.titledAppRules[rule] = titled[rule]
-        }
-        let was = Set(old.floatRules.map(AppTitleRule.normalizedRule))
-        let now = Set(stored.floatRules.resolved(for: page).values.joined())
-        let gone = was.subtracting(now)
-        var floats = config.floatRules.filter {
-            !gone.contains(AppTitleRule.normalizedRule($0))
-        }
-        floats += now.subtracting(was)
-            .subtracting(floats.map(AppTitleRule.normalizedRule)).sorted()
-        config.floatRules = floats
-        let auto =
-            stored.floatAutomatically.resolved(
-                RuleReachTable<Bool>.floatAutomaticallyKey,
-                for: page
-            ) ?? stored.floatAutomatically.floatAutomaticallyBase
-        if auto != old.floatAutomatically {
-            config.floatAutomatically = auto
-        }
-        let wrap =
-            stored.focusWrap.resolved(
-                RuleReachTable<FocusWrap>.focusWrapKey,
-                for: page
-            ) ?? stored.focusWrap.focusWrapBase
-        if wrap != old.focusWrap { config.focusWrap = wrap }
     }
 
     /// Appends `rows` to the default layer, skipping a row whose

@@ -55,7 +55,8 @@ struct CiPassedTests {
             "failure", "cancelled", "timed_out", "unfinished", "one-skipped",
             "one-missing", "filter-failed", "dispatch-skipped", "no-run",
             "pull-request-only", "other-branch-only", "unnamed-skip",
-            "marked-elsewhere",
+            "marked-elsewhere", "release-skipped", "release-missing",
+            "release-failed", "ignored-release-failed",
         ]
     )
     func shortOfAPassRefuses(_ shape: String) throws {
@@ -76,6 +77,16 @@ struct CiPassedTests {
             run.jobs["Test Core"] = "skipped"
             run.marks = [Desk.ignored]
         case "one-missing": run.jobs["Test Core"] = nil
+        case "release-skipped":
+            run.jobs[Desk.releaseJob] = "skipped"
+            run.marks = [Desk.ignored]
+        case "release-missing": run.jobs[Desk.releaseJob] = nil
+        case "release-failed":
+            run.jobs[Desk.releaseJob] = "failure"
+            remedy = "gh run rerun "
+        case "ignored-release-failed":
+            run.jobs = Desk.jobs(suite: "skipped", release: "failure")
+            run.marks = [Desk.ignored]
         case "filter-failed":
             run.jobs = Desk.jobs(suite: "skipped", filter: "failure")
             run.marks = [Desk.ignored]
@@ -192,23 +203,28 @@ struct CiPassedTests {
             return String(line.dropFirst("    name: ".count))
                 .trimmingCharacters(in: .whitespaces)
         }
-        let gated = try CiPathFilterTests.jobIDs(in: yaml).filter {
-            (CiPathFilterTests.jobGate($0, in: yaml) ?? "")
-                .contains("needs.changes.outputs.run == 'true'")
-        }.map(name)
-        #expect(gated.count >= 3)
+        func gated(_ answer: String) throws -> [String] {
+            try CiPathFilterTests.jobIDs(in: yaml).filter {
+                (CiPathFilterTests.jobGate($0, in: yaml) ?? "")
+                    .contains("needs.changes.outputs.\(answer) == 'true'")
+            }.map(name)
+        }
+        let suite = try gated("run")
+        #expect(suite.count >= 2)
+        #expect(try gated("release") == [Desk.releaseJob])
         let script = try String(
             contentsOf: scriptFixtureRepoRoot()
                 .appendingPathComponent("scripts/ci-passed"),
             encoding: .utf8
         )
         let list = try #require(
-            script.components(separatedBy: "\nREQUIRED = [").dropFirst()
+            script.components(separatedBy: "\nSUITE = [").dropFirst()
                 .first?.components(separatedBy: "]").first
         )
         let required = list.components(separatedBy: "\"").enumerated()
             .filter { $0.offset % 2 == 1 }.map(\.element)
-        #expect(required.sorted() == gated.sorted())
+        #expect(required.sorted() == suite.sorted())
+        #expect(script.contains("\nRELEASE = \"\(Desk.releaseJob)\"\n"))
         #expect(required.sorted() == Desk.suiteJobs.sorted())
         let filter = try name("changes")
         #expect(script.contains("\nFILTER = \"\(filter)\"\n"))
