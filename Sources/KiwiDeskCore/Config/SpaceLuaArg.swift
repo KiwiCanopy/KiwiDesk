@@ -11,6 +11,10 @@ public enum SpaceLuaArg {
     /// it: every reader of a call with more behind it uses this one.
     static let argumentPattern = #"(?:\#(LuaLiteral.stringPattern)|\d+)"#
 
+    /// One more argument of such a call, a plain literal.
+    private static let tailPattern =
+        #"(?:\s*,\s*(?:\#(LuaLiteral.stringPattern)|\d+|nil))"#
+
     /// The verbs a shortcut calls with a SpaceID argument, each with
     /// its catalogue label around the Space's name.
     public enum Call: String, CaseIterable, Sendable {
@@ -74,8 +78,7 @@ public enum SpaceLuaArg {
     }
 
     /// Renames SpaceID argument in matching Lua call bodies (#13),
-    /// quoted or a bare number, also where a lineup or a window
-    /// follows it (#4472). The new name is written quoted.
+    /// also where a lineup or a window follows it (#4472).
     public static func rename(
         in lua: String,
         from: String,
@@ -94,27 +97,36 @@ public enum SpaceLuaArg {
         calls(in: lua).map { SpaceID($0.space) }
     }
 
+    /// A quoted Space counts anywhere in `lua`; a bare number only where
+    /// the one call is all of it, as text in a string can read like one.
     private static func calls(
         in lua: String
     ) -> [(argument: Range<String.Index>, space: String)] {
-        let verbs = spaceCalls.joined(separator: "|")
-        let call = #"(?:\#(verbs))\(\#(argumentPattern)(?=\s*[,)])"#
+        let call = #"(?:\#(spaceCalls.joined(separator: "|")))\("#
+        let lone = #"\AKiwiDesk\.\#(call)\d+(?=\#(tailPattern)*\)\z)"#
+        let quoted = call + LuaLiteral.stringPattern + #"(?=\s*[,)])"#
         var found: [(argument: Range<String.Index>, space: String)] = []
+        func file(_ hit: Range<String.Index>) {
+            guard let open = lua[hit].firstIndex(of: "(") else { return }
+            let argument = lua.index(after: open)..<hit.upperBound
+            let text = String(lua[argument])
+            let space =
+                LuaLiteral.parseString(text)
+                ?? Int(text).map(String.init) ?? text
+            found.append((argument, space))
+        }
+        if let hit = lua.range(of: lone, options: .regularExpression) {
+            file(hit)
+            return found
+        }
         var rest = lua.startIndex..<lua.endIndex
         while let hit = lua.range(
-            of: call,
+            of: quoted,
             options: .regularExpression,
             range: rest
         ) {
             rest = hit.upperBound..<lua.endIndex
-            guard let open = lua[hit].firstIndex(of: "(") else { continue }
-            let argument = lua.index(after: open)..<hit.upperBound
-            let text = String(lua[argument])
-            if let space = LuaLiteral.parseString(text)
-                ?? Int(text).map(String.init)
-            {
-                found.append((argument, space))
-            }
+            file(hit)
         }
         return found
     }
@@ -152,10 +164,9 @@ public enum SpaceLuaArg {
     /// argument quoted or a bare number, and any after it a plain
     /// literal (#4472): Lua that does more is the user's to keep.
     static func names(_ lua: String, _ spaces: Set<SpaceID>) -> Bool {
-        let string = LuaLiteral.stringPattern
         let call = lua.replacingOccurrences(
             of: #"\A(KiwiDesk\.\w+\(\#(argumentPattern))"#
-                + #"(?:\s*,\s*(?:\#(string)|\d+|nil))+\)\z"#,
+                + #"\#(tailPattern)+\)\z"#,
             with: "$1)",
             options: .regularExpression
         )

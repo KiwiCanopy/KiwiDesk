@@ -60,6 +60,19 @@ struct LineupMoveRenameTests {
         )
     }
 
+    /// A quoted name written into a string would end it.
+    @Test("a number in a string that reads like a call stays")
+    func numberInString() {
+        let real = "KiwiDesk.focus_space(\"3\")"
+        let text = #"print("focus_space(3)"); "#
+        #expect(
+            SpaceLuaArg.rename(in: text + real, from: "3", to: "a")
+                == text + "KiwiDesk.focus_space(\"a\")"
+        )
+        let lineup = LineupLuaArg.focus("focus_space(3)")
+        #expect(SpaceLuaArg.rename(in: lineup, from: "3", to: "a") == lineup)
+    }
+
     /// Space 5 is Five and Focus is Deep on Work's page.
     private func renamed() -> (record: RenameRecord, page: GuiConfig) {
         var before = GuiConfig()
