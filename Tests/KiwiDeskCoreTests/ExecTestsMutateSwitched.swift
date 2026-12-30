@@ -127,6 +127,22 @@ struct ExecTestsMutateSwitched {
         #expect(run.stderr.contains("so not type-checked: side\n"))
     }
 
+    /// This tree has its build; the copy would need another whole one.
+    @Test("a row that is not switched runs in this tree, and is undone")
+    func theRestRunsHere() throws {
+        let repo = try desk.makeRepo()
+        let source = repo.appendingPathComponent(MutateSwitchDesk.source)
+        let before = try Data(contentsOf: source)
+        let (run, _) = try desk.prove(
+            repo,
+            [("stored", "LimitTests", "limit = 3", "limit = 4")]
+        )
+        #expect(run.stdout == "stored  red\n", "\(run.stderr)")
+        #expect(try Data(contentsOf: source) == before)
+        let binary = repo.appendingPathComponent("binary").path
+        #expect(FileManager.default.fileExists(atPath: binary))
+    }
+
     /// The others have their verdicts by then.
     @Test(
         "a row whose own baseline fails costs only itself",
@@ -160,14 +176,20 @@ struct ExecTestsMutateSwitched {
         #expect(run.stderr.contains(told), "\(run.stderr)")
     }
 
-    @Test("a filter across two targets builds both, once")
-    func wideFilterBuildsAll() throws {
+    @Test(
+        "two targets are built at once",
+        arguments: [
+            ["SizeTests|OtherTests"], ["SizeTests", "OtherTests"],
+        ]
+    )
+    func oneBuildForAllTargets(_ filters: [String]) throws {
         let repo = try desk.makeRepo()
         let (run, builds) = try desk.prove(
             repo,
-            [("wide", "SizeTests|OtherTests", "1 + 0", "2")]
+            filters.map { ("row", $0, "1 + 0", "2") }
         )
-        #expect(run.stdout == "wide  red\n", "\(run.stderr)")
+        let table = String(repeating: "row  red\n", count: filters.count)
+        #expect(run.stdout == table, "\(run.stderr)")
         #expect(!run.stderr.contains("not switched"), "\(run.stderr)")
         #expect(builds == 1)
     }
@@ -196,7 +218,7 @@ struct ExecTestsMutateSwitched {
         #expect(builds == 0)
     }
 
-    @Test("the tree is only read, and every copy is deleted")
+    @Test("a switched row never touches the tree, and copies go")
     func leavesNothingBehind() throws {
         let repo = try desk.makeRepo()
         let source = repo.appendingPathComponent(MutateSwitchDesk.source)

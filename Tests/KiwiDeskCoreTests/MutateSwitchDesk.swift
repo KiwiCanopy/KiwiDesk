@@ -88,7 +88,7 @@ struct MutateSwitchDesk {
         [ "$verb" = build ] && exit 0
         case "$suite" in
             "^$") exit 0 ;;
-            SizeTests*) ./binary | grep -q size=1 ;;
+            SizeTests*|OtherTests) ./binary | grep -q size=1 ;;
             NameTests) ./binary | grep -q name=ab ;;
             LogTests) ./binary | grep -q log=xyz ;;
             SmallTests) ./binary | grep -q small=true ;;

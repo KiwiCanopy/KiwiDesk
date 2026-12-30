@@ -75,9 +75,9 @@ sees it too. Only two verdicts of such a run count: a red, and a GREEN
 whose tests ran the mutated code, each of tests that pass on the same
 binary with every switch off, a red's before and after it. Every other
 row, and one that cannot be switched, is proven as without the option,
-in the copy with its sources back; stderr says which and why. The spec
-and the verdicts are the same, this tree is only read, and the copy is
-deleted at the end. A row whose baseline fails costs only itself here,
+in this tree and on the build it has; stderr says which and why. The
+spec and the verdicts are the same, no switch ever enters this tree,
+and the copy is deleted at the end. A row whose baseline fails costs only itself here,
 since the others may have their verdicts by then; without the option it
 ends the run.
 
@@ -392,19 +392,15 @@ def compile_switched(switched, scope, run):
             scope.product(switched.spec[index]["filter"])
             for index in switched.rows
         }
-        commands = [
-            f"{GATE} swift test --filter '^$' --test-product {product}"
-            for product in sorted(products - {None})
-        ]
-        if None in products:
-            commands = [GATE + " swift build --build-tests"]
+        # One build of every target is shorter than two of one each.
+        command = GATE + " swift build --build-tests"
+        if len(products) == 1 and None not in products:
+            only = f"--test-product {products.pop()}"
+            command = f"{GATE} swift test --filter '^$' {only}"
         switched.write()
-        for command in commands:
-            # A build that worked ran no test.
-            result, output = run(command)
-            if result != "NO-TESTS":
-                break
-        else:
+        # A build that worked ran no test.
+        result, output = run(command)
+        if result == "NO-TESTS":
             break
         if result == "NO-SLOT":
             fail("no slot for the build; $KIWIDESK_GATE_WAIT waits longer", 3)
@@ -494,16 +490,18 @@ def main():
         return
     STOP.install(lambda: None)
     with scratch_copy(root) as copy:
-        prove_all(args, copy, spec)
+        prove_all(args, root, spec, copy)
 
 
-def prove_all(args, root, spec):
+def prove_all(args, root, spec, copy=None):
     head = git(root, "rev-parse", "HEAD").stdout.strip()
     inside = os.environ.get("KIWIDESK_GATE_LOCK_HELD") == "1"
     gated = GATE in args.test_cmd
     slot = Slot(root, gated and not inside)
     scope = Scope(root) if args.test_cmd == DEFAULT_CMD else None
-    switched = Switched(root, spec) if args.switched else None
+    switched = Switched(copy, spec) if copy else None
+    # Where a command runs: the copy first, for the switched rows.
+    tree = copy or root
     saved = {}
 
     def restore():
@@ -534,7 +532,7 @@ def prove_all(args, root, spec):
         except NoSlot:
             return "NO-SLOT", ""
         if item:
-            path = root / item["file"]
+            path = tree / item["file"]
             stat = path.stat()
             stamp = (stat.st_atime_ns, stat.st_mtime_ns)
             saved[path] = path.read_bytes(), stamp if built else None
@@ -543,7 +541,7 @@ def prove_all(args, root, spec):
         try:
             if item and scope and not parses(path):
                 return "BUILD-BROKE", f"{item['file']} does not parse"
-            return run_tests(root, slot, command, extra)
+            return run_tests(tree, slot, command, extra)
         finally:
             restore()
 
@@ -614,7 +612,7 @@ def prove_all(args, root, spec):
             slot.take()
         except NoSlot:
             return "NO-SLOT", ""
-        return run_tests(root, slot, command)
+        return run_tests(tree, slot, command)
 
     def baselines(indices, events, switch=False):
         """The filters of these rows, unmutated, and which test files
@@ -667,6 +665,7 @@ def prove_all(args, root, spec):
             baselines(list(switched.rows), events, switch=True)
             able = [i for i in sorted(switched.rows) if i not in verdicts]
             prove_rows(able, built=True, switch=True)
+            tree = root
         rest = [i for i in range(len(spec)) if i not in verdicts]
         if not args.no_baseline:
             ran = baselines(rest, events)
