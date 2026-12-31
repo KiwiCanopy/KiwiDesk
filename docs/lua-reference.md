@@ -506,6 +506,11 @@ stores comes back at the next load after a `delete_lineup`.
 [get_state](#get_state) lists every lineup, which of its cells
 still match where their Spaces lay out, and the one shown.
 
+:::unreleased
+[`keep_settings`](cli.md#raw-ipc-protocol) stores such a lineup, or its
+deletion, in the loaded profile.
+:::
+
 **Example:**
 
 ```lua
@@ -1887,7 +1892,15 @@ and then removes it from every profile file
 
 The verb changes the running value only: it never reaches
 `gui.json`, so the General row's value returns the next time
-KiwiDesk loads its config. In a Lua-owned setup, `init.lua` is
+KiwiDesk loads its config.
+
+:::unreleased
+From the CLI or an AI app,
+[`keep_settings`](cli.md#raw-ipc-protocol) stores the running value
+of any app-wide setting in `gui.json`.
+:::
+
+In a Lua-owned setup, `init.lua` is
 where it is kept, and the General row is greyed. **Adopt into
 Visual Editor…** keeps the value `init.lua` set.
 
@@ -5898,6 +5911,12 @@ until a config reload or restart and is not listed on Settings ▸
 KiwiVision; a lens made there is stored in `gui.json` and saved
 with Save, and `define_lens` never writes there.
 
+:::unreleased
+[`keep_settings`](cli.md#raw-ipc-protocol) stores the running lenses
+in `gui.json`, as one list. It refuses the list while a lens sets
+`fade_duration` or `fade_curve`.
+:::
+
 A `define_lens` or `delete_lens` line counts as a setting, as a
 `set_*` verb does: on first launch KiwiDesk writes no `gui.json`
 over an `init.lua` that has one, and moving the setup to Settings
@@ -5935,6 +5954,12 @@ kiwivision.define_lens({
 
 **Does:** removes the lens for this session; KiwiVision turns off
 if it was the one on.
+
+:::unreleased
+Keeping the lenses with
+[`keep_settings`](cli.md#raw-ipc-protocol) afterwards deletes it from
+`gui.json` too, with its **Applies to** choices.
+:::
 
 ### kiwivision.rename_lens
 
@@ -11014,7 +11039,8 @@ end)
 
 **Expects:**
 
-- `save_profile(name)` — a name string; updates if it exists.
+- `save_profile(name)` — a name string; writes over the profile of
+  that name if there is one.
 
   The Starter is never updated by a save: a save naming it is
   refused, so save under a new name.
@@ -11029,6 +11055,17 @@ end)
 - `save_profile` persists the current layout (gaps, modes,
   parameters, animations, window positions, and optionally a sparse
   keybinding override).
+
+  :::unreleased
+  Saved under any name but the loaded profile's, the profile also takes
+  the shortcuts, rules, gestures and other values the loaded profile
+  stores for itself, and has a look of its own or follows the shared
+  look as that profile does. Another existing profile loses its own
+  ones to them: the answer lists the kinds that went, `look` included,
+  in `replaced_own_values` and the loaded profile, or `null`, in
+  `own_values_from`. Such a save is refused where the loaded profile's
+  file can't be read; one under a new name still works.
+  :::
 - `load_profile` switches to the named profile and makes its space
   list the authority (see *Space Reconciliation*).
 - `delete_profile` removes the profile; deleting the last profile of
@@ -11560,6 +11597,11 @@ When that took the set
 from another profile, the command returns the names and why:
 `{"taken_from": ["Work"], "reason": "…"}`; otherwise it returns
 nothing.
+
+:::unreleased
+A save over another existing profile can answer with more
+([`save_profile`](#save_profile-load_profile-delete_profile-set_default_profile)).
+:::
 
 :::unreleased
 Where that other profile's file can't be written, the profile is still
@@ -12638,6 +12680,14 @@ them `/space_modes`, `/app_wide`, `/app_rules`, `/float_rules`,
 profile without its own follows, such as `/shared/focus_wrap`. An empty
 pointer names the whole document; a pointer that names nothing, or a value that
 is not a pointer, is refused.
+
+:::unreleased
+`/arrangement` holds the `fallback_space` where one is set, each lineup
+under `lineups`, each Space's pin at the connected screen count under
+`pins`, as a slot such as `2/1`, and `screen_order`, the screens in the
+order `save_profile` stores. `list_monitors` answers the numbers in use
+now, which can differ on screens no profile knows.
+:::
 
 Without a Space, a per-Space override is read at its own pointer
 (`/settings/layout/stack/override/3/stack_position`), and a Space

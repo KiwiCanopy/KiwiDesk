@@ -68,6 +68,10 @@ struct RetilePassRoutingTests {
         // explicit apply, through the Save's one door.
         "KiwiDeskCore/Profiles/KiwiCore+TilingToggleReach.swift":
             Site(applies: 1, reissues: 0),
+        // Save as new's own tiling start value (#4513), applied as a
+        // Settings Save of it is.
+        "KiwiDeskCore/Profiles/KiwiCore+SaveAsNewValues.swift":
+            Site(applies: 1, reissues: 0),
         // `revert_settings` (#2411): stored values applied live,
         // an explicit apply like the setters it undoes.
         "KiwiDeskCore/Commands/KiwiCore+RevertSettings.swift":

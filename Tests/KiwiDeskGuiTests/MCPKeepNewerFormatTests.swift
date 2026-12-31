@@ -29,6 +29,14 @@ struct MCPKeepNewerFormatTests {
         #expect(!sentence.contains(KiwiCore.configStatusCommand))
     }
 
+    @Test("a pin names the save, and that it stores the rest too (#4480)")
+    func savedWithProfileNamesTheSave() {
+        let sentence = told(.savedWithProfile)
+        #expect(sentence.contains("save_profile"))
+        #expect(sentence.contains("every other live change"))
+        #expect(NotKeepable.savedWithProfile.isLiftable)
+    }
+
     @Test("a plain failed write points at the Config Issues")
     func notWrittenPointsAtTheStatus() {
         let sentence = told(.notWritten)

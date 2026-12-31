@@ -11,7 +11,9 @@ extension KiwiCore {
     /// profile claims the live set; returns the profiles that lost
     /// it (#1530). A user save never writes the Starter: an existing
     /// one refuses, and a new name while the Starter is loaded
-    /// starts from `starterTemplate` (#3644 ▸ newcomers ruling 5).
+    /// starts from `starterTemplate` (#3644 ▸ newcomers ruling 5);
+    /// off any other profile it takes the own values that one stores
+    /// (#4509), and so does another profile that exists (#4519).
     ///
     /// `modes` is REQUIRED so every call site chooses (the
     /// `forceRetile` pattern, §5). Nil means capture live —
@@ -52,15 +54,20 @@ extension KiwiCore {
         let stored = try? profiles.read(name: name)
         if let stored { try refuseStarterSave(stored) }
         let template = stored == nil ? starterTemplate(named: name) : nil
+        let rebuilds = stored == nil && profiles.list().contains(name)
         guard var existing = stored ?? template else {
-            let built = buildProfile(
+            var built = buildProfile(
                 name: name,
                 from: capture,
                 isStarterSetup: false
             )
+            if let own = ownValueSource(profiles.currentName) {
+                built.takeOwnValues(of: own)
+            }
             let claim = try landing {
                 try saveProfile(built, applying: applying)
             }
+            if rebuilds { logRebuilt(name) }
             // Save as New is deliberate; a Save of an existing
             // profile never records (owner, 2026-11-27).
             recordLastUsed(named: name, count: liveFingerprints.count)
@@ -104,6 +111,14 @@ extension KiwiCore {
         existing.lineups = fresh.lineups
         existing.unpinUnlisted()
         existing.settings = fresh.settings
+        if stored != nil, profiles.currentName != name {
+            let source = try loadedOwnValues()
+            existing.takeOwnValues(of: source)
+            // Or a target that follows would land the live look as the
+            // shared one (#4520). As stored: `fresh` is never a
+            // follower while `init.lua` owns the config.
+            existing.look = source.map(\.look) ?? fresh.look
+        }
         existing.savedAt = .now
         let claim = try landing {
             try saveProfile(existing) {
@@ -112,6 +127,7 @@ extension KiwiCore {
                 applying()
             }
         }
+        if rebuilds { logRebuilt(name) }
         if template != nil {
             recordLastUsed(named: name, count: liveFingerprints.count)
         }

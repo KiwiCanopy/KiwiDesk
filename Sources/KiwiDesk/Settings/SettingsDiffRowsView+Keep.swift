@@ -47,8 +47,8 @@ struct LiveKeep {
                 "diff.live.keep.newer_format",
                 "Couldn't keep this — a newer KiwiDesk wrote its file."
             )
-        case .luaOwned, .noProfile, .appWide, .temporarySpace,
-            .notWritten, .notAdopted, .unknown:
+        case .luaOwned, .noProfile, .lensFade, .temporarySpace,
+            .savedWithProfile, .notWritten, .notAdopted, .unknown:
             return L(
                 "diff.live.keep.not_written",
                 "Couldn't keep this setting."

@@ -228,7 +228,7 @@ struct MCPKeepTests {
     func unkeepableIsToldNotKept() throws {
         let app = FakeApp()
         app.touched["quit.set_layout"] = [
-            Self.leaf("/app_wide/quitLayout", .none, .appWide)
+            Self.leaf("/app_wide/quit/layout", .initLua, .luaOwned)
         ]
         let result = try Self.run(app, "quit.set_layout")
         #expect(Self.status(result)?["pending"] == .number(0))
@@ -255,7 +255,7 @@ struct MCPKeepTests {
     func unliftableRefusalIsToldOnce() throws {
         let app = FakeApp()
         let id = "/app_wide/refusal/sound"
-        app.touched["set_refusal_sound"] = [Self.leaf(id, .none, .appWide)]
+        app.touched["set_refusal_sound"] = [Self.leaf(id, .initLua, .luaOwned)]
         let told = try Self.run(app, "set_refusal_sound")
         #expect(Self.text(told).contains("cannot be kept"))
         #expect(Self.status(try Self.run(app, "version")) == nil)

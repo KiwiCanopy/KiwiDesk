@@ -4,6 +4,8 @@ import Foundation
 enum KeepRoot {
     static let settings = "settings"
     static let spaceModes = "space_modes"
+    /// The fallback Space, lineups, pins and screen numbers (#4480).
+    static let arrangement = "arrangement"
     static let appWide = "app_wide"
     static let appRules = "app_rules"
     /// The titled Space rules (#3341), one `app:title` leaf each.
