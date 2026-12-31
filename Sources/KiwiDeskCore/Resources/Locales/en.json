@@ -1299,7 +1299,7 @@
   "kiwihub.sides.lua_owned": "Your configuration is written in init.lua, so set the order and every side except %1$@ there.",
   "kiwihub.sides.minimum": "KiwiHub needs at least one side.",
   "kiwihub.sides.minimum_beside_clipboard": "KiwiHub needs at least one side besides %1$@.",
-  "kiwihub.sides.off_reason": "Turn on %1$@ to use these settings.",
+  "kiwihub.sides.off_reason": "Turn on the %1$@ side to use these settings.",
   "kiwihub.sides.shortcuts": "Change these shortcuts in %1$@.",
   "kiwihub.sides.shortcuts_link": "%1$@ ▸ %2$@ ▸ %3$@",
   "kiwishelf.alignment.label": "Alignment",

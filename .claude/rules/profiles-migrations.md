@@ -24,7 +24,10 @@ rules and its index.
 - **Code renames freely; only a stored value needs a crossing
   (#42).** Command names, Lua/CLI verbs and event names take no
   compatibility aliases or deprecation layers — a retired verb
-  joins `APIReference.retired` (`KiwiShelfRetiredVerbTests`) —
+  joins `APIReference.retired` (`KiwiShelfRetiredVerbTests`), and a
+  renamed argument value is refused naming the new one at every
+  command that takes it, its parser never reading the old
+  (`KiwiHubSideDoorTests` ▸ `renamedSideIsNamed`, #4527) —
   save `kiwidesk mcp`'s verb and server name, which installed
   extensions store
   ([packaging-and-release-publishing.md](packaging-and-release-publishing.md),

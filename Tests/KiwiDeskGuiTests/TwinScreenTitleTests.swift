@@ -7,7 +7,7 @@ import Testing
 
 /// Twins macOS numbered ("Twin (2)" left of "Twin (1)") read by
 /// position wherever a screen is named for a choice (#3496):
-/// KiwiHub's Desktops headings and a Space's Screen menu.
+/// the Spaces side's headings and a Space's Screen menu.
 @MainActor
 @Suite("Twin screens read by position (#3496)", .serialized)
 struct TwinScreenTitleTests {

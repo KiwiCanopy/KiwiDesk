@@ -1299,7 +1299,7 @@
   "kiwihub.sides.lua_owned": "Le tue impostazioni provengono da init.lua, quindi imposta lì l'ordine e tutte le sezioni tranne «%1$@».",
   "kiwihub.sides.minimum": "KiwiHub ha bisogno di almeno una sezione.",
   "kiwihub.sides.minimum_beside_clipboard": "KiwiHub ha bisogno di almeno una sezione oltre a «%1$@».",
-  "kiwihub.sides.off_reason": "Attiva «%1$@» per usare queste impostazioni.",
+  "kiwihub.sides.off_reason": "Attiva la sezione «%1$@» per usare queste impostazioni.",
   "kiwihub.sides.shortcuts": "Cambia queste scorciatoie in %1$@.",
   "kiwihub.sides.shortcuts_link": "%1$@ ▸ %2$@ ▸ %3$@",
   "kiwishelf.alignment.label": "Allineamento",

@@ -17491,14 +17491,16 @@ from the live binding. A word mnemonic links only in English, so
 translated rather than kept as English words that read as missing
 translations.
 
-One row is named otherwise (#4097, ui-designer, owner approved
+Two rows are named otherwise. One (#4097, ui-designer, owner approved
 2026-12-20): `⌥⇥` reads "Show recent apps", for the app strip it
 lands on. By the panel's name it was "Show window switcher for last
 app", long and hard to understand. "Show window switcher" beside it
 still names the panel, and the group above both already says KiwiHub,
 so the name does not repeat it. "Switch to last app" was rejected: it
 hides the panel, and is untrue for a shortcut without a modifier,
-which leaves KiwiHub open.
+which leaves KiwiHub open. The other is "Show Spaces in KiwiHub"
+(#4527): a bare "Show Spaces" reads as the Spaces themselves, so this
+row repeats the product's name.
 
 **One pressed exception rides `⌥⌘`: the Space history on `Tab`
 (#1655, owner ruling 2026-10-09).** Back and Forward through the
@@ -18858,7 +18860,7 @@ has the keyboard and a ⌘Q aimed there must not quit KiwiDesk.
 `JumpPanelControllerTests` pins the arms and
 `PanelHandBackTests` the non-activating show. (#952, #1875)
 
-*Amended (#3951, owner 2026-12-17):* on Windows and Desktops ⌘Q,
+*Amended (#3951, owner 2026-12-17):* on the Windows and Spaces sides ⌘Q,
 ⌘H and ⌘W are the panel's own and act on the selection; ⌘W closes
 KiwiHub on View and Shortcuts alone.
 
@@ -19053,7 +19055,7 @@ is the held modifiers and would act; and the side switch whenever
 Tab under the held keys steps a side, with or without a
 selection. Bare navigation — ← →, ↑↓, Esc — never lights, or at
 rest the whole line would be ink and ink would say nothing; a
-dead chord lights nothing, as ⌥ on Desktops outside a Space,
+dead chord lights nothing, as ⌥ on the Spaces side outside a Space,
 where ⌥↩ has no window to swap. Under ⇧ the side switch reads "⇧⇥
 <previous side>", since ⇧⇥ steps back and plain ⇥ is no longer
 the press; under ⌥ or ⌘ Tab steps no side, so the switch keeps
@@ -19463,8 +19465,8 @@ settings KiwiDesk stored itself; `init.lua` is the user's file, so its
 line waits for the user. ⌃⌥O keeps its key, O for overview, since
 moving a learned chord to match a letter costs more than the letter
 gives. The seeded binding's stored label stays "Show Desktop
-overview" for the reason #4097 gave: it is an identifier no surface
-shows, and changing it would orphan the rows that match on it.
+overview": it is an identifier no surface shows, and changing it would
+orphan the rows that match on it.
 
 *Amended* (owner, 2026-12-22, #4229): **lineups are a strip above the
 screens, never groups of the list.** Lineups share Spaces, so grouping
@@ -19971,7 +19973,7 @@ would have taken away ⌘⇥ then 1.
 
 **⌘Q, ⌘H and ⌘W act on the selection and KiwiHub stays open
 (#3951, owner ruling 2026-12-17).** [Rationale] On the Windows
-side and inside a Desktops Space, ⌘Q quits the selected row's app,
+side and inside a Space on the Spaces side, ⌘Q quits the selected row's app,
 ⌘H hides it, or shows a hidden one without going there, and ⌘W
 closes the selected window. They are the keys every Mac user already
 has under the hand from ⌘⇥, and the macOS App Switcher answers ⌘Q and ⌘H
@@ -19988,7 +19990,7 @@ they are the Mac's own chords, and a quit is never a pick.
   reopening it. The selection moves to the next row only when its
   own row goes, and a strip tile left empty hands on to the next
   tile, then the one before, then All. ⌘W therefore no longer
-  closes KiwiHub on Windows or Desktops; on View and Shortcuts it
+  closes KiwiHub on the Windows or Spaces side; on View and Shortcuts it
   still does, and Esc closes everywhere. A quitting or hiding front
   app hands macOS's keyboard to the next app at once (measured
   within 30 ms on macOS 27.3), so KiwiHub takes it back, at most

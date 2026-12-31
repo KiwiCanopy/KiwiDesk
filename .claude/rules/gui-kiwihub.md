@@ -25,9 +25,9 @@ family's shared rules and its index.
 ## In KiwiHub, rows fill and tiles ring (#3210)
 
 - **In KiwiHub, rows fill and tiles ring (#3210).** A list row — a
-  Windows row, a Desktops line — takes the solid `paint.selection`
+  Windows row, a Spaces-side line — takes the solid `paint.selection`
   fill for its selection, as native lists do. A tile — the app strip,
-  a layout tile, a Desktops icon — takes a 2 pt `paint.selection`
+  a layout tile, a Spaces-side icon — takes a 2 pt `paint.selection`
   ring with no fill over its unselected inks, and the ring alone
   while it is also under the pointer
   (`KiwiHubTileSelectionTests` ▸ `tilesRing`, `rowsFill`). The one

@@ -6,7 +6,7 @@ import KiwiDeskCore
 extension JumpModel {
     /// What the keys act on now, with its app's name: the selected
     /// row, the strip's app on a tile with no row, or the window
-    /// selected inside a Space on its side — nothing while carrying.
+    /// selected inside a Space on the Spaces side — nothing while carrying.
     var actTarget: (target: JumpActTarget, app: String)? {
         switch scope {
         case .windows:

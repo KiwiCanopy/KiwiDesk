@@ -6435,7 +6435,7 @@ A binding does one of four things:
   axis, `left_right` or `up_down`, with a family, which covers
   that axis's two directions and runs as the whole family does,
   Natural scrolling and long swipes included:
-  `{ left_right = "space", up = "kiwihub.show(\"desktops\")" }`.
+  `{ left_right = "space", up = "kiwihub.show(\"windows\")" }`.
   A family name under a direction is Lua, and Lua under an axis is
   refused. A direction's Lua stays Lua even where it spells a
   family's step, so it never flips with Natural scrolling.
@@ -6660,7 +6660,7 @@ direction holding a Lua binding and each axis (`left_right`,
   "swipe3:control+option": {
     "split": {
       "left_right": { "family": "space" },
-      "up": { "lua": "kiwihub.show(\"desktops\")" }
+      "up": { "lua": "kiwihub.show(\"windows\")" }
     }
   },
   "wheel:control+option+command": {
@@ -8903,11 +8903,13 @@ end)
 **Expects:** a side: `"windows"`, `"shortcuts"` or `"view"`.
 
 :::unreleased
-`"spaces"` opens your Spaces. The side's old name, `"desktops"`, is
-refused, here and in [`kiwihub.set_side`](#kiwihubset_side) and
+`"spaces"` opens KiwiHub on its Spaces side. The side's old name,
+`"desktops"`, is refused, here and in
+[`kiwihub.set_side`](#kiwihubset_side) and
 [`kiwihub.set_side_order`](#kiwihubset_side_order): the message names
-`"spaces"`. KiwiDesk updates the shortcuts and gestures you saved in
-Settings; change the name in `init.lua` yourself.
+`"spaces"`. KiwiDesk updates your saved side settings, and each saved
+shortcut or gesture that runs exactly `kiwihub.show("desktops")`.
+Change the name yourself in `init.lua` and in any other script.
 
 `"clipboard"` opens the clipboard history.
 :::
@@ -9126,8 +9128,9 @@ and past the last line **↓** comes back to the first, **↑** the
 other way. Holding the key down stops at the end instead.
 
 The **Spaces** side is the fourth, after View. The menu bar's **Show
-Spaces in KiwiHub** row opens it too. The side is seeded on **⌃⌥O**, and **Shortcuts ▸
-Built-in ▸ Show & hide ▸ KiwiHub** lists the row to rebind or clear.
+Spaces in KiwiHub** row opens it too. The side is seeded on **⌃⌥O**,
+and **Shortcuts ▸ Built-in ▸ Show & hide ▸ KiwiHub** lists the row to
+rebind or clear.
 While KiwiHub has the keyboard, a modifier tap whose Shortcuts row
 opens one of its sides works as that side's shortcut, so a ⌘⌘ set
 to the Spaces side closes it; a tap bound in `init.lua`, and every

@@ -113,7 +113,9 @@ names for it.
   would read as the Spaces themselves, write *the Spaces side* or
   *Spaces in KiwiHub*. Retired as its names: *Desktops*, which names
   macOS's own, and *Desktop overview*, kept as the seeded binding's
-  stored label alone, which nothing shows. Inside it a Space's
+  stored label alone, which nothing shows. Binds copy, comments and
+  the wire: the `Desktops*` and `DesktopOverview*` types and the
+  `desktop_overview.*` catalog keys keep their names. Inside it a Space's
   line in a screen's column is a **place**; a window taken along is
   **picked up** and **dropped**, never *grabbed*, *cut* or
   *pasted*, and **Put back** undoes a pick. A key it adds is a

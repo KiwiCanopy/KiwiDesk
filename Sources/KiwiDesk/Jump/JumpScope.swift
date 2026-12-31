@@ -4,12 +4,11 @@ import SwiftUI
 
 /// KiwiHub's sides (#2229, #2246, #2265, #2309, #1229): the window
 /// switcher's list, the shortcuts sheet and the view picker's
-/// lines in the order of their keys J K L, then the Spaces and the
-/// clipboard history (#4167), one field above all
-/// of them. ⇥ steps forward and ⇧⇥ back, wrapping, and each side's
-/// own shortcut reaches it while the panel is up. One enum with
-/// Core's, so the panel and `kiwihub.show` cannot map a side two
-/// ways.
+/// lines in the order of their keys J K L, then the Spaces side and
+/// the clipboard history (#4167), one field above all of them. ⇥ steps
+/// forward and ⇧⇥ back, wrapping, and each side's own shortcut reaches it
+/// while the panel is up. One enum with Core's, so the panel and
+/// `kiwihub.show` cannot map a side two ways.
 typealias JumpScope = KiwiHubSide
 
 extension KiwiHubSide {

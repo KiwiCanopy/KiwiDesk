@@ -139,7 +139,8 @@ family's shared rules and its index.
     included, and only while
     `modifierSides` is on, save the `MacOSChords` below and the
     Spaces side's ⌃↩, armed by `followRows` while
-    `ModifierTapHold` reads the overview key and no layer row or leader binds ⌃↩ either-side, or sided while
+    `ModifierTapHold` reads the overview key and no layer row or
+    leader binds ⌃↩ either-side, or sided while
     `modifierSides` is off, and fired to the panel, since macOS
     answers ⌃↩ first (#3761, `KiwiHubFollowChordTests`,
     `KiwiHubFollowWiringTests`); its id and the back key's

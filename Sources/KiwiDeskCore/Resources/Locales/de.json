@@ -1299,7 +1299,7 @@
   "kiwihub.sides.lua_owned": "Deine Konfiguration ist in init.lua geschrieben, also lege die Reihenfolge und jeden Tab außer „%1$@“ dort fest.",
   "kiwihub.sides.minimum": "KiwiHub braucht mindestens einen Tab.",
   "kiwihub.sides.minimum_beside_clipboard": "KiwiHub braucht neben „%1$@“ mindestens einen weiteren Tab.",
-  "kiwihub.sides.off_reason": "Aktiviere „%1$@“, um diese Einstellungen zu verwenden.",
+  "kiwihub.sides.off_reason": "Aktiviere den Tab „%1$@“, um diese Einstellungen zu verwenden.",
   "kiwihub.sides.shortcuts": "Diese Tastenkürzel änderst du unter %1$@.",
   "kiwihub.sides.shortcuts_link": "%1$@ ▸ %2$@ ▸ %3$@",
   "kiwishelf.alignment.label": "Ausrichtung",
