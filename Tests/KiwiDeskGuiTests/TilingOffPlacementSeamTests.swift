@@ -29,7 +29,8 @@ struct TilingOffPlacementSeamTests {
     /// Files whose `EffectiveFloat.applies(` calls keep the stored
     /// mode, by exact count, with the reason.
     private static let storedMode: [String: (calls: Int, why: String)] = [
-        "App/KiwiCore+FloatRecovery.swift": (1, parkStays)
+        "App/KiwiCore+FloatRecovery.swift": (1, parkStays),
+        "App/KiwiCore+SpaceDesk.swift": (1, parkStays),
     ]
     private static let parkStays =
         "a layout's park stays put while tiling is off; resume "

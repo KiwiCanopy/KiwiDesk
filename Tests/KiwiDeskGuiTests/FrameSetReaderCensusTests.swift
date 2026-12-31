@@ -57,6 +57,11 @@ struct FrameSetReaderCensusTests {
             .issued,
             "an App Bar item dims by where its window sits (#2234)"
         ),
+        "TilingEngine+SpaceDesk.swift": (
+            .issued,
+            "the Space overview draws each window where it is placed "
+                + "(#4528)"
+        ),
         "KiwiCore+LookCardDesk.swift": (
             .issued,
             "a look picker card draws each window where the look "
@@ -193,6 +198,8 @@ struct FrameSetReaderCensusTests {
         var seen: [String: FrameSet] = [:]
         for url in try SourceScan.censusSources(under: root) {
             let name = url.lastPathComponent
+            // Defines the doors; a reader written there goes unseen.
+            if name == "TilingEngine+PlacedFrames.swift" { continue }
             let text = try SourceScan.strippedSource(at: url)
             // A call, never the declaration; the argument label
             // may sit on the next line. The issued set has a
@@ -206,7 +213,8 @@ struct FrameSetReaderCensusTests {
             ).count
             let issued = SourceScan.allMatches(
                 in: text,
-                pattern: "((?<!func )placedFrames\\(\\s*(state|of))"
+                pattern: "((?<!func )(placedFrames\\(\\s*(state|of)"
+                    + "|(?<!ScreenSplit\\.)laidOut\\())"
             ).count
             #expect(
                 !(slots > 0 && issued > 0),

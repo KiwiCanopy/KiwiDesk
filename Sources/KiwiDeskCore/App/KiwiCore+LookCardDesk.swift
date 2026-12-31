@@ -70,22 +70,14 @@ extension KiwiCore {
             state: state,
             settings: settings
         )
-        // A Space with tiling off places no tile (#3008).
-        let floats =
-            space.mode == .floating
-            ? state.effectiveTiledMembers(of: stored)
-                + appBarFloats(in: stored)
-            : appBarFloats(in: stored)
-        let floating = Set(floats)
-        let tiles = state.effectiveTiledMembers(of: stored).filter {
-            !floating.contains($0) && !laid.parked.contains($0)
-        }
+        let members = state.drawnMembers(of: stored)
+        let tiles = members.tiles.filter { !laid.parked.contains($0) }
         let focus = appBarFocused(of: stored)
         let placed =
             tiles.compactMap { id in
                 laid.frames[id].map { (id, $0, false) }
             }
-            + floats.compactMap { id in
+            + members.floats.compactMap { id in
                 (tiler.commandedFrame(of: id) ?? state.windows[id]?.frame)
                     .map { (id, $0, true) }
             }

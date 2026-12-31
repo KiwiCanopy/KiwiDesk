@@ -21,6 +21,8 @@ paths:
   # The switch picks the bridge or the key press here (#3931).
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopSwitch.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+LaunchReach.swift"
+  # The Screen Recording check ahead of a capture (#4528).
+  - "Sources/KiwiDeskCore/Permissions/ScreenCaptureAccess.swift"
 ---
 
 # OS layer — private SkyLight/CGS APIs
@@ -81,14 +83,19 @@ row its doors fall under, and add the file to each sibling's
   window-management bridge is not a SIP escape hatch* argues
   which private surfaces may be adopted at all.
 - Never disable SIP, and never ask the user to.
-- **Another app's window cannot be transformed, faded or
-  captured from here** (measured 2026-09-16 for #1391):
-  `SLSSetWindowTransform` and
+- **Another app's window cannot be transformed or faded from
+  here, and is captured for the Space overview alone** (measured
+  2026-09-16 for #1391): `SLSSetWindowTransform` and
   `SLSSetWindowAlpha` on a foreign window perform and apply
   nothing — #884's performed-not-applied shape — and its live
-  pixels need Screen Recording, which KiwiDesk does not ask
-  for. A feature that animates a real window's pixels starts
-  from that, not a re-probe.
+  pixels need Screen Recording. Read them (#4528) only through the
+  public ScreenCaptureKit in its one home
+  (`ScreenCaptureSeamTests`), and only behind `WindowPictures.want`,
+  which asks `ScreenCaptureAccess` ahead of any capture call, since
+  the first may make macOS prompt (`WindowPicturesTests` ▸
+  `deniedCallsNothing`). A further reader is a ruling of its own. A
+  feature that animates a real window's pixels starts from that, not
+  a re-probe.
 - **A SkyLight C-symbol write is verified the WMBridge way too:
   by a live re-query a no-op would fail** — `BorderPanelMoveLiveTests`
   for the move, `BorderStackingTests` ▸ `reorderMovesTheRing` for

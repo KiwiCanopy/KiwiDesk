@@ -145,6 +145,10 @@ struct LayoutBoundsRoutingTests {
         // visible frame, as `updateBars` does: the shelves are what
         // the layout region is carved from.
         "App/KiwiCore+LookCardShelf.swift": 1,
+        // The Space overview's picture (#4528) maps the Space's whole
+        // area, a containment box; its slots come from the layout
+        // pass, which reads `layoutBounds(on:)`.
+        "App/KiwiCore+SpaceDesk.swift": 1,
     ]
 
     @Test("Only the allowlisted files read raw display bounds")
