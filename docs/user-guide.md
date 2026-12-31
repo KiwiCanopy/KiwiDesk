@@ -106,20 +106,25 @@ once.
 ## How the App and init.lua Coexist
 
 KiwiDesk keeps your custom Lua in `~/.config/KiwiDesk/init.lua`
-and never edits it. Settings stores its own configuration in
+and changes your file only when you save it in the Lua editor,
+adopt it (below), or take one from a backup or from another Mac
+through sync. Settings stores its own configuration in
 `~/.config/KiwiDesk/gui.json` (global) and one JSON file per
 saved profile.
 
-- Saving in Settings never rewrites `init.lua`.
 - Custom Lua that is not app rules, float rules, tile rules,
   ignore rules, keybindings or profile bindings lives alongside
-  the visual editor; a blue banner reads "Custom Lua detected".
+  the visual editor; a banner at the top of Settings points it
+  out.
 - If `init.lua` declares managed vocabulary (`app_rules`,
-  `float_rules`, `tile_rules`, `ignore_rules`, `KiwiDesk.bind`,
-  keybinding definitions), Settings shows a raw Lua editor
-  instead. **Adopt into the GUI** imports them, comments the
-  migrated settings out as a backup, and keeps your custom Lua
-  (event hooks such as the sketchybar bridge) live.
+  `titled_app_rules`, `float_rules`, `tile_rules`,
+  `ignore_rules`, `KiwiDesk.bind` and other keybinding
+  definitions, `KiwiDesk.bind_profile_to_desktop`), Settings
+  shows a raw Lua editor instead. **Adopt into Visual Editor…**
+  imports them, comments the migrated settings out as a backup,
+  and keeps your custom Lua (event hooks such as the sketchybar
+  bridge) live where it can
+  ([limitations](accepted-limitations.md)).
 
 A `gesture.bind` or `gesture.unbind` line counts as a keybinding
 here, and on the first launch below.
@@ -132,8 +137,8 @@ changes; persist custom tiling as a profile.
 `gui.json` is seeded as long as `init.lua` declares no managed
 settings, so a file of event hooks boots GUI-managed. An
 `init.lua` that sets tiling itself (`KiwiDesk.set_*`, rules, or
-keybindings) gets no `gui.json`, and **Adopt into the GUI** is
-offered where it declares rules or keybindings.
+keybindings) gets no `gui.json`, and **Adopt into Visual
+Editor…** is offered where it declares rules or keybindings.
 
 A `kiwivision.define_lens` or `delete_lens` line counts as a
 setting here.
@@ -1378,8 +1383,9 @@ is in front ([limitations](accepted-limitations.md)).
 If `init.lua` holds custom keybindings, **Import from
 init.lua…** (Shortcuts ▸ Built-in ▸ Default shortcuts) reads them for
 review before you Save; each binding must be an inline
-`function() … end` on one line. **Adopt into the GUI** imports
-the whole file's managed settings and keeps your custom Lua live.
+`function() … end` on one line. **Adopt into Visual Editor…**
+imports the whole file's managed settings and keeps your custom
+Lua live.
 
 Import and Adopt bring in one key per action: a key is left out
 when its action already has one, on the Shortcuts page or earlier
