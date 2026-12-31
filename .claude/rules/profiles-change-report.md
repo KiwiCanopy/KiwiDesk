@@ -99,6 +99,15 @@ fact about its command*. The obligations:
   the order live then (`overrideRows`). A leaf here never
   carries a fingerprint into the exported log's header
   (`ProblemReportRootsTests`).
+- **The exported log's header prints a value in full only where
+  `KiwiCore.headerSchemas` declares it (#4538)**, and counts the rest,
+  since the file may land in public. A new stored value its encoder
+  leaves out while unset joins the filled sample, `TilingSettings`'
+  or `AppWideSettings.filled`, or it loses its detail
+  (`LogHeaderPrivacyTests` ▸ `settersPrintInFull`); a string the user
+  or another author writes joins as `ChangedSettings.userText`, never
+  as an example of itself. A new keep root of rules or names joins
+  `KiwiCore.headerCounted`.
 - **A keep moves nothing live.** Its edit lands the shared look
   without repainting the live one (`LiveProfileEdit.repaintsLiveLook`),
   so a look leaf the keep did not name stays pending rather than
