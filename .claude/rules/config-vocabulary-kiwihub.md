@@ -107,10 +107,13 @@ names for it.
   the panel's NAME: *Jump to window*, which stays its field
   prompt — the panel's own verb is *Jump* — and never a brand
   name.
-- **Desktops** / **Desktop overview** — KiwiHub's fourth side
-  (Lua `kiwihub.show("desktops")`, #1229): **Desktops** as the
-  side's title, **Desktop overview** as its VoiceOver name and in
-  its Shortcuts row, "Show Desktop overview". Inside it a Space's
+- **Spaces** — KiwiHub's fourth side (Lua `kiwihub.show("spaces")`,
+  #1229, #4527): **Spaces** as its title, its VoiceOver name and in
+  its Shortcuts row, "Show Spaces in KiwiHub". Where a bare *Spaces*
+  would read as the Spaces themselves, write *the Spaces side* or
+  *Spaces in KiwiHub*. Retired as its names: *Desktops*, which names
+  macOS's own, and *Desktop overview*, kept as the seeded binding's
+  stored label alone, which nothing shows. Inside it a Space's
   line in a screen's column is a **place**; a window taken along is
   **picked up** and **dropped**, never *grabbed*, *cut* or
   *pasted*, and **Put back** undoes a pick. A key it adds is a

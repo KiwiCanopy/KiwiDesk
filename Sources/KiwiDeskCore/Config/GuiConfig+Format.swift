@@ -42,5 +42,6 @@ extension GuiConfig {
         .bump(30, 3927, "lookNamesGuiFormat"),
         .bump(31, 4080, "kiwiOS09BorderGuiFormat"),
         .bump(32, 4090, "lookColorsGuiFormat"),
+        .bump(33, 4527),
     ]
 }

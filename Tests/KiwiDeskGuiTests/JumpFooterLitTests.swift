@@ -28,7 +28,7 @@ struct JumpFooterLitTests {
         _ held: NSEvent.ModifierFlags = []
     ) -> JumpFooter {
         JumpFooter(
-            scope: .desktops,
+            scope: .spaces,
             modifiers: held,
             desktops: DesktopsFooterState(state)
         )
@@ -97,8 +97,8 @@ struct JumpFooterLitTests {
                 == [false] + Array(repeating: true, count: 3)
         )
         let shifted = desktops(state, .shift).hints
-        #expect(shifted.last == previous(.desktops))
-        #expect(desktops(state, .option).hints.last == next(.desktops))
+        #expect(shifted.last == previous(.spaces))
+        #expect(desktops(state, .option).hints.last == next(.spaces))
     }
 
     @Test("Desktops inside a Space lights what each chord does")
@@ -122,7 +122,7 @@ struct JumpFooterLitTests {
     func desktopsStaleCommand() {
         LocalizationManager.shared.select("en")
         let footer = JumpFooter(
-            scope: .desktops,
+            scope: .spaces,
             modifiers: [],
             heldNow: .command,
             desktops: DesktopsFooterState(Self.inside)
@@ -139,7 +139,7 @@ struct JumpFooterLitTests {
         let rest = desktops(state)
         // Drop · Drop & follow · Cancel · Put back · Back · ⇥.
         #expect(rest.hints.count == 6)
-        #expect(rest.hints.last == next(.desktops))
+        #expect(rest.hints.last == next(.spaces))
         #expect(rest.lit == [0, 5])
         #expect(desktops(state, .shift).lit == [5])
         #expect(desktops(state, .option).lit == [])
@@ -148,7 +148,7 @@ struct JumpFooterLitTests {
         _ = state.press(.leaveSpace, repeated: false)
         let out = desktops(state)
         #expect(out.hints.count == 4)
-        #expect(out.hints.last == next(.desktops))
+        #expect(out.hints.last == next(.spaces))
         #expect(out.lit == [0, 3])
         #expect(desktops(state, .command).lit == [])
         #expect(desktops(state, [.shift, .command]).lit == [])

@@ -22,7 +22,7 @@ struct DesktopsClickTests {
         )
         model.desktopsDoors.load = { DesktopsStateTests.overview() }
         model.desktopsDoors.act = { box.actions.append($0) }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         return model
     }
 

@@ -33,9 +33,9 @@ extension KeybindingCatalog {
     /// seeded on ⌃⌥O (#3167).
     static let showDesktopOverview = NavCommand(
         label: "Show Desktop overview",
-        lua: KiwiHubSide.desktops.lua,
+        lua: KiwiHubSide.spaces.lua,
         displayLabel: {
-            L("keybinding.show_desktop_overview", "Show Desktop overview")
+            L("keybinding.show_desktop_overview", "Show Spaces in KiwiHub")
         }
     )
 

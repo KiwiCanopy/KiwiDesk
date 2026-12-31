@@ -105,7 +105,7 @@ struct DesktopsSearchSettleTests {
         model.desktopsDoors.load = { Search.overview() }
         model.desktopsDoors.act = { box.actions.append($0) }
         model.onDeadKey = { box.beeps += 1 }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         model.setDesktopsQuery("zzz")
         let target = try #require(model.desktops?.state.target(Self.place(2)))
         model.clickPlace(Self.place(2), count: 1, modifiers: [])
@@ -176,7 +176,7 @@ struct DesktopsSearchSettleTests {
             rowCap: 6
         )
         model.desktopsDoors.load = { Search.overview() }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         model.setDesktopsQuery("ter")
         let dimmed = try #require(model.desktops?.state.target(Self.place(1)))
         model.reloadDesktops(selecting: dimmed)

@@ -6514,7 +6514,7 @@ Out of the box these are bound:
 | `wheel` | ⌃⌥ | `walk` |
 | `wheel_x` | ⌃⌥ | `space` |
 | `swipe2` | ⌃⌥⌘ | `space` |
-| `swipe3` | ⌃⌥ | `left_right` `space`, `up` the Desktop overview, `down` nothing |
+| `swipe3` | ⌃⌥ | `left_right` `space`, `up` KiwiHub's Spaces side, `down` nothing |
 | `swipe4` | ⌃⌥ | `display` |
 | `rotate` | ⌃⌥ | `layout` |
 | `spread` | ⌃⌥ | Toggle maximized ([`toggle_maximized`](#toggle_maximized)) |
@@ -8902,9 +8902,13 @@ end)
 
 **Expects:** a side: `"windows"`, `"shortcuts"` or `"view"`.
 
-`"desktops"` opens the Desktop overview.
-
 :::unreleased
+`"spaces"` opens your Spaces. The side's old name, `"desktops"`, is
+refused, here and in [`kiwihub.set_side`](#kiwihubset_side) and
+[`kiwihub.set_side_order`](#kiwihubset_side_order): the message names
+`"spaces"`. KiwiDesk updates the shortcuts and gestures you saved in
+Settings; change the name in `init.lua` yourself.
+
 `"clipboard"` opens the clipboard history.
 :::
 
@@ -9121,18 +9125,17 @@ Past the end of a line, **←** and **→** go round to its other end,
 and past the last line **↓** comes back to the first, **↑** the
 other way. Holding the key down stops at the end instead.
 
-The `"desktops"` side is the **Desktop overview**, the fourth side,
-after View. The menu bar's **Show Desktop overview in KiwiHub** row
-opens it too. The side is seeded on **⌃⌥O**, and **Shortcuts ▸
+The **Spaces** side is the fourth, after View. The menu bar's **Show
+Spaces in KiwiHub** row opens it too. The side is seeded on **⌃⌥O**, and **Shortcuts ▸
 Built-in ▸ Show & hide ▸ KiwiHub** lists the row to rebind or clear.
 While KiwiHub has the keyboard, a modifier tap whose Shortcuts row
 opens one of its sides works as that side's shortcut, so a ⌘⌘ set
-to the overview closes it; a tap bound in `init.lua`, and every
+to the Spaces side closes it; a tap bound in `init.lua`, and every
 other modifier tap, does nothing there, or while another KiwiDesk
 panel has the keyboard.
 
 :::unreleased
-The overview shows one column per screen, left to right: the Spaces
+The Spaces side shows one column per screen, left to right: the Spaces
 on the macOS Desktop that screen shows, with their windows. Windows
 on other Desktops are not listed; the window switcher lists them. A
 window in macOS full screen is listed in its Space. While a
@@ -9196,7 +9199,7 @@ your screens there is no strip.
   typing, then KiwiHub.
 
 macOS ships **⌃Return** as **Show contextual menu**, which takes
-the press before an app sees it. While the overview has the
+the press before an app sees it. While the Spaces side has the
 keyboard, KiwiDesk takes **⌃Return** first, so both of its
 follows work and System Settings stays as it is. The footer
 names the follow beside **⇧Return**'s move; where the footer runs
@@ -9222,7 +9225,7 @@ split into areas, the column lists its Spaces under each area's
 name, each area marking the Space it shows, with **Not in a Space
 yet** last.
 
-A move in the overview stays on the Desktops your screens show. While
+A move on this side stays on the Desktops your screens show. While
 a full-screen app is in front, the windows of the Desktop behind it
 are listed, but a move is refused with
 `Windows on another Desktop can’t be moved here`. To send a window to
@@ -9252,8 +9255,8 @@ On every side:
 - **Escape** clears the typing, then closes KiwiHub; **⌘W**, a
   click elsewhere or another app taking the keyboard close it too.
 
-On the window switcher and the Desktop overview **⌘W** closes a
-window instead, and KiwiHub stays open when a quit, hide or close
+On the window switcher and the Spaces side **⌘W** closes a window
+instead, and KiwiHub stays open when a quit, hide or close
 hands the keyboard to another app.
 
 The switch at the end of the field shows each side's own key,
@@ -9359,7 +9362,7 @@ The combos for `"up"` and `"down"` also walk the Pocket's list
 that [`pocket.toggle_list`](#pockettoggle_list) opens, as **↑**
 and **↓** do.
 
-More keys name the Desktop overview's own presses:
+More keys name the Spaces side's own presses:
 `"open_space"` (**⌘↓**), `"leave_space"` (**⌘↑**), `"pick_up"`
 (**⌘Return**) and `"follow"` (**⌃Return**); their combos act on
 that side alone.
@@ -9384,7 +9387,7 @@ kiwihub.set_key("page_up", "ctrl+u")
 ### kiwihub.set_side
 
 **Expects:** a side — `"windows"`, `"shortcuts"`, `"view"` or
-`"desktops"` — and `true` or `false`. `"clipboard"` is refused: turn
+`"spaces"` — and `true` or `false`. `"clipboard"` is refused: turn
 the clipboard history on or off with
 [`clipboard.switch_history`](#clipboardswitch_history) or in
 Settings ▸ KiwiHub.
@@ -9425,7 +9428,7 @@ or off. In Settings ▸ KiwiHub you drag them.
 **Example:**
 
 ```lua
-kiwihub.set_side_order({ "desktops", "windows" })
+kiwihub.set_side_order({ "spaces", "windows" })
 ```
 
 ### kiwihub.set_space_parts
@@ -9433,7 +9436,7 @@ kiwihub.set_side_order({ "desktops", "windows" })
 **Expects:** any of `"icon"` and `"layout"`, as a table or one per
 argument, each once.
 
-**Does:** sets what a Space's row in KiwiHub's Desktop overview shows
+**Does:** sets what a Space's row on KiwiHub's Spaces side shows
 before the Space's ID: `"icon"` the Space's own
 [icon](#set_space_icon), `"layout"` the symbol of its layout. The
 ID always shows, so an empty table, or nothing, leaves it alone.
@@ -9443,7 +9446,7 @@ the layout symbol comes first, then the icon.
 A Space without an icon shows none.
 [`get_settings`](#get_settings) lists the parts only while they
 differ from the default. The parts are the Mac's, not a profile's.
-Settings ▸ KiwiHub ▸ Desktop overview switches them too.
+Settings ▸ KiwiHub ▸ Spaces in KiwiHub switches them too.
 
 **Example:**
 
@@ -11132,7 +11135,7 @@ Spaces list, Screens cards, and per-space shortcut rows. Icons ride
 the profile like every other tiling setting.
 
 :::unreleased
-KiwiHub's Desktop overview draws it before the Space's ID while
+KiwiHub's Spaces side draws it before the Space's ID while
 [`kiwihub.set_space_parts`](#kiwihubset_space_parts) includes
 `"icon"`.
 :::

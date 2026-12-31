@@ -8,7 +8,7 @@ public enum KiwiHubSide: String, Sendable, CaseIterable, Equatable {
     case windows
     case shortcuts
     case view
-    case desktops
+    case spaces
     case clipboard
 
     /// The side a verb or a stored file names: the one way from a
@@ -17,6 +17,21 @@ public enum KiwiHubSide: String, Sendable, CaseIterable, Equatable {
         guard let side = Self.allCases.first(where: { $0.rawValue == name })
         else { return nil }
         self = side
+    }
+
+    /// Sides under a name they no longer answer to, for the refusal
+    /// alone: `init?(named:)` never reads it, or it is an alias.
+    private static let renamed = ["desktops": KiwiHubSide.spaces]
+
+    /// Why `name` opens no side: the new name of a renamed one, else
+    /// the names there are.
+    static func refusal(of name: String?) -> CommandResponse {
+        guard let name, let side = renamed[name] else {
+            return .expected(KiwiHubSide.self)
+        }
+        return .fail(
+            "\"\(name)\" was renamed; use \"\(side.rawValue)\""
+        )
     }
 
     /// The Lua a binding runs to open this side — the one spelling
@@ -87,9 +102,9 @@ extension KiwiCore {
     ) -> CommandResponse {
         switch command {
         case "kiwihub.show":
-            guard let raw = args.first?.stringValue,
-                let side = KiwiHubSide(named: raw)
-            else { return CommandResponse.expected(KiwiHubSide.self) }
+            let raw = args.first?.stringValue
+            guard let side = raw.flatMap(KiwiHubSide.init(named:))
+            else { return KiwiHubSide.refusal(of: raw) }
             return showKiwiHub(side)
         case "kiwihub.show_last_app":
             // The app strip's opener (#3135).

@@ -34,7 +34,7 @@ struct DesktopOverviewCard: View {
     ) -> DesktopOverviewGates.InertReason? {
         DesktopOverviewGates(
             guiManaged: model.guiManaged,
-            isSideOn: model.isKiwiHubSideOn(.desktops)
+            isSideOn: model.isKiwiHubSideOn(.spaces)
         ).inertReason(for: key)
     }
 

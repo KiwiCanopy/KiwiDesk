@@ -210,7 +210,7 @@ struct DesktopsChooseLineupTests {
         chords: Set<KeyCombo> = []
     ) -> [JumpFooter.CommandHint] {
         JumpFooter(
-            scope: .desktops,
+            scope: .spaces,
             modifiers: Self.both,
             desktops: DesktopsFooterState(state),
             layer: JumpLayerKeys(chords: chords)

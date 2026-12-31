@@ -315,7 +315,7 @@ struct DesktopsGeometryTests {
             .replacingOccurrences(of: " ", with: "")
             .replacingOccurrences(of: "\n", with: "")
         let wiring = [
-            "letwidth=room.width(JumpPanelRoom.fit(of:.desktops),",
+            "letwidth=room.width(JumpPanelRoom.fit(of:.spaces),",
             "content:DesktopsGeometry.preferredWidth(",
             "of:overview))",
             "letgeometry=DesktopsGeometry(",

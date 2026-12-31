@@ -14,7 +14,7 @@ extension JumpPanelController {
                 modifiers: .control
             ),
             characters: "\r",
-            on: .desktops
+            on: .spaces
         )
     }
 

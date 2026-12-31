@@ -212,7 +212,7 @@ enum KeybindingCatalog {
         case .windows: jumpToWindow
         case .shortcuts: showShortcuts
         case .view: showLayoutPicker
-        case .desktops: showDesktopOverview
+        case .spaces: showDesktopOverview
         case .clipboard: showClipboardHistory
         }
     }

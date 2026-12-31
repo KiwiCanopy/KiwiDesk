@@ -23,7 +23,7 @@ struct DesktopsSideCeilingTests {
             room: JumpPanelController.room(visible: visible, area: visible)
         )
         model.desktopsDoors.load = { DesktopsStateTests.overview() }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         let view = JumpPanelView(
             model: model,
             presence: PanelPresence(reduceMotion: true),

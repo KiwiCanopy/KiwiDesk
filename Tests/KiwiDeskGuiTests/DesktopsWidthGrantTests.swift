@@ -42,7 +42,7 @@ struct DesktopsWidthGrantTests {
                 sheetCap: Self.cap
             )
             model.desktopsDoors.load = { overview }
-            model.setScope(.desktops)
+            model.setScope(.spaces)
             return model
         }
         // A wide area grants every column its floor; a narrow one
@@ -52,13 +52,13 @@ struct DesktopsWidthGrantTests {
             wide.desktopsContentWidth
                 == G.preferredWidth(of: overview)
         )
-        #expect(wide.sideWidth(for: .desktops) == wide.desktopsContentWidth)
+        #expect(wide.sideWidth(for: .spaces) == wide.desktopsContentWidth)
         #expect(
             wide.desktops?.state.geometry.columns
                 == Array(repeating: G.narrowestColumn, count: 5)
         )
         let narrow = model(areaWidth: 1100)
-        let granted = narrow.sideWidth(for: .desktops)
+        let granted = narrow.sideWidth(for: .spaces)
         #expect(granted < G.preferredWidth(of: overview))
         #expect(
             narrow.desktops?.state.geometry

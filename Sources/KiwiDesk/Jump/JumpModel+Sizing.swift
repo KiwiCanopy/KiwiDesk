@@ -26,7 +26,7 @@ extension JumpModel {
                 inset: JumpShortcutsView.kiwiHubInset,
                 gap: ShortcutsSheetView.columnGap
             )
-        case .desktops: return desktopsContentWidth
+        case .spaces: return desktopsContentWidth
         }
     }
 

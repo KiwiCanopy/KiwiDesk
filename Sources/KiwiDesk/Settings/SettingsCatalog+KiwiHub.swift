@@ -7,7 +7,7 @@ struct KiwiHubControls: Sendable {
     let sides = SettingsControl("kiwihub.sides", "Sides")
     let overview = SettingsControl(
         "kiwihub.overview",
-        "Desktop overview"
+        "Spaces in KiwiHub"
     )
     let spaceIcons = SettingsControl(
         "kiwihub.overview.space_icons",

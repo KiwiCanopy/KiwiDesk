@@ -275,7 +275,7 @@ struct JumpPanelEventTests {
                     naming: false
                 )
                 let closes =
-                    key == "w" && (scope == .windows || scope == .desktops)
+                    key == "w" && (scope == .windows || scope == .spaces)
                 #expect(
                     act == (closes ? .act(.close) : nil),
                     "\(item.title) on \(scope)"

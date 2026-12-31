@@ -7,7 +7,7 @@ import Testing
 
 /// The strip of lineups through the panel's key door, the model and
 /// the rendered side (#4229).
-@Suite("Desktop overview lineup keys (#4229)")
+@Suite("Spaces side lineup keys (#4229)")
 @MainActor
 struct DesktopsLineupKeysTests {
     final class Box { var actions: [DesktopsAction] = [] }
@@ -29,7 +29,7 @@ struct DesktopsLineupKeysTests {
             DesktopsLineupStripTests.overview(lineups)
         }
         model.desktopsDoors.act = { box.actions.append($0) }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         return model
     }
 
@@ -210,7 +210,7 @@ struct DesktopsLineupKeysTests {
         _ held: NSEvent.ModifierFlags = []
     ) -> JumpFooter {
         JumpFooter(
-            scope: .desktops,
+            scope: .spaces,
             modifiers: held,
             hasSelection: true,
             desktops: DesktopsFooterState(state)

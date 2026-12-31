@@ -26,7 +26,7 @@ struct JumpKeyDesktopsTests {
     private func key(
         _ code: UInt16,
         _ modifiers: NSEvent.ModifierFlags,
-        scope: JumpScope = .desktops
+        scope: JumpScope = .spaces
     ) -> JumpKey? {
         JumpKey.of(
             keyCode: code,

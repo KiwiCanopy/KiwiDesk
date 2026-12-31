@@ -41,10 +41,10 @@ struct KiwiHubFollowChordTests {
 
     @Test("the overview's hold is read off the key window's side")
     func holdReadsTheSide() {
-        #expect(ModifierTapHold(Self.hub(.desktops)) == .kiwiHubDesktops)
+        #expect(ModifierTapHold(Self.hub(.spaces)) == .kiwiHubDesktops)
         #expect(ModifierTapHold(Self.hub(.windows)) == .kiwiHub)
         #expect(ModifierTapHold(Self.hub(nil)) == .kiwiHub)
-        var peek = Self.hub(.desktops)
+        var peek = Self.hub(.spaces)
         peek.isKiwiHub = false
         #expect(ModifierTapHold(peek) == .all)
         #expect(ModifierTapHold.kiwiHubDesktops.takesFollowChord)
@@ -103,7 +103,7 @@ struct KiwiHubFollowChordTests {
         core.ownKeyWindowDidChange()
         // Only the press stamp (#3914) until the Desktops side.
         #expect(made.allSatisfy { $0.consumers == [.pressStamp] })
-        reading = Self.hub(.desktops)
+        reading = Self.hub(.spaces)
         core.kiwiHubSideDidChange()
         let tap = made.last
         #expect(tap?.consumers == [.sides, .pressStamp])
@@ -141,7 +141,7 @@ struct KiwiHubFollowChordTests {
             made.append(tap)
             return tap
         }
-        core.eventLoop.ownKeyWindow = { Self.hub(.desktops) }
+        core.eventLoop.ownKeyWindow = { Self.hub(.spaces) }
         core.ownKeyWindowDidChange()
         #expect(core.keys.modifierTapHold.takesFollowChord)
         let armed = try #require(made.last)
@@ -167,7 +167,7 @@ struct KiwiHubFollowChordTests {
             made.append(tap)
             return tap
         }
-        core.eventLoop.ownKeyWindow = { Self.hub(.desktops) }
+        core.eventLoop.ownKeyWindow = { Self.hub(.spaces) }
         core.ownKeyWindowDidChange()
         #expect(made.last?.rows.isEmpty == false)
         core.keys.suspend()
@@ -194,7 +194,7 @@ struct KiwiHubFollowChordTests {
         }
         core.keys.modifierSides = true
         core.keys.bind(try #require(KeyCombo.parse("rctrl+return")), ref: 1)
-        core.eventLoop.ownKeyWindow = { Self.hub(.desktops) }
+        core.eventLoop.ownKeyWindow = { Self.hub(.spaces) }
         core.ownKeyWindowDidChange()
         let ids = made.last?.rows.map(\.id) ?? []
         #expect(ids.contains(KeyboardTap.kiwiHubFollowID))

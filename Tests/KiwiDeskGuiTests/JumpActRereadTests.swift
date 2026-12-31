@@ -46,7 +46,7 @@ struct JumpActRereadTests {
         let box = Box()
         let model = model(box)
         model.handle(.act(.quit), repeated: false)
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         box.gone = true
         model.settleActs()
         model.setScope(.windows)
@@ -57,7 +57,7 @@ struct JumpActRereadTests {
     func sameSide() {
         let box = Box()
         let model = model(box)
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         model.handle(.openSpace, repeated: false)
         model.handle(.act(.close), repeated: false)
         let before = box.reads
@@ -70,7 +70,7 @@ struct JumpActRereadTests {
     func underACarry() {
         let box = Box()
         let model = model(box)
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         model.handle(.openSpace, repeated: false)
         model.handle(.act(.close), repeated: false)
         model.handle(.pickUp, repeated: false)
@@ -96,7 +96,7 @@ struct JumpActRereadTests {
         let box = Box()
         box.overview = Self.overview(["1", "2"])
         let model = model(box)
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         model.handle(.openSpace, repeated: false)
         #expect(model.desktops?.state.window != nil)
         box.overview = Self.overview(["2"])
@@ -110,7 +110,7 @@ struct JumpActRereadTests {
         let box = Box()
         box.overview = Self.overview(["1", "2", "3"])
         let model = model(box)
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         let first = try #require(model.desktops?.state.place)
         model.desktops?.state.select(
             window: WindowID(20),

@@ -56,13 +56,13 @@ struct StatusMenuProviderWiringTests {
         #expect(
             squashed.contains(
                 "statusItem.onOpenDesktopOverview={[weakcore]in"
-                    + "core?.showKiwiHub(.desktops)}"
+                    + "core?.showKiwiHub(.spaces)}"
             )
         )
         #expect(
             squashed.contains(
                 "statusItem.showsOverviewProvider={[weakcore]in"
-                    + "core?.kiwiHubSides.contains(.desktops)??true}"
+                    + "core?.kiwiHubSides.contains(.spaces)??true}"
             )
         )
         #expect(

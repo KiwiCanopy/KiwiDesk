@@ -70,7 +70,7 @@ extension JumpModel {
     /// icon sits inside its line and both report each move, so the
     /// icon keeps the lift while it is under the pointer.
     func hoverDesktops(_ target: JumpHover, pointer: CGPoint) {
-        guard scope == .desktops else { return }
+        guard scope == .spaces else { return }
         switch (target, hover) {
         case (.place(let place), .window(let id)):
             if holds(place, id) { return }

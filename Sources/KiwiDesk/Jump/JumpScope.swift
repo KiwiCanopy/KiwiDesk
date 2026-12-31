@@ -36,7 +36,7 @@ extension KiwiHubSide {
         case .shortcuts:
             return L("jump.scope.shortcuts", "Shortcuts")
         case .view: return L("jump.scope.view", "View")
-        case .desktops: return L("jump.scope.desktops", "Desktops")
+        case .spaces: return L("jump.scope.desktops", "Spaces")
         case .clipboard: return L("jump.scope.clipboard", "Clipboard")
         }
     }
@@ -56,8 +56,8 @@ extension KiwiHubSide {
             return L("shortcuts.panel.ax_label", "Shortcuts panel")
         case .view:
             return L("view_picker.panel.ax_label", "View picker")
-        case .desktops:
-            return L("desktop_overview.panel.ax_label", "Desktop overview")
+        case .spaces:
+            return L("desktop_overview.panel.ax_label", "Spaces")
         case .clipboard:
             return L("clipboard.panel.ax_label", "Clipboard history")
         }
@@ -74,7 +74,7 @@ extension KiwiHubSide {
                 "view_picker.field.label",
                 "Search layouts, profiles and lenses"
             )
-        case .desktops:
+        case .spaces:
             return L("desktop_overview.field.label", "Search windows")
         case .clipboard:
             return L("clipboard.field.label", "Search clipboard")

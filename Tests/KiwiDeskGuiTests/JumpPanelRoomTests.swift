@@ -35,7 +35,7 @@ struct JumpPanelRoomTests {
 
     @Test("Desktops and Shortcuts take their content's width, clamped")
     func growingWidth() {
-        for scope in [JumpScope.desktops, .shortcuts] {
+        for scope in [JumpScope.spaces, .shortcuts] {
             #expect(Room.fit(of: scope) == .grows)
         }
         let room = room()

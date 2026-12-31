@@ -79,7 +79,7 @@ Settings shares — and a query that `JumpSearch.isBlank` calls blank
 filters nothing, though Esc still clears it (#4344,
 `DesktopsSearchTests` ▸ `foldsAccents`, `blankDuringACarry`). Each side rules its
 own click: the strip and the View side refuse a dimmed item, and
-the Desktops side takes one, a click there being an act on a place
+the Spaces side takes one, a click there being an act on a place
 (`DesktopsSearchSettleTests` ▸ `clickSkipsTheBeep`).
 
 ## KiwiHub sizes in the rect it fits (#3570)

@@ -24,7 +24,7 @@ struct DesktopOverviewSeedTests {
         let combo = try #require(KeyCombo.parse(row.combo))
         #expect(combo == KeyCombo.parse("ctrl+alt+o"))
         #expect(!combo.isTap)
-        #expect(row.lua == KiwiHubSide.desktops.lua)
+        #expect(row.lua == KiwiHubSide.spaces.lua)
         #expect(row.label == "Show Desktop overview")
         #expect(row.kind == .navigation)
     }
@@ -66,7 +66,7 @@ struct DesktopOverviewSeedTests {
     func boundOverviewIsSkipped() {
         let mine = KeyBinding(
             combo: "control+option+d",
-            lua: KiwiHubSide.desktops.lua,
+            lua: KiwiHubSide.spaces.lua,
             kind: .navigation
         )
         #expect(

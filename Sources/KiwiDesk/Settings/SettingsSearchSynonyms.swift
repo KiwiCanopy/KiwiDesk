@@ -52,9 +52,9 @@ enum SettingsSearchSynonyms {
         if id == SettingsCatalog.colors.colorsAndGlass.id {
             return ["finish"]
         }
-        // The side's own title, which the card's leaves out (#4460).
+        // The side's retired names (#4527).
         if id == SettingsCatalog.kiwiHub.overview.id {
-            return ["desktops"]
+            return ["desktops", "desktop overview"]
         }
         // What other apps call the feature (#4167).
         if id == SettingsCatalog.kiwiHub.clipboardHistory.id {
@@ -221,6 +221,9 @@ enum SettingsSearchSynonyms {
             return ["icloud", "dropbox", "folder"]
         case .general(.installUpdatesAutomatically):
             return ["auto update", "automatic updates", "sparkle"]
+        // The side's retired names (#4527).
+        case .shortcuts(.desktopOverview):
+            return ["desktops", "desktop overview"]
         case .shortcuts(.pocket):
             // The competitors' words (#2446 design preview).
             return ["scratchpad", "summon", "hotkey window", "stash"]

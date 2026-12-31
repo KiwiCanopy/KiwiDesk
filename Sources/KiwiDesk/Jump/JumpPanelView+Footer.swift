@@ -49,7 +49,7 @@ struct JumpPanelFooter: View {
         switch model.scope {
         case .windows, .clipboard:
             EmptyView()
-        case .desktops:
+        case .spaces:
             if let side = model.desktops, side.state.isCarrying {
                 DesktopsTray(state: side.state, icons: side.icons)
             }
@@ -72,7 +72,7 @@ struct JumpPanelFooter: View {
 
     @ViewBuilder private var footerTrailing: some View {
         switch model.scope {
-        case .windows, .desktops, .clipboard:
+        case .windows, .spaces, .clipboard:
             EmptyView()
         case .shortcuts:
             KeyPanelChordButton(

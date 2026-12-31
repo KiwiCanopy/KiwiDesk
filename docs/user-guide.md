@@ -60,8 +60,8 @@ and every card and panel title is a heading for its rotor.
 
 ## The Status Bar Quick Menu
 
-**Show Desktop overview in KiwiHub** opens KiwiHub on its
-Desktop overview ([`kiwihub.show`](lua-reference.md#kiwihubshow)) and shows that
+**Show Spaces in KiwiHub** opens KiwiHub on its Spaces side
+([`kiwihub.show`](lua-reference.md#kiwihubshow)) and shows that
 side's shortcut beside it, unless that shortcut is a modifier tap,
 a one-side chord or on ✦, which a menu cannot draw. The row stays
 enabled while KiwiDesk is starting or until you press **Start
@@ -1192,7 +1192,7 @@ last, that window selected
 Letting go of `⌥` switches to the selected window, and a quick press
 switches without showing KiwiHub.
 
-`⌃⌥O` opens KiwiHub's **Desktop overview**, and closes it again.
+`⌃⌥O` opens KiwiHub's **Spaces** side, and closes it again.
 While KiwiHub has the keyboard, only a modifier tap set to one of
 its sides works, as that side's shortcut does; while another
 KiwiDesk panel has it, no modifier tap does.

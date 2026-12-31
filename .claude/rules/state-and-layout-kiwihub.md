@@ -53,7 +53,7 @@ family's shared rules and its index.
   is the Space the area under the pointer shows, read through the
   one `moveHereSpace(in:)` over the `PlacementID` `jumpArea()`
   answers** (#3572) by its list's rows, its Move here and its
-  Layout line alike, and its Desktops side reads the overview over
+  Layout line alike, and its Spaces side reads the overview over
   that same area; never a `DisplayID` read, which names a split
   screen's first area — `awayFilingSpace(on:)` is the Desktop
   move's, not KiwiHub's (`JumpHereAreaTests`,

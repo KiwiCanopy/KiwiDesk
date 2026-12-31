@@ -27,7 +27,7 @@ enum ModifierTapHold: Equatable, Sendable {
             self = .all
             return
         }
-        self = reading.kiwiHubSide == .desktops ? .kiwiHubDesktops : .kiwiHub
+        self = reading.kiwiHubSide == .spaces ? .kiwiHubDesktops : .kiwiHub
     }
 
     /// Whether the tap answers ⌃↩ as the overview's follow (#3761).

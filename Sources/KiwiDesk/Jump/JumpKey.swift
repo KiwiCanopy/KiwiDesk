@@ -107,7 +107,7 @@ enum JumpKey: Equatable {
         if scope == .view, let key = layouts(keyCode, held) {
             return key
         }
-        if scope == .desktops,
+        if scope == .spaces,
             let key = desktops(keyCode, held, lineups: lineups)
         {
             return key
@@ -243,12 +243,12 @@ enum JumpKey: Equatable {
         case .pageDown: return .page(1)
         case .left: return sideways(scope) ? .side(-1) : nil
         case .right: return sideways(scope) ? .side(1) : nil
-        case .openSpace: return scope == .desktops ? .openSpace : nil
-        case .leaveSpace: return scope == .desktops ? .leaveSpace : nil
-        case .pickUp: return scope == .desktops ? .pickUp : nil
-        case .follow: return scope == .desktops ? .follow : nil
+        case .openSpace: return scope == .spaces ? .openSpace : nil
+        case .leaveSpace: return scope == .spaces ? .leaveSpace : nil
+        case .pickUp: return scope == .spaces ? .pickUp : nil
+        case .follow: return scope == .spaces ? .follow : nil
         case .followLineup:
-            return scope == .desktops ? .followLineup : nil
+            return scope == .spaces ? .followLineup : nil
         }
     }
 
@@ -323,7 +323,7 @@ extension JumpKey {
         switch self {
         case .stepLineup, .quick, .quickSwap, .followLineup, .quickLineup:
             true
-        case .keep: scope == .desktops
+        case .keep: scope == .spaces
         case .clipboard(.quick), .clipboard(.delete): true
         default: false
         }

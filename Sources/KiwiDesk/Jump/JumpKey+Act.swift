@@ -27,7 +27,7 @@ extension JumpKey {
             [.shift, .command, .option, .control]
         )
         guard held == .command, !naming,
-            scope == .windows || scope == .desktops
+            scope == .windows || scope == .spaces
         else { return nil }
         return JumpAct.allCases.first { $0.letter == letter }.map {
             .act($0)

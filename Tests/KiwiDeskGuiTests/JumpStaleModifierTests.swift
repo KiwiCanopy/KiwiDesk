@@ -170,11 +170,11 @@ struct JumpStaleModifierTests {
     @Test("on Desktops a stale modifier leaves ⌃↩ and ⌘↩ alive")
     func desktopsChordsSurvive() {
         let option = panel(stale: [.option])
-        option.scope = { .desktops }
+        option.scope = { .spaces }
         let follow = keyDown(36, "\r", [.control, .option])
         #expect(option.key(for: follow) == .follow)
         let control = panel(stale: [.control])
-        control.scope = { .desktops }
+        control.scope = { .spaces }
         let pickUp = keyDown(36, "\r", [.control, .command])
         #expect(control.key(for: pickUp) == .pickUp)
     }
@@ -225,7 +225,7 @@ struct JumpStaleModifierTests {
     @Test("the back chord latches on Windows only")
     func backChordIsWindowsOnly() {
         let panel = panel(stale: [])
-        panel.scope = { .desktops }
+        panel.scope = { .spaces }
         panel.back = { KeyCombo(keyCode: 48, modifiers: [.shift, .option]) }
         var latched = 0
         panel.onStepChord = { _ in latched += 1 }

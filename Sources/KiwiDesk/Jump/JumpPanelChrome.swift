@@ -126,7 +126,7 @@ struct JumpFooter: View {
     /// One candidate line of `shown`; a line that is not `fixed`
     /// truncates to the room it is given.
     func row(_ shown: [String], fixed: Bool = true) -> some View {
-        let entries = scope == .desktops ? desktopsEntries : []
+        let entries = scope == .spaces ? desktopsEntries : []
         let keycaps = Set(entries.indices.filter { entries[$0].keycap })
         return HStack(spacing: 8) {
             ForEach(Array(shown.enumerated()), id: \.offset) { index, hint in
@@ -150,7 +150,7 @@ struct JumpFooter: View {
     /// ⇧↩; every other side sheds them all.
     var keeps: Int {
         switch scope {
-        case .desktops:
+        case .spaces:
             let three = desktops?.isCarrying == true || showsFollow
             let floor = three ? 3 : 2
             return min(floor, hints.count)
@@ -171,7 +171,7 @@ extension JumpFooter {
         var lit: Set<Int> = []
         if hasSelection {
             switch scope {
-            case .desktops: lit = desktopsLit
+            case .spaces: lit = desktopsLit
             case .windows: lit = Set([windowsLeading].compactMap { $0 })
             case .view: lit = Set([viewPick].compactMap { $0 })
             case .clipboard: lit = clipboardLit
@@ -249,7 +249,7 @@ extension JumpFooter {
     var hints: [String] {
         let other = [sideHint(now)].compactMap { $0 }
         switch scope {
-        case .desktops:
+        case .spaces:
             return desktopsHints
         case .clipboard:
             return clipboardEntries.map(\.text)

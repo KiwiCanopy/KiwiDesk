@@ -44,7 +44,7 @@ struct JumpActKeyTests {
     func scopes() {
         for scope in JumpScope.allCases {
             let panel = panel(scope)
-            let acts = scope == .windows || scope == .desktops
+            let acts = scope == .windows || scope == .spaces
             #expect(
                 panel.key(for: press("q", 12)) == (acts ? .act(.quit) : nil)
             )

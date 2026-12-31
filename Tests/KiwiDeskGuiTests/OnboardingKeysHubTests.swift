@@ -80,7 +80,7 @@ struct OnboardingKeysHubTests {
             row?.label == "KiwiHub: Windows, Shortcuts, View, and Desktops"
         )
         seeded.bindings = seeded.bindings.map {
-            guard $0.lua == KiwiHubSide.desktops.lua else { return $0 }
+            guard $0.lua == KiwiHubSide.spaces.lua else { return $0 }
             var tap = $0
             tap.combo = "cmd+cmd"
             return tap

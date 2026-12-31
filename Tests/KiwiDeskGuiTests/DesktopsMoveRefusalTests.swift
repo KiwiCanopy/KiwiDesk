@@ -41,7 +41,7 @@ struct DesktopsMoveRefusalTests {
             rowCap: 6
         )
         model.desktopsDoors.load = { DesktopsStateTests.overview() }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         var reads = 0
         model.desktopsDoors.load = {
             reads += 1

@@ -33,7 +33,7 @@ enum DesktopOverviewGateHelp {
     ) -> String {
         switch reason {
         case .luaOwned: GeneralGateHelp.sentence(for: .luaOwned)
-        case .sideOff: KiwiHubSideWords.turnOn(.desktops)
+        case .sideOff: KiwiHubSideWords.turnOn(.spaces)
         }
     }
 }

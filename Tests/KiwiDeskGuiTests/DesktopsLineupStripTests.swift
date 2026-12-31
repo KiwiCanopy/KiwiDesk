@@ -7,7 +7,7 @@ import Testing
 /// The overview's strip of lineups (#4229), pure: stepping changes
 /// the selection alone, a digit or ↩ shows, and the line left comes
 /// back.
-@Suite("Desktop overview lineup strip (#4229)")
+@Suite("Spaces side lineup strip (#4229)")
 @MainActor
 struct DesktopsLineupStripTests {
     typealias Lineup = DesktopOverview.Lineup

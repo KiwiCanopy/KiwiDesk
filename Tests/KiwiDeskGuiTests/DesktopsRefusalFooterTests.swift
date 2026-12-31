@@ -21,7 +21,7 @@ struct DesktopsRefusalFooterTests {
             rowCap: 6
         )
         model.desktopsDoors.load = { overview }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         return model
     }
 
@@ -117,7 +117,7 @@ struct DesktopsRefusalFooterTests {
         model.handle(.openSpace, repeated: false)
         let state = try #require(model.desktops?.state)
         var footer = JumpFooter(
-            scope: .desktops,
+            scope: .spaces,
             modifiers: .command,
             desktops: DesktopsFooterState(state)
         )

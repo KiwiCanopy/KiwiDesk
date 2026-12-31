@@ -20,7 +20,7 @@ struct KiwiHubSidesPageTests {
     func tick() {
         let model = makeModel()
         model.setKiwiHubSide(.view, on: false)
-        #expect(model.core.kiwiHubSides == [.windows, .shortcuts, .desktops])
+        #expect(model.core.kiwiHubSides == [.windows, .shortcuts, .spaces])
         #expect(!model.isKiwiHubSideOn(.view))
         #expect(model.appWide.kiwiHubSides.ordered == KiwiHubSide.allCases)
         model.setKiwiHubSide(.view, on: true)
@@ -33,7 +33,7 @@ struct KiwiHubSidesPageTests {
         for side in KiwiHubSides().shown {
             model.setKiwiHubSide(side, on: false)
         }
-        #expect(model.core.kiwiHubSides == [.desktops])
+        #expect(model.core.kiwiHubSides == [.spaces])
     }
 
     @Test("Move Up and Move Down go one place and stop at the ends")
@@ -43,7 +43,7 @@ struct KiwiHubSidesPageTests {
         #expect(model.appWide.kiwiHubSides.ordered == KiwiHubSide.allCases)
         model.stepKiwiHubSide(.windows, by: 1)
         let moved: [KiwiHubSide] = [
-            .shortcuts, .windows, .view, .desktops, .clipboard,
+            .shortcuts, .windows, .view, .spaces, .clipboard,
         ]
         #expect(model.appWide.kiwiHubSides.ordered == moved)
         model.stepKiwiHubSide(.clipboard, by: 1)
@@ -56,7 +56,7 @@ struct KiwiHubSidesPageTests {
     func reorder() {
         let model = makeModel()
         let order: [KiwiHubSide] = [
-            .desktops, .clipboard, .view, .windows, .shortcuts,
+            .spaces, .clipboard, .view, .windows, .shortcuts,
         ]
         model.reorderKiwiHubSides(order)
         #expect(model.appWide.kiwiHubSides.ordered == order)
@@ -100,7 +100,7 @@ struct KiwiHubSidesPageTests {
             SimpleKiwiHubKeys.sides(on: KiwiHubSide.allCases)
                 == [.windows, .shortcuts, .view]
         )
-        #expect(SimpleKiwiHubKeys.sides(on: [.desktops]) == [.desktops])
+        #expect(SimpleKiwiHubKeys.sides(on: [.spaces]) == [.spaces])
         for side in KiwiHubSide.allCases {
             #expect(KeybindingCatalog.opener(of: side).lua == side.lua)
         }

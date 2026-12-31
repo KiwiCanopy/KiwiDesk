@@ -13,7 +13,7 @@ extension JumpFooter {
     /// Nil where the held keys press neither follow, or ⌃⌘↩ has
     /// nothing to act on.
     var moveLineupLine: [CommandHint]? {
-        guard scope == .desktops, let desktops, desktops.offersMoveLineup
+        guard scope == .spaces, let desktops, desktops.offersMoveLineup
         else { return nil }
         let key = press(JumpKey.returnKey)
         guard key == .follow || key == .followLineup else { return nil }

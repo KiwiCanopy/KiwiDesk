@@ -61,7 +61,7 @@ struct DesktopOverviewCardTests {
             "ForEach(KiwiHubRowOrder.overview,id:\\.id){row($0)}",
             "SettingsCatalog.kiwiHub.spaceIcons,key:key,part:.icon,",
             "SettingsCatalog.kiwiHub.layoutSymbols,key:key,part:.layout,",
-            "isSideOn:model.isKiwiHubSideOn(.desktops)",
+            "isSideOn:model.isKiwiHubSideOn(.spaces)",
             "disabled:inertReason(key)!=nil",
         ] {
             #expect(card.contains(needle), Comment(rawValue: needle))

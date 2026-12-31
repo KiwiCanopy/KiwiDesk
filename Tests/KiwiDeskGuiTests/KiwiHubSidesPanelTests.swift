@@ -11,7 +11,7 @@ import Testing
 @Suite("KiwiHub shows the sides that are on (#4166)", .serialized)
 @MainActor
 struct KiwiHubSidesPanelTests {
-    private static let two: [JumpScope] = [.desktops, .windows]
+    private static let two: [JumpScope] = [.spaces, .windows]
 
     private func panel() -> JumpPanelController {
         let core = makeTestCore()
@@ -43,10 +43,10 @@ struct KiwiHubSidesPanelTests {
 
     @Test("⇥ steps the sides in their order and wraps")
     func stepping() {
-        let three: [JumpScope] = [.view, .windows, .desktops]
+        let three: [JumpScope] = [.view, .windows, .spaces]
         #expect(JumpScope.view.stepped(forward: true, in: three) == .windows)
-        #expect(JumpScope.view.stepped(forward: false, in: three) == .desktops)
-        #expect(JumpScope.desktops.stepped(forward: true, in: three) == .view)
+        #expect(JumpScope.view.stepped(forward: false, in: three) == .spaces)
+        #expect(JumpScope.spaces.stepped(forward: true, in: three) == .view)
         // Off: the first, whichever way.
         for forward in [true, false] {
             #expect(
@@ -61,7 +61,7 @@ struct KiwiHubSidesPanelTests {
     func openOverviewReadsTheParts() throws {
         let controller = panel()
         controller.after = { _, turn in turn() }
-        controller.show(.desktops)
+        controller.show(.spaces)
         defer { controller.panel?.orderOut(nil) }
         let model = try #require(controller.currentModel)
         let drawn = { model.desktops?.state.overview.spaceParts }
@@ -83,8 +83,8 @@ struct KiwiHubSidesPanelTests {
         defer { controller.panel?.orderOut(nil) }
         let model = try #require(controller.currentModel)
         #expect(controller.isOpen)
-        #expect(model.sides == [.windows, .shortcuts, .desktops])
-        turn(.desktops, on: false, in: controller)
+        #expect(model.sides == [.windows, .shortcuts, .spaces])
+        turn(.spaces, on: false, in: controller)
         #expect(model.sides == [.windows, .shortcuts])
         #expect(model.scope == .windows, "the shown side is still on")
         model.handle(.stepScope(forward: true), repeated: false)
@@ -145,8 +145,8 @@ struct KiwiHubSidesPanelTests {
     func footerNames() {
         LocalizationManager.shared.select("en")
         var footer = JumpFooter(scope: .windows, sides: Self.two)
-        #expect(footer.hints.last == "⇥ \(JumpScope.desktops.title)")
-        footer = JumpFooter(scope: .desktops, sides: Self.two)
+        #expect(footer.hints.last == "⇥ \(JumpScope.spaces.title)")
+        footer = JumpFooter(scope: .spaces, sides: Self.two)
         #expect(footer.sideHint([]) == "⇥ \(JumpScope.windows.title)")
     }
 

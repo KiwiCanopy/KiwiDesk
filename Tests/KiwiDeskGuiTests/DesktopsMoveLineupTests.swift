@@ -128,7 +128,7 @@ struct DesktopsMoveLineupTests {
         now: NSEvent.ModifierFlags? = nil
     ) -> JumpFooter {
         JumpFooter(
-            scope: .desktops,
+            scope: .spaces,
             modifiers: held,
             heldNow: now,
             desktops: DesktopsFooterState(state)

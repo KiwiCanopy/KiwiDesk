@@ -137,7 +137,7 @@ struct JumpActModelTests {
             log
         )
         model.desktopsDoors.load = { DesktopsStateTests.overview() }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         model.handle(.act(.close), repeated: false)
         #expect(log.acts.isEmpty && log.dead == 1)
         model.handle(.openSpace, repeated: false)

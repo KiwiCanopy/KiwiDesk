@@ -46,7 +46,7 @@ struct JumpPanelRoom: Equatable {
     static func fit(of scope: JumpScope) -> Fit {
         switch scope {
         case .windows, .view, .clipboard: return .compact
-        case .shortcuts, .desktops: return .grows
+        case .shortcuts, .spaces: return .grows
         }
     }
 

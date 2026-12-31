@@ -94,7 +94,7 @@ struct JumpScopeModelTests {
         #expect(model.shortcuts?.sheet.query == "")
         model.query = "mon"
         model.handle(.stepScope(forward: true), repeated: false)
-        #expect(model.scope == .desktops)
+        #expect(model.scope == .spaces)
         #expect(model.view?.query == "")
         // The Desktop overview follows View (#1229).
         model.query = "saf"
@@ -102,7 +102,7 @@ struct JumpScopeModelTests {
         #expect(model.scope == .windows)
         #expect(model.desktops == nil)
         model.handle(.stepScope(forward: false), repeated: false)
-        #expect(model.scope == .desktops)
+        #expect(model.scope == .spaces)
     }
 
     /// Profile and KiwiVision need no Space, so the side opens

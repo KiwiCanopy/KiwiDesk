@@ -195,7 +195,7 @@ extension JumpFooter {
                     let named = JumpKey.of(
                         keyCode: key,
                         modifiers: hint.chord,
-                        scope: .desktops,
+                        scope: .spaces,
                         naming: naming,
                         lineups: stepsLineups
                     )
