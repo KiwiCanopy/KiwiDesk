@@ -77,10 +77,9 @@ struct ProblemReportTests {
                 macOS Version 27.2 (Build 26C5)
                 Screens: 2
                 Displays have separate Spaces: on
-                To protect your privacy, KiwiDesk leaves out details \
-                that might be sensitive,
-                such as the names of apps, windows and Spaces, from the \
-                settings listed here.
+                To protect your privacy, the names of apps, windows and \
+                Spaces are left out of
+                the settings listed here.
                 Space layouts:
                   1 = bsp
                 Settings changed from the defaults:

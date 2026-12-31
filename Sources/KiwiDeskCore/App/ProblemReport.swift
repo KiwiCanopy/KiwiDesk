@@ -89,10 +89,9 @@ public struct ProblemReport: Sendable, Equatable {
     /// Speaks for the list alone: the log lines below keep the names
     /// they were written with (#4538).
     static let namesNote = """
-        To protect your privacy, KiwiDesk leaves out details that \
-        might be sensitive,
-        such as the names of apps, windows and Spaces, from the \
-        settings listed here.
+        To protect your privacy, the names of apps, windows and \
+        Spaces are left out of
+        the settings listed here.
         """
 
     private static func indented(_ lines: [String]) -> [String] {
