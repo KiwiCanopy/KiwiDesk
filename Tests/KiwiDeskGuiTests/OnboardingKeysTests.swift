@@ -162,7 +162,7 @@ struct OnboardingKeysTests {
         )
     }
 
-    /// The tenth space binds ⌃⌥0, so "1–0" would run backwards.
+    /// A user may bind a tenth Space to ⌃⌥0; "1–0" would run backwards.
     @Test("a ten-space setup is not written as 1–0")
     func tenSpacesIsNotAReversedRange() {
         var bindings = (1...9).map { digit in

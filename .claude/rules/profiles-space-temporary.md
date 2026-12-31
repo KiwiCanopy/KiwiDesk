@@ -13,12 +13,15 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDisplayCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSwitch.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+TemporarySpaceStep.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+Restore.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceMint.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+WakeFocus.swift"
+  - "Sources/KiwiDeskCore/Config/DefaultKeybindings+Digits.swift"
   - "Sources/KiwiDeskCore/Models/SpaceID+NextFree.swift"
   - "Sources/KiwiDeskCore/Models/StateSnapshot+Temporary.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+TenthSpaceRestore.swift"
 ---
 
 # Profiles: temporary Spaces
@@ -118,6 +121,13 @@ in the profile*. The obligations:
   `TemporarySpaceNameTests` ▸ `intoAnOwnT1AndBack`). Neither digit
   path gives a `T` name a digit, kept or temporary, or counts its
   place (`DigitTopUpActionTests` ▸ `temporaryNames`).
+- **`⌃⌥0` goes through them, so no default row gives a Space the
+  digit `0` (#4530).** A row that already holds it stays, and the base
+  switch still knows it through `tenthSpaceRows`. `digitCapacity`
+  stays ten, since the Desktop rows and the starter budget count by
+  it. Restore Defaults takes the key and names the Space that loses it
+  (`RestoreTenthSpaceTests`, `TemporarySpaceSeedTests`,
+  `DefaultKeybindingsTests` ▸ `spacesCapped`, `topUpCapsAtNine`).
 - **The live-write door keeps the adoption record with its write,
   and no other write does.** `ProfileManager.redeclare`, called by
   `writeThroughLiveProfile` alone, re-adopts the file the door

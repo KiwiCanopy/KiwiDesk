@@ -75,6 +75,11 @@ numbered Space owns that digit. A Space never gets a second
 digit shortcut for the same thing, and reordering your Spaces never
 changes them.
 
+:::unreleased
+A Space gets a digit from 1 to 9 only, so a tenth gets none. `0` goes
+through the temporary Spaces.
+:::
+
 Held Spaces keep the order they had: when a screen's Spaces are
 held, a numbered Space after a renumbered one is renumbered after
 it too, so the Space Bar and the digit shortcuts list them in the
@@ -109,7 +114,9 @@ calls its Space `T1`, `T2` and on, by the lowest free
 name, and puts it next to the Space you clicked or are in. A Space you make by
 naming a number goes last. A `T` Space gets no digit shortcut by itself
 and does not count as a place for one. Adding a Space to the
-profile keeps its name. A held `T1` stays `T1`, or takes the next free
+profile keeps its name. `⌃⌥0` goes through your temporary Spaces, and
+makes one where there is none
+([`focus_space_temporary`](lua-reference.md#focus_space_temporary)). A held `T1` stays `T1`, or takes the next free
 `T` name where the new profile has a Space of that name.
 :::
 

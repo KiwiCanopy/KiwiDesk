@@ -21,6 +21,7 @@ public enum APIReference {
             ("focus_space_back", "focus_space_back"),
             ("focus_space_forward", "focus_space_forward"),
             ("focus_space_last", "focus_space_last"),
+            ("focus_space_temporary", "focus_space_temporary"),
             ("focus_space_previous", "focus_space_previous"),
             ("focus_space_next", "focus_space_next"),
             ("focus_display_last", "focus_display_last"),
@@ -289,8 +290,7 @@ public enum APIReference {
             "set_enabled", "set_width", "set_focused_color",
             "set_unfocused_enabled", "set_unfocused_color",
             "set_corner_style", "set_glow", "set_glow_size",
-            "set_sheen", "set_draw_order",
-            "fit_gaps",
+            "set_sheen", "set_draw_order", "fit_gaps",
         ],
         "sticky": [
             "set_mark", "set_color", "set_desktop_reach",
@@ -313,8 +313,7 @@ public enum APIReference {
             "toggle", "current", "set_dim", "set_blur", "set_fade_duration",
             "set_fade_curve", "set_appearance",
             "set_clear_wallpaper", "set_clear_app", "set_never_dimmed",
-            "set_maximize", "define_lens", "delete_lens",
-            "rename_lens",
+            "set_maximize", "define_lens", "delete_lens", "rename_lens",
         ],
         "kiwihub": [
             "show", "show_last_app", "set_key", "set_side",

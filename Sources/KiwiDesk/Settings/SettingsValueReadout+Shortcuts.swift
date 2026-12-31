@@ -14,7 +14,8 @@ extension SettingsValueReadout {
         case .layersIcon:
             return shortcutsIconRows(census, old: old, new: new)
         case .focusDir, .screenLast, .spaceStep, .spaceHistoryStep,
-            .newSpace, .lineupStep, .showLineup, .newLineup,
+            .newSpace, .temporarySpace, .lineupStep, .showLineup,
+            .newLineup,
             .spaceLast, .goToSpace, .swapDir, .screenMove,
             .moveWindowToTrack, .swapWithTrack, .moveToSpace,
             .moveToSpaceFollow, .moveToSpaceLineup, .focusDesktop,

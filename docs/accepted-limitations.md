@@ -1000,3 +1000,11 @@ what macOS tells about a copy:
 - A copy of files keeps where they are, not the files. Once a file is
   moved or deleted, its item can no longer paste it.
 :::
+
+:::unreleased
+**A tenth Space has no number key in a new setup**
+([#4530](https://github.com/KiwiCanopy/KiwiDesk/issues/4530)): `⌃⌥0`
+goes through the temporary Spaces. A setup from before keeps its key.
+Reach the Space from the Space Bar, or give it a key under **Settings ▸
+Shortcuts**.
+:::

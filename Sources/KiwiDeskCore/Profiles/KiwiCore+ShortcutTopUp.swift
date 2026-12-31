@@ -15,7 +15,7 @@ extension KiwiCore {
     /// GUI-managed only: a Lua user owns their bindings, and a
     /// digit already bound (a seeded default OR a custom chord) is
     /// never rewritten (see `DefaultKeybindings.digitTopUp`), so it
-    /// respects the ten-cap accepted limitation and can't clobber a
+    /// respects the nine-digit accepted limitation and can't clobber a
     /// user shortcut. Writes the sidecar directly and re-registers
     /// the base bindings in place — NOT `saveGuiConfig`, which
     /// would reload the whole config mid-change. A no-op when

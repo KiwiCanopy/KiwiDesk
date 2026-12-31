@@ -26,6 +26,7 @@ struct FocusedCommandPolicyTests {
         "focus_space_back",
         "focus_space_forward",
         "focus_space_last",
+        "focus_space_temporary",
         // Switch the focused screen (#2512), moving no window.
         "focus_display_last",
         "focus_display",

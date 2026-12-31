@@ -51,6 +51,7 @@ struct ResetSizesSeedTests {
                 + DefaultKeybindings.rows(ofGeneration: 15)
                 + DefaultKeybindings.rows(ofGeneration: 16)
                 + DefaultKeybindings.rows(ofGeneration: 17)
+                + DefaultKeybindings.rows(ofGeneration: 18)
         )
     }
 
@@ -80,6 +81,7 @@ struct ResetSizesSeedTests {
                 + DefaultKeybindings.rows(ofGeneration: 15)
                 + DefaultKeybindings.rows(ofGeneration: 16)
                 + DefaultKeybindings.rows(ofGeneration: 17)
+                + DefaultKeybindings.rows(ofGeneration: 18)
         )
     }
 

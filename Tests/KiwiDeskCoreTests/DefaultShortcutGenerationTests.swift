@@ -36,6 +36,7 @@ struct DefaultShortcutGenerationTests {
         "KiwiDesk.undo_layout()", "KiwiDesk.redo_layout()",
         ShelfLook.pickerLua,
         KiwiHubSide.clipboard.lua,
+        "KiwiDesk.focus_space_temporary()",
     ]
 
     /// 2.2.0's swap, on the ⌃⌥⌘ arrows the Space steps now take.

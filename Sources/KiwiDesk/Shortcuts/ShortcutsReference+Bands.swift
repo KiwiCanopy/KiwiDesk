@@ -28,7 +28,10 @@ extension ShortcutsReferenceBuilder {
             KeybindingCatalog.focusDirections
             + [KeybindingCatalog.screenLastRow]
             + KeybindingCatalog.spaceStepRows
-            + [KeybindingCatalog.newSpaceRow]
+            + [
+                KeybindingCatalog.newSpaceRow,
+                KeybindingCatalog.temporarySpaceRow,
+            ]
             + KeybindingCatalog.lineupStepRows
             + lineups.map {
                 KeybindingCatalog.showLineup($0.name, icon: $0.icon)
