@@ -76,6 +76,8 @@ struct FloatFlagReaderCensusTests {
         // The verbs' gate, and the cascade's neighbour set (#1708).
         "App/KiwiCore+FloatPlacement.swift": [.routed: 2],
         "App/KiwiCore+FloatRecovery.swift": [.routed: 1],
+        // A stranded float's place in the Space's picture (#4528).
+        "App/KiwiCore+SpaceDesk.swift": [.routed: 1],
         "App/KiwiCore+TravelerRehome.swift": [.routed: 1],
         // The delivery choice inside the net asks which ARM
         // floats the window (#498) — the flag's identity.

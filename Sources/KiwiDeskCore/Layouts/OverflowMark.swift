@@ -3,8 +3,9 @@ import CoreGraphics
 /// The "+n" mark on the edge window at each end of a run that
 /// hides windows (#2235 ▸ Ruling — the overflow mark): derived
 /// from a `RunCover`, never stored, so any layout that records a
-/// cover gets its marks. Geometry is in AX coordinates (y down),
-/// the engine's own.
+/// cover gets its marks. A Space's picture makes a vertical Scrolling
+/// row's itself (`spaceDeskLayout`, #4528), which has no cover.
+/// Geometry is in AX coordinates (y down), the engine's own.
 public struct OverflowMark: Sendable, Equatable {
     /// Which end of its run the mark sits on.
     public enum End: Sendable, Equatable, CaseIterable {

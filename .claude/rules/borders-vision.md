@@ -311,7 +311,8 @@ Obligations:
   re-mask at the late resync** (#3064): the window left is still
   shrinking when its fade masks its slot. Flag it through the one
   `KiwiCore.retireEndedFills`, and route every new retire through
-  it, never `retireEndedMaximize` direct; pay it through
+  it, never `retireEndedMaximize` direct on live state; a what-if
+  copy calls it on the copy (#4528). Pay it through
   `payVisionSettleReshape` at the tail of `runBorderResync`, never
   a reshape of its own on the focus path (`KiwiVisionMaximizeTests`
   ▸ `settleReshape`).
