@@ -25,7 +25,8 @@ struct NewSpaceRowTests {
         let order = ShortcutsRowOrder.focusAtRest
         let at = try #require(order.firstIndex(of: .shortcuts(.newSpace)))
         #expect(order[at - 1] == .shortcuts(.spaceStep))
-        #expect(order[at + 1] == .shortcuts(.lineupStep))
+        #expect(order[at + 1] == .shortcuts(.temporarySpace))
+        #expect(order[at + 2] == .shortcuts(.lineupStep))
     }
 
     @Test("an imported call files as the row")

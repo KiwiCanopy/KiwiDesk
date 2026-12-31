@@ -31,14 +31,16 @@ enum ShortcutsRowOrder {
     ]
 
     /// Focus group order: the wrap setting above the direction keys
-    /// it governs (#2493), directions, the Space steps, New Space, the lineups
-    /// (#3821), the history setting above its two rows (#1655), live spaces.
+    /// it governs (#2493), directions, the Space steps, the two temporary
+    /// Space rows (#4530), the lineups (#3821), the history setting above
+    /// its two rows (#1655), live spaces.
     static let focusAtRest: [SettingKey] = [
         .shortcuts(.focusWrap),
         .shortcuts(.focusDir),
         .shortcuts(.screenLast),
         .shortcuts(.spaceStep),
         .shortcuts(.newSpace),
+        .shortcuts(.temporarySpace),
         .shortcuts(.lineupStep),
         .shortcuts(.showLineup),
         .shortcuts(.newLineup),

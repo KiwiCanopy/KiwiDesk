@@ -152,6 +152,7 @@ struct DefaultShortcutsRow: View {
                 Text(
                     resetMessage
                         + Self.switcherLine(model.restoredSwitcherChord)
+                        + Self.tenthSpaceLine(model.spaceLosingItsKey)
                         + changedLine
                 )
             }
@@ -167,6 +168,22 @@ struct DefaultShortcutsRow: View {
                 "shortcuts.restore_defaults.keeps_switcher",
                 "KiwiHub keeps %1$@.",
                 ShortcutsReferenceBuilder.glyphs(chord.combo)
+            )
+    }
+
+    /// That a Space's key goes to the temporary ones, only where the
+    /// restore takes it (#4530).
+    static func tenthSpaceLine(
+        _ losing: (combo: String, space: SpaceID)?
+    ) -> String {
+        guard let losing else { return "" }
+        return "\n\n"
+            + L(
+                "shortcuts.restore_defaults.takes_space_key",
+                "%1$@ will go to your temporary Spaces, no longer to "
+                    + "Space %2$@.",
+                ShortcutsReferenceBuilder.glyphs(losing.combo),
+                losing.space.raw
             )
     }
 

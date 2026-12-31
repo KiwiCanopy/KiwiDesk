@@ -57,7 +57,7 @@ struct DefaultKeybindingsTests {
         }
     }
 
-    @Test("per-space rows cap at ten spaces, tenth on ⌃⌥0")
+    @Test("nine spaces get a digit, and ⌃⌥0 none of them (#4530)")
     func spacesCapped() {
         let rows = DefaultKeybindings.bindings(
             spaces: spaces(12),
@@ -70,14 +70,11 @@ struct DefaultKeybindingsTests {
         let move = rows.filter {
             $0.lua.hasPrefix("KiwiDesk.move_to_space(")
         }
-        // Ten digit rows per tier — 1…9 then 0 for the tenth.
-        #expect(goTo.count == 10)
-        #expect(move.count == 10)
+        #expect(goTo.count == 9)
+        #expect(move.count == 9)
         #expect(
-            rows.contains {
-                $0.combo == "control+option+0"
-                    && $0.lua == "KiwiDesk.focus_space(\"10\")"
-            }
+            rows.filter { $0.combo.hasSuffix("+0") }
+                == [DefaultKeybindings.temporarySpaceRow()]
         )
         // No dead digit past ten (there is no eleventh key).
         #expect(
@@ -221,25 +218,18 @@ struct DefaultKeybindingsTests {
             base: .standard
         )
         let combos = Set(added.map(\.combo))
-        // ⌃⌥6-9 and ⌃⌥0 (tenth), across all three tiers — nothing
-        // for the already-bound ⌃⌥1-5.
+        // ⌃⌥6-9 across all three tiers — nothing for the bound
+        // ⌃⌥1-5, nor for the tenth (#4530).
         #expect(!combos.contains("control+option+5"))
         #expect(combos.contains("control+option+6"))
-        #expect(combos.contains("control+option+0"))
         #expect(combos.contains("control+option+shift+6"))
-        #expect(combos.contains("control+option+command+0"))
-        // Five new digits × three tiers.
+        #expect(!combos.contains { $0.hasSuffix("+0") })
+        // Four new digits × three tiers.
         #expect(
             added.count
                 == expectedTopUp(
-                    digits: ["6", "7", "8", "9", "0"]
+                    digits: ["6", "7", "8", "9"]
                 )
-        )
-        #expect(
-            added.contains {
-                $0.combo == "control+option+0"
-                    && $0.lua == "KiwiDesk.focus_space(\"10\")"
-            }
         )
     }
 
@@ -297,25 +287,25 @@ struct DefaultKeybindingsTests {
         )
     }
 
-    @Test("top-up respects the ten-space cap")
-    func topUpCapsAtTen() {
+    @Test("top-up stops at the ninth space")
+    func topUpCapsAtNine() {
         let added = DefaultKeybindings.digitTopUp(
             existing: [],
             spaces: spaces(12),
             base: .standard
         )
-        // Ten digits × three tiers; nothing for 11-12.
+        // Nine digits × three tiers; nothing for 10-12.
         #expect(
             added.count
                 == expectedTopUp(
                     digits: [
                         "1", "2", "3", "4", "5",
-                        "6", "7", "8", "9", "0",
+                        "6", "7", "8", "9",
                     ]
                 )
         )
         #expect(
-            !added.contains { $0.lua.contains("(\"11\")") }
+            !added.contains { $0.lua.contains("(\"10\")") }
         )
     }
 

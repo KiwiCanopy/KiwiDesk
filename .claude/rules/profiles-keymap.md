@@ -37,7 +37,7 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+LiveShortcuts.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+SyncAdopt.swift"
   - "Sources/KiwiDesk/Settings/KeyLayer+KeepIDs.swift"
-  - "Sources/KiwiDesk/Settings/SettingsModel+ShortcutRestoreReach.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+*Restore*.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
   - "Sources/KiwiDesk/Settings/RuleReachDraft.swift"
   - "Sources/KiwiDeskCore/Config/RuleReachEncoding.swift"
@@ -46,8 +46,6 @@ paths:
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeyReachColumn.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingImportClassifier.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingNavRow.swift"
-  - "Sources/KiwiDesk/Settings/SettingsModel+RestoreReach.swift"
-  - "Sources/KiwiDesk/Settings/SettingsModel+SwitcherRestore.swift"
 ---
 
 # Profiles: the seeded keymap and its layers
@@ -126,6 +124,8 @@ rules and its index.
   than a label, and why `D` was refused, are argued in
   `docs/design-decisions.md` ▸ "Size is not a positional verb" —
   do not restate them here or in the seed's docstring.
+- **No default row gives a Space the digit `0`, the temporary Spaces'
+  key ([space-temporary](profiles-space-temporary.md), #4530).**
 - **The Desktop tier, `⌃⌥⇧⌘` + digit → Go to Desktop, is the one
   other sense of `⇧`, and it lifts the ladder to macOS's Desktops
   (owner ruling 2026-10-10).** A Desktop row the seed adds goes

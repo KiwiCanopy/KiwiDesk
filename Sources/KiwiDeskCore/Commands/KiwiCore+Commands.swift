@@ -87,8 +87,8 @@ extension KiwiCore {
             return setDisplayAreaName(args)
         case "create_space":
             return createSpace(args)
-        case Self.newSpaceCommand:
-            return newSpace()
+        case Self.newSpaceCommand: return newSpace()
+        case Self.temporaryStepCommand: return focusTemporarySpace()
         case "delete_space":
             return deleteSpace(args)
         case "reset_space_overrides", Self.renameSpaceCommand,

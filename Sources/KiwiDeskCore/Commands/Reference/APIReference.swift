@@ -25,6 +25,7 @@ public enum APIReference {
             ("focus_space_back", "focus_space_back"),
             ("focus_space_forward", "focus_space_forward"),
             ("focus_space_last", "focus_space_last"),
+            ("focus_space_temporary", "focus_space_temporary"),
             ("focus_space_previous", "focus_space_previous"),
             ("focus_space_next", "focus_space_next"),
             ("focus_display_last", "focus_display_last"),
@@ -293,8 +294,7 @@ public enum APIReference {
             "set_enabled", "set_width", "set_focused_color",
             "set_unfocused_enabled", "set_unfocused_color",
             "set_corner_style", "set_glow", "set_glow_size",
-            "set_sheen", "set_draw_order",
-            "fit_gaps",
+            "set_sheen", "set_draw_order", "fit_gaps",
         ],
         "sticky": [
             "set_mark", "set_color", "set_desktop_reach",

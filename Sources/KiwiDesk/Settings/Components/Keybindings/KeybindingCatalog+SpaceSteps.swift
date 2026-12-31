@@ -111,4 +111,22 @@ extension KeybindingCatalog {
             )
         }
     )
+
+    /// Through the temporary Spaces, making one where there is none
+    /// (#4530). It refuses with no profile live, which a page of
+    /// shortcuts cannot grey: another profile may be next.
+    static let temporarySpaceRow = NavCommand(
+        label: "Go to temporary Space",
+        lua: "KiwiDesk.focus_space_temporary()",
+        displayLabel: {
+            L("keybinding.space_temporary", "Go to temporary Space")
+        },
+        help: {
+            L(
+                "keybinding.space_temporary.help",
+                "Goes to the temporary Space you used last. Press again "
+                    + "for the next one. Makes one if there is none."
+            )
+        }
+    )
 }

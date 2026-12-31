@@ -259,7 +259,6 @@ struct StarterRescaleTests {
         )
         #expect(seeded.contains("control+option+3"))
         #expect(!seeded.contains("control+option+4"))
-        #expect(!seeded.contains("control+option+0"))
 
         connect(core, [display(2, "B", x: 100)])
         core.handleMonitorChange()
