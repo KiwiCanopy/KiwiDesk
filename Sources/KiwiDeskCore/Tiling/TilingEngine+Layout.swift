@@ -114,6 +114,7 @@ extension TilingEngine {
             context.plateOpened = context.focused.flatMap(openedPlate)
         }
         if follows { context.gaps = .none }
+        context.heldScrollOffset = heldScrollOffset(of: space.id)
         return (space, tiled, context)
     }
 
@@ -252,7 +253,7 @@ extension TilingEngine {
     /// with `recordAsk` after its own `applyFrame`, so only a LAYOUT
     /// frame is ever asked (#1694) — stamps the placement and tells
     /// the motion gate.
-    private func noteWrite(_ id: WindowID, _ target: CGRect) {
+    func noteWrite(_ id: WindowID, _ target: CGRect) {
         boundLearner.supersedeAsk(id)
         placements.stamp(id, target: target)
         motionGate.frameWritten(id)

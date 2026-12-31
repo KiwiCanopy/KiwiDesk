@@ -71,6 +71,8 @@ extension KiwiCore {
         let retired = retireEndedFills()  // #2448
         fitOpenedPlates()  // #3822, ahead of the motion it arms
         armPlateMotion()  // #3808
+        let owesRestack = endRowPanIfRowChanged()  // #4515
+        defer { if owesRestack { scheduleZOrderRestore() } }
         // Ambient motion waits for the hand to rest (#804): the pass
         // is owed and re-run then; state, bars and rings move now.
         let asked = MotionGate.Owed(

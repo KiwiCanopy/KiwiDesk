@@ -6,6 +6,8 @@ paths:
   - "Sources/KiwiDeskCore/Models/Space+Reorder.swift"
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+ScrollRest.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ScrollPan.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+RowPan.swift"
+  - "Sources/KiwiDeskCore/Tiling/RowPan.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ScrollingColumnCap.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Scroll*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ResizeScrollSlot.swift"
@@ -99,6 +101,17 @@ family's shared rules and its index.
   `ScrollRestPlumbingTests` pins the carrier. The product
   ruling — including why a reorder is ruled OUT at the model
   rather than in the layout — is `docs/design-decisions.md`'s.
+- **The offset under the fingers is not a rest (#4515).** It lives
+  in `TilingEngine.rowPan` and reaches the layout as
+  `LayoutContext.heldScrollOffset`, read through the one
+  `ScrollingLayout.drawnOffset`; `persistScrollRest` stands down
+  while it lives, and the lift writes no rest of its own: the landing
+  pass rests the row from the one it had
+  (`RowPanTests` ▸ `landsWhereAKeyWould`). A reader that wants where the anchor RESTS
+  the row calls `offset(anchor:…)`, one that wants where it IS
+  calls `drawnOffset`. `KiwiCore.retile` ends the pan where the row
+  or the focus is no longer the one it measured
+  (`endRowPanIfRowChanged`, `RowPanEndingTests` ▸ `interruptions`).
 - **A scrolling share is a share of the PITCH, resolved in ONE
   place (#1382).** `ScrollSize.resolved` — and `editablePoints`,
   the press base — take the inner gap of the axis they resolve
