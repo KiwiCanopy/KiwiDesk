@@ -1576,10 +1576,10 @@ the Trash.
 **General ▸ Files & Reset ▸ Log**: pick a time range and press
 **Export…** to save KiwiDesk's log for it to a file. Make the
 problem happen again first: the range counts back from now, and
-"since KiwiDesk started" means this run. The file names the apps
-and windows KiwiDesk managed, so glance through it before
-attaching it. The terminal form is in the [CLI
-reference](cli.md#exporting-the-log).
+"since KiwiDesk started" means this run. The file can name your
+apps, windows, Spaces, profiles and folders, and show other
+personal details, so glance through it before attaching it. The
+terminal form is in the [CLI reference](cli.md#exporting-the-log).
 
 :::unreleased
 **Report a problem**, at the foot of General and of the Simple

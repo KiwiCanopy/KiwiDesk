@@ -32,6 +32,8 @@ struct DisplayAreasReaderCensusTests {
             "the bar picker's area rows, by the number it lists",
         "KiwiDesk/Settings/Census/SettingKey+Screens.swift":
             "the census id's spelling, no read",
+        "KiwiDeskCore/App/ChangedSettings+Schema.swift":
+            "the exported log header's sample sets it (#4538)",
     ]
 
     @Test("every file indexing display_areas is classified")

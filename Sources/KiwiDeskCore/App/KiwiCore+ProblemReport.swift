@@ -21,8 +21,9 @@ extension KiwiCore {
     }
 
     /// The keep document's roots the header diffs against what an
-    /// install starts from, and the ones it leaves out with the
-    /// reason (`ProblemReportRootsTests` holds every root to one).
+    /// install starts from; what differs prints as `ChangedSettings`
+    /// admits it. Each other root is counted or left out below
+    /// (`ProblemReportRootsTests` holds every root to one).
     /// The settings base is the starter's, not the bare type's, so
     /// an untouched setup lists only its screen-tuned leaves.
     static let headerDefaults: [String: JSONValue] = [
@@ -40,32 +41,65 @@ extension KiwiCore {
     /// Listed whole under its own heading: a Space's layout has no
     /// default to differ from.
     static let headerListed = KeepRoot.spaceModes
-    /// A rule list is one leaf, so a diff would print it whole, and a
-    /// rule names an app, as a gesture's Lua may. The shared values are
-    /// in effect above, or hidden by the profile's own. The
-    /// arrangement names screens, and a log may land in public.
-    static let headerLeftOut: Set<String> = [
-        KeepRoot.appRules, KeepRoot.floatRules, KeepRoot.titledAppRules,
-        KeepRoot.tileRules, KeepRoot.gesture, KeepRoot.shared,
-        KeepRoot.arrangement,
+    /// What names an app, a Space or a screen, or holds the user's own
+    /// Lua: a log may land in public, so the header says how many there
+    /// are and nothing else.
+    static let headerCounted: [[String]] = [
+        [KeepRoot.appRules], [KeepRoot.titledAppRules],
+        [KeepRoot.floatRules], [KeepRoot.tileRules], [KeepRoot.gesture],
+        KeepArrangement.lineups, KeepArrangement.pins,
     ]
+    /// The shared values are in effect above, or hidden by the
+    /// profile's own. The screen order is always there, and the facts
+    /// give its length.
+    static let headerLeftOut: [[String]] = [
+        [KeepRoot.shared], KeepArrangement.screenOrder,
+    ]
+
+    private var spaceLabels: SpaceLabels {
+        SpaceLabels(state.workspaces.allSpaces.map(\.id))
+    }
 
     /// Each Space's layout, `id = layout`, by id.
     var spaceLayoutLines: [String] {
-        state.workspaces.allSpaces
-            .map { "\($0.id.raw) = \($0.mode.rawValue)" }
-            .sorted()
+        let labels = spaceLabels
+        return state.workspaces.allSpaces.compactMap { space in
+            labels[space.id.raw].map { "\($0) = \(space.mode.rawValue)" }
+        }
+        .sorted()
     }
 
-    /// Every live value that differs from its built-in default.
+    /// Every live value that differs from its built-in default, then
+    /// how many rules, gestures, lineups and Screen pins there are.
     var changedSettingsLines: [String] {
         let live = keepDocument
+        let writer = ChangedSettings(spaces: spaceLabels)
         return Self.headerDefaults.keys.sorted().flatMap { root in
-            ChangedSettings.lines(
+            writer.lines(
                 root: root,
                 base: Self.headerDefaults[root],
-                live: KeepPointer.value(at: [root], in: live)
+                live: KeepPointer.value(at: [root], in: live),
+                schema: Self.headerSchemas[root]
             )
+        } + fallbackSpaceLine(live) + Self.countLines(live)
+    }
+
+    private func fallbackSpaceLine(_ live: JSONValue) -> [String] {
+        let path = KeepArrangement.fallbackSpace
+        guard
+            let space = KeepPointer.value(at: path, in: live)?.stringValue
+        else { return [] }
+        let label = spaceLabels[space] ?? "text, not shown"
+        return ["\(KeepPointer.string(path)) = \(label)"]
+    }
+
+    private static func countLines(_ live: JSONValue) -> [String] {
+        let leaves = KeepFamily.diff(.object([:]), live)
+        return headerCounted.compactMap { path in
+            let count = leaves.count { $0.starts(with: path) }
+            guard count > 0 else { return nil }
+            return KeepPointer.string(path) + " = "
+                + ChangedSettings.entries(count)
         }
     }
 

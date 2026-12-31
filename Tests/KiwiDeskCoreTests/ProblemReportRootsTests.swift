@@ -5,7 +5,7 @@ import Testing
 
 /// The exported log's header (#3214) reads the keep document, so
 /// a root added there joins the header or is left out by name. A
-/// root in neither set would be a live value a report never
+/// root in no set would be a live value a report never
 /// shows.
 @Suite("Problem report roots (#3214)")
 @MainActor
@@ -19,13 +19,31 @@ struct ProblemReportRootsTests {
         }
         let roots = Set(document.keys)
         #expect(roots.count >= 7)
+        let below =
+            KiwiCore.headerCounted + KiwiCore.headerLeftOut
+            + [KeepArrangement.fallbackSpace]
+        let counted = Set(below.compactMap(\.first))
         let ruled = Set(KiwiCore.headerDefaults.keys)
-            .union(KiwiCore.headerLeftOut)
+            .union(counted)
             .union([KiwiCore.headerListed])
         #expect(roots == ruled)
+        // The arrangement is ruled member by member.
+        let arrangement = KeepArrangement(
+            fallback: "1",
+            lineups: [],
+            pins: [:],
+            order: ScreenOrder([])
+        )
+        #expect(
+            Set((arrangement.json.objectValue ?? [:]).keys)
+                == Set(
+                    below.filter { $0.first == KeepRoot.arrangement }
+                        .compactMap { $0.dropFirst().first }
+                )
+        )
         #expect(
             Set(KiwiCore.headerDefaults.keys)
-                .isDisjoint(with: KiwiCore.headerLeftOut)
+                .isDisjoint(with: counted)
         )
     }
 

@@ -1,6 +1,10 @@
 import Foundation
 
 extension SpaceID {
+    /// Whether the name is a number, which says nothing of the
+    /// user's own, so it may stand in public text.
+    var hasStandardName: Bool { Int(raw) != nil }
+
     /// The smallest positive number none of `ids` is called, so a
     /// minted Space is always reachable by a digit binding. Which
     /// ids are taken is `KiwiCore.mintedSpaceNumber`'s for a live
