@@ -19,16 +19,17 @@ which holds the family's shared rules and its index.
 
 ## The Sparkle feed, its keys and its signature
 
-**`SUFeedURL` and `SUPublicEDKey` are permanent from the first
-build that ships them.** An installed copy looks at no other feed
-and trusts no other key, so changing either reaches nobody who
-has not already updated — and losing the EdDSA private half
-strands every installed copy with no recovery. It belongs
-wherever the Developer ID certificate belongs, and in the
-`SPARKLE_PRIVATE_KEY` actions secret. **Leave
-`SUEnableAutomaticChecks` set.** `docs/design-decisions.md` ▸
-*Background update checks are on, and there is no switch* is the
-ruling, and unsetting the key is what changes it.
+**`SUFeedURL` and `SUPublicEDKey` are permanent from the first build
+that ships them.** An installed copy looks at no other feed and trusts
+no other key, so changing either reaches nobody who has not already
+updated — and losing the EdDSA private half strands every installed copy
+with no recovery. It belongs wherever the Developer ID certificate
+belongs, and in the `release` environment's `SPARKLE_PRIVATE_KEY`; the
+repository secret of that name goes when
+[packaging-and-release-release-cut.md](packaging-and-release-release-cut.md)
+says. **Leave `SUEnableAutomaticChecks` set.**
+`docs/design-decisions.md` ▸ *Background update checks are on, and there
+is no switch* is the ruling, and unsetting the key is what changes it.
 
 **Leave `SUAllowsPackageUpdates` off while the feed is unsigned
 (#3614).** `appcast-sync` offers only a `.zip`

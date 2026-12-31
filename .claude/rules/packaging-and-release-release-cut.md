@@ -171,38 +171,44 @@ shape.
 
 **Prove the `release` environment's signing keys with `gh workflow run
 release-keys-check.yml` on `main`**, after changing one and before the
-first tag that relies on them. The environment admits `v*` tags and
-`main`, and every run waits for the owner; leave "Prevent self-review"
-off, since the owner also pushes the tag and is the only reviewer. The
-check tries each value for real and publishes nothing. A job cannot tell
-an environment's value from a repository secret of the same name, and
-the environment's wins, so also list the six names with `gh api
+first tag that relies on them. The check tries each value for real and
+publishes nothing. A job cannot tell an environment's value from a
+repository secret of the same name, and the environment's wins, so also
+list the six names with `gh api
 repos/{owner}/{repo}/environments/release/secrets --jq
-'.secrets[].name'`. An admin can also bypass the approval: an agent does
-neither, and never handles a value. A new job that reads a signing key
-runs in that environment (`WorkflowSupplyChainTests` ▸
+'.secrets[].name'`. A new job that reads a signing key runs in that
+environment (`WorkflowSupplyChainTests` ▸
 `signingKeysNeedTheEnvironment`).
 
-**While the guard's `open` list names `release.yml ▸ release`, a tag
-still reads the repository secrets.** Change a value in both places
-until then: a green check says nothing about that tag. The owner deletes
-the repository secrets only once release.yml on `main` names the
-environment, a release was signed that way and an installed copy took
-its update. From then on never use "Re-run" on a tag cut before
-release.yml named it: its own workflow would find no key, build unsigned
-and replace the published assets. Retry such a tag by dispatching
-release.yml from `main`.
+**An agent never handles a signing key, never changes the `release`
+environment and never publishes a draft without the owner's word.** The
+environment admits `v*` tags and `main` alone, and asks for no approval
+(owner, 2026-12-31): the draft is the safeguard, since nothing reaches a
+user before the owner publishes it. release.yml therefore refuses a tag
+whose release is published (`PublishedReleaseStaysTests`).
 
-**Signing credentials are optional to the workflow, by
-construction.** Absent a certificate it falls through to the same
-ad-hoc branch a contributor's machine takes, so the pipeline can
-be exercised before any credential exists — and the artifact it
-produces says `-unnotarized` in its own filename rather than
-relying on a log line. As of 2026-07 GitHub does not expose
-`secrets` to a step-level `if`, so their presence is lifted into a
-step output first; a future gate on a new credential extends that
-step rather than reaching for `secrets` in a condition that
-silently reads empty.
+**The owner deletes the repository's copies of the six values only once
+a release was signed from the environment and an installed copy took its
+update.** Until then they hide a value missing from the environment, and
+any branch can read them. In this order: list the six names before that
+release and again before deleting, let the owner confirm an original of
+each value outside GitHub, which never shows one again, delete, then run
+release-keys-check.yml once more: only that run proves the environment
+alone. From then on never "Re-run" a tag cut before release.yml named
+the environment, which GitHub allows for 30 days: it would find no key,
+build unsigned and replace the published assets. Such a tag is not
+rebuilt; cut a patch release.
+
+**Signing credentials are optional in a fork and required in this
+repository**, where a missing one stops the run
+(`ReleaseKeysRequiredTests`). Absent a certificate a fork's run falls
+through to the same ad-hoc branch a contributor's machine takes, so the
+pipeline can be exercised before any credential exists — and the
+artifact it produces says `-unnotarized` in its own filename rather than
+relying on a log line. As of 2026-07 GitHub does not expose `secrets` to
+a step-level `if`, so their presence is lifted into a step output first;
+a future gate on a new credential extends that step rather than reaching
+for `secrets` in a condition that silently reads empty.
 
 **A release's image goes in before the cut**: put the square
 image at `site/public/releases/<version>.png` on `main` before
