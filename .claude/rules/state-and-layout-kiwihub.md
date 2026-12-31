@@ -128,5 +128,6 @@ family's shared rules and its index.
   `JumpExtraWindowTests` ▸ `minimizedOne`). Admit such a window through
   `ManagedWindow.isExtraWindow` alone, never its title's words or
   `isPopup` (`ExtraWindowCorpusTests`). Every builder of a row asks
-  `jumpNeedsQuery` for the flag, with its own default
-  (`KiwiHubWindowRuleListTests`).
+  `jumpNeedsQuery` for the flag, and one of an extra window that is not
+  minimized says so through `openExtra`
+  (`KiwiHubWindowRuleListTests` ▸ `minimizedExtra`).

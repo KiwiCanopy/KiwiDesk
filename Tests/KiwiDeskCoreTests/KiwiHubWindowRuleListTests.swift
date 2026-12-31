@@ -10,7 +10,10 @@ import Testing
 struct KiwiHubWindowRuleListTests {
     private static let bundle = "app.test.zen"
 
-    private func makeCore(_ rules: [String: String]) -> KiwiCore {
+    private func makeCore(
+        _ rules: [String: String],
+        extra: String? = nil
+    ) -> KiwiCore {
         let core = makeTestCore()
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
@@ -22,7 +25,10 @@ struct KiwiHubWindowRuleListTests {
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.activate("1")
         core.setAppWide(persisting: false) {
-            $0.kiwiHubWindowRules = KiwiHubWindowRules(stored: rules)
+            $0.kiwiHubWindowRules = KiwiHubWindowRules(
+                stored: rules,
+                extra: extra
+            )
         }
         return core
     }
@@ -95,9 +101,44 @@ struct KiwiHubWindowRuleListTests {
         #expect(row(core, 3)?.needsQuery == true)
     }
 
+    /// Titled rule, bare rule, then the one for every extra window.
+    @Test("a rule beats the extra windows' own, which spares the rest")
+    func extraRule() {
+        let titled = "\(Self.bundle):Video"
+        for (extra, other) in [("always", "search"), ("search", "always")] {
+            let atRest = extra == "always"
+            for (rules, listed) in [
+                ([:], atRest), (["app.other": other], atRest),
+                ([Self.bundle: other], !atRest), ([titled: other], !atRest),
+                ([Self.bundle: other, titled: extra], atRest),
+            ] as [([String: String], Bool)] {
+                let core = makeCore(rules, extra: extra)
+                track(core, 1, title: "Video", overlay: true)
+                #expect(row(core)?.needsQuery == !listed, "\(rules)")
+            }
+            let core = makeCore([:], extra: extra)
+            track(core, 1, title: "Page")
+            #expect(row(core)?.needsQuery == false)
+        }
+    }
+
+    /// #4525 lists one without a query, whatever the open ones do.
+    @Test("a minimized extra window stays listed")
+    func minimizedExtra() {
+        for extra in [nil, "search", "always"] {
+            let core = makeCore([:], extra: extra)
+            track(core, 1, title: "Video", overlay: true)
+            core.state.rememberMinimized(WindowID(1))
+            core.state.windows.remove(WindowID(1))
+            core.state.workspaces.remove(WindowID(1))
+            #expect(row(core)?.isExtra == true)
+            #expect(row(core)?.needsQuery == false)
+        }
+    }
+
     @Test("no rule lists a menu or popup")
     func popupsStayOut() {
-        let core = makeCore([Self.bundle: "always"])
+        let core = makeCore([Self.bundle: "always"], extra: "always")
         track(core, 1, title: "Menu", overlay: true, subrole: "AXUnknown")
         track(core, 2, title: "", overlay: true)
         #expect(core.jumpEntries().isEmpty)
@@ -178,9 +219,13 @@ struct KiwiHubWindowRuleListTests {
     }
 
     /// ui-designer, 2026-12-31.
-    @Test("an extra window on always has a tile and is never last used")
-    func extraOnAlways() {
-        let core = makeCore([Self.bundle: "always"])
+    @Test(
+        "an extra window on always has a tile and is never last used",
+        arguments: [([Self.bundle: "always"], nil), ([:], "always")]
+            as [([String: String], String?)]
+    )
+    func extraOnAlways(rules: [String: String], extra: String?) {
+        let core = makeCore(rules, extra: extra)
         core.frontmostPIDProvider = { 1 }
         track(core, 1, title: "Video", overlay: true)
         track(core, 2, pid: 900_002, bundle: "app.other", title: "Page")

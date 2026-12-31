@@ -10,6 +10,7 @@ import Testing
 struct KiwiHubWindowRulesTests {
     private let set = "kiwihub.set_window_rule"
     private let remove = "kiwihub.remove_window_rule"
+    private let setExtra = "kiwihub.set_extra_window_rule"
 
     private func text(_ values: String...) -> [JSONValue] {
         values.map { .string($0) }
@@ -73,6 +74,21 @@ struct KiwiHubWindowRulesTests {
         #expect(rules.stored["com.x:Video"] == "later")
     }
 
+    @Test("search is the extra windows' default, a later word is kept")
+    func extraDefault() {
+        #expect(
+            KiwiHubWindowRules(stored: nil, extra: "search")
+                == KiwiHubWindowRules()
+        )
+        var rules = KiwiHubWindowRules(stored: nil, extra: "later")
+        #expect(rules.storedExtra == "later")
+        #expect(rules.needsQuery(app: "com.x", title: "A", openExtra: true))
+        rules.setExtra(.always)
+        #expect(rules.storedExtra == "always")
+        rules.setExtra(.search)
+        #expect(rules == KiwiHubWindowRules())
+    }
+
     @Test("a set or a remove finds the app in any case")
     func spelledInAnyCase() {
         var rules = KiwiHubWindowRules(stored: ["Com.X:Video": "search"])
@@ -103,16 +119,19 @@ struct KiwiHubWindowRulesTests {
         config.appWide = AppWideSettings()
         let plain = try root(config)["kiwihub"] as? [String: Any]
         #expect(plain?["window_rule"] == nil)
+        #expect(plain?["extra_window_rule"] == nil)
         config.appWide?.kiwiHubWindowRules =
-            KiwiHubWindowRules(stored: stored)
+            KiwiHubWindowRules(stored: stored, extra: "later")
         let written = try root(config)
         let group = written["kiwihub"] as? [String: Any]
         #expect(group?["window_rule"] as? [String: String] == stored)
+        #expect(group?["extra_window_rule"] as? String == "later")
         let back = try JSONDecoder().decode(
             GuiConfig.self,
             from: JSONSerialization.data(withJSONObject: written)
         )
         #expect(back.appWide?.kiwiHubWindowRules.stored == stored)
+        #expect(back.appWide?.kiwiHubWindowRules.storedExtra == "later")
     }
 
     // MARK: - The verbs
@@ -154,6 +173,8 @@ struct KiwiHubWindowRulesTests {
             core.execute(remove, args: text("com.x", "Video")).error
                 == "no KiwiHub window rule for com.x:Video"
         )
+        #expect(core.execute(setExtra, args: []).error == unknown)
+        #expect(core.execute(setExtra, args: text("never")).error == unknown)
         #expect(core.appWide.kiwiHubWindowRules == KiwiHubWindowRules())
     }
 
@@ -176,14 +197,20 @@ struct KiwiHubWindowRulesTests {
             )
             core.loadConfig()
         }
-        try write("kiwihub.set_window_rule('com.x', 'search', 'Video')\n")
+        try write(
+            """
+            kiwihub.set_window_rule('com.x', 'search', 'Video')
+            kiwihub.set_extra_window_rule('always')
+            """
+        )
         #expect(!core.isGuiManaged)
         #expect(
             core.appWide.kiwiHubWindowRules.stored
                 == ["com.x:Video": "search"]
         )
+        #expect(core.appWide.kiwiHubWindowRules.storedExtra == "always")
         try write("-- no rules\n")
-        #expect(core.appWide.kiwiHubWindowRules.stored.isEmpty)
+        #expect(core.appWide.kiwiHubWindowRules == KiwiHubWindowRules())
     }
 
     // MARK: - The keep
@@ -213,6 +240,29 @@ struct KiwiHubWindowRulesTests {
         #expect(core.execute(remove, args: text("com.x", "A/b")).isSuccess)
         #expect(keep().isSuccess)
         #expect(inFile() == [:])
+    }
+
+    /// `search` is stored as an absent key.
+    @Test("the extra windows' rule is kept, and so is its default")
+    func extraIsKept() throws {
+        let core = try KeepFixture.core()
+        let id = KeepPointer.string([
+            KeepRoot.appWide, "kiwihub", "extra_window_rule",
+        ])
+        for (value, inFile) in [("always", "always"), ("search", nil)] {
+            let changes = KeepFixture.report(core, setExtra, text(value))
+                .changes
+            #expect(changes?.touched.map(\.id) == [id], "\(value)")
+            #expect(changes?.touched.first?.notKeepable == nil, "\(value)")
+            let kept = core.execute(
+                KiwiCore.keepSettingsCommand,
+                args: [.string(id)]
+            )
+            #expect(kept.isSuccess, "\(value)")
+            let file = core.guiConfigStore.load()?.appWide
+            #expect(file != nil)
+            #expect(file?.kiwiHubWindowRules.storedExtra == inFile)
+        }
     }
 
     @Test("a rule set and removed again is settled once reported")

@@ -9007,7 +9007,8 @@ strip tile and no count, and
 app with no other window is still listed under **Applications**, marked
 **Reopen**. A [KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
 set to `"always"` lists such a window without typing, with its tile
-and count.
+and count, and [kiwihub.set_extra_window_rule](#kiwihubset_extra_window_rule)
+does so for all of them.
 :::
 
 On a screen split into areas, KiwiHub opens centred over the area
@@ -9545,6 +9546,31 @@ the running value only: from the CLI or an AI app,
 kiwihub.set_window_rule("com.apple.finder", "search")
 kiwihub.set_window_rule("org.mozilla.firefox", "always", "Picture-in-Picture")
 kiwihub.remove_window_rule("com.apple.finder")
+```
+
+### kiwihub.set_extra_window_rule
+
+**Expects:** `"search"` (default) or `"always"`.
+
+**Does:** decides for every extra window whether the window switcher
+lists it only when typing finds it, or always, with a tile and a count
+in the app strip. An **extra window** is a picture-in-picture video, a
+mini player or another titled window an app floats above its others;
+menus and popups are none.
+
+A [KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
+for the app, with or without a title, beats this value. A minimized
+extra window is listed either way, and one on a macOS Desktop no screen
+shows is not found.
+
+The value is the Mac's, not a profile's, and Settings has no row for
+it. From the CLI or an AI app,
+[`keep_settings`](cli.md#raw-ipc-protocol) stores it.
+
+**Example:**
+
+```lua
+kiwihub.set_extra_window_rule("always")
 ```
 
 :::

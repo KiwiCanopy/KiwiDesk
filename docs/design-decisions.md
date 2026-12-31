@@ -20238,6 +20238,11 @@ gets no row under **Applications**, which would offer to open a window
 for an app that already has one.
 The last-app shortcut never lands on an extra window, on `always`
 too: it goes back to a window worked in.
+One more value decides for every extra window that no rule names
+(owner ruling 2026-12-31, after a user asked to see them all without
+knowing their names). It is a command of its own and no wildcard app
+(architect-reviewer): it speaks for extra windows alone, and any word
+reserved for "every app" could be a process's name.
 :::
 
 **⌘↩ opens a new window of the picked app (#3704, owner ruling

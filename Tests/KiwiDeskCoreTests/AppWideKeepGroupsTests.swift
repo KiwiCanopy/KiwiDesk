@@ -35,6 +35,7 @@ struct AppWideKeepGroupsTests {
         // The overview's parts are absent at the default (#4460).
         settings.kiwiHubSpaceParts.set([])
         settings.kiwiHubWindowRules.set(.search, at: Self.windowRule)
+        settings.kiwiHubWindowRules.setExtra(.always)
         // KiwiVision's maximize is absent while off (#3064).
         settings.visionMaximize = .full
         // Text and lists off their default, or a lost one reads as set.
@@ -60,13 +61,13 @@ struct AppWideKeepGroupsTests {
         // (#3237), so it is no leaf. KiwiHub's keys are one member and
         // a leaf per key (#2600), its sides one and a leaf per side
         // beside their order (#4166),
-        // and the window rules none.
+        // and the window rules one, the extra windows' own (#4526).
         let members = Mirror(reflecting: AppWideSettings()).children
             .filter { $0.label != "animationPaceStored" }.count
         #expect(members > 0)
         #expect(
             AppWideSettings.everyLeaf.count
-                == members - 3 + KiwiHubKey.allCases.count
+                == members - 2 + KiwiHubKey.allCases.count
                 + KiwiHubSide.allCases.count + 1
         )
         #expect(

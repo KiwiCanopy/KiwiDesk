@@ -121,6 +121,8 @@ extension KiwiCore {
             return setKiwiHubWindowRule(args)
         case "kiwihub.remove_window_rule":
             return removeKiwiHubWindowRule(args)
+        case "kiwihub.set_extra_window_rule":
+            return setKiwiHubExtraWindowRule(args)
         default:
             return .fail("unknown command: \(command)")
         }

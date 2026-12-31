@@ -173,7 +173,7 @@ extension KiwiCore {
             needsQuery: jumpNeedsQuery(
                 window.appRef,
                 title: window.title,
-                byDefault: window.isExtraWindow
+                openExtra: window.isExtraWindow
             )
         )
     }

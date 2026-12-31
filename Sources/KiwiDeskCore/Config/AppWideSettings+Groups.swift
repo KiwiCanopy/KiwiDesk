@@ -140,12 +140,15 @@ extension AppWideSettings {
         /// `app` or `app:title` to a rule's name (#4526); absent is
         /// none.
         var windowRule: [String: String]?
+        /// The rule for every extra window; absent is `search`.
+        var extraWindowRule: String?
 
         enum CodingKeys: String, CodingKey {
             case key, side
             case sideOrder = "side_order"
             case spaceParts = "space_parts"
             case windowRule = "window_rule"
+            case extraWindowRule = "extra_window_rule"
         }
     }
 
@@ -227,7 +230,10 @@ extension AppWideSettings {
             enabled: kiwihub?.side ?? [:]
         )
         kiwiHubSpaceParts = KiwiHubSpaceParts(stored: kiwihub?.spaceParts)
-        kiwiHubWindowRules = KiwiHubWindowRules(stored: kiwihub?.windowRule)
+        kiwiHubWindowRules = KiwiHubWindowRules(
+            stored: kiwihub?.windowRule,
+            extra: kiwihub?.extraWindowRule
+        )
         if let sides = modifier?.sides { modifierSides = sides }
         if let dim = vision?.dim { visionDim = Self.clampedDim(dim) }
         if let blur = vision?.blur { visionBlur = blur }
@@ -303,13 +309,14 @@ extension AppWideSettings {
     var hyper: Hyper { Hyper(key: hyperKey) }
     var kiwihub: KiwiHub {
         let sides = kiwiHubSides
-        let rules = kiwiHubWindowRules.stored
+        let rules = kiwiHubWindowRules
         return KiwiHub(
             key: kiwiHubKeys,
             sideOrder: sides.order.isEmpty ? nil : sides.order,
             side: sides.enabled.isEmpty ? nil : sides.enabled,
             spaceParts: kiwiHubSpaceParts.stored,
-            windowRule: rules.isEmpty ? nil : rules
+            windowRule: rules.stored.isEmpty ? nil : rules.stored,
+            extraWindowRule: rules.storedExtra
         )
     }
     var modifier: Modifier { Modifier(sides: modifierSides) }

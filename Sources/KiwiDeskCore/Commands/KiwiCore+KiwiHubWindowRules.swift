@@ -27,20 +27,31 @@ extension KiwiCore {
         return .ok()
     }
 
-    /// Whether only a query lists a window of `app` (#4526): its
-    /// rule, else `byDefault`. `title` is nil for a hidden app's row.
+    /// `kiwihub.set_extra_window_rule(rule)`: every extra window no
+    /// rule of its own names.
+    func setKiwiHubExtraWindowRule(
+        _ args: [JSONValue]
+    ) -> CommandResponse {
+        guard let raw = args.first?.stringValue,
+            let rule = KiwiHubWindowRule(rawValue: raw)
+        else { return .expected(KiwiHubWindowRule.self) }
+        setAppWide(persisting: false) {
+            $0.kiwiHubWindowRules.setExtra(rule)
+        }
+        return .ok()
+    }
+
+    /// `KiwiHubWindowRules.needsQuery` for a window of `app` (#4526);
+    /// `title` is nil for a hidden app's row.
     func jumpNeedsQuery(
         _ app: AppRef,
         title: String?,
-        byDefault: Bool = false
+        openExtra: Bool = false
     ) -> Bool {
-        switch appWide.kiwiHubWindowRules.rule(
+        appWide.kiwiHubWindowRules.needsQuery(
             app: app.listKey,
-            title: title
-        ) {
-        case .search?: true
-        case .always?: false
-        case nil: byDefault
-        }
+            title: title,
+            openExtra: openExtra
+        )
     }
 }

@@ -81,6 +81,11 @@ names for it.
   `always` in Jump to window (Lua `kiwihub.set_window_rule`, #4526),
   Lua-only. Write it whole: a bare *window rule* is `float_rules`,
   `app_rules` and their kind.
+- **extra window** — a titled window an app floats above its others,
+  such as picture-in-picture or a mini player
+  (`ManagedWindow.isExtraWindow`, #4525; Lua
+  `kiwihub.set_extra_window_rule`, #4526), Lua-only. Never *overlay*,
+  which takes in menus and popups.
 - **shortcuts panel** — the key panel's Shortcuts side, the
   read-only list ⌃⌥K opens (#326, #2246); its VoiceOver name.
   Retired as names for it: *shortcuts reference*, *reference

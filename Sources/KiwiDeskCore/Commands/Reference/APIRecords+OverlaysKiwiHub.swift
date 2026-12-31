@@ -46,5 +46,10 @@ extension APIReference {
             .text("app"),
             .text("title", optional: true)
         ),
+        "set_extra_window_rule": APIRecord(
+            "Lists picture-in-picture and other extra windows always "
+                + "or only on search.",
+            .choice("rule", KiwiHubWindowRule.self)
+        ),
     ]
 }
