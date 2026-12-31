@@ -18,23 +18,10 @@ struct KeepSetterSweepTests {
         KeepSetterSamples.savedWithProfile.map(\.verb)
     )
 
-    /// A screen wide enough to split.
     private func makeCore(
         look: LookReference? = nil
     ) throws -> KiwiCore {
-        let core = try KeepFixture.core()
-        core.state.workspaces.upsertDisplay(
-            Display(
-                id: DisplayID(1),
-                name: "A",
-                frame: CGRect(x: 0, y: 0, width: 3000, height: 1000)
-            )
-        )
-        try core.profiles.save(
-            KeepFixture.profile("Work", look: look, screen: "A:3000x1000")
-        )
-        KeepFixture.load("Work", core)
-        return core
+        try KeepFixture.wideCore(look: look)
     }
 
     private func touched(
@@ -171,5 +158,26 @@ struct KeepSetterSweepTests {
             let ids = (answer.changes?.touched ?? []).map(\.id)
             #expect(ids.isEmpty, "\(call.verb): \(ids)")
         }
+    }
+}
+
+extension KeepFixture {
+    /// A screen wide enough to split.
+    static func wideCore(
+        look: LookReference? = nil
+    ) throws -> KiwiCore {
+        let core = try core()
+        core.state.workspaces.upsertDisplay(
+            Display(
+                id: DisplayID(1),
+                name: "A",
+                frame: CGRect(x: 0, y: 0, width: 3000, height: 1000)
+            )
+        )
+        try core.profiles.save(
+            profile("Work", look: look, screen: "A:3000x1000")
+        )
+        load("Work", core)
+        return core
     }
 }

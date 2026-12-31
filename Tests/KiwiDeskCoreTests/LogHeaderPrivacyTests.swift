@@ -115,6 +115,32 @@ struct LogHeaderPrivacyTests {
         )
     }
 
+    /// A string only its mark withholds, since it may be spelled as
+    /// one of KiwiDesk's own words.
+    @Test("each text a user may write is marked in the schema")
+    func userTextIsMarked() {
+        func marked(_ value: JSONValue, _ path: [String]) -> [String] {
+            switch value {
+            case .string(ChangedSettings.userText):
+                [KeepPointer.string(path)]
+            case .array(let list):
+                list.flatMap { marked($0, path) }
+            case .object(let map):
+                map.flatMap { marked($1, path + [$0]) }
+            default: []
+            }
+        }
+        let found = KiwiCore.headerSchemas.flatMap { marked($1, [$0]) }
+        #expect(
+            Set(found) == [
+                "/settings/look_origin", "/settings/look_wallpaper",
+                "/settings/kiwishelf/font_family",
+                "/settings/space/icon/1",
+                "/settings/display_areas/1~11/areas/name",
+            ]
+        )
+    }
+
     // MARK: Spaces
 
     @Test("a named Space takes one label, a number stays")
@@ -127,17 +153,24 @@ struct LogHeaderPrivacyTests {
         #expect(labels["gone"] == nil)
         let map: JSONValue = .object([
             "mail": .number(1), "2": .number(2), "gone": .number(3),
-            "2/1": .number(4),
+            "24/7": .number(4),
         ])
         #expect(
             lines(
                 map,
-                schema: .object([ChangedSettings.anyKey: .number(0)]),
-                spaces: ["mail"]
+                schema: .object([ChangedSettings.anySpace: .number(0)]),
+                spaces: ["mail", "24/7"]
             ) == [
-                "/r/2 = 2", "/r/2~11 = 4", "/r/named Space 1 = 1",
+                "/r/2 = 2", "/r/named Space 2 = 4", "/r/named Space 1 = 1",
                 "/r = 1 entry not shown",
             ]
+        )
+        #expect(
+            lines(
+                .object(["2/1": .number(1), "mail": .number(2)]),
+                schema: .object([ChangedSettings.anyScreen: .number(0)]),
+                spaces: ["mail"]
+            ) == ["/r/2~11 = 1", "/r = 1 entry not shown"]
         )
     }
 
@@ -170,6 +203,8 @@ struct LogHeaderPrivacyTests {
     func liveHeaderNamesNothing() throws {
         let core = makeTestCore()
         core.state.workspaces.ensureSpace("client")
+        // Spelled as a screen number is.
+        core.state.workspaces.ensureSpace("24/7")
         let calls: [(String, [JSONValue])] = [
             (
                 "app_rule.set_space",
@@ -177,13 +212,14 @@ struct LogHeaderPrivacyTests {
             ),
             ("app_rule.set_float", [.string("com.example.notes")]),
             ("set_gap_override", [.string("client"), .number(33)]),
+            ("set_gap_override", [.string("24/7"), .number(34)]),
         ]
         for (verb, args) in calls {
             let done = core.execute(verb, args: args)
             #expect(done.isSuccess, "\(verb)")
         }
         let header = core.logExportHeader
-        for text in ["com.example", "client"] {
+        for text in ["com.example", "client", "24/7", "24~17"] {
             #expect(!header.contains(text), "\(text)")
         }
         #expect(header.contains("/app_rules = 1 entry"))
@@ -198,18 +234,26 @@ struct LogHeaderPrivacyTests {
     /// value the schema forgot would only lose its detail, unseen.
     @Test("a setter's value prints in full unless it is text")
     func settersPrintInFull() throws {
-        let core = try KeepFixture.core()
+        let core = try KeepFixture.wideCore()
         var withheld: Set<String> = []
-        var ran = 0
+        var refused: Set<String> = []
+        // Pins and screen numbers, which the header only counts.
+        let counted = Set(KeepSetterSamples.savedWithProfile.map(\.verb))
         for verb in APIReference.dispatchable
         where APIReference.kind(ofName: verb) == .setting
             && KeepSetterSamples.unkept[verb] == nil
+            && !counted.contains(verb)
         {
             for call in KeepSetterSamples.setup[verb] ?? [] {
                 _ = core.execute(call.verb, args: call.args)
             }
-            for args in KeepSetterSamples.candidates(for: verb, in: core) {
-                if core.execute(verb, args: args).isSuccess { ran += 1 }
+            var calls = KeepSetterSamples.candidates(for: verb, in: core)
+            if takesScreen(verb) {
+                calls += calls.map { $0 + [.string("1")] }
+            }
+            var ran = false
+            for args in calls {
+                ran = core.execute(verb, args: args).isSuccess || ran
                 for line in core.changedSettingsLines
                 where line.hasSuffix("not shown") || line.contains("entr") {
                     withheld.insert(
@@ -217,14 +261,21 @@ struct LogHeaderPrivacyTests {
                     )
                 }
             }
+            if !ran { refused.insert(verb) }
         }
-        #expect(ran > 200)
+        #expect(refused == [], "a setter that never ran proves nothing")
         #expect(withheld == Self.withheld)
+    }
+
+    private func takesScreen(_ verb: String) -> Bool {
+        let arguments = APIReference.entry(named: verb)?.record?.arguments
+        return arguments?.contains { $0.name == "screen" } ?? false
     }
 
     private static let withheld: Set<String> = [
         "/app_rules", "/float_rules", "/gesture", "/arrangement/lineups",
         "/app_wide/kiwivision/never_dimmed", "/app_wide/kiwivision/lenses",
         "/settings/kiwishelf/font_family", "/settings/space/icon/1",
+        "/settings/display_areas/1~11/areas",
     ]
 }

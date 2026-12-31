@@ -29374,17 +29374,20 @@ hand. That drag stays the consent; the link asks one question
 first — export a log or continue without — because Simple, which
 the footer serves, has no Log row, and the export writes only
 where the user's save panel puts it, so the question publishes
-nothing and the user sees what is stored (#3544). **The
-header counts what may name something of the user's own** (#4538,
-owner ruling 2026-12-31): apps, lenses, rules and gestures appear as
-a number, text as "not shown", and a Space with a name as "named
-Space 1", since the file may land in public. A value KiwiDesk cannot
-tell to be harmless is withheld too, so a later setting leaks nothing.
-The log lines below the header still name apps and windows, which
-**Export…**'s help says, and the home folder is `~` in the whole file.
-The link is the form's one door: the Log row gains search words, not a
+nothing and the user sees what is stored (#3544). It is
+the form's one door: the Log row gains search words, not a
 button. "Report a problem" names the act; "bug report" stays the
 name of the thing filed.
+
+**The header counts what may name something of the user's own**
+(#4538, owner ruling 2026-12-31). App lists, lenses, rules,
+gestures, lineups and Screen pins appear as a number, other text as
+"not shown", and a Space with a name as "named Space 1", since the
+file may land in public. A value KiwiDesk cannot tell to be
+harmless is withheld too, so a later setting leaks nothing. The log
+lines below the header can still name apps, windows, Spaces,
+profiles and folders, which **Export…**'s help says; the home
+folder is `~` in the whole file.
 
 **The update state is one component.** What the channel last
 said lands in one store (`UpdateStateStore`, written by the

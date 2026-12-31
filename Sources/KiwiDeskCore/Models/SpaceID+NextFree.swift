@@ -1,8 +1,8 @@
 import Foundation
 
 extension SpaceID {
-    /// Whether this is a name KiwiDesk gives a Space rather than one
-    /// the user wrote, so it may stand in public text.
+    /// Whether the name is a number, which says nothing of the
+    /// user's own, so it may stand in public text.
     var hasStandardName: Bool { Int(raw) != nil }
 
     /// The smallest positive number none of `ids` is called, so a

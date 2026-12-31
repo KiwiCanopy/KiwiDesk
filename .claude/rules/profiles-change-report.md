@@ -15,6 +15,10 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Revert*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+UnsavedLive.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+LookCommands.swift"
+  - "Sources/KiwiDeskCore/App/ChangedSettings*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ProblemReport.swift"
+  - "Sources/KiwiDeskCore/Config/AppWideSettings+Keep*.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingSettings+Encoding.swift"
 ---
 
 # Profiles: the change report
@@ -99,15 +103,20 @@ fact about its command*. The obligations:
   the order live then (`overrideRows`). A leaf here never
   carries a fingerprint into the exported log's header
   (`ProblemReportRootsTests`).
-- **The exported log's header prints a value in full only where
-  `KiwiCore.headerSchemas` declares it (#4538)**, and counts the rest,
+- **Print a value in full in the exported log's header only where
+  `KiwiCore.headerSchemas` declares it and it can hold none of the
+  user's own text (#4538)**; count it or mark it not shown otherwise,
   since the file may land in public. A new stored value its encoder
   leaves out while unset joins the filled sample, `TilingSettings`'
   or `AppWideSettings.filled`, or it loses its detail
   (`LogHeaderPrivacyTests` ▸ `settersPrintInFull`); a string the user
   or another author writes joins as `ChangedSettings.userText`, never
-  as an example of itself. A new keep root of rules or names joins
-  `KiwiCore.headerCounted`.
+  as an example of itself, and takes a row in `userTextIsMarked`,
+  since nothing finds a new one left unmarked; a map keyed by Space
+  takes the sample key `anySpace` and one keyed by screen
+  `anyScreen`, never each other's. A new keep root of rules or names, or a new member of
+  `arrangement`, joins `KiwiCore.headerCounted`
+  (`ProblemReportRootsTests` ▸ `everyRootIsRuled`).
 - **A keep moves nothing live.** Its edit lands the shared look
   without repainting the live one (`LiveProfileEdit.repaintsLiveLook`),
   so a look leaf the keep did not name stays pending rather than

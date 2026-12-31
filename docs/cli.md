@@ -453,8 +453,11 @@ only appearance in CLI output.
 KiwiDesk writes its diagnostic lines to the macOS unified log
 under its own subsystem, at default level and with the text
 public, so the shipped app's log is readable on any Mac with no
-debug build and no extra permission. To attach it to a bug
-report, export the last stretch to a file:
+debug build and no extra permission. For a bug report, use
+**Export…** in [General ▸ Files & Reset ▸ Log](user-guide.md#troubleshooting):
+its file also opens with the version, the screen count and the
+settings changed from the defaults. For a time range Settings does
+not offer, write the log lines alone to a file:
 
 ```sh
 /usr/bin/log show --last 15m \
@@ -464,12 +467,10 @@ report, export the last stretch to a file:
 
 Reach back to just before the problem happened — `--last 15m`,
 `--last 2h`, or `--start "2026-09-02 09:40:00"` for an exact
-window — and attach the whole file to the issue. Spell out
-`/usr/bin/log`: a shell alias named `log` is common.
-
-The file Settings exports also opens with the version, the
-screen count and the settings changed from the defaults; this
-command writes the log lines only.
+window. This raw file can contain your home folder's path with your
+account name, and names of apps and windows, so look through it
+before you attach it to the issue. Spell out `/usr/bin/log`: a shell
+alias named `log` is common.
 
 To watch live while reproducing:
 
@@ -652,10 +653,10 @@ Settings writes, replacing a file already at that path. `range` is
 `last_15_minutes` (default), `last_hour` or `since_launch`. The reply
 comes once the file is there, with its `path` and the number of
 `lines`; it fails where the log has no entry in that time, and while
-another `export_log` runs. Paths resolve as above. The file can name your
-apps, windows, Spaces, profiles and folders, and show other personal
-details; your home folder appears as `~`. CLI only — Lua cannot call
-it.
+another `export_log` runs. Paths resolve as above. The file can
+name your apps, windows, Spaces, profiles and folders, and show
+other personal details; your home folder appears as `~`. CLI only —
+Lua cannot call it.
 
 `reset_all_settings` does what **General ▸ Files & Reset ▸ All
 settings ▸ Reset…** does, with no confirmation: the removed files
