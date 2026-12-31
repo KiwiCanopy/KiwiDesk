@@ -77,10 +77,12 @@ struct ProblemReportTests {
                 macOS Version 27.2 (Build 26C5)
                 Screens: 2
                 Displays have separate Spaces: on
-                This list leaves out the names of apps, windows and \
-                Spaces; if one is needed,
-                the maintainer asks in the issue. The log lines below it \
-                can still show names.
+                To protect your privacy, this list leaves out the names \
+                of apps, windows and
+                Spaces; the maintainer asks in the issue if one is \
+                needed. The log lines below
+                can still show names, so look through those lines \
+                before you share this file.
                 Space layouts:
                   1 = bsp
                 Settings changed from the defaults:

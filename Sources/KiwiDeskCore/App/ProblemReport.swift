@@ -89,10 +89,12 @@ public struct ProblemReport: Sendable, Equatable {
     /// Speaks for the list alone: the log lines below keep the names
     /// they were written with (#4538).
     static let namesNote = """
-        This list leaves out the names of apps, windows and Spaces; if \
-        one is needed,
-        the maintainer asks in the issue. The log lines below it can \
-        still show names.
+        To protect your privacy, this list leaves out the names of \
+        apps, windows and
+        Spaces; the maintainer asks in the issue if one is needed. \
+        The log lines below
+        can still show names, so look through those lines before you \
+        share this file.
         """
 
     private static func indented(_ lines: [String]) -> [String] {
