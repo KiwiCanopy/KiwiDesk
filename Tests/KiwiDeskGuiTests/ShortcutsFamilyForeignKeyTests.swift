@@ -41,7 +41,8 @@ struct ShortcutsFamilyForeignKeyTests {
             currentLayer: KeyLayer.defaultName,
             lenses: ["Writing"],
             lineups: ["Work"],
-            lineupSteps: true
+            lineupSteps: true,
+            lineupMoves: ShortcutsFamilyRowsTests.lineupMoves(["1"])
         )
     }
 }

@@ -180,7 +180,10 @@ added back as it was (`RuleAddedBackTests`). Ask `RenameReach` whom a
 renamed Space or lineup reaches, and rename outside a draft through
 `RuleReachSnapshot.carryRenames`, never a loop over a family of your
 own: a shared entry stays while another profile has the old name
-(`SpaceRenameReachTests`, `KeyRowRenamedTests`, #4441, #4442). The
+(`SpaceRenameReachTests`, `KeyRowRenamedTests`, #4441, #4442). A call
+may name a Space and a lineup: read the lineup a rename reaches through
+`LineupLuaArg.named(in:)`, never `target(of:)`, and never stop at the
+first name found (`LineupMoveRenameTests`, #4472). The
 draft logs each rename in `DraftLog.renames` before it writes `config`,
 and a door that files an entry under another key moves its text there
 (`RenameRecord.move`). Ask that record whether a rename or a hand wrote

@@ -115,6 +115,20 @@ extension JumpPanelController {
         return once.isEmpty ? nil : once.joined(separator: ". ")
     }
 
+    /// `reason` in the panel's words; a lineup that stopped fitting
+    /// under the open panel says why by name (#4472).
+    private func words(
+        _ reason: OverviewMoveRefusal,
+        for target: DesktopsTarget
+    ) -> String {
+        guard reason == .noLineup, let lineup = target.lineup else {
+            return DesktopsText.moveRefusal(reason)
+        }
+        return core.overviewLineupBlock(lineup)
+            .map(DesktopsText.lineupReason)
+            ?? DesktopsText.refusal(.notInLineup(target.space, lineup))
+    }
+
     /// What Core refuses for `action` now, in the panel's words.
     private func refusal(
         of action: DesktopsAction,
@@ -134,16 +148,19 @@ extension JumpPanelController {
                 core.overviewMoveRefusal(
                     $0,
                     into: target.space,
-                    follow: follow
+                    follow: follow,
+                    showing: target.lineup
                 )
-            }.map(DesktopsText.moveRefusal)
+            }.map { words($0, for: target) }
         case .drop(let ids, let target, let follow):
             // A follow's window is asked before the switch, so its
             // refusal stays in the panel (#3171); more windows still
-            // move beside it.
-            guard follow, ids.count == 1 else { return nil }
-            return followFailure(ids, to: target)?.reason
-                .map(DesktopsText.moveRefusal)
+            // move beside it, unless the lineup went: that refuses
+            // the whole drop (#4472).
+            guard follow, let reason = followFailure(ids, to: target)?.reason,
+                ids.count == 1 || reason == .noLineup
+            else { return nil }
+            return words(reason, for: target)
         case .showLineup(let name):
             return core.overviewLineupBlock(name)
                 .map(DesktopsText.lineupReason)
@@ -164,7 +181,8 @@ extension JumpPanelController {
             let reason = core.overviewMoveRefusal(
                 first,
                 into: target.space,
-                follow: true
+                follow: true,
+                showing: target.lineup
             )
         else { return nil }
         return Failure(id: first, reason: reason)
@@ -268,18 +286,22 @@ extension JumpPanelController {
         to target: DesktopsTarget,
         follow: Bool
     ) -> Failure? {
+        // Only the follow shows the lineup; the others just move.
+        let lineup = follow ? target.lineup : nil
         if let reason = core.overviewMoveRefusal(
             id,
             into: target.space,
-            follow: follow
+            follow: follow,
+            showing: lineup
         ) {
             return Failure(id: id, reason: reason)
         }
-        let moved = core.overviewMove(
-            id,
-            into: target.space,
-            follow: follow
-        )
+        let moved =
+            if let lineup {
+                core.overviewMove(id, into: target.space, showing: lineup)
+            } else {
+                core.overviewMove(id, into: target.space, follow: follow)
+            }
         return moved ? nil : Failure(id: id, reason: nil)
     }
 }

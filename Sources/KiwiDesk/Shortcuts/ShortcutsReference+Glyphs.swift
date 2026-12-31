@@ -41,7 +41,8 @@ extension ShortcutsReferenceBuilder {
     /// one glyph or show both ways already.
     static func foldIcon(for family: ShortcutFold.Family) -> String? {
         switch family {
-        case .goToSpace, .moveToSpace, .moveToSpaceFollow:
+        case .goToSpace, .moveToSpace, .moveToSpaceFollow,
+            .moveToSpaceLineup:
             return spaceGroupIcon
         case .focusDirections:
             return "arrow.up.and.down.and.arrow.left.and.right"

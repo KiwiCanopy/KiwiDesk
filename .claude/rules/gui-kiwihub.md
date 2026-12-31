@@ -164,7 +164,9 @@ from the opener counts for nothing until it is let go, so ↩ under
 the ⌥ of ⌥⇥ jumps. The built-in ← → take the same read, so they
 step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`).
 ⌘Q, ⌘H and ⌘W, ⌘1–9 on every side (#4353, `JumpOpenerCommandTests`),
-the overview's ⌘← ⌘→ (#4229) and ⌘S (#4234), and the
+the overview's ⌘← ⌘→ (#4229), ⌘S (#4234), ⌃⌘↩ and ⌃⌘1–9
+(#4472, `DesktopsMoveLineupKeyTests` ▸ `afterAStep`,
+`DesktopsChooseLineupTests` ▸ `keys`), and the
 Clipboard side's ⌘D, ⌘Z and ⌘⌫ (#4167,
 `ClipboardSideKeyTests` ▸ `stale`) are the one exception: read a ⌘ still held from the opener as held, and any other
 stale modifier as let go (#3951, `JumpActKeyTests` ▸
@@ -229,7 +231,17 @@ Windows line sheds by `JumpFooterSlot.Role`, never by position
 Desktops Space draw `JumpFooter.commandLine` instead: light a hint
 for ⌘Q, ⌘H or ⌘W where Core's `jumpActRefusal` lets it act, and
 keep the line fitting in every shipped language** (#3951,
-`JumpFooterActTests` ▸ `lighting`, `fits`). The argument is
+`JumpFooterActTests` ▸ `lighting`, `fits`). **Where the held keys
+press a follow on Desktops and a lineup can show, draw
+`JumpFooter.moveLineupLine`: take its lineup from
+`DesktopOverview.moveLineups`, Core's own pick, and shed neither
+⌃⌘↩ nor a lit ⌃↩** (#4472, `DesktopsMoveLineupTests` ▸
+`footerWords`, `shedding`, `fits`, `DesktopsChooseLineupTests` ▸
+`shedding`). Offer the numbers of
+`DesktopsState.lineupChoices` alone under ⌃⌘, on the chips and in that
+line, and index `showableLineups` for them, so ⌘N and ⌃⌘N name one
+lineup (`DesktopsChooseLineupTests` ▸ `numbers`, `chips`). The argument
+is
 `docs/design-decisions.md` ▸ *The footer lights one hint*, as
 amended by #3667, and the opener latch's #3677 amendment.
 

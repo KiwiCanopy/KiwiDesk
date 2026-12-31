@@ -2,7 +2,7 @@ import Foundation
 
 /// Taking a gone Space's shortcuts out of the files (#1827): every
 /// row whose Lua names one of the Spaces — `focus_space`,
-/// `move_to_space`, `move_to_space_and_follow` — in the base
+/// `move_to_space` and its two follows — in the base
 /// layers and in each profile's override, and every gesture run
 /// naming one (#3870). Pure; the write is
 /// `KiwiCore+SpaceShortcutDrop`'s.

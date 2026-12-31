@@ -24,6 +24,13 @@ extension APIReference {
                 + "the focus goes to its focus area or stays.",
             .text("name")
         ),
+        "move_to_space_and_follow_lineup": APIRecord(
+            "Moves the focused or named window to a Space and shows "
+                + "a lineup that holds it.",
+            .space("space"),
+            .text("lineup", optional: true),
+            .window("window", optional: true)
+        ),
         "focus_lineup_next": APIRecord(
             "Shows the next lineup for these screens, in definition "
                 + "order; wraps unless focus_wrap is off."

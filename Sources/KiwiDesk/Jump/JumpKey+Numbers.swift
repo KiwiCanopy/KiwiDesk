@@ -37,7 +37,8 @@ extension JumpKey {
             )
         }
         switch key {
-        case .quick(_, moveHere: false), .quickSwap, .clipboard(.quick):
+        case .quick(_, moveHere: false), .quickSwap, .quickLineup,
+            .clipboard(.quick):
             return key
         // The other sides move nothing here (#2309 ruling 4).
         case .quick(_, moveHere: true):

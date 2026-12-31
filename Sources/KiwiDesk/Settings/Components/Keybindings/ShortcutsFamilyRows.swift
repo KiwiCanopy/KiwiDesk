@@ -35,6 +35,8 @@ struct ShortcutsFamilyRows {
     var lineupIcons: [String: String] = [:]
     /// `KeybindingCatalog.offersLineupSteps`.
     var lineupSteps = false
+    /// `KeybindingCatalog.boundLineupMoves` (#4472).
+    var lineupMoves: Set<String> = []
     /// Why the screens can show no new lineup now (#4234).
     var newLineupGap: ShortcutGap? = nil
 
@@ -81,6 +83,9 @@ struct ShortcutsFamilyRows {
             return perSpace(KeybindingCatalog.moveToSpaceRows)
         case .moveToSpaceFollow:
             return perSpace(KeybindingCatalog.moveToSpaceFollowRows)
+        case .moveToSpaceLineup:
+            return perSpace(KeybindingCatalog.moveToSpaceLineupRows)
+                .filter { lineupMoves.contains($0.lua) }
         case .focusDesktop:
             return KeybindingCatalog.goToDesktop(
                 desktops.desktops,

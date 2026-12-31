@@ -5,19 +5,20 @@ import Testing
 /// asked for it there (#3821 ruling 24). One that they did records it
 /// through `recordingSwitch`, or `focus_space_or_lineup_last` reverts
 /// the switch before. It cannot see a Space shown by a write other
-/// than these two calls, and it counts per file, so which call sits
-/// inside the scope is `LastSwitchDoorTests`'.
+/// than these two calls and `showSwitched`, and it counts per file,
+/// so which call sits inside the scope is `LastSwitchDoorTests`'.
 @Suite("Space show doors (#3821)", .tags(.census))
 struct SpaceShowDoorCensusTests {
     private struct Door {
-        /// `activate(` and `show(` calls on `workspaces`.
+        /// `activate(` and `show(` calls on `workspaces`, and
+        /// `showSwitched(`, its declaration included.
         let calls: Int
         /// `recordingSwitch` scopes in the file.
         let records: Int
     }
 
     private let doors: [String: Door] = [
-        "Commands/KiwiCore+SpaceSwitch.swift": Door(calls: 2, records: 1),
+        "Commands/KiwiCore+SpaceSwitch.swift": Door(calls: 4, records: 1),
         // The focus follow and `followSwitch`, which records only a
         // follow the user asked for. `handFollowFocus` pays the hover,
         // onto a Space already shown, and the Desktop follow, which is
@@ -110,7 +111,8 @@ struct SpaceShowDoorCensusTests {
         let found = try census {
             [
                 $0.occurrences(of: "workspaces.activate(")
-                    + $0.occurrences(of: "workspaces.show("),
+                    + $0.occurrences(of: "workspaces.show(")
+                    + $0.occurrences(of: "showSwitched("),
                 $0.occurrences(of: "recordingSwitch"),
             ]
         }

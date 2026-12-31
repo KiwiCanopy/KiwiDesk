@@ -31,7 +31,7 @@ struct DesktopsMoveRefusalTests {
     private func perform(
         _ action: DesktopsAction,
         on core: KiwiCore
-    ) -> (footer: String?, cues: [String]) {
+    ) -> (footer: String?, cues: [String], reads: Int) {
         var cues: [String] = []
         core.borders.announceRefusal = { cues.append($0) }
         core.onLog = { if $0.hasSuffix(": w1") { cues.append($0) } }
@@ -42,12 +42,17 @@ struct DesktopsMoveRefusalTests {
         )
         model.desktopsDoors.load = { DesktopsStateTests.overview() }
         model.setScope(.desktops)
+        var reads = 0
+        model.desktopsDoors.load = {
+            reads += 1
+            return DesktopsStateTests.overview()
+        }
         JumpPanelController(core: core).perform(
             action,
             in: DesktopOverview(screens: [], yours: window),
             model: model
         )
-        return (model.desktops?.refusal, cues)
+        return (model.desktops?.refusal, cues, reads)
     }
 
     /// Deleted while KiwiHub is open: the panel stays, and says so.
@@ -55,6 +60,37 @@ struct DesktopsMoveRefusalTests {
     func goneLineup() {
         let result = perform(.showLineup("No such"), on: makeCore())
         #expect(result.footer == "This lineup was deleted")
+    }
+
+    /// #4472: the lineup went under the open panel, so no window of
+    /// the drop moves, where another refusal still moves the rest.
+    @Test("a drop whose lineup is gone moves nothing")
+    func dropLineupGone() {
+        let core = makeCore()
+        let other = WindowID(2)
+        core.state.apply(
+            .windowCreated(
+                ManagedWindow(id: other, pid: 900_401, appName: "Other")
+            )
+        )
+        var target = self.target
+        target.lineup = "Gone"
+        for action in [
+            DesktopsAction.drop([window, other], target, follow: true),
+            .drop([window], target, follow: true),
+            .moveYours(target, follow: true),
+        ] {
+            let result = perform(action, on: core)
+            #expect(
+                result.footer == "This lineup was deleted"
+            )
+            // Read again, so the next press names one there is.
+            #expect(result.reads == 1)
+            for id in [window, other] {
+                #expect(core.state.workspaces.space(of: id) == "1")
+            }
+            #expect(core.state.workspaces.activeSpace == "1")
+        }
     }
 
     /// Out of the pocket it is a sticky window (#4233): it takes no

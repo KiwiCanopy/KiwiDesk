@@ -11,6 +11,9 @@ public struct DesktopOverview: Sendable, Equatable {
     /// The lineups for the connected screen count, in definition
     /// order (#4229).
     public let lineups: [Lineup]
+    /// The lineup a move into each Space would show (#4472), for the
+    /// Spaces one can show.
+    public let moveLineups: [SpaceID: String]
     /// What each Space's row shows beside its ID (#4460). The lines
     /// carry every fact; the view leaves out what is off.
     public let spaceParts: Set<KiwiHubSpacePart>
@@ -19,11 +22,13 @@ public struct DesktopOverview: Sendable, Equatable {
         screens: [Screen],
         yours: WindowID?,
         lineups: [Lineup] = [],
+        moveLineups: [SpaceID: String] = [:],
         spaceParts: Set<KiwiHubSpacePart> = KiwiHubSpaceParts().shown
     ) {
         self.screens = screens
         self.yours = yours
         self.lineups = lineups
+        self.moveLineups = moveLineups
         self.spaceParts = spaceParts
     }
 

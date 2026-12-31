@@ -18,21 +18,32 @@ public enum OverviewMoveRefusal: Sendable, Equatable {
     /// Desktops (#4233): a window behind a full-screen Space, or one
     /// left by a Desktop switch under the open panel.
     case onAnotherDesktop
+    /// No lineup for these screens shows the Space (#4472).
+    case noLineup
 }
 
 extension KiwiCore {
     /// What `overviewMove` would refuse for `window` into `space`
     /// now: `move_to_space`'s gates in its own order, and an extra
-    /// window, which the verb would move. It cues
-    /// nothing, since KiwiHub stands over the window and shows the
-    /// reason itself. The Space parse is left to the verb: its
-    /// refusals draw no pill, and KiwiHub then says only that the
-    /// window did not move.
+    /// window, which the verb would move. It cues nothing, since
+    /// KiwiHub stands over the window and shows the reason itself.
+    /// The Space parse is left to the verb: its refusals draw no
+    /// pill, and KiwiHub then says only that the window did not move.
+    /// `lineup` is the one a follow would show (#4472).
     public func overviewMoveRefusal(
         _ window: WindowID,
         into space: SpaceID,
-        follow: Bool
+        follow: Bool,
+        showing lineup: String? = nil
     ) -> OverviewMoveRefusal? {
+        // First, so a drop of several windows learns it before any
+        // of them moves.
+        if let lineup,
+            self.lineup(holding: space, named: lineup, in: lineupReadings)
+                == nil
+        {
+            return .noLineup
+        }
         guard let tracked = state.windows[window] else {
             return state.awayWindows[window].map(awayMoveRefusal)
         }
@@ -51,7 +62,7 @@ extension KiwiCore {
             return .sticky
         }
         return state.workspaces.space(of: window) == space
-            && ownSpaceRefuses(space, follow: follow)
+            && ownSpaceRefuses(space, follow: follow, showing: lineup)
             ? .alreadyIn(window: windowTitle(window)) : nil
     }
 
