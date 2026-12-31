@@ -258,6 +258,28 @@ extension VisionLens {
     /// held to the crossing's keys (`KiwiVisionLensWiringTests`).
     static let luaOnlyOverrides: [CodingKeys] = [.fadeDuration, .fadeCurve]
 
+    /// `self`, a draft over `seed`, with each field `kept` changed
+    /// since: the newer act wins a field both changed (#4461).
+    public func taking(
+        _ kept: VisionLens,
+        over seed: VisionLens
+    ) -> VisionLens {
+        guard var merged = JSONValue(encoding: self),
+            let new = JSONValue(encoding: kept)
+        else { return kept }
+        for path in KeepPointer.diff(JSONValue(encoding: seed), new) {
+            merged = KeepPointer.setting(
+                KeepPointer.value(at: path, in: new),
+                at: path,
+                in: merged
+            )
+        }
+        let data = try? JSONEncoder().encode(merged)
+        return data.flatMap {
+            try? JSONDecoder().decode(VisionLens.self, from: $0)
+        } ?? kept
+    }
+
     /// `self` without its Lua-only overrides, as a `gui.json` the
     /// GUI manages stores it (#3246).
     var settingsDrawn: VisionLens {

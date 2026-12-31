@@ -136,7 +136,11 @@ extension MCPTools {
                 let replacing =
                     APIReference.entry(named: request.command)
                     .map(APIReference.isDestructive) ?? false
-                ledger.absorb(changes, replacing: replacing)
+                ledger.absorb(
+                    changes,
+                    replacing: replacing,
+                    deletesSpace: request.command == "delete_space"
+                )
             }
             return MCPOutcome(
                 request: request,

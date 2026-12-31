@@ -12,11 +12,11 @@ import Testing
 @Suite("Shared look writes (#1752)", .serialized)
 @MainActor
 struct SharedLookWriteTests {
-    private let odd = "#0A0B0C"
+    let odd = "#0A0B0C"
 
     /// A GUI-managed core whose crossing seeded the shared look
     /// from "Work", which follows it.
-    private func crossedCore() throws -> KiwiCore {
+    func crossedCore() throws -> KiwiCore {
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
@@ -31,7 +31,7 @@ struct SharedLookWriteTests {
         return core
     }
 
-    private func profile(
+    func profile(
         _ name: String,
         fill: String? = nil,
         look: LookReference? = .own
@@ -49,7 +49,7 @@ struct SharedLookWriteTests {
 
     /// One 100x100 screen, the fixture profiles' "A:100x100" set,
     /// so a Keep's screen-count check passes.
-    private func connect(_ core: KiwiCore) {
+    func connect(_ core: KiwiCore) {
         for display in core.state.workspaces.allDisplays {
             core.state.workspaces.removeDisplay(display.id)
         }
@@ -62,14 +62,14 @@ struct SharedLookWriteTests {
         )
     }
 
-    private func load(_ name: String, _ core: KiwiCore) {
+    func load(_ name: String, _ core: KiwiCore) {
         #expect(
             core.execute("load_profile", args: [.string(name)])
                 .isSuccess
         )
     }
 
-    private func sharedFill(_ core: KiwiCore) -> String? {
+    func sharedFill(_ core: KiwiCore) -> String? {
         core.guiConfigStore.load()?.look?.colors["kiwishelf.fill_color"]
     }
 

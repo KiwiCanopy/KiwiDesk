@@ -30,12 +30,7 @@ extension SettingsModel {
             return
         }
         suppressDirty = true
-        config.apply(
-            edit.inNames(
-                spaces: draftLog.spaces.names,
-                lineups: draftLog.lineups.names
-            )
-        )
+        config.apply(inDraft(edit))
         cleanConfig.apply(edit)
         // An unedited start value encodes from the stored table, which
         // this write may have moved (#4381).
@@ -116,6 +111,7 @@ extension SettingsModel {
         suppressDirty = true
         let before = ruleReachStored
         rereadRuleReach()
+        adoptLensKeep()
         // With no profile loaded the page draws the shared values alone,
         // which a name no profile has resolves to.
         let page = reachPage ?? ""
@@ -152,6 +148,7 @@ extension SettingsModel {
                 page: filed,
                 opened: opened,
                 drafted: drafted,
+                typing: nav.luaWell?.id,
                 into: &layers
             )
             layers = renames.inPageNames(layers, of: config.layers)
@@ -165,6 +162,7 @@ extension SettingsModel {
                 drafted: drafted,
                 into: &cleanConfig.layers
             )
+            if !moved.isEmpty { fileShortcuts() }
         }
         if profileEditingBaseLayers != nil {
             profileEditingBaseLayers = core.baseKeyLayers()

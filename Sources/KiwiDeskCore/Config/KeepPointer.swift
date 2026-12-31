@@ -68,6 +68,12 @@ public enum KeepPointer {
         return node
     }
 
+    /// Whether `root` holds a value at `path` that is no object.
+    static func isLeaf(_ path: [String], in root: JSONValue) -> Bool {
+        guard let found = value(at: path, in: root) else { return false }
+        return members(found) == nil
+    }
+
     /// `root` with the leaf at `path` set to `value`, or removed
     /// where `value` is nil; missing groups are made on the way,
     /// and a group a removal empties goes with it, so a map entry

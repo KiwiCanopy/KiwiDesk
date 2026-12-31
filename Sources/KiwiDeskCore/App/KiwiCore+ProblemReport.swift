@@ -42,10 +42,12 @@ extension KiwiCore {
     static let headerListed = KeepRoot.spaceModes
     /// A rule list is one leaf, so a diff would print it whole, and a
     /// rule names an app, as a gesture's Lua may. The shared values are
-    /// in effect above, or hidden by the profile's own.
+    /// in effect above, or hidden by the profile's own. The
+    /// arrangement names screens, and a log may land in public.
     static let headerLeftOut: Set<String> = [
         KeepRoot.appRules, KeepRoot.floatRules, KeepRoot.titledAppRules,
         KeepRoot.tileRules, KeepRoot.gesture, KeepRoot.shared,
+        KeepRoot.arrangement,
     ]
 
     /// Each Space's layout, `id = layout`, by id.

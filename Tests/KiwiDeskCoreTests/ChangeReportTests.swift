@@ -111,7 +111,7 @@ struct ChangeReportTests {
         #expect(nine?.notKeepable == .temporarySpace)
     }
 
-    @Test("an app-wide value is named, never keepable")
+    @Test("an app-wide value is named with its own owner")
     func appWideIsNamed() throws {
         let core = try KeepFixture.core()
         let response = KeepFixture.report(
@@ -120,7 +120,9 @@ struct ChangeReportTests {
             [.bool(!core.appWide.refusalSound)]
         )
         let leaf = KeepFixture.leaf(response, "/app_wide/refusal/sound")
-        #expect(leaf?.notKeepable == .appWide)
+        #expect(leaf?.owner == .appWide)
+        #expect(leaf?.notKeepable == nil)
+        #expect(leaf?.stored == false)
     }
 
     @Test("a watched leaf is judged stored once live matches")
@@ -149,5 +151,56 @@ struct ChangeReportTests {
         #expect(load.isSuccess)
         let width = KeepFixture.leaf(load, "/settings/border/width")
         #expect(width?.stored == true)
+    }
+
+    /// The profile leaves the icon out, so once cleared neither side
+    /// holds it (#4482).
+    @Test("a value set and cleared again is stored, not unknown")
+    func clearedIsStored() throws {
+        let core = try KeepFixture.core()
+        let verb = "set_space_icon"
+        let id = "/settings/space/icon/1"
+        let set = KeepFixture.report(
+            core,
+            verb,
+            [.string("1"), .string("star")]
+        )
+        #expect(KeepFixture.leaf(set, id)?.stored == false)
+        let clear = KeepFixture.report(
+            core,
+            verb,
+            [.string("1"), .string("")]
+        )
+        let leaf = try #require(KeepFixture.leaf(clear, id))
+        #expect(leaf.notKeepable == nil)
+        #expect(leaf.owner != .none)
+        #expect(leaf.stored)
+        let later = core.answer(.reporting("version", watch: [id]))
+        #expect(later.changes?.watched.first?.stored == true)
+        #expect(later.changes?.watched.first?.notKeepable == nil)
+        // An id typed into a keep proves nothing.
+        let path = try #require(KeepPointer.path(id))
+        let typed = core.keepJudge(judging: [path]).verdict(of: path)
+        #expect(typed?.notKeepable == .unknown)
+    }
+
+    @Test("a watched layout of a Space that is gone is settled")
+    func goneSpaceLayoutIsStored() throws {
+        let core = try KeepFixture.core()
+        let gone = core.answer(
+            .reporting("version", watch: ["/space_modes/9"])
+        )
+        #expect(gone.changes?.watched.first?.notKeepable == nil)
+        #expect(gone.changes?.watched.first?.stored == true)
+    }
+
+    @Test("a shared value neither side holds is stored once reported")
+    func clearedSharedIsStored() throws {
+        let core = try KeepFixture.core()
+        let path = ["shared", "gesture", "default", "tap5:control"]
+        var judge = core.keepJudge(judging: [path])
+        #expect(judge.verdict(of: path)?.notKeepable == .unknown)
+        judge.pathsAreReported = true
+        #expect(judge.verdict(of: path)?.stored == true)
     }
 }
