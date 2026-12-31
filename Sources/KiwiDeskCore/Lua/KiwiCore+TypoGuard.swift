@@ -16,7 +16,8 @@ import Foundation
 extension KiwiCore {
     /// Installs the guard on `KiwiDesk` and every
     /// `APIReference.namespaces` table. Must run at the end of
-    /// `registerLuaAPI` so all guarded tables already exist.
+    /// `registerLuaAPI`, after every function is in its table. One
+    /// whose commands Lua never gets, as `layer`, has no table yet.
     func installTypoGuards(on lua: LuaInterpreter) {
         // The reporter is registered only to be captured as an
         // upvalue below; the chunk removes the table entry, so
@@ -32,7 +33,7 @@ extension KiwiCore {
         let tables =
             ["KiwiDesk"] + APIReference.namespaces.keys.sorted()
         let installs = tables.map {
-            "setmetatable(\($0), guard(\"\($0)\"))"
+            "\($0) = \($0) or {}; setmetatable(\($0), guard(\"\($0)\"))"
         }.joined(separator: "\n")
         let result = lua.run(
             """
@@ -84,6 +85,9 @@ extension KiwiCore {
         if let retired = APIReference.retired[qualified] {
             onLog(APIReference.retirement(of: qualified) ?? qualified)
             kind = .retiredCall(name: qualified, replacement: retired)
+        } else if APIReference.cliOnly.contains(qualified) {
+            onLog("'\(qualified)' runs from the command line, not from Lua")
+            kind = .unknownCall(name: qualified, suggestion: nil)
         } else {
             let suggestion = APIReference.suggestion(for: qualified)
             let hint =

@@ -6,7 +6,6 @@ extension APIReference {
     /// Lua-only commands on KiwiDesk table bypassing dispatcher (#37).
     public static let luaOnly: [String] = [
         "exec", "bind", "on", "define_layer", "define_sequence",
-        "switch_layer",
     ]
 
     /// Command names reachable through dispatcher and CLI/IPC (#37).

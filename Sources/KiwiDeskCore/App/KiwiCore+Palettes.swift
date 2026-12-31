@@ -66,12 +66,15 @@ extension KiwiCore {
     }
 
     /// Imports a palette file under the next free name, so it never
-    /// shadows a bundled or an existing user palette.
+    /// shadows a bundled or an existing user palette; one with no
+    /// name takes the file's.
     @discardableResult
     public func importPalette(from url: URL) throws -> ColorPalette {
         let imported = try paletteLibrary.importPalette(from: url)
         let palette = ColorPalette(
-            name: freePaletteName(base: imported.name),
+            name: freePaletteName(
+                base: Self.named(imported.name, else: Self.fileStem(url))
+            ),
             colors: imported.colors
         )
         try paletteLibrary.save(palette)

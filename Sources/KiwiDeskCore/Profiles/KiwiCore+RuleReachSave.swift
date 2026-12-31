@@ -15,11 +15,13 @@ extension KiwiCore {
     /// A write from `.outside` Settings — an AI app's keep or a
     /// shortcut verb (#1685) — leaves the rules as live holds them,
     /// registers the shortcuts, which have no live layer, from the
-    /// files, and tells an open draft through `onRulesKept`.
+    /// files, and tells an open draft through `onRulesKept`; they come
+    /// back on `runningLayer`, nil for the running one.
     public func saveRuleReach(
         _ snapshot: RuleReachSnapshot,
         keysLeftTo page: String? = nil,
-        origin: RuleWriteOrigin = .settings
+        origin: RuleWriteOrigin = .settings,
+        runningLayer: String? = nil
     ) throws {
         guard snapshot.isEdited else { return }
         let app = snapshot.appRules
@@ -157,7 +159,9 @@ extension KiwiCore {
         guard origin == .settings else {
             // Keys load only from files, so a written shortcut
             // registers now; the rules stay as live holds them.
-            if keysChanged { reregisterStoredKeys() }
+            if keysChanged {
+                reregisterStoredKeys(running: runningLayer)
+            }
             onRulesKept()
             return
         }

@@ -168,6 +168,18 @@ struct TypoGuardTests {
         }
     }
 
+    /// The name exists, so the nearest name is itself.
+    @Test("a command-line verb is not suggested to Lua again")
+    func cliOnlyVerb() {
+        let core = makeCore(config: "layer.add('Resize')")
+        core.loadConfig()
+        let hit = core.configIssues.compactMap(unknownCall).first {
+            $0.name == "layer.add"
+        }
+        #expect(hit != nil)
+        #expect(hit?.suggestion == nil)
+    }
+
     @Test("Namespace keys never shadow a Lua stdlib global")
     func namespaceKeysAreFresh() {
         // The guard-install chunk metatables each namespace

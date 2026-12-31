@@ -45,9 +45,23 @@ extension APIReference {
         "reset_space_overrides",
         // A saved look is gone; nothing brings it back (#1685).
         "look.delete",
+        "palette.delete",
+        // The picture a look carried goes to the Trash, and a profile
+        // that shares, or every follower, loses its look (#4368).
+        KiwiCore.setLookWallpaperCommand,
+        KiwiCore.setLookSharedCommand,
         // Saved at once, and a shared shortcut leaves every profile
         // holding it (#1685 ▸ Ruling 6c).
         "shortcut.remove",
+        // A layer's shortcuts and gestures go with it (#4367).
+        KiwiCore.deleteLayerCommand,
+        // Another profile's own value goes, and a profile taken off a
+        // layer loses the layer (#4369).
+        KiwiCore.setReachCommand,
+        // Shortcuts and gestures of the user's own go, and no command
+        // knows what they were (#4363).
+        KiwiCore.restoreShortcutsCommand,
+        KiwiCore.restoreGesturesCommand,
         // A whole key sequence, every key under its leader (#3124).
         "shortcut.remove_sequence",
         // A removed branch can hold Lua keys, descriptions and
@@ -65,6 +79,8 @@ extension APIReference {
         // Each overwrites whatever file is at the path it is given.
         KiwiCore.exportSetupCommand,
         KiwiCore.exportLogCommand,
+        KiwiCore.exportLookCommand,
+        KiwiCore.exportPaletteCommand,
         // Unsaved live changes go with the app (#4365).
         KiwiCore.quitAppCommand,
         // No command puts macOS's arrangement back (#4366).

@@ -137,6 +137,15 @@ extension KeepFamily {
                     from: before[keyPath: stored()],
                     keys: Set(edits.compactMap { keys.key($0.path) })
                 )
+            },
+            standing: { snapshot, path, page in
+                keys.key(path).flatMap {
+                    snapshot[keyPath: stored()].standing($0, editing: page)
+                }
+            },
+            pick: { snapshot, path, reach, page in
+                guard let key = keys.key(path) else { return }
+                snapshot[keyPath: stored()].pick(key, reach, editing: page)
             }
         )
     }
@@ -202,6 +211,19 @@ extension KeepFamily {
                 after[keyPath: stored()].profilesChanged(
                     from: before[keyPath: stored()],
                     keys: Set(edits.map(app))
+                )
+            },
+            standing: { snapshot, path, page in
+                snapshot[keyPath: stored()].standing(
+                    RuleReachTable<[String]>.app(of: path[0]),
+                    editing: page
+                )
+            },
+            pick: { snapshot, path, reach, page in
+                snapshot[keyPath: stored()].pick(
+                    RuleReachTable<[String]>.app(of: path[0]),
+                    reach,
+                    editing: page
                 )
             }
         )

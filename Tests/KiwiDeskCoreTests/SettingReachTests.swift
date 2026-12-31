@@ -3,7 +3,8 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The `profile` / `shared` argument of the ten commands (#4424):
+/// The `profile` / `shared` argument of the commands in
+/// `SettingReach.slots` (#4424):
 /// each one against a profile that follows the shared value, one
 /// holding its own, no profile, a config load and a named `shared`.
 @Suite("Setting reach (#4424)", .serialized)

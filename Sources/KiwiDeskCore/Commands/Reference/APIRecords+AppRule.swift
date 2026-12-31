@@ -31,5 +31,15 @@ extension APIReference {
             .text("app"),
             .text("title", optional: true)
         ),
+        "set_tile": APIRecord(
+            "Tiles an app's windows KiwiDesk would float on its own, "
+                + "live; a keep stores it.",
+            .text("app")
+        ),
+        "remove_tile": APIRecord(
+            "Lets KiwiDesk float an app's windows on its own again, "
+                + "live.",
+            .text("app")
+        ),
     ]
 }

@@ -14,7 +14,7 @@ extension MCPTools {
         group: appRuleGroup,
         title: "Set up KiwiDesk app rules",
         lead: "Lists and changes app rules: which Space an app's new "
-            + "windows open in, and which windows float. app is the "
-            + "bundle_id \(getState) lists for the app's windows."
+            + "windows open in, and which windows float or always tile. "
+            + "app is the bundle_id \(getState) lists for the app's windows."
     )
 }

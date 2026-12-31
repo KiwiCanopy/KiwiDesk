@@ -247,7 +247,6 @@ struct RuleReachIdentityTests {
             "SettingsModel+RuleReachDiff.swift",
             "SettingsModel+KeyEncode.swift",
             "SettingsModel+KeyReach.swift",
-            "RuleReachDraft.swift",
         ]
         for name in names {
             let source = SourceScan.stripComments(

@@ -90,7 +90,13 @@ struct SettingReachShapeTests {
     @Test("the roster is the records with a reach argument")
     func rosterMatchesRecords() {
         let records = APIReference.groups.flatMap(\.entries).filter {
-            $0.record.arguments.contains { $0.name == "reach" }
+            // Another vocabulary, as `EditReach`'s, is no slot's.
+            $0.record.arguments.contains {
+                guard $0.name == "reach", case .choice(let words) = $0.kind
+                else { return false }
+                return words.values
+                    == SettingReach.allCases.map(\.rawValue)
+            }
         }
         #expect(
             Set(records.map(\.qualifiedName)) == Set(SettingReach.slots.keys)
@@ -106,7 +112,9 @@ struct SettingReachShapeTests {
     @Test("each family with a profile value has its verb")
     func familiesHaveVerbs() throws {
         let verbs: [String: [String]] = [
-            "gestures": ["gesture.bind", "gesture.unbind"],
+            "gestures": [
+                "gesture.bind", "gesture.unbind", "gesture.restore_defaults",
+            ],
             "scrollGestures": [
                 "scroll_gesture.set_natural_scrolling",
                 "scroll_gesture.set_long_swipes",

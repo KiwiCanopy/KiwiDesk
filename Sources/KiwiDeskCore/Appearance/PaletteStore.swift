@@ -154,7 +154,7 @@ public final class PaletteStore {
         encoder.outputFormatting = [
             .prettyPrinted, .sortedKeys,
         ]
-        try encoder.encode(palette).write(to: url)
+        try encoder.encode(palette).write(to: url, options: .atomic)
     }
 
     /// Imports a palette from a file URL, filtering colours to

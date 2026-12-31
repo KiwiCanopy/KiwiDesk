@@ -7,6 +7,8 @@ import Foundation
 
 extension KiwiNotification: APIChoiceType {}
 extension LogExport.Choice: APIChoiceType {}
+extension LookWallpaperSource: APIChoiceType {}
+extension SharedLookKeep: APIChoiceType {}
 extension SettingsPage: APIChoiceType {}
 extension AppearanceChoice: APIChoiceType {}
 

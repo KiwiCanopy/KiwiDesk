@@ -231,6 +231,12 @@ extension APIReference {
             .text("layer", optional: true),
             .choice("reach", SettingReach.self, optional: true)
         ),
+        "restore_defaults": APIRecord(
+            "Restores a device's default gestures on the default "
+                + "layer; gestures you added stay.",
+            .choice("device", GestureInput.Device.self),
+            .choice("reach", SettingReach.self, optional: true)
+        ),
     ]
 
     static let quitRecords: [String: APIRecord] = [

@@ -7,33 +7,43 @@ import KiwiDeskCore
 /// shell's, before it is sent; Core refuses one that arrives
 /// relative.
 enum CLIPathArguments {
-    static let verbs: Set<String> = [
-        KiwiCore.exportSetupCommand,
-        KiwiCore.restoreSetupCommand,
-        KiwiCore.exportLogCommand,
-        KiwiCore.setSyncFolderCommand,
+    /// Each verb and its path's place among the arguments that are
+    /// no flag.
+    static let verbs: [String: Int] = [
+        KiwiCore.exportSetupCommand: 0,
+        KiwiCore.restoreSetupCommand: 0,
+        KiwiCore.exportLogCommand: 0,
+        KiwiCore.setSyncFolderCommand: 0,
+        KiwiCore.exportLookCommand: 1,
+        KiwiCore.importLookCommand: 0,
+        // Only `file` takes a third argument.
+        KiwiCore.setLookWallpaperCommand: 2,
+        KiwiCore.exportPaletteCommand: 1,
+        KiwiCore.importPaletteCommand: 0,
     ]
 
-    /// The flags those verbs know; any other argument is the path.
+    /// The flags those verbs know, wherever they stand.
     static let flags: Set<String> = [
         KiwiCore.includeInitLuaFlag,
         KiwiCore.initLuaFlag,
+        KiwiCore.includeWallpaperFlag,
     ]
 
-    /// `arguments` with the first one that is no flag made absolute
-    /// against `directory`, for a verb that takes a path.
+    /// `arguments` with the path made absolute against `directory`,
+    /// for a verb that takes one.
     static func resolved(
         _ arguments: [String],
         command: String,
         directory: String = FileManager.default.currentDirectoryPath
     ) -> [String] {
-        guard verbs.contains(command),
-            let index = arguments.firstIndex(where: {
-                !flags.contains($0)
-            }),
+        let named = arguments.indices.filter {
+            !flags.contains(arguments[$0])
+        }
+        guard let place = verbs[command], named.indices.contains(place),
             // Empty is `set_sync_folder`'s "none", no path (#4370).
-            !arguments[index].isEmpty
+            !arguments[named[place]].isEmpty
         else { return arguments }
+        let index = named[place]
         var resolved = arguments
         let path = (arguments[index] as NSString).expandingTildeInPath
         resolved[index] =

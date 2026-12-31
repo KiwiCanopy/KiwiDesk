@@ -53,7 +53,7 @@ extension SettingsModel {
     /// or live changes not yet kept to the file, which a write
     /// would otherwise land unasked (#2820).
     var lookSwitchHeld: Bool {
-        isDirty || unsavedLive?.leaves.isEmpty == false
+        isDirty || unsavedLive?.holdsLookSwitch == true
     }
 
     /// The profiles other than `edited` that wear the shared look,

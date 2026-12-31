@@ -105,6 +105,18 @@ struct AppRuleKeepTests {
         #expect(core.eventLoop.floatRules.rawRules.contains("com.x:Info"))
     }
 
+    @Test("a tile rule is reported and keeps, on and off")
+    func tileRuleKeeps() throws {
+        let core = try KeepFixture.core()
+        for (verb, stored) in [
+            ("app_rule.set_tile", ["com.x"]), ("app_rule.remove_tile", []),
+        ] {
+            let set = KeepFixture.report(core, verb, [.string("com.x")])
+            #expect(kept(keep(core, ids(set))) == ["/tile_rules/com.x"])
+            #expect(core.guiConfigStore.load()?.tileRules == stored)
+        }
+    }
+
     @Test("removing a shared rule takes it from the base")
     func sharedRemovalLeavesTheBase() throws {
         let core = try KeepFixture.core()

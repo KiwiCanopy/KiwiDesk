@@ -89,6 +89,7 @@ public enum APIReference {
             ("gather", "gather"),
             ("move_here", "move_here"),
             ("run_shortcut", "run_shortcut"),
+            ("switch_layer", "switch_layer"),
             ("set_mode", "set_mode"),
             ("cycle_mode", "cycle_mode"),
             ("set_mode_cycle", "set_mode_cycle"),
@@ -275,7 +276,7 @@ public enum APIReference {
             "set_natural_scrolling", "set_long_swipes",
             "set_step_length",
         ],
-        "gesture": ["bind", "unbind"],
+        "gesture": ["bind", "unbind", "restore_defaults"],
         "quit": [
             "set_layout", "set_grid_target_depth",
         ],
@@ -325,16 +326,23 @@ public enum APIReference {
             "use_default_settings", "retry", "current",
         ],
         "look": [
-            "list", "current", "apply", "save", "delete", "show_picker",
+            "list", "current", "apply", "save", "rename", "delete",
+            "export", "import", "set_wallpaper", "set_shared",
+            "show_picker",
+        ],
+        "palette": [
+            "list", "apply", "save", "rename", "delete", "export",
+            "import",
         ],
         "app_rule": [
             "list", "set_space", "remove_space", "set_float",
-            "remove_float",
+            "remove_float", "set_tile", "remove_tile",
         ],
+        "layer": ["add", "rename", "set_icon", "delete"],
         "shortcut": [
             "list", "set", "remove", "remove_sequence", "list_groups",
             "set_sequence_key", "name_sequence_key",
-            "remove_sequence_key",
+            "remove_sequence_key", "restore_defaults",
         ],
     ]
 }
