@@ -295,7 +295,7 @@ struct LogHeaderPrivacyTests {
     ]
 
     private func takesScreen(_ verb: String) -> Bool {
-        let arguments = APIReference.entry(named: verb)?.record?.arguments
+        let arguments = APIReference.entry(named: verb)?.record.arguments
         return arguments?.contains { $0.name == "screen" } ?? false
     }
 
