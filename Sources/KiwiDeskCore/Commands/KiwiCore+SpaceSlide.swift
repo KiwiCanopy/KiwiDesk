@@ -62,10 +62,23 @@ extension KiwiCore {
     func drawnSpaceTransition(
         for intent: SpaceSlideIntent
     ) -> SpaceTransition {
+        guard !spaceSlide.isCovered else { return .none }
         let pick =
             intent.scrolled
             ? appWide.spaceScrollTransition : appWide.spaceTransition
         return pick.drawn(reduceMotion: spaceSlide.reduceMotion())
+    }
+
+    /// Runs `body` with its Space switches at once and unnamed, for a
+    /// panel that covers the screens and shows the switch itself
+    /// (#4528). Reaches the switches made inside the call, a Lua
+    /// callback's included; one owed to a window's later arrival plays
+    /// its own transition.
+    public func withoutSpaceTransition(_ body: () -> Void) {
+        let before = spaceSlide.isCovered
+        spaceSlide.isCovered = true
+        defer { spaceSlide.isCovered = before }
+        body()
     }
 
     /// Starts the slide ahead of the switch's one retile: covers

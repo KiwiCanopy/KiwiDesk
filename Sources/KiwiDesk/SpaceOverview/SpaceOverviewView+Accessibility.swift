@@ -1,0 +1,87 @@
+import AppKit
+import KiwiDeskCore
+
+/// One Space or window to VoiceOver: a button that goes there.
+final class SpaceOverviewElement: NSAccessibilityElement {
+    var onPress: () -> Void = {}
+
+    override func accessibilityPerformPress() -> Bool {
+        onPress()
+        return true
+    }
+}
+
+extension SpaceOverviewView {
+    override func isAccessibilityElement() -> Bool { false }
+    override func accessibilityRole() -> NSAccessibility.Role? { .group }
+    override func accessibilityLabel() -> String? {
+        SpaceOverviewText.title
+    }
+
+    /// Built at each ask, so it says what the desk is now.
+    override func accessibilityChildren() -> [Any]? {
+        let geometry = column.geometry
+        elements = column.spaces.enumerated().flatMap { index, space in
+            [element(space, index, geometry)]
+                + space.windows.compactMap {
+                    element($0, in: space, index, geometry)
+                }
+        }
+        return elements
+    }
+
+    private func element(
+        _ space: SpaceOverviewSpace,
+        _ index: Int,
+        _ geometry: SpaceOverviewGeometry
+    ) -> SpaceOverviewElement {
+        var words = SpaceOverviewText.name(of: space, in: model)
+        if let area = column.areas[space.id].flatMap(DesktopsText.area) {
+            words = "\(area), \(words)"
+        }
+        let id = space.id
+        return element(words, geometry.rect(index)) { [weak self] in
+            guard let self else { return }
+            model.click(id, nil, of: column)
+        }
+    }
+
+    private func element(
+        _ window: SpaceOverviewSpace.Window,
+        in space: SpaceOverviewSpace,
+        _ index: Int,
+        _ geometry: SpaceOverviewGeometry
+    ) -> SpaceOverviewElement? {
+        let rect =
+            space.drawn[window.id].map {
+                geometry.cut($0, in: index, pan: space.pan.x)
+            } ?? geometry.rect(index)
+        let id = space.id
+        return element(DesktopsText.title(of: window.info), rect) {
+            [weak self] in
+            guard let self else { return }
+            model.click(id, window.id, of: column)
+        }
+    }
+
+    private func element(
+        _ label: String,
+        _ rect: CGRect,
+        press: @escaping () -> Void
+    ) -> SpaceOverviewElement {
+        let element = SpaceOverviewElement()
+        element.setAccessibilityRole(.button)
+        element.setAccessibilityLabel(label)
+        element.setAccessibilityParent(self)
+        element.setAccessibilityFrameInParentSpace(
+            CGRect(
+                x: rect.minX,
+                y: bounds.height - rect.maxY,
+                width: rect.width,
+                height: rect.height
+            )
+        )
+        element.onPress = press
+        return element
+    }
+}

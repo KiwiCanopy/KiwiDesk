@@ -21,12 +21,21 @@ extension KiwiCore {
             // with no arrangement live nothing is temporary.
             subtitle: temporarySubtitle
         ) { [weak self] in
-            guard let self, chipScreen(of: id) != nil else { return }
-            // Behind the clicked chip, in its area (#3805, #4530).
-            guard makeSpace(beside: id) != nil else { return }
-            retile(pass: .apply)
-            emitSpaceChange()
+            _ = self?.newSpaceInPlace(beside: id)
         }
+    }
+
+    /// Makes a Space behind `space`, in its area (#3805, #4530), and
+    /// stays where the user is: the bar's row, and the Space overview's
+    /// ⌘N (#4528). `new_space` also goes there. Nil where `space` is on
+    /// no connected screen, or while the config loads.
+    public func newSpaceInPlace(beside space: SpaceID) -> SpaceID? {
+        guard !configLoading, let made = makeSpace(beside: space) else {
+            return nil
+        }
+        retile(pass: .apply)
+        emitSpaceChange()
+        return made
     }
 
     /// `new_lineup` from the bar (#4234).
@@ -50,9 +59,9 @@ extension KiwiCore {
             ? nil : L("bar.menu.new_space.temporary", "temporary")
     }
 
-    /// The Space marker's hourglass, on the rows that make a
-    /// temporary Space (owner, #4234).
-    private var temporarySymbol: String? {
+    /// The Space marker's hourglass, where a new Space is offered
+    /// that would be temporary (owner, #4234); nil where it would not.
+    public var temporarySymbol: String? {
         liveHome == nil
             ? nil : SpaceBarItemView.Marker.temporary.symbol
     }

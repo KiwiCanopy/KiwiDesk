@@ -32,8 +32,12 @@ extension KiwiCore {
     /// Shows every live cell of the lineup named `name` in one pass;
     /// an area it leaves out stays as it is (ruling 2). The focus
     /// goes to the lineup's focus cell; with none, or a dead one, it
-    /// stays in its area (rulings 6, 23).
-    func focusLineup(named name: String) -> CommandResponse {
+    /// stays in its area (rulings 6, 23). `landing`, one of its live
+    /// cells' Spaces, takes it instead (#4528).
+    func focusLineup(
+        named name: String,
+        landingOn landing: SpaceID? = nil
+    ) -> CommandResponse {
         guard
             let reading = lineupReadings.first(where: {
                 $0.lineup.name == name
@@ -49,7 +53,7 @@ extension KiwiCore {
                     + "their area"
             )
         }
-        let focus = lineupFocus(of: reading)
+        let focus = landing ?? lineupFocus(of: reading)
         lineupHistory.willShow(name)
         switchSpace(
             to: focus,

@@ -251,6 +251,14 @@ extension APIReference {
         ),
     ]
 
+    static let kiwivisionActions = [
+        "toggle", "current", "set_dim", "set_blur", "set_fade_duration",
+        "set_fade_curve", "set_appearance",
+        "set_clear_wallpaper", "set_clear_app", "set_never_dimmed",
+        "set_maximize", "define_lens", "delete_lens",
+        "rename_lens",
+    ]
+
     static let kiwivisionRecords: [String: APIRecord] = [
         "toggle": APIRecord(
             "Turns KiwiVision on or off; named, turns that lens on, "

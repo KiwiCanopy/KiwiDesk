@@ -1,0 +1,65 @@
+import AppKit
+
+/// What a key press means in the Space overview (#4528); nil hands it
+/// on, so the hidden field takes the letters and the input methods
+/// work.
+enum SpaceOverviewKey: Equatable {
+    case step(SpaceOverviewStep.Way)
+    /// Tab and ⇧Tab through the matches.
+    case match(forward: Bool)
+    case jump
+    case jumpWithLineup
+    /// ⌃⌘1–9.
+    case lineup(Int)
+    /// ⌘N.
+    case newSpace
+    case escape
+    /// Taken and refused: it would type or beep elsewhere.
+    case dead
+
+    /// `fresh` are the modifiers without those still held from the
+    /// opener; `character` is what the key types without them.
+    static func of(
+        keyCode: UInt16,
+        character: String? = nil,
+        fresh: NSEvent.ModifierFlags,
+        searching: Bool
+    ) -> SpaceOverviewKey? {
+        let flags = fresh.intersection(OpenerModifiers.all)
+        switch keyCode {
+        case 53: return .escape
+        case 36, 76:
+            if flags.isEmpty { return .jump }
+            return flags == [.control, .command] ? .jumpWithLineup : .dead
+        case 48:
+            guard searching, flags.subtracting(.shift).isEmpty else {
+                return .dead
+            }
+            return .match(forward: !flags.contains(.shift))
+        case 123, 124, 125, 126:
+            guard flags.isEmpty else { return nil }
+            return .step(ways[keyCode] ?? .down)
+        default:
+            if flags == .command, isN(keyCode, character) {
+                return .newSpace
+            }
+            guard flags == [.control, .command],
+                let digit = JumpKey.digit(keyCode)
+            else { return nil }
+            return .lineup(digit + 1)
+        }
+    }
+
+    /// The layout's own N, else the key where a US keyboard has it, for
+    /// a layout that types no Latin letters.
+    private static func isN(_ keyCode: UInt16, _ character: String?) -> Bool {
+        guard let character, !character.isEmpty,
+            character.allSatisfy(\.isASCII)
+        else { return keyCode == 45 }
+        return character.lowercased() == "n"
+    }
+
+    private static let ways: [UInt16: SpaceOverviewStep.Way] = [
+        123: .left, 124: .right, 125: .down, 126: .up,
+    ]
+}

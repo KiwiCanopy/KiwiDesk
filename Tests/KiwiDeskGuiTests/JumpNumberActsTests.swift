@@ -13,7 +13,7 @@ struct JumpNumberActsTests {
     private func input(_ held: Held, stale: Held = []) -> JumpInput {
         let input = JumpInput()
         input.pressedModifiers = held
-        input.staleModifiers = stale
+        input.opener.latch(stale)
         input.pickModifiers = held.subtracting(stale)
         return input
     }

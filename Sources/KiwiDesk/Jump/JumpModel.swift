@@ -296,23 +296,19 @@ final class JumpModel: ObservableObject {
         list.select(index)
         self.pick(index, pick)
     }
-    var staleModifiers: NSEvent.ModifierFlags { input.staleModifiers }
+    var staleModifiers: NSEvent.ModifierFlags { input.opener.stale }
 
     /// The opener or a step fired with `flags` held.
     func latchOpener(_ flags: NSEvent.ModifierFlags) {
-        input.staleModifiers = flags.intersection(
-            [.shift, .option, .command, .control]
-        )
+        input.opener.latch(flags)
         noteModifiers(flags)
     }
 
     func noteModifiers(_ held: NSEvent.ModifierFlags) {
-        // A modifier let go is fresh from then on.
-        let stale = staleModifiers.intersection(held)
-        if stale != staleModifiers { input.staleModifiers = stale }
-        let pressed = held.intersection(
-            [.shift, .option, .command, .control]
-        )
+        var opener = input.opener
+        opener.note(held)
+        if opener != input.opener { input.opener = opener }
+        let pressed = held.intersection(OpenerModifiers.all)
         // ⌘ numbers the rows; one latched from the opener is no act.
         if !pressed.isSubset(of: staleModifiers) { touched = true }
         if pressed != pressedModifiers { input.pressedModifiers = pressed }

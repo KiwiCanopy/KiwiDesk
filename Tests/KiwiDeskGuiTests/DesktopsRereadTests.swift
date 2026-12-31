@@ -314,7 +314,7 @@ struct DesktopsRereadTests {
         #expect(
             watch.contains(
                 "funcendDesktopWatch(){owesDesktopRead=false"
-                    + "core.onDesktopsRead={}"
+                    + "desktopSwitched=false"
                     + "guardlettoken=desktopSinkelse{return}"
                     + "core.bus.removeSink(token)desktopSink=nil}"
             )

@@ -2,6 +2,7 @@
 paths:
   - "Sources/KiwiDesk/Jump/**"
   - "Sources/KiwiDesk/LookPicker/LookPickerController*.swift"
+  - "Sources/KiwiDesk/SpaceOverview/SpaceOverviewController*.swift"
   - "Sources/KiwiDesk/Shortcuts/ShortcutsSheetView*.swift"
   - "Sources/KiwiDesk/PanelScale*.swift"
   - "Sources/KiwiDesk/PanelEntrance*.swift"

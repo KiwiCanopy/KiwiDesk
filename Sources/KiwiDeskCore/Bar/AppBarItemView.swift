@@ -129,7 +129,7 @@ final class AppBarItemView: NSView {
             hypot(
                 location.x - start.x,
                 location.y - start.y
-            ) > 4
+            ) > PressDrag.threshold
         {
             isDragging = true
         }

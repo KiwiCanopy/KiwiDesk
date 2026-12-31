@@ -32,6 +32,13 @@ extension KiwiCore {
         set { jump.onDesktopsRead = newValue }
     }
 
+    /// Raised at the end of every layout pass, held or run: a resize,
+    /// a float or a Maximize raises no event of its own (#4528).
+    public var onRetile: @MainActor () -> Void {
+        get { jump.onRetile }
+        set { jump.onRetile = newValue }
+    }
+
     /// Why Move here leaves `id` where it is, whatever its kind of
     /// row: its Desktop, or its own full-screen Space (#2930). A
     /// filed window answers until it is tracked again, there being

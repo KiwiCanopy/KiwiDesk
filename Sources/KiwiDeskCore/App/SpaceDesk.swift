@@ -18,9 +18,9 @@ public struct SpaceDesk: Sendable, Equatable {
     public struct Window: Sendable, Equatable, Identifiable {
         public let id: WindowID
         public let place: Place
+        public let floating: Bool
         /// Core's own: which window has the focus is
         /// `DesktopOverview`'s answer.
-        let floating: Bool
         let focused: Bool
     }
 

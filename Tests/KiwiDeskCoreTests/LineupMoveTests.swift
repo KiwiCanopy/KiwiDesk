@@ -204,11 +204,11 @@ struct LineupMoveTests {
                 == "KiwiDesk.\(Self.verb)(\"a\", \"Work\")"
         )
         #expect(
-            LineupLuaArg.moveRenamed(full, from: "Work", to: "Play")
+            LineupLuaArg.secondRenamed(full, from: "Work", to: "Play")
                 == "KiwiDesk.\(Self.verb)(\"3\", \"Play\")"
         )
         #expect(
-            LineupLuaArg.moveRenamed(full, from: "3", to: "Play") == full
+            LineupLuaArg.secondRenamed(full, from: "3", to: "Play") == full
         )
     }
 

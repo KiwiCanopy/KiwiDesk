@@ -12,19 +12,23 @@ import KiwiDeskCore
 extension JumpPanelController {
     func watchDesktops() {
         endDesktopWatch()
-        var switched = false
-        core.onDesktopsRead = { [weak self] in
-            switched = true
-            self?.oweDesktopRead()
-        }
         desktopSink = core.bus.addSink { [weak self] event, _ in
-            if event == .windowDestroyed { self?.dropGoneRows() }
+            guard let self else { return }
+            if event == .windowDestroyed { dropGoneRows() }
             guard
                 Self.changesLineups(event)
-                    || switched && Self.movesWindows(event)
+                    || desktopSwitched && Self.movesWindows(event)
             else { return }
-            self?.oweDesktopRead()
+            oweDesktopRead()
         }
+    }
+
+    /// A Desktop switch's windows are read; the app hands Core's one
+    /// hook on to every reader (#4528).
+    func desktopsRead() {
+        guard desktopSink != nil else { return }
+        desktopSwitched = true
+        oweDesktopRead()
     }
 
     /// Next turn, once the event's own handling is over.
@@ -61,7 +65,7 @@ extension JumpPanelController {
 
     func endDesktopWatch() {
         owesDesktopRead = false
-        core.onDesktopsRead = {}
+        desktopSwitched = false
         guard let token = desktopSink else { return }
         core.bus.removeSink(token)
         desktopSink = nil

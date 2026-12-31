@@ -32,6 +32,12 @@ extension APIReference {
                 + "the focus goes to its focus area or stays.",
             .text("name")
         ),
+        "focus_space_and_show_lineup": APIRecord(
+            "Switches to a Space and shows a lineup that holds it, in "
+                + "one switch.",
+            .space("space"),
+            .text("lineup", optional: true)
+        ),
         "move_to_space_and_follow_lineup": APIRecord(
             "Moves the focused or named window to a Space and shows "
                 + "a lineup that holds it.",

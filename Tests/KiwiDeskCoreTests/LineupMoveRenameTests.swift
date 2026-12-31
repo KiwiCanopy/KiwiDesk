@@ -3,24 +3,38 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// A `move_to_space_and_follow_lineup` call names a Space and a lineup,
-/// so a rename of either follows it, reaching whom it does for the
-/// calls that name one (#4472, #4441).
+/// A `move_to_space_and_follow_lineup` or `focus_space_and_show_lineup`
+/// call names a Space and a lineup, so a rename of either follows it,
+/// reaching whom it does for the calls that name one (#4472, #4441,
+/// #4528).
 @Suite("a rename reaches a move call's lineup (#4472)")
 struct LineupMoveRenameTests {
-    private static func call(_ space: String, _ lineup: String) -> String {
-        "KiwiDesk.\(KiwiCore.moveFollowingLineupCommand)"
+    private static let verbs = [
+        KiwiCore.moveFollowingLineupCommand,
+        KiwiCore.focusSpaceShowingLineupCommand,
+    ]
+
+    private static func call(
+        _ space: String,
+        _ lineup: String,
+        _ verb: String = KiwiCore.moveFollowingLineupCommand
+    ) -> String {
+        "KiwiDesk.\(verb)"
             + "(\"\(space)\", \"\(lineup)\")"
     }
 
-    @Test("both names change in one pass, and two can trade places")
-    func onePass() {
+    @Test(
+        "both names change in one pass, and two can trade places",
+        arguments: verbs
+    )
+    func onePass(_ verb: String) {
         let names = PageRenames(
             spaces: ["5": "6", "6": "5"],
             lineups: ["Focus": "Deep", "Deep": "Focus"]
         )
         #expect(
-            names.renamed(Self.call("5", "Deep")) == Self.call("6", "Focus")
+            names.renamed(Self.call("5", "Deep", verb))
+                == Self.call("6", "Focus", verb)
         )
     }
 
@@ -34,9 +48,12 @@ struct LineupMoveRenameTests {
         #expect(LineupLuaArg.named(in: quoted + #""Deep" .. x)"#) == nil)
     }
 
-    @Test("a Space's bare number and loose spacing are renamed too")
-    func bareNumber() {
-        let verb = "KiwiDesk.\(KiwiCore.moveFollowingLineupCommand)"
+    @Test(
+        "a Space's bare number and loose spacing are renamed too",
+        arguments: verbs
+    )
+    func bareNumber(_ command: String) {
+        let verb = "KiwiDesk.\(command)"
         func renamed(_ arguments: String) -> String {
             SpaceLuaArg.rename(in: verb + arguments, from: "3", to: "$1\\")
         }

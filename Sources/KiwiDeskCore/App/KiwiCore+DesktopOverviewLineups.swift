@@ -51,6 +51,19 @@ extension KiwiCore {
         overviewSend(Self.focusLineupCommand, [.string(name)])
     }
 
+    /// Shows the lineup named `name` with the focus in `space`;
+    /// whether the verb did (#4528).
+    @discardableResult
+    public func overviewShow(
+        lineup name: String,
+        landingOn space: SpaceID
+    ) -> Bool {
+        overviewSend(
+            Self.focusSpaceShowingLineupCommand,
+            [.string(space.raw), .string(name)]
+        )
+    }
+
     private static func overviewBlock(
         _ reading: LineupReading
     ) -> DesktopOverview.LineupBlock? {
