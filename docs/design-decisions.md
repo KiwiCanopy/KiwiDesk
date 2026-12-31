@@ -28603,13 +28603,13 @@ kept for sending a window to a temporary Space.
 
 **One setting says which layout a new Space starts with,
 `set_new_space_mode` (#4530).** It holds for every way of making a
-temporary Space by hand, or the bar's New Space and `⌃⌥8` would differ for no reason a
-user could see. It is app-wide, since the Space belongs to no profile,
-and it has no Settings row: the default suits most, and the Layout menu
-changes one Space at once. A Space `init.lua` makes stays BSP, so a
-launch and a reload give the same desk. No profile ever stored this
-value, so nothing has to be carried over, and a file without it reads
-BSP.
+temporary Space by hand, or the bar's New Space and `⌃⌥8` would differ
+for no reason a user could see. It is app-wide, since the Space belongs
+to no profile, and it has no Settings row: the default suits most, and
+the Layout menu changes one Space at once. A Space `init.lua` makes
+stays BSP, so a launch and a reload give the same desk. No profile ever
+stored this value, so nothing has to be carried over, and a file without
+it reads BSP.
 :::
 
 **A marker, never a name change.** The same argument as the held
