@@ -6,7 +6,7 @@ import KiwiDeskCore
 extension JumpModel {
     /// What the keys act on now, with its app's name: the selected
     /// row, the strip's app on a tile with no row, or the window
-    /// selected inside a Space on Desktops — nothing while carrying.
+    /// selected inside a Space on its side — nothing while carrying.
     var actTarget: (target: JumpActTarget, app: String)? {
         switch scope {
         case .windows:
@@ -96,7 +96,7 @@ extension JumpModel {
     }
 
     /// Reads the desk again: the Windows list whatever side is up,
-    /// since ⇥ back to it draws what it holds, and the open Desktops
+    /// since ⇥ back to it draws what it holds, and the open Spaces
     /// side, once a carry has ended. The selection moves only where
     /// its own row is gone.
     func reread() {

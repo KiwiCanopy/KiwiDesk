@@ -16,7 +16,7 @@ final class JumpModel: ObservableObject {
     /// The Shortcuts side, read fresh on each entry to it (#2246).
     @Published var shortcuts: ShortcutsSide?
     var shortcutsDoors = ShortcutsDoors()
-    /// The Desktops side while it is open, read fresh (#1229).
+    /// The Spaces side while it is open, read fresh (#1229).
     @Published var desktops: DesktopsSide?
     var desktopsDoors = DesktopsDoors()
     /// The Clipboard side while it is open (#4167).
@@ -177,7 +177,7 @@ final class JumpModel: ObservableObject {
     /// landed.
     var onSaveProfile: (String) -> Bool = { _ in true }
     var onKeep: () -> Void = {}
-    /// Reads these apps' icons, for the Windows and Desktops sides.
+    /// Reads these apps' icons, for the Windows and Spaces sides.
     var loadIcons: (Set<pid_t>) -> [pid_t: NSImage] = { _ in [:] }
     /// ⌘, on the View side: the Settings page of the line.
     var onViewSettings: (ViewPickList.Line, ViewPickList.Item?) -> Void =

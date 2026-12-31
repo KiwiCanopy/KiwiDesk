@@ -41,7 +41,7 @@ struct JumpActRereadTests {
         return model
     }
 
-    @Test("a quit landing on Desktops leaves the Windows list too")
+    @Test("a quit landing on Spaces leaves the Windows list too")
     func otherSide() {
         let box = Box()
         let model = model(box)
@@ -53,7 +53,7 @@ struct JumpActRereadTests {
         #expect(model.list.results.map(\.entry.app) == ["Notes", "Notes"])
     }
 
-    @Test("a landing on Desktops reads that side again")
+    @Test("a landing on Spaces reads that side again")
     func sameSide() {
         let box = Box()
         let model = model(box)

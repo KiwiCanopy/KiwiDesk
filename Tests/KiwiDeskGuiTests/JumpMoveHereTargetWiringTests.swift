@@ -33,7 +33,7 @@ struct JumpMoveHereTargetWiringTests {
             )
         )
         #expect(picker.contains("moveHereSpace(in:area)"))
-        // The Desktops side reads the overview over the same area.
+        // The Spaces side reads the overview over the same area.
         let desktops = try Self.squashed(
             root.appendingPathComponent(
                 "Sources/KiwiDesk/Jump/JumpPanelController+Desktops.swift"

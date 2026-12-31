@@ -4,12 +4,12 @@ import Testing
 
 @testable import KiwiDesk
 
-/// Where the Desktops selection goes when a carry ends or the desk
+/// Where the Spaces side's selection goes when a carry ends or the desk
 /// is read again under a query, and what a click or a key from a
 /// dimmed line does (#3624). The overview is
 /// `DesktopsSearchTests.overview()`: under "ter" only Space 3's line
 /// matches.
-@Suite("Desktops search settles the selection")
+@Suite("Spaces search settles the selection")
 struct DesktopsSearchSettleTests {
     typealias Search = DesktopsSearchTests
 

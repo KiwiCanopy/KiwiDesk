@@ -2,7 +2,7 @@ import AppKit
 import KiwiDeskCore
 import SwiftUI
 
-/// What the Desktops side's footer reads of its state (#1229).
+/// What the Spaces side's footer reads of its state (#1229).
 struct DesktopsFooterState: Equatable {
     var isInside = false
     var isCarrying = false
@@ -47,7 +47,7 @@ struct DesktopsFooterState: Equatable {
     }
 }
 
-/// One Desktops hint: its words and the chord they name, which
+/// One Spaces-side hint: its words and the chord they name, which
 /// lights it where the held keys press the same key (#3667).
 struct DesktopsHint {
     let text: String
@@ -65,7 +65,7 @@ struct DesktopsHint {
     var keycap = false
 }
 
-/// The Desktops side's hints, most important first, shed from the
+/// The Spaces side's hints, most important first, shed from the
 /// end; ↩ ⇧↩ ⌃↩, ↩ and ⇧↩ inside a Space, or ↩ ⌃↩ Esc
 /// while carrying, never shed, the side switch last (#3667).
 /// Holding ⇧, ⌥ or ⌘ rewrites them as on the other sides; ⌃↩

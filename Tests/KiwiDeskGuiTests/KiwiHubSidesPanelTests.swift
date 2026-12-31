@@ -232,7 +232,7 @@ struct KiwiHubSidesPanelTests {
         #expect(OnboardingGestures.gateway(layer, Self.two) == nil)
     }
 
-    @Test("the Desktop overview gesture is not taught while it is off")
+    @Test("the Spaces side gesture is not taught while it is off")
     func tourGesture() {
         func ids(_ sides: [KiwiHubSide]) -> [String] {
             OnboardingGestures.families(

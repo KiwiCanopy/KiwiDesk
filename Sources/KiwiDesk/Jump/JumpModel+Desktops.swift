@@ -1,7 +1,7 @@
 import AppKit
 import KiwiDeskCore
 
-/// KiwiHub's Desktops side (#1229): its keys, its clicks and its
+/// KiwiHub's Spaces side (#1229): its keys, its clicks and its
 /// query. The state decides; this hands its outcome to the panel.
 extension JumpModel {
     /// Reads the desk now and opens on the KiwiHub screen's line.

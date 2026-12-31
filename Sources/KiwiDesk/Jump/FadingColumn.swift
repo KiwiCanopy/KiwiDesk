@@ -4,7 +4,7 @@ import SwiftUI
 /// the selected item clear of the fade by revealing the item past
 /// it in the direction of travel, which fills the fade instead
 /// (#3164; the ui-designer's call, delegated by the owner
-/// 2026-11-11). The Windows list, the Desktops side's screen rows
+/// 2026-11-11). The Windows list, the Spaces side's screen rows
 /// and each Desktop's Space lines take it.
 struct FadingColumn<Selected: Hashable, Content: View>: View {
     /// The selected item's id, where it is in this list.

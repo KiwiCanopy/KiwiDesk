@@ -3,11 +3,11 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// ⌃⌥O opens the Desktop overview (#3167, replacing #1229's ⌘⌘): a
-/// plain chord seeded on the "Show Desktop overview" row, reaching
+/// ⌃⌥O opens the Spaces side (#3167, replacing #1229's ⌘⌘): a
+/// plain chord seeded on the "Show Spaces in KiwiHub" row, reaching
 /// an existing install as generation 13 and staying put on either
 /// shortcut base.
-@Suite("Desktop overview seed (#1229)")
+@Suite("Spaces side seed (#1229)")
 struct DesktopOverviewSeedTests {
     private let row = DefaultKeybindings.desktopOverviewRow()
 
@@ -19,7 +19,7 @@ struct DesktopOverviewSeedTests {
         )
     }
 
-    @Test("the row is ⌃⌥O, no tap, and opens the Desktops side")
+    @Test("the row is ⌃⌥O, no tap, and opens the Spaces side")
     func rowShape() throws {
         let combo = try #require(KeyCombo.parse(row.combo))
         #expect(combo == KeyCombo.parse("ctrl+alt+o"))

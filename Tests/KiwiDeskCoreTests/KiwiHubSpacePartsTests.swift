@@ -3,7 +3,7 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// What a Space's row in the Desktop overview shows beside its ID:
+/// What a Space's row on the Spaces side shows beside its ID:
 /// the value, its stored form, the verb and the overview's reading
 /// (#4460).
 @Suite("KiwiHub's Space parts (#4460)")

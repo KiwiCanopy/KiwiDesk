@@ -5,12 +5,12 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The open Desktops side reads the desk again and keeps what the
+/// The open Spaces side reads the desk again and keeps what the
 /// user has: the selection, the search, a refusal and a carry
 /// (#3951, #4233). The overview is `DesktopsStateTests.overview()`:
 /// screen 1 is KiwiHub's.
 @MainActor
-@Suite("Desktops side reads the desk again")
+@Suite("Spaces side reads the desk again")
 struct DesktopsRereadTests {
     /// Space "3", which window 3 moves into.
     private let target = DesktopsPlace(screen: 1, line: 2)

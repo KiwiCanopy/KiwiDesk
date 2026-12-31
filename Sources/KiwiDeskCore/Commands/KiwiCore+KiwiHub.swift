@@ -2,7 +2,7 @@ import Foundation
 
 /// KiwiHub's sides: the window switcher, the shortcuts panel and
 /// the view picker in the order of their keys J K L (#2246, #2265,
-/// #2309), then the Desktop overview (#1229) and the clipboard
+/// #2309), then the Spaces side (#1229) and the clipboard
 /// history (#4167). The order is the switch's and ⇥'s.
 public enum KiwiHubSide: String, Sendable, CaseIterable, Equatable {
     case windows

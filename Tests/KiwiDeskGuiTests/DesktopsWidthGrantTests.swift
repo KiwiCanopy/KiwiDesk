@@ -5,11 +5,11 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Desktops side asks the panel's room for one narrowest column
+/// The Spaces side asks the panel's room for one narrowest column
 /// per screen and is built at the width the room grants (#3570
 /// ruling 4): a wide area grants every column its floor, a narrow
 /// one less, shared by the columns. Main actor for `JumpModel`.
-@Suite("Desktops width grant (#3570)")
+@Suite("Spaces width grant (#3570)")
 @MainActor
 struct DesktopsWidthGrantTests {
     typealias G = DesktopsGeometry

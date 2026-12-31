@@ -39,7 +39,7 @@ struct JumpFooter: View {
     /// Whether the field names a profile: ↩ saves, Esc goes back,
     /// and no digit picks (#2359).
     var naming = false
-    /// The Desktops side's layer, which picks its hints (#1229).
+    /// The Spaces side's layer, which picks its hints (#1229).
     var desktops: DesktopsFooterState?
     /// The Clipboard side's state, which words its hints (#4167).
     var clipboard: ClipboardFooterState?
@@ -58,7 +58,7 @@ struct JumpFooter: View {
     /// The keys whose letting go picks, which the first hint then
     /// names in ↩'s place (#3964).
     var release: JumpRelease?
-    /// Whether the Desktops overview draws ⌃↩'s hint as its keycap
+    /// Whether the Spaces side draws ⌃↩'s hint as its keycap
     /// where the line runs short (#3769).
     var followFolded = false
     /// What ⌘Q, ⌘H and ⌘W would do, where they act (#3951).
@@ -145,7 +145,7 @@ struct JumpFooter: View {
         .fixedSize(horizontal: fixed, vertical: false)
     }
 
-    /// How many leading hints never shed: the Desktops side's ↩
+    /// How many leading hints never shed: the Spaces side's ↩
     /// chords, or its three carry keys (#1229), and Clipboard's ↩ and
     /// ⇧↩; every other side sheds them all.
     var keeps: Int {

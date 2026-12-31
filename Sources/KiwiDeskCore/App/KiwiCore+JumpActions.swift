@@ -201,7 +201,7 @@ extension KiwiCore {
 
     /// The Space a Move here from `area` files into: the one that
     /// area shows, else the active one (#2791, #3572). KiwiHub's
-    /// list, its Layout line and its Desktops side read it too, so
+    /// list, its Layout line and its Spaces side read it too, so
     /// every "here" names the Space the pick lands in.
     func moveHereSpace(in area: PlacementID?) -> SpaceID? {
         area.flatMap { state.workspaces.activeSpace(on: $0) }

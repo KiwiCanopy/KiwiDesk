@@ -4,13 +4,13 @@ import Testing
 
 @testable import KiwiDesk
 
-/// A Desktops click is ↩ on what it lands on (#3209): a line goes to
+/// A Spaces-side click is ↩ on what it lands on (#3209): a line goes to
 /// its Space, an icon to its window, and a carry drops; ⇧, ⌥ and
 /// ⌘ keep their picks, and a double click's
 /// second press acts on nothing. The overview is
 /// `DesktopsStateTests.overview()`: screen 1 is KiwiHub's.
 @MainActor
-@Suite("Desktops clicks act as Return")
+@Suite("Spaces clicks act as Return")
 struct DesktopsClickTests {
     private final class Box { var actions: [DesktopsAction] = [] }
 

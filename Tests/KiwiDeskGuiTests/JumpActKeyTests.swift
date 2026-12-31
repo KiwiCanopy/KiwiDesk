@@ -5,7 +5,7 @@ import Testing
 @testable import KiwiDesk
 
 /// ⌘Q, ⌘H and ⌘W as KiwiHub reads them (#3951): ⌘ alone, by the
-/// letter typed, on Windows and Desktops only.
+/// letter typed, on Windows and Spaces only.
 @Suite("KiwiHub quit, hide and close keys (#3951)")
 @MainActor
 struct JumpActKeyTests {
@@ -40,7 +40,7 @@ struct JumpActKeyTests {
         return panel
     }
 
-    @Test("the three act on Windows and Desktops, ⌘ alone held")
+    @Test("the three act on Windows and Spaces, ⌘ alone held")
     func scopes() {
         for scope in JumpScope.allCases {
             let panel = panel(scope)

@@ -4,13 +4,13 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The Desktops side moves no window whose Desktop no screen shows
+/// The Spaces side moves no window whose Desktop no screen shows
 /// (#4233), while `move_to_desktop` still does, answering in its one
 /// verdict's words (#3171). Over the #888 fixture (Desktops 1–2 on
 /// `UUID-A`, ids 10/11; 3–4 on `UUID-B`, ids 20/21), Desktops 1 and
 /// 3 shown; the window sits on Desktop 2.
 /// `WMBridge.classResolverOverride` is process-global, so serialized.
-@Suite("Desktop overview: away moves (#3171)", .serialized)
+@Suite("Spaces side: away moves (#3171)", .serialized)
 @MainActor
 struct DesktopOverviewAwayMoveTests {
     private let tracked = WindowID(7)

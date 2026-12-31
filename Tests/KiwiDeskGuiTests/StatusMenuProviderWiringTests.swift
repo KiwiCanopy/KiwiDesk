@@ -29,7 +29,7 @@ struct StatusMenuProviderWiringTests {
         #expect(
             squashed.contains("lua:KeybindingCatalog.openSettings.lua")
         )
-        // The Desktop overview row's chord (#3470).
+        // The Spaces side row's chord (#3470).
         #expect(
             squashed.contains(
                 "statusItem.overviewComboProvider={[weakself]in"

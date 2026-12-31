@@ -8,7 +8,7 @@ struct DesktopsTarget: Equatable {
     var lineup: String?
 }
 
-/// What a Desktops pick asks the controller to do (#1229). ⇧ means
+/// What a Spaces-side pick asks the controller to do (#1229). ⇧ means
 /// a window moves and you stay; `follow` is ⌃'s "and follow".
 enum DesktopsAction: Equatable {
     case jump(DesktopsTarget)
@@ -33,7 +33,7 @@ enum DesktopsAction: Equatable {
     }
 }
 
-/// Why a Desktops press does nothing, which the panel says.
+/// Why a Spaces-side press does nothing, which the panel says.
 enum DesktopsRefusal: Equatable {
     case carryBlocked(DesktopOverview.Window, DesktopOverview.CarryBlock)
     /// The Space holds no window to open.
@@ -237,7 +237,7 @@ extension DesktopsState {
 }
 
 extension JumpKey {
-    /// A Desktops key that moves the selection or acts on it, which
+    /// A Spaces-side key that moves the selection or acts on it, which
     /// a query matching nothing turns into a beep (#3624).
     fileprivate var movesOrPicks: Bool {
         switch self {

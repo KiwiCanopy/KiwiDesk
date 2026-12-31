@@ -160,7 +160,7 @@ struct SettingsAnchorIdentityTests {
         // % | pt flip so its text shows the converted value
         // (#3460). A popover, so nothing there is a reveal target.
         "MaximizeCustomShare.swift": 1,
-        // Scroll identity: KiwiHub's Desktops side scrolls its
+        // Scroll identity: KiwiHub's Spaces side scrolls its
         // selected screen column and line into view (#1229, #3570);
         // a column ids its lines in an area group and its unfiled
         // line apart (#3572). Not a Settings destination, so nothing

@@ -30,7 +30,7 @@ enum JumpKey: Equatable {
     /// ⇥ (forward) or ⇧⇥ (back): the next side, wrapping, with
     /// the query cleared.
     case stepScope(forward: Bool)
-    /// ← / → in Layouts and Desktops, and on Windows' app strip,
+    /// ← / → in Layouts and Spaces, and on Windows' app strip,
     /// typed or not: one tile (#2897, #3135).
     case side(Int)
     /// ⌘S in Layouts: Keep in Profile; on the overview, the
@@ -42,23 +42,23 @@ enum JumpKey: Equatable {
     /// Tab with ⌃, or with ⌥ off the Windows side, stays in the
     /// field.
     case swallow
-    /// ⌘← / ⌘→ on Desktops, where a lineup can show: one lineup
+    /// ⌘← / ⌘→ on Spaces, where a lineup can show: one lineup
     /// (#4229).
     case stepLineup(Int)
-    /// ⌘↓ on Desktops: open the selected Space (#1229).
+    /// ⌘↓ on Spaces: open the selected Space (#1229).
     case openSpace
-    /// ⌘↑ on Desktops: back to the places.
+    /// ⌘↑ on Spaces: back to the places.
     case leaveSpace
-    /// ⌘↩ on Desktops: pick the window up, or put it back.
+    /// ⌘↩ on Spaces: pick the window up, or put it back.
     case pickUp
     /// ⌘↩ on Windows: a new window of the selection's app (#3704).
     case newWindow
-    /// ⌃↩ on Desktops: the move or the drop, and follow.
+    /// ⌃↩ on Spaces: the move or the drop, and follow.
     case follow
-    /// ⌃⌘↩ on Desktops: the move or the drop, and its lineup shows
+    /// ⌃⌘↩ on Spaces: the move or the drop, and its lineup shows
     /// (#4472).
     case followLineup
-    /// ⌃⌘1–9 on Desktops: the same, with the lineup of that 0-based
+    /// ⌃⌘1–9 on Spaces: the same, with the lineup of that 0-based
     /// number.
     case quickLineup(Int)
     /// ⌘Q, ⌘H or ⌘W on the selection (#3951, `act(letter:…)`).
@@ -208,7 +208,7 @@ enum JumpKey: Equatable {
     }
 
     /// Whether the key is a ↩ chord or a ⌘ digit — a pick, the
-    /// Desktops side's pick-up and follow, a Clipboard key, or a dead
+    /// Spaces side's pick-up and follow, a Clipboard key, or a dead
     /// ↩ chord — so it reads only the modifiers pressed since the
     /// opener (#3168).
     /// `JumpPanel.key(for:)` also reads the built-in ← → that way.

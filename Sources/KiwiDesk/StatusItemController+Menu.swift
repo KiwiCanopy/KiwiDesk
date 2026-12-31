@@ -79,7 +79,7 @@ extension StatusItemController {
             menu.addItem(.separator())
         }
 
-        // KiwiHub's one row is its Desktops side (#3470, #3485): the
+        // KiwiHub's one row is its Spaces side (#3470, #3485): the
         // menu keeps only rows that can show their key. Enabled
         // while KiwiDesk boots or waits for Start Tiling (#2309).
         let overview = NSMenuItem(

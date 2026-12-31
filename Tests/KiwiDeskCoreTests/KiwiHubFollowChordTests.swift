@@ -5,7 +5,7 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The Desktop overview's ⌃↩ (#3761): macOS answers ⌃↩ as "Show
+/// The Spaces side's ⌃↩ (#3761): macOS answers ⌃↩ as "Show
 /// contextual menu" before the panel sees it, so while the overview
 /// is key the side tap takes the chord, and only then.
 @Suite("KiwiHub's follow chord rides the side tap (#3761)", .serialized)
@@ -101,7 +101,7 @@ struct KiwiHubFollowChordTests {
         var reading: OwnKeyWindowReading? = Self.hub(.windows)
         core.eventLoop.ownKeyWindow = { reading }
         core.ownKeyWindowDidChange()
-        // Only the press stamp (#3914) until the Desktops side.
+        // Only the press stamp (#3914) until the Spaces side.
         #expect(made.allSatisfy { $0.consumers == [.pressStamp] })
         reading = Self.hub(.spaces)
         core.kiwiHubSideDidChange()

@@ -129,7 +129,7 @@ struct JumpActModelTests {
         #expect(model.acts.isIdle)
     }
 
-    @Test("Desktops acts on a window inside a Space, never a line")
+    @Test("Spaces acts on a window inside a Space, never a line")
     func desktops() throws {
         let log = Log()
         let model = model(

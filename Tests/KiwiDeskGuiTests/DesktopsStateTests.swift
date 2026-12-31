@@ -4,10 +4,10 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Desktops side's selection and keys (#1229), pure: places
+/// The Spaces side's selection and keys (#1229), pure: places
 /// before windows, the carry, Esc's layers, search order. Two
 /// screens; the second is KiwiHub's and shows its Space "1".
-@Suite("Desktops side state")
+@Suite("Spaces side state")
 struct DesktopsStateTests {
     static func window(
         _ id: UInt32,

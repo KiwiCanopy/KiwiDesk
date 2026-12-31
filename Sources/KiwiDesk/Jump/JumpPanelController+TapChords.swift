@@ -5,7 +5,7 @@ import KiwiDeskCore
 /// handed to the panel as the press it was, so its latch and an
 /// input method's composition still read it.
 extension JumpPanelController {
-    /// The Desktop overview's ⌃↩, which macOS answers as "Show
+    /// The Spaces side's ⌃↩, which macOS answers as "Show
     /// contextual menu" (#3761).
     func deliverFollowChord() {
         deliver(

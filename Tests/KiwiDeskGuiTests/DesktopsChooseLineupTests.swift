@@ -4,7 +4,7 @@ import Testing
 
 @testable import KiwiDesk
 
-/// ⌃⌘1–9 on KiwiHub's Desktops (#4472): the lineup a move shows, by
+/// ⌃⌘1–9 on KiwiHub's Spaces (#4472): the lineup a move shows, by
 /// the strip's own numbers. Space 1 is in Work, Mail and Play, of
 /// five that can show; Space 2 in Mail alone.
 @Suite("KiwiHub ⌃⌘1–9 choose the lineup (#4472)", .serialized)

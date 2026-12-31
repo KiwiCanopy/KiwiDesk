@@ -37,7 +37,7 @@ struct JumpPanelFooter: View {
                 notice: model.acts.notice.map(JumpActText.notice)
                     ?? model.clipboard?.notice.map(ClipboardText.notice)
             ),
-            // Desktops draws its tray, no button (#1229).
+            // Spaces draws its tray, no button (#1229).
             carriesControls: model.scope == .view
                 || model.scope == .shortcuts,
             leading: { footerLeading },

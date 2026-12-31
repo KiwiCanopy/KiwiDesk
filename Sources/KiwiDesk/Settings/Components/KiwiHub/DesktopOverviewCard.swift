@@ -1,7 +1,7 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// What a Space's row in KiwiHub's Desktop overview shows before the
+/// What a Space's row on KiwiHub's Spaces side shows before the
 /// Space's ID (#4460), applied at once.
 struct DesktopOverviewCard: View {
     @ObservedObject var model: SettingsModel

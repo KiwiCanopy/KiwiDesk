@@ -52,7 +52,7 @@ struct JumpFooterLitTests {
         "⇥ " + scope.stepped(forward: true, in: KiwiHubSides().shown).title
     }
 
-    @Test("Desktops outside a Space lights what each chord does")
+    @Test("Spaces outside a Space lights what each chord does")
     func desktopsOutside() {
         LocalizationManager.shared.select("en")
         let state = Self.outside
@@ -101,7 +101,7 @@ struct JumpFooterLitTests {
         #expect(desktops(state, .option).hints.last == next(.spaces))
     }
 
-    @Test("Desktops inside a Space lights what each chord does")
+    @Test("Spaces inside a Space lights what each chord does")
     func desktopsInside() {
         LocalizationManager.shared.select("en")
         let state = Self.inside

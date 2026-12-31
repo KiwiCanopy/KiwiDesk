@@ -10,7 +10,7 @@ public enum KiwiHubKey: String, Sendable, CaseIterable, Equatable {
     case pageDown = "page_down"
     case left
     case right
-    /// ⌘↓ on the Desktops side: open the selected Space (#1229).
+    /// ⌘↓ on the Spaces side: open the selected Space (#1229).
     case openSpace = "open_space"
     /// ⌘↑ there: back to the places.
     case leaveSpace = "leave_space"

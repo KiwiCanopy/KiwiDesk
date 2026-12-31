@@ -86,7 +86,7 @@ struct KiwiHubSideRowNameTests {
         return (children ?? []).flatMap { [$0] + nodes(under: $0) }
     }
 
-    /// Every side bound but Desktops.
+    /// Every side bound but Spaces.
     private func makeModel() throws -> SettingsModel {
         LocalizationManager.shared.select("en")
         let core = makeTestCore(

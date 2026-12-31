@@ -5,9 +5,9 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The KiwiHub page's Desktop overview card and the row it switches
+/// The KiwiHub page's Spaces side card and the row it switches
 /// (#4460). The value and the verb are `KiwiHubSpacePartsTests`'.
-@Suite("Desktop overview card (#4460)")
+@Suite("Spaces side card (#4460)")
 @MainActor
 struct DesktopOverviewCardTests {
     private func makeModel() -> SettingsModel {

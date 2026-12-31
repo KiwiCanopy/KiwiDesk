@@ -234,7 +234,7 @@ struct JumpPanelEventTests {
 
     /// The panel's own ⌘ chords never shadow a File or Edit chord
     /// the field relies on (⌘W, ⌘A, ⌘C, ⌘V, ⌘X, ⌘Z), save ⌘W on
-    /// Windows and Desktops: every handed-on item is asked of both
+    /// Windows and Spaces: every handed-on item is asked of both
     /// `JumpKey` readings on every side, so a new panel chord is
     /// checked without joining a list here.
     @Test("the panel's chords and the handed-on menus do not overlap")
