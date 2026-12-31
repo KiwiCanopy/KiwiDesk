@@ -121,6 +121,7 @@ struct ShortcutsFamilyRowsTests {
             SettingKey.shortcuts(.goToSpace),
             .shortcuts(.moveToSpace),
             .shortcuts(.moveToSpaceFollow),
+            .shortcuts(.moveToSpaceLineup),
         ] {
             #expect(
                 expander.rows(for: key)?.count
@@ -289,7 +290,8 @@ struct ShortcutsFamilyRowsTests {
             ),
             resizeStep: 42,
             layerNames: [KeyLayer.defaultName],
-            currentLayer: KeyLayer.defaultName
+            currentLayer: KeyLayer.defaultName,
+            lineupMoves: Self.lineupMoves(["1", "2"])
         )
         let two = ShortcutsFamilyRows(
             spaces: ["1", "2"],
@@ -302,7 +304,8 @@ struct ShortcutsFamilyRowsTests {
             ),
             resizeStep: 42,
             layerNames: [KeyLayer.defaultName],
-            currentLayer: KeyLayer.defaultName
+            currentLayer: KeyLayer.defaultName,
+            lineupMoves: Self.lineupMoves(["1", "2"])
         )
         let perSpace = SettingKey.allCases.filter { key in
             key.placement.area == .shortcuts
@@ -335,7 +338,12 @@ struct ShortcutsFamilyRowsTests {
             currentLayer: KeyLayer.defaultName,
             lenses: ["Writing"],
             lineups: ["Work"],
-            lineupSteps: true
+            lineupSteps: true,
+            lineupMoves: Self.lineupMoves(["1", "2", "mail"])
         )
+    }
+
+    static func lineupMoves(_ spaces: [SpaceID]) -> Set<String> {
+        Set(KeybindingCatalog.moveToSpaceLineupRows(spaces).map(\.lua))
     }
 }

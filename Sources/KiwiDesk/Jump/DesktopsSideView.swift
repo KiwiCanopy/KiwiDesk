@@ -17,6 +17,8 @@ struct DesktopsSideView: View {
     let onDrop: ([WindowID], DesktopsPlace) -> Void
     /// A lineup on the strip was clicked (#4229).
     let onLineup: (String) -> Void
+    /// VoiceOver's move into a line's Space, showing a lineup (#4472).
+    let onMoveToLineup: (String, DesktopsPlace) -> Void
     /// The panel's VoiceOver action for ⌘,.
     let onSettings: () -> Void
     /// The pointer's lift over a line or an icon (#3209).
@@ -97,6 +99,7 @@ struct DesktopsSideView: View {
             onWindow: onWindow,
             onMore: onMore,
             onDrop: onDrop,
+            onMoveToLineup: onMoveToLineup,
             pointer: pointer
         )
     }

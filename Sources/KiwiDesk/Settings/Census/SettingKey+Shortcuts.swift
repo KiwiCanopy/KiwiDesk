@@ -48,6 +48,8 @@ enum ShortcutsKey: String, CaseIterable, Hashable {
         "keybinding.swap_with_{prev,next}_track"
     case moveToSpace = "keybinding.move_to_space (x N)"
     case moveToSpaceFollow = "keybinding.move_to_space_follow (x N)"
+    /// Drawn only while bound (#4472).
+    case moveToSpaceLineup = "keybinding.move_to_space_lineup (x N bound)"
     case moveToDesktop = "keybinding.move_to_desktop (x N desktops)"
     case moveToDesktopFollow =
         "keybinding.move_to_desktop_follow (x N)"
@@ -160,7 +162,8 @@ extension ShortcutsKey {
             .toggleAppBar,
             .toggleKiwiVision, .toggleLens:
             return .row(.shortcuts, .showHide, .atRest)
-        case .swapDir, .screenMove, .moveToSpace, .moveToSpaceFollow:
+        case .swapDir, .screenMove, .moveToSpace, .moveToSpaceFollow,
+            .moveToSpaceLineup:
             return .row(.shortcuts, .moveWindows, .atRest)
         // An OFFER until the Track layout is in play (#1440).
         case .moveWindowToTrack, .swapWithTrack:

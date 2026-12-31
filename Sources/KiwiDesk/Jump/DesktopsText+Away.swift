@@ -33,6 +33,11 @@ extension DesktopsText {
                 "desktop_overview.refusal.other_desktop",
                 "Windows on another Desktop can’t be moved here"
             )
+        case .noLineup:
+            L(
+                "desktop_overview.refusal.no_lineup",
+                "No lineup for these screens has this Space"
+            )
         }
     }
 

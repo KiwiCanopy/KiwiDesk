@@ -49,6 +49,10 @@ extension ShortcutsReferenceBuilder {
                 spaces,
                 icons: spaceIcons
             )
+            + KeybindingCatalog.moveToSpaceLineupRows(
+                spaces,
+                icons: spaceIcons
+            )
             + KeybindingCatalog.offeredMoves(desktops)
         let switchLayers =
             layerNames

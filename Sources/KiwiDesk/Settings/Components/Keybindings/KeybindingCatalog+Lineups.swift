@@ -20,6 +20,44 @@ extension KeybindingCatalog {
         )
     }
 
+    /// "Move to Space … & show lineup" rows (#4472).
+    static func moveToSpaceLineupRows(
+        _ spaces: [SpaceID],
+        icons: [SpaceID: String] = [:]
+    ) -> [NavCommand] {
+        spaces.map { space in
+            NavCommand(
+                label: SpaceLuaArg.label(.moveAndFollowLineup, space),
+                lua: "KiwiDesk.move_to_space_and_follow_lineup"
+                    + "(\(spaceArg(space)))",
+                icon: icons[space],
+                displayLabel: {
+                    L(
+                        "keybinding.move_to_space_lineup",
+                        "Move to Space %1$@ & show lineup",
+                        space.raw
+                    )
+                }
+            )
+        }
+    }
+
+    /// The Lua of every bound "& show lineup" move: its row draws only
+    /// while it has a key.
+    static func boundLineupMoves(_ bindings: [KeyBinding]) -> Set<String> {
+        Set(
+            bindings.filter { binding in
+                guard !binding.combo.isEmpty,
+                    let space = SpaceLuaArg.targetSpace(of: binding.lua)
+                else { return false }
+                return moveToSpaceLineupRows([space]).contains {
+                    $0.lua == binding.lua
+                }
+            }
+            .map(\.lua)
+        )
+    }
+
     static let lineupStepRows: [NavCommand] = [
         NavCommand(
             label: "Show previous lineup",

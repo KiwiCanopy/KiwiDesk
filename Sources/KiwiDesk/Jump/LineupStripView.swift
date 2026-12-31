@@ -4,7 +4,8 @@ import SwiftUI
 
 /// The overview's strip of lineups (#4229): one line of the View
 /// side's chips above the screens, scrolling sideways and never
-/// wrapping. While windows ride along it is dimmed and inert.
+/// wrapping. While windows ride along it takes no click, and only the
+/// lineups holding the selected line's Space stay lit (#4472).
 struct LineupStripView: View {
     let state: DesktopsState
     let pointer: DesktopsPointer
@@ -12,10 +13,18 @@ struct LineupStripView: View {
     let onShow: (String) -> Void
 
     /// ⌘ numbers show while a digit would show a lineup (#4274),
-    /// save one a shortcut takes (#4269).
+    /// save one a shortcut takes (#4269), and while ⌃⌘ and a digit
+    /// would move a window into one of `lineupChoices` (#4472).
     func showsNumber(_ number: Int?) -> Bool {
         let input = pointer.input
-        return !state.isCarrying && input.number(on: .desktops) != nil
+        let acts =
+            switch input.number(on: .desktops) {
+            case .quickLineup:
+                number.map { state.lineupChoices.contains($0) } ?? false
+            case nil: false
+            default: !state.isCarrying
+            }
+        return acts
             && layer.shown(number, under: input.pressedModifiers) != nil
     }
 
@@ -58,7 +67,7 @@ struct LineupStripView: View {
                 selected: isSelected,
                 clickable: lineup.block == nil && !state.isCarrying
             ),
-            isDimmed: state.isCarrying,
+            isDimmed: state.dims(lineup),
             showsNumber: showsNumber(number),
             onActivate: { onShow(lineup.name) },
             onHover: { pointer.onHover(target) },

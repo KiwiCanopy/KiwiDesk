@@ -63,6 +63,33 @@ struct ShortcutsLineupRowsTests {
         #expect(rows?.map(\.icon) == ["star", nil])
     }
 
+    /// #4472: no key, no row, and no default ships one.
+    @Test("a move that shows a lineup draws only while it has a key")
+    func moveRowsNeedAKey() {
+        let lua = "KiwiDesk.move_to_space_and_follow_lineup(\"1\")"
+        let model = Fix.model([Fix.lineup("Work")])
+        model.config.spaces = ["1", "2"]
+        #expect(luas(model, .moveToSpaceLineup).isEmpty)
+        model.config.layers = [
+            KeyLayer(name: KeyLayer.defaultName, bindings: [row(lua)])
+        ]
+        #expect(luas(model, .moveToSpaceLineup) == [lua])
+        let expander = ShortcutsFamilyRows.ofDraft(
+            model,
+            layer: KeyLayer.defaultName
+        )
+        LocalizationManager.shared.select("en")
+        #expect(
+            expander.rows(for: .shortcuts(.moveToSpaceLineup))?
+                .map(\.resolvedLabel) == ["Move to Space 1 & show lineup"]
+        )
+        // Its Space gone, the key is parked as its siblings are.
+        #expect(
+            OrphanedShortcuts.commands(bindings: [row(lua)], spaces: ["2"])
+                .map(\.lua) == [lua]
+        )
+    }
+
     @Test("a deleted lineup's chord is parked under Inactive")
     func deletedLineupIsInactive() {
         let bindings = [

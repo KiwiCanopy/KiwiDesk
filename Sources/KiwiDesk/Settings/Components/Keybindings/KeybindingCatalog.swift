@@ -169,6 +169,7 @@ enum KeybindingCatalog {
                     + screenMoveRows
                     + trackRows
                     + moveToSpace(spaces)
+                    + moveToSpaceLineupRows(spaces)
             ),
             NavGroup(title: "Layout", commands: layoutRows),
         ]

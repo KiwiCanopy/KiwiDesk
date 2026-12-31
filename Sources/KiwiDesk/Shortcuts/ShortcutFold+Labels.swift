@@ -28,6 +28,12 @@ extension ShortcutFold {
                 "Move to Space & follow: %1$@",
                 range
             )
+        case .moveToSpaceLineup:
+            return L(
+                "shortcuts.fold.move_to_space_lineup",
+                "Move to Space & show lineup: %1$@",
+                range
+            )
         case .goToDesktop:
             return L(
                 "shortcuts.fold.go_to_desktop",

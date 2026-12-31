@@ -40,8 +40,7 @@ public enum LineupLuaArg {
             layer.bindings.removeAll { target(of: $0.lua) == new }
         }
         return layer.mappingActions { binding in
-            guard target(of: binding.lua) == old else { return binding }
-            return running(focus(new), binding)
+            running(renamed(binding.lua, from: old, to: new), binding)
         }
     }
 
@@ -58,15 +57,67 @@ public enum LineupLuaArg {
         return row
     }
 
+    /// The lineup `lua` names: the one it shows, or the second argument
+    /// of `move_to_space_and_follow_lineup` (#4472). Whom a rename
+    /// reaches asks this, never `target(of:)`.
+    static func named(in lua: String) -> String? {
+        if let shown = target(of: lua) { return shown }
+        return moveName(in: lua).flatMap {
+            LuaLiteral.parseString(String(lua[$0]))
+        }
+    }
+
+    /// `lua` naming `new` where it names `old`, either verb: what a
+    /// rename asks.
+    static func renamed(
+        _ lua: String,
+        from old: String,
+        to new: String
+    ) -> String {
+        target(of: lua) == old
+            ? focus(new) : moveRenamed(lua, from: old, to: new)
+    }
+
+    /// The same for a move call alone.
+    static func moveRenamed(
+        _ lua: String,
+        from old: String,
+        to new: String
+    ) -> String {
+        guard let range = moveName(in: lua),
+            LuaLiteral.parseString(String(lua[range])) == old
+        else { return lua }
+        return lua.replacingCharacters(
+            in: range,
+            with: LuaLiteral.string(new)
+        )
+    }
+
+    /// Where a move call has its lineup's literal: after the Space's,
+    /// so a name inside that one never matches. None where Lua goes on
+    /// with the literal, as `"a" .. b` does.
+    private static func moveName(in lua: String) -> Range<String.Index>? {
+        let start =
+            #"\AKiwiDesk\.\#(KiwiCore.moveFollowingLineupCommand)\("#
+            + #"\#(SpaceLuaArg.argumentPattern)\s*,\s*"#
+        guard
+            let head = lua.range(of: start, options: .regularExpression)
+        else { return nil }
+        return lua.range(
+            of: LuaLiteral.stringPattern + #"(?=\s*[,)])"#,
+            options: [.regularExpression, .anchored],
+            range: head.upperBound..<lua.endIndex
+        )
+    }
+
     /// `action` showing `new` where it showed `old`.
     static func renamed(
         _ action: LuaAction,
         from old: String,
         to new: String
     ) -> LuaAction {
-        guard target(of: action.lua) == old else { return action }
         var action = action
-        action.lua = focus(new)
+        action.lua = renamed(action.lua, from: old, to: new)
         return action
     }
 }

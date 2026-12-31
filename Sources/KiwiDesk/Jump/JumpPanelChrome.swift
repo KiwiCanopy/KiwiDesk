@@ -81,6 +81,10 @@ struct JumpFooter: View {
             commandFitted(line)
                 .font(.caption)
                 .lineLimit(1)
+        } else if let line = moveLineupLine {
+            moveLineupFitted(line)
+                .font(.caption)
+                .lineLimit(1)
         } else if scope == .windows {
             windowsFitted
                 .font(.caption)

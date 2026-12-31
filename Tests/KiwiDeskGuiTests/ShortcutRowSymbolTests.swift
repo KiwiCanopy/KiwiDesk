@@ -107,7 +107,8 @@ struct ShortcutRowSymbolTests {
             currentLayer: KeyLayer.defaultName,
             lenses: ["Writing"],
             lineups: ["Work"],
-            lineupSteps: true
+            lineupSteps: true,
+            lineupMoves: ShortcutsFamilyRowsTests.lineupMoves(["1"])
         )
         let rows = ShortcutsKey.allCases.flatMap {
             expander.rows(for: .shortcuts($0)) ?? []

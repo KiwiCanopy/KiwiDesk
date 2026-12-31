@@ -27,6 +27,16 @@ extension KiwiCore {
             .map(Self.overviewBlock) ?? .gone
     }
 
+    /// The lineup a move into each Space would show (#4472): the
+    /// command's own pick, over one set of readings.
+    var overviewMoveLineups: [SpaceID: String] {
+        let readings = lineupReadings
+        let spaces = Set(readings.flatMap(\.liveCells).map(\.space))
+        return spaces.reduce(into: [:]) { picks, space in
+            picks[space] = lineup(holding: space, in: readings)?.lineup.name
+        }
+    }
+
     /// The app the lineup named `name` would leave in front, asked
     /// before it shows.
     public func overviewLandingPid(lineup name: String) -> pid_t? {
