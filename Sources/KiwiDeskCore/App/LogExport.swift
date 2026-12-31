@@ -75,6 +75,10 @@ public struct LogExport: Sendable {
     /// fake in tests so no suite spawns a process (tests-machine.md).
     public var run: @Sendable ([String]) throws -> ToolResult
 
+    /// The home folder, written as `~` in the file: its path names
+    /// the Mac account, and the file may land in public (#4538).
+    var home = NSHomeDirectory()
+
     public init(
         run: @escaping @Sendable ([String]) throws -> ToolResult =
             LogExport.runLogTool
@@ -136,12 +140,24 @@ public struct LogExport: Sendable {
         let lines = Self.logLines(in: text)
         guard lines > 0 else { return .empty }
         do {
-            try Data((header + text).utf8)
+            try Data(Self.hiding(home: home, in: header + text).utf8)
                 .write(to: destination, options: .atomic)
         } catch {
             throw Failure.writeFailed(destination)
         }
         return .written(lines: lines)
+    }
+
+    /// `text` with `home` as `~`, a longer folder name that only
+    /// starts the same way left alone.
+    static func hiding(home: String, in text: String) -> String {
+        guard home.count > 1 else { return text }
+        return text.replacingOccurrences(
+            of: NSRegularExpression.escapedPattern(for: home)
+                + "(?![\\p{L}\\p{N}_-])",
+            with: "~",
+            options: [.regularExpression, .caseInsensitive]
+        )
     }
 
     /// Lines carrying a log entry — the compact style prints a

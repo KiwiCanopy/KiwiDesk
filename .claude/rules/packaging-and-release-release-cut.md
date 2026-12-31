@@ -8,6 +8,8 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiDeskVersion*.swift"
   - ".claude/skills/verify-gate/SKILL.md"
   - "scripts/build-app.sh"
+  - "scripts/check-release-keys"
+  - ".github/workflows/release-keys-check.yml"
   - "scripts/changelog-sync"
   - "scripts/discord-announce"
   - "scripts/check-site-tokens.py"
@@ -166,6 +168,30 @@ one from the workflow, where HEAD *is* the tagged commit. Anything
 needing that stamp calls the script: a second `sed` over
 `KiwiDeskVersion.swift` would be a second owner of the file's
 shape.
+
+**Prove the `release` environment's signing keys with `gh workflow run
+release-keys-check.yml` on `main`**, after changing one and before the
+first tag that relies on them. The environment admits `v*` tags and
+`main`, and every run waits for the owner; leave "Prevent self-review"
+off, since the owner also pushes the tag and is the only reviewer. The
+check tries each value for real and publishes nothing. A job cannot tell
+an environment's value from a repository secret of the same name, and
+the environment's wins, so also list the six names with `gh api
+repos/{owner}/{repo}/environments/release/secrets --jq
+'.secrets[].name'`. An admin can also bypass the approval: an agent does
+neither, and never handles a value. A new job that reads a signing key
+runs in that environment (`WorkflowSupplyChainTests` ▸
+`signingKeysNeedTheEnvironment`).
+
+**While the guard's `open` list names `release.yml ▸ release`, a tag
+still reads the repository secrets.** Change a value in both places
+until then: a green check says nothing about that tag. The owner deletes
+the repository secrets only once release.yml on `main` names the
+environment, a release was signed that way and an installed copy took
+its update. From then on never use "Re-run" on a tag cut before
+release.yml named it: its own workflow would find no key, build unsigned
+and replace the published assets. Retry such a tag by dispatching
+release.yml from `main`.
 
 **Signing credentials are optional to the workflow, by
 construction.** Absent a certificate it falls through to the same

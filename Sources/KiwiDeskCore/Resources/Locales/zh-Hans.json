@@ -904,7 +904,7 @@
   "general.advanced.log.error.write_title": "无法保存日志",
   "general.advanced.log.export": "导出日志…",
   "general.advanced.log.export.caption": "该时间范围内的日志，可附到错误报告中。不会更改任何内容。",
-  "general.advanced.log.export.help": "如果你能让问题再次出现，请先这样做，然后再导出 — 时间范围从现在起往前算。文件包含你更改过的设置，以及 KiwiDesk 自己写入 macOS 日志的内容；其中会列出这段时间内它管理过的 App 和窗口，所以附上之前请先浏览一遍。",
+  "general.advanced.log.export.help": "如果你能让问题再次出现，请先这样做，然后再导出 — 时间范围从现在起往前算。文件包含你更改过的设置，以及 KiwiDesk 自己写入 macOS 日志的内容；其中可能会列出你的 App、窗口、空间、描述文件和文件夹的名称，以及其他个人信息，所以附上之前请先浏览一遍。",
   "general.advanced.log.range": "时间范围",
   "general.advanced.log.range.last_15m": "最近 15 分钟",
   "general.advanced.log.range.last_1h": "最近 1 小时",

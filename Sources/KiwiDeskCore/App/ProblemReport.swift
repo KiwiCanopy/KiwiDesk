@@ -89,29 +89,3 @@ public struct ProblemReport: Sendable, Equatable {
         lines.isEmpty ? ["  (none)"] : lines.map { "  \($0)" }
     }
 }
-
-/// The leaves where a live keep-document root differs from its
-/// built-in default, as `pointer = JSON` lines (#3214).
-enum ChangedSettings {
-    static func lines(
-        root: String,
-        base: JSONValue?,
-        live: JSONValue?
-    ) -> [String] {
-        KeepPointer.diff(base, live).map { path in
-            let value = live.flatMap { KeepPointer.value(at: path, in: $0) }
-            return KeepPointer.string([root] + path) + " = "
-                + compact(value)
-        }
-    }
-
-    /// `value` as one line of key-sorted JSON; a leaf the live
-    /// document omits reads `unset`.
-    static func compact(_ value: JSONValue?) -> String {
-        guard let value else { return "unset" }
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        guard let data = try? encoder.encode(value) else { return "?" }
-        return String(decoding: data, as: UTF8.self)
-    }
-}

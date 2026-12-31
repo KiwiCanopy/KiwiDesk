@@ -19593,10 +19593,15 @@ is in.* A follow into a Space of a lineup used to leave the other
 screens behind, and the lineup took a second switch. ⌃↩ keeps its
 plain follow, so nothing a user already presses changes; ⌘ on top of
 it reads as "and the lineup". The lineup is the current one if it
-holds the Space, else the first in the list, never the one used last:
-the same press must do the same thing (#3135). Core answers that once,
-for the command and for the panel, and the footer names the lineup
-while ⌃⌘ is held, so the user sees which one before the press.
+holds the Space, else the one left most recently that does, else the
+first in the list, as after a restart (#4529, owner ruling
+2026-12-31). List order alone was rejected: it shows a lineup the user
+was not working in while the one just left holds the Space too. This
+stays inside #3135's line on recency (▸ *KiwiHub's app strip orders by
+recency*): a press repeated does not walk the history, since the first
+one makes its lineup the current one. Core answers the pick once, for
+the command and for the panel, and the footer names the lineup while
+⌃⌘ is held, so the user sees which one before the press.
 
 Where a lineup can show, these hints draw on a line of their own while
 ⌃ or ⌃⌘ is held, as ⌘'s do, because a lineup's name on the shared line
@@ -19609,8 +19614,8 @@ middle, since a language may put the verb after it.
 shows on the strip, so a lineup has one number in every state. While
 ⌃⌘ is held only the lineups holding the selected Space show theirs,
 and during a carry those stay lit on the strip, which still takes no
-click. Remembering the lineup last looked at was refused: a glance at
-one would change what ⌃⌘↩ does. So was dropping a window on a lineup,
+click. Remembering the lineup last selected on the strip was refused:
+a glance at one, never shown, would change what ⌃⌘↩ does. So was dropping a window on a lineup,
 which names no single Space. Stepping with ⌃⌘← ⌃⌘→ was the runner-up.
 
 Custom Lua actions in the footer were refused: the footer lights,
@@ -29388,8 +29393,15 @@ hand. That drag stays the consent; the link asks one question
 first — export a log or continue without — because Simple, which
 the footer serves, has no Log row, and the export writes only
 where the user's save panel puts it, so the question publishes
-nothing and the user sees what is stored (#3544). It is
-the form's one door: the Log row gains search words, not a
+nothing and the user sees what is stored (#3544). **The
+header counts what may name something of the user's own** (#4538,
+owner ruling 2026-12-31): apps, lenses, rules and gestures appear as
+a number, text as "not shown", and a Space with a name as "named
+Space 1", since the file may land in public. A value KiwiDesk cannot
+tell to be harmless is withheld too, so a later setting leaks nothing.
+The log lines below the header still name apps and windows, which
+**Export…**'s help says, and the home folder is `~` in the whole file.
+The link is the form's one door: the Log row gains search words, not a
 button. "Report a problem" names the act; "bug report" stays the
 name of the thing filed.
 

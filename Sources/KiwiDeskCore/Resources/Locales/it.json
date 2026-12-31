@@ -904,7 +904,7 @@
   "general.advanced.log.error.write_title": "Impossibile salvare il log",
   "general.advanced.log.export": "Esporta log…",
   "general.advanced.log.export.caption": "Il log di quell'intervallo di tempo, da allegare a una segnalazione di bug. Non modifica nulla.",
-  "general.advanced.log.export.help": "Se riesci a riprodurre il problema, fallo prima, poi esporta: l'intervallo conta a ritroso da adesso. Il file contiene le impostazioni che hai modificato e ciò che KiwiDesk stesso ha scritto nel log di macOS; nomina le app e le finestre che ha gestito in quel periodo, quindi dagli un'occhiata prima di allegarlo.",
+  "general.advanced.log.export.help": "Se riesci a riprodurre il problema, fallo prima, poi esporta: l'intervallo conta a ritroso da adesso. Il file contiene le impostazioni che hai modificato e ciò che KiwiDesk stesso ha scritto nel log di macOS; può nominare le tue app, finestre, spazi, profili e cartelle, e mostrare altri dati personali, quindi dagli un'occhiata prima di allegarlo.",
   "general.advanced.log.range": "Intervallo di tempo",
   "general.advanced.log.range.last_15m": "Ultimi 15 minuti",
   "general.advanced.log.range.last_1h": "Ultima ora",

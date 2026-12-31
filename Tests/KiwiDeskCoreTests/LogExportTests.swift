@@ -99,6 +99,34 @@ struct LogExportTests {
         #expect(!FileManager.default.fileExists(atPath: empty.path))
     }
 
+    @Test("the home folder is written as ~ in the header and the lines")
+    func homeFolderIsHidden() throws {
+        let destination = scratch()
+        defer { try? FileManager.default.removeItem(at: destination) }
+        var export = fake(
+            Self.header
+                + "a /Users/sam/Sync/x b /Users/sam. /Users/samuel/y\n"
+                + "file:///users/sam/z\n"
+        )
+        export.home = "/Users/sam"
+        _ = try export.export(
+            .last(60),
+            to: destination,
+            header: "/Users/sam/top\n"
+        )
+        let text = try String(contentsOf: destination, encoding: .utf8)
+        #expect(
+            text == "~/top\n" + Self.header
+                + "a ~/Sync/x b ~. /Users/samuel/y\nfile://~/z\n"
+        )
+    }
+
+    /// The real export hides this Mac's own account.
+    @Test("the home folder defaults to the account's")
+    func homeFolderDefault() {
+        #expect(fake("").home == NSHomeDirectory())
+    }
+
     @Test("a range the store answers nothing for writes no file")
     func emptyRangeWritesNothing() throws {
         let url = scratch()

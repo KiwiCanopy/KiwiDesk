@@ -53,7 +53,7 @@ extension AppWideSettings {
 
     /// The maps whose keys are the user's own, such as an app or a
     /// window title (#4526): `everyLeaf` cannot name their leaves, and
-    /// the exported log's header prints none.
+    /// the exported log's header counts them.
     static let openKeyed: Set<ArraySlice<String>> = [
         ["kiwihub", KiwiHub.CodingKeys.windowRule.rawValue]
     ]
@@ -62,7 +62,14 @@ extension AppWideSettings {
     /// at their default included: a cleared KiwiHub key is still a
     /// setting. A member left out while at its default joins here
     /// (`AppWideKeepGroupsTests` ▸ `everyMemberIsALeaf`).
-    static let everyLeaf: Set<[String]> = {
+    static let everyLeaf = Set(
+        KeepPointer.diff(.object([:]), filled.groupsJSON)
+    )
+
+    /// The values with every member set that is left out while at its
+    /// default: what `everyLeaf` and the exported log's header
+    /// (`KiwiCore.headerSchemas`) read the stored shape from.
+    static let filled: AppWideSettings = {
         var settings = AppWideSettings()
         for key in KiwiHubKey.allCases {
             settings.kiwiHubKeys[key] = "control+n"
@@ -72,10 +79,10 @@ extension AppWideSettings {
             order: sides,
             enabled: Dictionary(uniqueKeysWithValues: sides.map { ($0, true) })
         )
-        settings.kiwiHubSpaceParts.set([])
+        settings.kiwiHubSpaceParts.set([.layout])
         settings.kiwiHubWindowRules.setExtra(.list)
         settings.visionMaximize = .full
-        return Set(KeepPointer.diff(.object([:]), settings.groupsJSON))
+        return settings
     }()
 
     /// A group a removal emptied is absent, so each is optional.

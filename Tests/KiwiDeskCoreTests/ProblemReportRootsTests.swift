@@ -5,7 +5,7 @@ import Testing
 
 /// The exported log's header (#3214) reads the keep document, so
 /// a root added there joins the header or is left out by name. A
-/// root in neither set would be a live value a report never
+/// root in no set would be a live value a report never
 /// shows.
 @Suite("Problem report roots (#3214)")
 @MainActor
@@ -19,13 +19,15 @@ struct ProblemReportRootsTests {
         }
         let roots = Set(document.keys)
         #expect(roots.count >= 7)
+        let counted = Set(KiwiCore.headerCounted.compactMap(\.first))
         let ruled = Set(KiwiCore.headerDefaults.keys)
             .union(KiwiCore.headerLeftOut)
+            .union(counted)
             .union([KiwiCore.headerListed])
         #expect(roots == ruled)
         #expect(
             Set(KiwiCore.headerDefaults.keys)
-                .isDisjoint(with: KiwiCore.headerLeftOut)
+                .isDisjoint(with: KiwiCore.headerLeftOut.union(counted))
         )
     }
 
@@ -48,17 +50,21 @@ struct ProblemReportRootsTests {
 
     /// An app and a window title are the user's own, and a log may
     /// land in public (#4526).
-    @Test("a KiwiHub window rule never reaches the header")
+    @Test("a KiwiHub window rule reaches the header as a count")
     func windowRulesStayOut() {
         let core = makeTestCore()
         core.setAppWide(persisting: false) {
             $0.kiwiHubWindowRules.set(.search, at: "com.secret:Salary")
+            $0.kiwiHubWindowRules.setExtra(.list)
             $0.kiwiHubSpaceParts.set([])
         }
         let header = core.logExportHeader
         #expect(!header.contains("com.secret"))
         #expect(!header.contains("Salary"))
+        let group = "/app_wide/kiwihub"
+        #expect(header.contains("\(group)/window_rule = 1 entry\n"))
         // The group's other values stay in it.
-        #expect(header.contains("/app_wide/kiwihub/space_parts"))
+        #expect(header.contains("\(group)/space_parts = []"))
+        #expect(header.contains("\(group)/extra_window_rule = \"list\""))
     }
 }

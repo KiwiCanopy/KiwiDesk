@@ -21,8 +21,9 @@ extension GeneralSection {
                     + "counts back from now. The file holds "
                     + "the settings you changed and what "
                     + "KiwiDesk itself wrote to the macOS log; "
-                    + "it names the apps and windows it managed "
-                    + "in that time, so glance through it "
+                    + "it can name your apps, windows, Spaces, "
+                    + "profiles and folders, and show other "
+                    + "personal details, so glance through it "
                     + "before attaching."
             ),
             helpSubject: SettingsCatalog.general.generalAdvanced
