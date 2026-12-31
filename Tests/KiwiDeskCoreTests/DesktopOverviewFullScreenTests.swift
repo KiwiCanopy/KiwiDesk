@@ -4,14 +4,14 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// A window in macOS full screen lists on KiwiHub's Desktops side
+/// A window in macOS full screen lists on KiwiHub's Spaces side
 /// as an icon on its Space's line, its pick-up refused (#3486):
 /// away on its full-screen Space it lists on its screen's column, and
 /// with that Space in front the column lists the live members and the
 /// windows away on the Desktop held behind it. Two screens:
 /// Built-in (A, Desktops 10 and 11, full-screen Space 12) and DELL
 /// (B, Desktops 20 and 21, full-screen Space 22).
-@Suite("Desktop overview ▸ full-screen windows", .serialized)
+@Suite("Spaces side ▸ full-screen windows", .serialized)
 @MainActor
 struct DesktopOverviewFullScreenTests {
     /// The process-global seam as this test found it (tests.md).

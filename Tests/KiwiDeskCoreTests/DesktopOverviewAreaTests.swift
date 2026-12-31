@@ -4,14 +4,14 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// KiwiHub's Desktops side on a split screen (#3572 ruling 2): the
+/// KiwiHub's Spaces side on a split screen (#3572 ruling 2): the
 /// screen's lines grouped by area in reading order, each group's own
 /// shown Space, the unfiled line last in no group, and the line the
 /// side opens on (ruling 5). Display A unsplit with
 /// Space 1; display B split side by side, Spaces 6 and 3 in its
 /// left area (3 shown) and 4 and 5 in its right; B shows Desktop 20
 /// and has a full-screen Space 22 elsewhere.
-@Suite("Desktop overview by area (#3572)", .serialized)
+@Suite("Spaces side by area (#3572)", .serialized)
 @MainActor
 struct DesktopOverviewAreaTests {
     private func makeCore() -> (KiwiCore, [PlacementID]) {

@@ -26,11 +26,11 @@ extension JumpModel {
                 inset: JumpShortcutsView.kiwiHubInset,
                 gap: ShortcutsSheetView.columnGap
             )
-        case .desktops: return desktopsContentWidth
+        case .spaces: return desktopsContentWidth
         }
     }
 
-    /// The Desktops side's own width: one narrowest column per
+    /// The Spaces side's own width: one narrowest column per
     /// screen (#3570 ▸ Ruling 4), the field row's before it loads.
     var desktopsContentWidth: CGFloat {
         desktops?.state.geometry.preferred ?? room.fieldWidth

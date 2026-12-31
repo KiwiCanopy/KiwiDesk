@@ -5,12 +5,12 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The open Desktops side reads the desk again and keeps what the
+/// The open Spaces side reads the desk again and keeps what the
 /// user has: the selection, the search, a refusal and a carry
 /// (#3951, #4233). The overview is `DesktopsStateTests.overview()`:
 /// screen 1 is KiwiHub's.
 @MainActor
-@Suite("Desktops side reads the desk again")
+@Suite("Spaces side reads the desk again")
 struct DesktopsRereadTests {
     /// Space "3", which window 3 moves into.
     private let target = DesktopsPlace(screen: 1, line: 2)
@@ -70,7 +70,7 @@ struct DesktopsRereadTests {
             rowCap: 6
         )
         model.desktopsDoors.load = { overview }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         let first = DesktopsPlace(screen: 1, line: 0)
         model.desktops?.state.select(window: WindowID(5), in: first)
         model.refuseDesktops("refused")
@@ -92,7 +92,7 @@ struct DesktopsRereadTests {
             rowCap: 6
         )
         model.desktopsDoors.load = { overview }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         model.setDesktopsQuery("App")
         let away = DesktopsPlace(screen: 1, line: 2)
         model.desktops?.state.select(away)
@@ -113,7 +113,7 @@ struct DesktopsRereadTests {
             rowCap: 6
         )
         model.desktopsDoors.load = { overview }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         model.desktops?.state.select(target)
         let joined = DesktopOverview.Screen(
             display: DisplayID(3),
@@ -183,7 +183,7 @@ struct DesktopsRereadTests {
             yours: overview.yours
         )
         model.desktopsDoors.load = { overview }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         let screen = rest.count
         model.desktops?.state.select(DesktopsPlace(screen: screen, line: 1))
         overview = DesktopOverview(
@@ -243,7 +243,7 @@ struct DesktopsRereadTests {
             rowCap: 6
         )
         model.desktopsDoors.load = { overview }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         model.clickWindow(
             WindowID(5),
             in: DesktopsPlace(screen: 1, line: 0),
@@ -276,7 +276,7 @@ struct DesktopsRereadTests {
             rowCap: 6
         )
         model.desktopsDoors.load = { overview }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         let first = DesktopsPlace(screen: 1, line: 0)
         model.desktops?.state.select(window: WindowID(3), in: first)
         model.handle(.pickUp, repeated: false)

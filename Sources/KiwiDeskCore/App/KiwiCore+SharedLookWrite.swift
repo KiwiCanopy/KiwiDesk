@@ -5,8 +5,9 @@ import Foundation
 /// following profile's file copy re-stamped and the live screen
 /// re-resolved, so no copy and no screen goes stale.
 extension KiwiCore {
-    /// The live profile's switch, which a Keep or Save as of it
-    /// copies (#1752 ruling): nil for a built-in, which follows.
+    /// The live profile's switch: nil for a built-in, which follows.
+    /// A save asks `lookReference(saving:)`, since nil is an
+    /// unreadable file's answer too.
     var liveLookReference: LookReference? {
         profiles.currentName.flatMap { try? profiles.read(name: $0) }?
             .look
@@ -18,6 +19,20 @@ extension KiwiCore {
     /// did (`SharedLookWriteTests`).
     func lookReference(forNew source: LookReference?) -> LookReference? {
         sharedLook == nil ? .own : source
+    }
+
+    /// The switch a save of `settings` stores under any name but the
+    /// loaded profile's: that profile's (#1752). With none that can be
+    /// read it follows only where the settings wear the shared look
+    /// whole, or its write would land a look no profile chose there
+    /// (#4520).
+    func lookReference(saving settings: TilingSettings) -> LookReference? {
+        if let name = profiles.currentName,
+            let source = try? profiles.read(name: name)
+        {
+            return lookReference(forNew: source.look)
+        }
+        return sharedLook?.isStamped(on: settings) == true ? nil : .own
     }
 
     /// The one door a write of a FOLLOWER's settings takes: its

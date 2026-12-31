@@ -30,7 +30,7 @@ struct KiwiHubMigrationTests {
     }
 
     private var migratedRows: [String] {
-        // The three sides the retired verbs opened; the Desktops
+        // The three sides the retired verbs opened; the Spaces
         // side came after them (#1229).
         [KiwiHubSide.windows, .shortcuts, .view].map(\.lua) + [Self.script]
     }

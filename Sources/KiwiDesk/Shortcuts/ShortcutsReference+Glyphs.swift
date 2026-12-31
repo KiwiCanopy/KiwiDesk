@@ -148,8 +148,8 @@ extension ShortcutsReferenceBuilder {
             return sideSymbol(.shortcuts)
         case KiwiHubSide.view.lua:
             return sideSymbol(.view)
-        case KiwiHubSide.desktops.lua:
-            return sideSymbol(.desktops)
+        case KiwiHubSide.spaces.lua:
+            return sideSymbol(.spaces)
         case KiwiHubSide.clipboard.lua:
             return sideSymbol(.clipboard)
         // The panel draws KiwiDesk's own icon on this row; a
@@ -246,7 +246,7 @@ extension ShortcutsReferenceBuilder {
         case .windows: "rectangle.2.swap"
         case .shortcuts: SettingsDestination.shortcuts.symbol
         case .view: "slider.horizontal.3"
-        case .desktops: ComposedSymbol.desktopOverview.name
+        case .spaces: ComposedSymbol.desktopOverview.name
         case .clipboard: "clipboard"
         }
     }

@@ -1658,6 +1658,16 @@ a user switching profiles would find the rule gone. The keep
 answers every profile whose rule it changed, so the AI app can say
 so.
 
+:::unreleased
+A keep stores a fallback Space or a lineup, but never a Screen pin or
+a screen's number (#4480). A pin names a screen by its number in one
+set of screens, and saving a profile settles which profile owns that
+set. A keep of one pin would be a second writer of that ownership, so
+the change report names the pin and says that `save_profile` stores
+it. A kept lineup leaves the session's declarations for the profile's
+own list, or the next save would drop it again.
+:::
+
 ### The landing page argues from the papercut, not from the mess
 
 **[Principle]**
@@ -8841,6 +8851,15 @@ and moving a Lua-owned setup into the GUI
 (`adoptConfigIntoGui`) stores the values `init.lua` executed,
 since those are what the user was running.
 
+:::unreleased
+*Amended (#4461):* `keep_settings` stores one too, since a keep is the
+user's own ask to store a value a command set. It writes the values it
+names alone; another session change stays out of the file. It refuses
+the lens list while a lens has a fade of its own, which Settings cannot
+show, and every value until a profile has loaded once on an install
+that has not stored its app-wide values yet.
+:::
+
 **In Settings, the rows sit on General's "Changes apply at once,
 in every profile" card and write `gui.json` at once, with no
 Save.** (#1741,
@@ -15547,7 +15566,9 @@ does a lineup's name. A shortcut that names a Space and a lineup stays
 as it is in a profile that still has either old name, never renamed by
 half (#4472). Save as new profile… gives the rename to the new
 profile, and the one it was drawn from keeps its Space and its
-shortcuts. Keeping the rename in its own profile always is
+shortcuts. The new profile also gets the values only that one has, as
+the Save left them (#4509): it goes live at once, so leaving them out
+would undo them without a word. Keeping the rename in its own profile always is
 rejected: with one profile it would leave dead shared shortcuts behind.
 :::
 
@@ -15903,7 +15924,13 @@ what its words say (#1179, re-ruled by #1790).**
   turns a temporary layout permanent.
 - **`save_profile` = a whole-live snapshot.** "Write down what
   is on screen" — the CLI's Save as New. It takes every live
-  Space, temporary ones included, and held ones never.
+  Space, temporary ones included, and held ones never. Under any name
+  but the loaded profile's it stores the own shortcuts, rules, gestures
+  and other values the loaded profile's file holds, in place of those
+  an existing target had, and the reply names what went
+  (`architect-reviewer`, 2026-12-31, #4519). Keeping the target's own
+  and applying them was rejected: a save would then change what is
+  running.
 - **Settings Save = a draft commit.** "Save what I edited." It
   applies and persists the modes of the spaces the draft
   actually edited, and nothing else. It never re-asserts the
@@ -16253,7 +16280,7 @@ else: a pinch or a tap
 is a trackpad reader or nothing. And a seed nobody can find is no
 seed: putting it behind a switch first would make the tour teach a
 switch. The keystroke bound stands (#3167, owner 2026-11-10): the
-Desktop overview seeds `⌃⌥O`, a plain chord Carbon registers, in
+Spaces side seeds `⌃⌥O`, a plain chord Carbon registers, in
 place of #1229's ⌘⌘, so a default install runs no keyboard tap. A
 double tap is harder to find than a chord and needs the tap; a
 profile that already holds ⌘⌘ keeps it.
@@ -16416,7 +16443,7 @@ and the consumer drops an empty chord whatever a file holds (owner,
 
 The slots are stored sparsely, in `gui.json` over the seeds and in a
 profile over that, a missing slot inheriting and `null` meaning None.
-So a seed a later release adds — #1229's Desktop overview seed —
+So a seed a later release adds — #1229's Spaces side seed —
 reaches an install that never touched that slot
 with no top-up generation, and the cost is the mirror: changing a
 shipped seed changes it for everyone who kept it, which makes each
@@ -16427,14 +16454,14 @@ refuses, and adding one bumps `GuiConfig.currentFormat` and
 `Profile.currentFormat`.
 
 **Amended (#3587, owner 2026-11-23): ⌃⌥ pinch together toggles
-floating.** The pinch seed moves from the Desktop overview to
-`toggle_floating`, so the overview keeps one seed, ⌃⌥ three-finger
+floating.** The pinch seed moves from the Spaces side to
+`toggle_floating`, so that side keeps one seed, ⌃⌥ three-finger
 swipe up, the Mission Control gesture, and pinch and spread are the
 two window-state toggles: spread maximizes, pinch floats, and each
 undoes itself, so a stray pinch is undone by the same gesture. The
 four-finger pinch stays the window switcher and the four-finger
 spread stays unbound. The cost: pinch reads as zoom-out on macOS,
-which made the overview its natural reading; the owner chose the
+which made that side its natural reading; the owner chose the
 pair over that reading and over a duplicate seed. The change is the
 mirror cost stated above — it reaches everyone who kept the seed,
 including a user who picked the overview for pinch in Settings,
@@ -17491,14 +17518,16 @@ from the live binding. A word mnemonic links only in English, so
 translated rather than kept as English words that read as missing
 translations.
 
-One row is named otherwise (#4097, ui-designer, owner approved
+Two rows are named otherwise. One (#4097, ui-designer, owner approved
 2026-12-20): `⌥⇥` reads "Show recent apps", for the app strip it
 lands on. By the panel's name it was "Show window switcher for last
 app", long and hard to understand. "Show window switcher" beside it
 still names the panel, and the group above both already says KiwiHub,
 so the name does not repeat it. "Switch to last app" was rejected: it
 hides the panel, and is untrue for a shortcut without a modifier,
-which leaves KiwiHub open.
+which leaves KiwiHub open. The other is "Show Spaces in KiwiHub"
+(#4527): a bare "Show Spaces" reads as the Spaces themselves, so this
+row repeats the product's name.
 
 **One pressed exception rides `⌥⌘`: the Space history on `Tab`
 (#1655, owner ruling 2026-10-09).** Back and Forward through the
@@ -18490,12 +18519,12 @@ key panel's middle side*.
 *Superseded (#3249, owner via the ui-designer, 2026-11-12): KiwiHub's
 lists say they scroll by fading their cut edges.* The Windows list
 and the Shortcuts sheet fade the edge that cuts content through the
-one `FadingScroll` the Desktops side's lists take (#3164, #3166),
+one `FadingScroll` the Spaces side's lists take (#3164, #3166),
 and neither footer carries "Scroll for more…" any longer. The fold
 argument above holds for a partial row and not for a fade: the
 chrome under a cut row says *this is the bottom* and cancels the
 cut, but a fade marks the cut edge itself, rows thinning into the
-ground, and no terminator below it cancels that; the Desktops side
+ground, and no terminator below it cancels that; the Spaces side
 has read so since #3164. Neither ground of the bottom-fade
 rejection holds for a mask. It fades alpha and paints nothing, so
 the rows dissolve into whatever the panel shows, glass or
@@ -18513,7 +18542,7 @@ the key sequence panel's Scroll hint (#3175); that panel keeps its
 own bottom fade, and each host of the sheet says whether it fades,
 so none fades twice. VoiceOver hears no scroll line any more: it
 reaches every row by moving through the named scroll area, as on
-the Desktops side. The platform indicator and `.legacy` paragraphs
+the Spaces side. The platform indicator and `.legacy` paragraphs
 above stand, the fade now being what the traversal would fall back
 to.
 
@@ -18783,9 +18812,9 @@ with only the openers shows Open Settings alone, under Apps.
 `ShortcutsSelfRowTests` pins the suppression — un-suppressing it
 re-leaks the seed into Personal. (#602, PR #638, #2246)
 
-The Desktop overview's opener, seeded on ⌃⌥O (#1229, #3167), is a fourth
+The Spaces side's opener, seeded on ⌃⌥O (#1229, #3167), is a fourth
 and is dropped the same way; the side switch prints it beside the
-Desktops title.
+Spaces title.
 
 :::unreleased
 The clipboard history's opener, seeded on ⌃⌥B (#4167), is a fifth and
@@ -18809,7 +18838,7 @@ title on one line, and the openers are listed elsewhere too: on
 the Simple page, in the welcome tour and in the shortcut recorder.
 So the chord that links a key to its side above is shown on
 demand rather than printed. The panel's ceiling rises from 452 to
-488 pt on every side, for the Desktops side's two screen rows — a
+488 pt on every side, for the Spaces side's two screen rows — a
 ceiling for Windows and View alone since #3570 (▸ the shortcuts
 sheet entry's amendment).
 
@@ -18858,7 +18887,7 @@ has the keyboard and a ⌘Q aimed there must not quit KiwiDesk.
 `JumpPanelControllerTests` pins the arms and
 `PanelHandBackTests` the non-activating show. (#952, #1875)
 
-*Amended (#3951, owner 2026-12-17):* on Windows and Desktops ⌘Q,
+*Amended (#3951, owner 2026-12-17):* on the Windows and Spaces sides ⌘Q,
 ⌘H and ⌘W are the panel's own and act on the selection; ⌘W closes
 KiwiHub on View and Shortcuts alone.
 
@@ -18922,7 +18951,7 @@ and at 720 × 488 both scrolled on any real desk, which hides the
 very thing they exist to show; so both run down to 48 pt above the
 area's bottom before they scroll, and Shortcuts takes the width its
 columns ask, from 720 pt up to the area less 96 pt each side — a
-limit the Desktops side shares once its screens stand as columns
+limit the Spaces side shares once its screens stand as columns
 (#3570 ▸ Ruling 4). What keeps them a panel rather than a window is
 everything but the size: the margins, no title bar, no resizing or
 dragging, and Esc. The panel is never lifted: its top, where the
@@ -19053,7 +19082,7 @@ is the held modifiers and would act; and the side switch whenever
 Tab under the held keys steps a side, with or without a
 selection. Bare navigation — ← →, ↑↓, Esc — never lights, or at
 rest the whole line would be ink and ink would say nothing; a
-dead chord lights nothing, as ⌥ on Desktops outside a Space,
+dead chord lights nothing, as ⌥ on the Spaces side outside a Space,
 where ⌥↩ has no window to swap. Under ⇧ the side switch reads "⇧⇥
 <previous side>", since ⇧⇥ steps back and plain ⇥ is no longer
 the press; under ⌥ or ⌘ Tab steps no side, so the switch keeps
@@ -19254,7 +19283,7 @@ and a pointer state never share a property (#1173). VoiceOver
 follows the selection only. `JumpHoverTests` holds the rule.
 
 One owner exception (2026-11-19, #3484): a pointer on a Desktop's
-title in the Desktop overview rings that Desktop's whole column —
+title on the Spaces side rings that Desktop's whole column —
 the title and every Space line — with a thin line in the
 selection's colour, and the title itself stays plain. A click on
 the title acts on the whole Desktop, so the hover outlines what
@@ -19360,7 +19389,7 @@ Profiles page being where a second profile is made. The
 look picker stays its own full-screen surface (#3038), never a
 fourth line.
 
-**The Desktops side is KiwiHub's overview of the whole desk (#1229,
+**The Spaces side is KiwiHub's overview of the whole desk (#1229,
 owner ruling 2026-11-01).** The Space Bar answers what is on the
 Desktop in front of you; nothing answered where everything else
 is. Mission Control shows the Desktops but knows nothing of
@@ -19370,8 +19399,7 @@ user already knows. The View entry's reason for three sides was
 the switch's room beside the field; a side answering a different
 question, where everything is rather than how the desk looks, is
 worth a fourth, and the switch makes the room by drawing titles
-only. Its VoiceOver noun is "Desktop overview" and
-its Shortcuts row "Show Desktop overview".
+only.
 
 One row per screen in physical order, left to right read top to
 bottom, the screen's name as the row header; the current screen is
@@ -19448,6 +19476,24 @@ app lists the Desktop behind it, since that is where its Spaces wait,
 and a jump there switches to it. The trade-off is that nothing in
 KiwiHub shows at a glance which Desktop holds what; Mission Control
 does.
+
+*Amended* (owner, 2026-12-31, #4527): **the side is named Spaces, in
+its title, its VoiceOver name, its rows and on the wire.** It was
+Desktops, with *Desktop overview* as its spoken name, while it listed
+every Desktop. Since #4229 it lists the Spaces of the one Desktop each
+screen shows, so the old name promised the list that had left, and it
+spent macOS's noun on KiwiDesk's own. The wire follows,
+`kiwihub.show("spaces")`, since a tab and a verb that disagree make
+the user learn two names for one side. The old value is refused with a
+message naming the new one, never taken as an alias: a script that
+says "desktops" would otherwise go on teaching the retired name. A
+`ConfigMigration` step rewrites the shortcuts, gestures and side
+settings KiwiDesk stored itself; `init.lua` is the user's file, so its
+line waits for the user. ⌃⌥O keeps its key, O for overview, since
+moving a learned chord to match a letter costs more than the letter
+gives. The seeded binding's stored label stays "Show Desktop
+overview": it is an identifier no surface shows, and changing it would
+orphan the rows that match on it.
 
 *Amended* (owner, 2026-12-22, #4229): **lineups are a strip above the
 screens, never groups of the list.** Lineups share Spaces, so grouping
@@ -19663,7 +19709,7 @@ than the panel keeps the panel's minimum width and lets it spill
 past the area's edge, since a panel squeezed to a narrow area's
 width cannot hold its field row.
 
-On the Desktops side a split screen adds no columns (#3517 ruling
+On the Spaces side a split screen adds no columns (#3517 ruling
 11): the screen's column groups its Space lines under the area's
 name, in reading order, Left → Right, Top → Bottom. A column per area
 would put one screen in several places and break the
@@ -19959,7 +20005,7 @@ would have taken away ⌘⇥ then 1.
 
 **⌘Q, ⌘H and ⌘W act on the selection and KiwiHub stays open
 (#3951, owner ruling 2026-12-17).** [Rationale] On the Windows
-side and inside a Desktops Space, ⌘Q quits the selected row's app,
+side and inside a Space on the Spaces side, ⌘Q quits the selected row's app,
 ⌘H hides it, or shows a hidden one without going there, and ⌘W
 closes the selected window. They are the keys every Mac user already
 has under the hand from ⌘⇥, and the macOS App Switcher answers ⌘Q and ⌘H
@@ -19976,7 +20022,7 @@ they are the Mac's own chords, and a quit is never a pick.
   reopening it. The selection moves to the next row only when its
   own row goes, and a strip tile left empty hands on to the next
   tile, then the one before, then All. ⌘W therefore no longer
-  closes KiwiHub on Windows or Desktops; on View and Shortcuts it
+  closes KiwiHub on the Windows or Spaces side; on View and Shortcuts it
   still does, and Esc closes everywhere. A quitting or hiding front
   app hands macOS's keyboard to the next app at once (measured
   within 30 ms on macOS 27.3), so KiwiHub takes it back, at most
@@ -20166,7 +20212,7 @@ Jump and the digits' chord table is the old one with ⌘ set aside.
 window row, an Applications row — or of the strip's app where the
 strip is on a tile with no row selected, and are dead on All with
 nothing selected. ⇧⌘↩ and ⌥⌘↩ keep Move here and Swap here, so ⌘
-adds to them nothing new to learn. On the Desktops side ⌘↩ stays
+adds to them nothing new to learn. On the Spaces side ⌘↩ stays
 pick up (#3624): a different side, so the two never meet.
 
 The window lands where that app's new windows land: its App Rule's
@@ -21243,7 +21289,7 @@ a direction takes a fixed action, which runs once per motion and
 never flips. Mixed forms are one value. The seeded ⌃⌥
 three-finger swipe is the worked case: left and right are the
 Space pair, following Natural scrolling as macOS's own Desktop
-swipe does, while up opens the Desktop overview, which must not
+swipe does, while up opens the Spaces side, which must not
 turn into down when Natural scrolling is off. Without the axis
 level that row is either a family whose up is a Space step or
 four arms whose left and right stop following Natural scrolling.
@@ -25999,8 +26045,12 @@ the door skips one of the two, which is why there is one. A
 follower's look IS the shared one, so every write of it lands
 there — `save_profile`, a Save as, a Settings Save, the tour's paint — or
 the next apply would paint the old shared look over it
-(`SharedLookWriteTests`). A new profile copies the switch of the
-profile it is saved from; a "Save copy" of a follower whose draft
+(`SharedLookWriteTests`). A save under any name but the loaded
+profile's copies that profile's switch, onto an existing profile too,
+so a look of one's own never lands in the shared one. With no loaded
+profile that can be read the target follows only where live wears the
+shared look exactly (`architect-reviewer`, 2026-12-31, #4520,
+`SharedLookWriteTests` ▸ `ownOverFollower`). A "Save copy" of a follower whose draft
 changed the look keeps it as its own, since a copy touches no
 global file.
 
@@ -28760,10 +28810,10 @@ one thing, learned twice, and the menu's copy was the poorer one —
 no pictures of the layouts, no search, and submenus that are slow
 to steer with a pointer.
 
-The menu bar's way into KiwiHub is **Show Desktop overview in
-KiwiHub**, which shows its live chord the way a menu item shows a
-key equivalent, so every pointer trip teaches the faster path. The menu keeps only
-rows that can show their key (owner, 2026-11-19, #3485), so the
+The menu bar's way into KiwiHub is **Show Spaces in KiwiHub**,
+which shows its live chord the way a menu item shows a key
+equivalent, so every pointer trip teaches the faster path. The menu
+keeps only rows that can show their key (owner, 2026-11-19, #3485), so the
 **Open KiwiHub…** row that stood here left: one row into KiwiHub is
 enough to teach the chord, and wherever a side's key is a tap, a
 one-side chord or on ✦, which no menu key equivalent can draw
@@ -28821,7 +28871,7 @@ and its press is never taken for Carbon's twin. Dimmed `✦L` text
 in the row's title was refused: it cannot right-align with the
 column, stays grey on the highlight and is read aloud as a star.
 The Settings row keeps the app menu's `⌘,` there, which is true
-while the menu is open. The Desktop overview row takes its live
+while the menu is open. The Spaces row takes its live
 chord as the KiwiHub row does.
 
 **The real logo ships pre-rasterized, no asset catalog.**

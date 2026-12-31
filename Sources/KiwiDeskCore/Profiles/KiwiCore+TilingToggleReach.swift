@@ -85,21 +85,29 @@ extension KiwiCore {
         }
         var startMoved = bases.contains(Table.tilingStartKey)
         if let stored = live?.settings.tiling {
-            // The file is the truth now, so a later base change
-            // reaches live too. This repaint covers the profile's
-            // own ticks; a moved hide base also repaints through
-            // `appWideLiveChanged`, idempotently.
-            var toggle = tiler.settings.tiling
-            startMoved = startMoved || toggle.start != stored.start
-            toggle.start = stored.start
-            toggle.offHidesBorders = stored.offHidesBorders
-            toggle.offHidesBars = stored.offHidesBars
-            if toggle != tiler.settings.tiling {
-                tiler.settings.tiling = toggle
-                if !startMoved { repaintTilingOffStandDowns() }
-            }
+            followTilingToggle(stored, startMoved: &startMoved)
         }
         // A keep from outside stores what live already draws.
         if startMoved, origin == .settings { retile(pass: .apply) }
+    }
+
+    /// Has live follow the own values in the file just written; a moved
+    /// start value is the caller's to lay out.
+    func followTilingToggle(
+        _ stored: TilingToggleSettings,
+        startMoved: inout Bool
+    ) {
+        // The file is the truth now, so a later base change
+        // reaches live too. This repaint covers the profile's
+        // own ticks; a moved hide base also repaints through
+        // `appWideLiveChanged`, idempotently.
+        var toggle = tiler.settings.tiling
+        startMoved = startMoved || toggle.start != stored.start
+        toggle.start = stored.start
+        toggle.offHidesBorders = stored.offHidesBorders
+        toggle.offHidesBars = stored.offHidesBars
+        guard toggle != tiler.settings.tiling else { return }
+        tiler.settings.tiling = toggle
+        if !startMoved { repaintTilingOffStandDowns() }
     }
 }

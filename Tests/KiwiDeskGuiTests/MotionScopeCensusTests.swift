@@ -62,7 +62,7 @@ struct MotionScopeCensusTests {
         "KiwiDeskCore/App/KiwiCore+JumpNewWindow.swift": 1,
         // KiwiHub's Swap here (#2885).
         "KiwiDeskCore/App/KiwiCore+JumpSwap.swift": 1,
-        // KiwiHub's Desktops side sends its verbs through one
+        // KiwiHub's Spaces side sends its verbs through one
         // scoped door (#1229).
         "KiwiDeskCore/App/KiwiCore+DesktopOverviewMoves.swift": 1,
         // A gesture binding's run: the scroll tap's, the touch

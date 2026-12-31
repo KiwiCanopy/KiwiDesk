@@ -19,7 +19,7 @@ private final class FakeStatusItem: StatusItemHandle {
 /// owner, ui-designer's option a): AppKit's key-equivalent column
 /// has no ✦, so a Hyper chord leaves it empty rather than drawing a
 /// bare key, and its press is never taken for Carbon's twin. The
-/// Desktop overview row carries its live chord, and its seeded one
+/// Spaces side row carries its live chord, and its seeded one
 /// draws (#3485). `.serialized`: titles are matched in English.
 @Suite("Status menu ▸ Hyper chords and the overview row", .serialized)
 @MainActor

@@ -1,14 +1,14 @@
 import Foundation
 import KiwiDeskCore
 
-/// What swells for a beat at a Desktops refusal (#3170): the window
+/// What swells for a beat at a Spaces-side refusal (#3170): the window
 /// a carry block refuses, otherwise the line.
 enum DesktopsSwell: Equatable {
     case window(WindowID)
     case place(DesktopsPlace)
 }
 
-/// The Desktops side's refusals, shown in the footer (#3170): the
+/// The Spaces side's refusals, shown in the footer (#3170): the
 /// reason stays until the next key, click or selection change, with
 /// no timer, and the refused thing swells as a refused Windows row
 /// does. Sound and VoiceOver stay on `onRefuse`.

@@ -164,6 +164,37 @@ struct TilingOffReachTests {
         #expect(work.settings.tiling.start == nil)
     }
 
+    @Test("a start value carried onto the live profile lays it out (#4513)")
+    func carriedStartRetiles() throws {
+        let core = try makeCore()
+        for raw: UInt32 in [1, 2] {
+            core.state.apply(
+                .windowCreated(
+                    ManagedWindow(id: WindowID(raw), pid: 1, appName: "A")
+                )
+            )
+        }
+        for (name, start) in [("Home", true), ("Work", false)] {
+            var profile = try core.profiles.read(name: name)
+            profile.settings.tiling.start = start
+            try core.profiles.write(profile)
+        }
+        core.tiler.settings.tiling.start = false
+        try #require(core.isTilingOff(space))
+        var issued: [WindowID: CGRect] = [:]
+        core.tiler.animation.apply = { id, frame, _ in issued[id] = frame }
+        try core.carryOwnValues(
+            from: "Home",
+            to: "Work",
+            tiling: [Table.tilingStartKey]
+        )
+        #expect(!core.isTilingOff(space))
+        let slots = core.tiler.placedFrames(state: core.state)
+        #expect(issued[WindowID(1)] == slots[WindowID(1)])
+        #expect(issued[WindowID(2)] == slots[WindowID(2)])
+        #expect(issued[WindowID(1)] != nil)
+    }
+
     @Test("a hide base moved by a Save redraws with no pass of its own")
     func hideBaseRepaints() throws {
         let core = try makeCore()

@@ -4,9 +4,9 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// A move KiwiHub's Desktops side cannot make says why in its footer
+/// A move KiwiHub's Spaces side cannot make says why in its footer
 /// on every route, and draws nothing on the window behind it.
-@Suite("Desktops side: a refused move says why", .serialized)
+@Suite("Spaces side: a refused move says why", .serialized)
 @MainActor
 struct DesktopsMoveRefusalTests {
     private let window = WindowID(1)
@@ -41,7 +41,7 @@ struct DesktopsMoveRefusalTests {
             rowCap: 6
         )
         model.desktopsDoors.load = { DesktopsStateTests.overview() }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         var reads = 0
         model.desktopsDoors.load = {
             reads += 1

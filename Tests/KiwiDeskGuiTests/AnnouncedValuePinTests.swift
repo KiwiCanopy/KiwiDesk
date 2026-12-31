@@ -166,7 +166,7 @@ import Testing
         "SettingsHeaderBar+Simple.swift": 1,
         // The switch-to-Shared prompt's question (#2820).
         "LookShareSheet.swift": 1,
-        // KiwiHub's Desktops side: each screen row's name (#1229).
+        // KiwiHub's Spaces side: each screen row's name (#1229).
         "DesktopsSideView.swift": 1,
         // The new-layer popover's title (#3263).
         "LayerAddPopover.swift": 1,

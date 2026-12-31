@@ -27,7 +27,7 @@ struct KiwiHubSidesTests {
     @Test("a side the order leaves out follows, and is on")
     func partialOrder() {
         #expect(
-            sides(["view"]).shown == [.view, .windows, .shortcuts, .desktops]
+            sides(["view"]).shown == [.view, .windows, .shortcuts, .spaces]
         )
     }
 
@@ -35,9 +35,9 @@ struct KiwiHubSidesTests {
     func oddNames() {
         #expect(
             sides(
-                ["desktops", "later", "view", "desktops"],
+                ["spaces", "later", "view", "spaces"],
                 ["later": false, "windows": false]
-            ).shown == [.desktops, .view, .shortcuts]
+            ).shown == [.spaces, .view, .shortcuts]
         )
     }
 
@@ -51,14 +51,14 @@ struct KiwiHubSidesTests {
         var none = sides(["view"], off)
         #expect(none.shown == [.view])
         // The side shown stays once another joins it.
-        let turned = none.set(.desktops, on: true)
-        #expect(turned && none.shown == [.view, .desktops])
+        let turned = none.set(.spaces, on: true)
+        #expect(turned && none.shown == [.view, .spaces])
     }
 
     @Test("the last side cannot be turned off")
     func lastSide() {
         var value = KiwiHubSides()
-        for side in [KiwiHubSide.windows, .shortcuts, .desktops] {
+        for side in [KiwiHubSide.windows, .shortcuts, .spaces] {
             let turned = value.set(side, on: false)
             #expect(turned)
         }
@@ -72,7 +72,7 @@ struct KiwiHubSidesTests {
     func sparse() {
         var value = KiwiHubSides()
         _ = value.set(.view, on: false)
-        value.reorder([.desktops])
+        value.reorder([.spaces])
         #expect(value != KiwiHubSides())
         _ = value.set(.view, on: true)
         value.reorder([])
@@ -82,11 +82,11 @@ struct KiwiHubSidesTests {
     @Test("a new order keeps the names of a later release")
     func reorderKeepsUnknown() {
         var value = sides(["later", "view"])
-        value.reorder([.desktops, .view])
+        value.reorder([.spaces, .view])
         #expect(
             value.order
                 == [
-                    "desktops", "view", "windows", "shortcuts", "clipboard",
+                    "spaces", "view", "windows", "shortcuts", "clipboard",
                     "later",
                 ]
         )

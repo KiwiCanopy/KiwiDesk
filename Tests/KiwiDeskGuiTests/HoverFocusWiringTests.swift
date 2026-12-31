@@ -125,9 +125,7 @@ struct HoverFocusWiringTests {
         }
         #expect(mice.isEmpty, "a synthesized mouse event: \(mice)")
         #expect(
-            posts.sorted() == [
-                "DesktopKeyPress.swift", "PasteKeyPress.swift",
-            ],
+            posts == ["KeyPoster.swift"],
             "a posted event: \(posts)"
         )
         #expect(warps == 1, "the warp is one call, found \(warps)")

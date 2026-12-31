@@ -70,7 +70,7 @@ enum SettingsContainer: CaseIterable, Hashable {
     case hoverFocus
     /// KiwiHub's Sides card (#4166).
     case kiwiHubSides
-    /// KiwiHub's Desktop overview card (#4460).
+    /// KiwiHub's Spaces side card (#4460).
     case desktopOverview
     /// KiwiHub's Clipboard history card (#4167).
     case clipboardHistory

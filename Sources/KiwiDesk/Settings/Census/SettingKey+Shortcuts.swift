@@ -57,7 +57,7 @@ enum ShortcutsKey: String, CaseIterable, Hashable {
     case layoutCycle = "keybinding.{next,previous}_layout"
     /// KiwiHub's View side, its Layout line at the pointer (#762, #2309).
     case viewPicker = "keybinding.show_view_picker"
-    /// KiwiHub's Desktops side (#1229).
+    /// KiwiHub's Spaces side (#1229).
     case desktopOverview = "keybinding.show_desktop_overview"
     /// KiwiHub's Clipboard side (#4167).
     case clipboardHistory = "keybinding.show_clipboard_history"

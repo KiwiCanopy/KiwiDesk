@@ -1,4 +1,4 @@
-/// The Desktop overview card's rows on the KiwiHub page (#4460): one
+/// The Spaces side card's rows on the KiwiHub page (#4460): one
 /// app-wide value, a row per part, written at once and never in the
 /// draft.
 enum DesktopOverviewKey: String, CaseIterable, Hashable {

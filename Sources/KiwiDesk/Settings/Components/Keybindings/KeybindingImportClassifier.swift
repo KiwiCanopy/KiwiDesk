@@ -20,23 +20,30 @@ enum KeybindingImportClassifier {
     /// pulled-in bindings are the source of truth — on a plain
     /// load-for-edit `resize.step` is already authoritative, and a
     /// magnitude baked into a stray row must not overwrite it
-    /// (#58 review).
+    /// (#58 review). `names` holds the Spaces and layers a row may
+    /// name, `config`'s own by default, and the row `open` is being
+    /// typed in and stays as it is (#4518).
     static func classify(
         _ config: inout GuiConfig,
         recoverResizeStep: Bool = false,
-        secondKeys: SecondKeys = .listed
+        secondKeys: SecondKeys = .listed,
+        names: GuiConfig? = nil,
+        open: UUID? = nil
     ) {
-        let navigation = navigationLabels(for: config)
+        let navigation = navigationLabels(for: names ?? config)
         var recoveredStep: Int?
         // A key sequence's end keys are filed as its rows are (#1871).
         config.layers = config.layers.map { layer in
             let unfiled = unfiled(
                 in: layer,
                 navigation: navigation,
-                secondKeys: secondKeys
+                secondKeys: secondKeys,
+                open: open
             )
             return layer.mappingActions { original in
-                if unfiled.contains(original.id) { return original }
+                if original.id == open || unfiled.contains(original.id) {
+                    return original
+                }
                 var row = original
                 let step = reclassify(&row, navigation: navigation)
                 if let step { recoveredStep = step }
@@ -61,12 +68,14 @@ enum KeybindingImportClassifier {
     private static func unfiled(
         in layer: KeyLayer,
         navigation: [String: String],
-        secondKeys: SecondKeys
+        secondKeys: SecondKeys,
+        open: UUID?
     ) -> Set<UUID> {
         // The row draws the first binding filed, with a key or not.
         var drawn = layer.pressBindings.filter { $0.kind == .navigation }
         var unfiled: Set<UUID> = []
-        for original in layer.pressBindings where original.kind == .custom {
+        for original in layer.pressBindings
+        where original.kind == .custom && original.id != open {
             var row = original
             reclassify(&row, navigation: navigation)
             guard sharesOneRow(row) else { continue }

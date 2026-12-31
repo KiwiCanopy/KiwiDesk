@@ -506,6 +506,11 @@ stores comes back at the next load after a `delete_lineup`.
 [get_state](#get_state) lists every lineup, which of its cells
 still match where their Spaces lay out, and the one shown.
 
+:::unreleased
+[`keep_settings`](cli.md#raw-ipc-protocol) stores such a lineup, or its
+deletion, in the loaded profile.
+:::
+
 **Example:**
 
 ```lua
@@ -1888,7 +1893,15 @@ and then removes it from every profile file
 
 The verb changes the running value only: it never reaches
 `gui.json`, so the General row's value returns the next time
-KiwiDesk loads its config. In a Lua-owned setup, `init.lua` is
+KiwiDesk loads its config.
+
+:::unreleased
+From the CLI or an AI app,
+[`keep_settings`](cli.md#raw-ipc-protocol) stores the running value
+of any app-wide setting in `gui.json`.
+:::
+
+In a Lua-owned setup, `init.lua` is
 where it is kept, and the General row is greyed. **Adopt into
 Visual Editor…** keeps the value `init.lua` set.
 
@@ -5899,6 +5912,12 @@ until a config reload or restart and is not listed on Settings ▸
 KiwiVision; a lens made there is stored in `gui.json` and saved
 with Save, and `define_lens` never writes there.
 
+:::unreleased
+[`keep_settings`](cli.md#raw-ipc-protocol) stores the running lenses
+in `gui.json`, as one list. It refuses the list while a lens sets
+`fade_duration` or `fade_curve`.
+:::
+
 A `define_lens` or `delete_lens` line counts as a setting, as a
 `set_*` verb does: on first launch KiwiDesk writes no `gui.json`
 over an `init.lua` that has one, and moving the setup to Settings
@@ -5936,6 +5955,12 @@ kiwivision.define_lens({
 
 **Does:** removes the lens for this session; KiwiVision turns off
 if it was the one on.
+
+:::unreleased
+Keeping the lenses with
+[`keep_settings`](cli.md#raw-ipc-protocol) afterwards deletes it from
+`gui.json` too, with its **Applies to** choices.
+:::
 
 ### kiwivision.rename_lens
 
@@ -6436,7 +6461,7 @@ A binding does one of four things:
   axis, `left_right` or `up_down`, with a family, which covers
   that axis's two directions and runs as the whole family does,
   Natural scrolling and long swipes included:
-  `{ left_right = "space", up = "kiwihub.show(\"desktops\")" }`.
+  `{ left_right = "space", up = "kiwihub.show(\"windows\")" }`.
   A family name under a direction is Lua, and Lua under an axis is
   refused. A direction's Lua stays Lua even where it spells a
   family's step, so it never flips with Natural scrolling.
@@ -6515,7 +6540,7 @@ Out of the box these are bound:
 | `wheel` | ⌃⌥ | `walk` |
 | `wheel_x` | ⌃⌥ | `space` |
 | `swipe2` | ⌃⌥⌘ | `space` |
-| `swipe3` | ⌃⌥ | `left_right` `space`, `up` the Desktop overview, `down` nothing |
+| `swipe3` | ⌃⌥ | `left_right` `space`, `up` KiwiHub's Spaces side, `down` nothing |
 | `swipe4` | ⌃⌥ | `display` |
 | `rotate` | ⌃⌥ | `layout` |
 | `spread` | ⌃⌥ | Toggle maximized ([`toggle_maximized`](#toggle_maximized)) |
@@ -6661,7 +6686,7 @@ direction holding a Lua binding and each axis (`left_right`,
   "swipe3:control+option": {
     "split": {
       "left_right": { "family": "space" },
-      "up": { "lua": "kiwihub.show(\"desktops\")" }
+      "up": { "lua": "kiwihub.show(\"windows\")" }
     }
   },
   "wheel:control+option+command": {
@@ -8903,9 +8928,15 @@ end)
 
 **Expects:** a side: `"windows"`, `"shortcuts"` or `"view"`.
 
-`"desktops"` opens the Desktop overview.
-
 :::unreleased
+`"spaces"` opens KiwiHub on its Spaces side. The side's old name,
+`"desktops"`, is refused, here and in
+[`kiwihub.set_side`](#kiwihubset_side) and
+[`kiwihub.set_side_order`](#kiwihubset_side_order): the message names
+`"spaces"`. KiwiDesk updates your saved side settings, and each saved
+shortcut or gesture that runs exactly `kiwihub.show("desktops")`.
+Change the name yourself in `init.lua` and in any other script.
+
 `"clipboard"` opens the clipboard history.
 :::
 
@@ -9122,18 +9153,18 @@ Past the end of a line, **←** and **→** go round to its other end,
 and past the last line **↓** comes back to the first, **↑** the
 other way. Holding the key down stops at the end instead.
 
-The `"desktops"` side is the **Desktop overview**, the fourth side,
-after View. The menu bar's **Show Desktop overview in KiwiHub** row
-opens it too. The side is seeded on **⌃⌥O**, and **Shortcuts ▸
-Built-in ▸ Show & hide ▸ KiwiHub** lists the row to rebind or clear.
+The **Spaces** side is the fourth, after View. The menu bar's **Show
+Spaces in KiwiHub** row opens it too. The side is seeded on **⌃⌥O**,
+and **Shortcuts ▸ Built-in ▸ Show & hide ▸ KiwiHub** lists the row to
+rebind or clear.
 While KiwiHub has the keyboard, a modifier tap whose Shortcuts row
 opens one of its sides works as that side's shortcut, so a ⌘⌘ set
-to the overview closes it; a tap bound in `init.lua`, and every
+to the Spaces side closes it; a tap bound in `init.lua`, and every
 other modifier tap, does nothing there, or while another KiwiDesk
 panel has the keyboard.
 
 :::unreleased
-The overview shows one column per screen, left to right: the Spaces
+The Spaces side shows one column per screen, left to right: the Spaces
 on the macOS Desktop that screen shows, with their windows. Windows
 on other Desktops are not listed; the window switcher lists them. A
 window in macOS full screen is listed in its Space. While a
@@ -9197,7 +9228,7 @@ your screens there is no strip.
   typing, then KiwiHub.
 
 macOS ships **⌃Return** as **Show contextual menu**, which takes
-the press before an app sees it. While the overview has the
+the press before an app sees it. While the Spaces side has the
 keyboard, KiwiDesk takes **⌃Return** first, so both of its
 follows work and System Settings stays as it is. The footer
 names the follow beside **⇧Return**'s move; where the footer runs
@@ -9223,7 +9254,7 @@ split into areas, the column lists its Spaces under each area's
 name, each area marking the Space it shows, with **Not in a Space
 yet** last.
 
-A move in the overview stays on the Desktops your screens show. While
+A move on this side stays on the Desktops your screens show. While
 a full-screen app is in front, the windows of the Desktop behind it
 are listed, but a move is refused with
 `Windows on another Desktop can’t be moved here`. To send a window to
@@ -9253,8 +9284,8 @@ On every side:
 - **Escape** clears the typing, then closes KiwiHub; **⌘W**, a
   click elsewhere or another app taking the keyboard close it too.
 
-On the window switcher and the Desktop overview **⌘W** closes a
-window instead, and KiwiHub stays open when a quit, hide or close
+On the window switcher and the Spaces side **⌘W** closes a window
+instead, and KiwiHub stays open when a quit, hide or close
 hands the keyboard to another app.
 
 The switch at the end of the field shows each side's own key,
@@ -9360,7 +9391,7 @@ The combos for `"up"` and `"down"` also walk the Pocket's list
 that [`pocket.toggle_list`](#pockettoggle_list) opens, as **↑**
 and **↓** do.
 
-More keys name the Desktop overview's own presses:
+More keys name the Spaces side's own presses:
 `"open_space"` (**⌘↓**), `"leave_space"` (**⌘↑**), `"pick_up"`
 (**⌘Return**) and `"follow"` (**⌃Return**); their combos act on
 that side alone.
@@ -9385,7 +9416,7 @@ kiwihub.set_key("page_up", "ctrl+u")
 ### kiwihub.set_side
 
 **Expects:** a side — `"windows"`, `"shortcuts"`, `"view"` or
-`"desktops"` — and `true` or `false`. `"clipboard"` is refused: turn
+`"spaces"` — and `true` or `false`. `"clipboard"` is refused: turn
 the clipboard history on or off with
 [`clipboard.switch_history`](#clipboardswitch_history) or in
 Settings ▸ KiwiHub.
@@ -9426,7 +9457,7 @@ or off. In Settings ▸ KiwiHub you drag them.
 **Example:**
 
 ```lua
-kiwihub.set_side_order({ "desktops", "windows" })
+kiwihub.set_side_order({ "spaces", "windows" })
 ```
 
 ### kiwihub.set_space_parts
@@ -9434,7 +9465,7 @@ kiwihub.set_side_order({ "desktops", "windows" })
 **Expects:** any of `"icon"` and `"layout"`, as a table or one per
 argument, each once.
 
-**Does:** sets what a Space's row in KiwiHub's Desktop overview shows
+**Does:** sets what a Space's row on KiwiHub's Spaces side shows
 before the Space's ID: `"icon"` the Space's own
 [icon](#set_space_icon), `"layout"` the symbol of its layout. The
 ID always shows, so an empty table, or nothing, leaves it alone.
@@ -9444,7 +9475,7 @@ the layout symbol comes first, then the icon.
 A Space without an icon shows none.
 [`get_settings`](#get_settings) lists the parts only while they
 differ from the default. The parts are the Mac's, not a profile's.
-Settings ▸ KiwiHub ▸ Desktop overview switches them too.
+Settings ▸ KiwiHub ▸ Spaces in KiwiHub switches them too.
 
 **Example:**
 
@@ -11015,7 +11046,8 @@ end)
 
 **Expects:**
 
-- `save_profile(name)` — a name string; updates if it exists.
+- `save_profile(name)` — a name string; writes over the profile of
+  that name if there is one.
 
   The Starter is never updated by a save: a save naming it is
   refused, so save under a new name.
@@ -11030,6 +11062,17 @@ end)
 - `save_profile` persists the current layout (gaps, modes,
   parameters, animations, window positions, and optionally a sparse
   keybinding override).
+
+  :::unreleased
+  Saved under any name but the loaded profile's, the profile also takes
+  the shortcuts, rules, gestures and other values the loaded profile
+  stores for itself, and has a look of its own or follows the shared
+  look as that profile does. Another existing profile loses its own
+  ones to them: the answer lists the kinds that went, `look` included,
+  in `replaced_own_values` and the loaded profile, or `null`, in
+  `own_values_from`. Such a save is refused where the loaded profile's
+  file can't be read; one under a new name still works.
+  :::
 - `load_profile` switches to the named profile and makes its space
   list the authority (see *Space Reconciliation*).
 - `delete_profile` removes the profile; deleting the last profile of
@@ -11133,7 +11176,7 @@ Spaces list, Screens cards, and per-space shortcut rows. Icons ride
 the profile like every other tiling setting.
 
 :::unreleased
-KiwiHub's Desktop overview draws it before the Space's ID while
+KiwiHub's Spaces side draws it before the Space's ID while
 [`kiwihub.set_space_parts`](#kiwihubset_space_parts) includes
 `"icon"`.
 :::
@@ -11561,6 +11604,11 @@ When that took the set
 from another profile, the command returns the names and why:
 `{"taken_from": ["Work"], "reason": "…"}`; otherwise it returns
 nothing.
+
+:::unreleased
+A save over another existing profile can answer with more
+([`save_profile`](#save_profile-load_profile-delete_profile-set_default_profile)).
+:::
 
 :::unreleased
 Where that other profile's file can't be written, the profile is still
@@ -12639,6 +12687,14 @@ them `/space_modes`, `/app_wide`, `/app_rules`, `/float_rules`,
 profile without its own follows, such as `/shared/focus_wrap`. An empty
 pointer names the whole document; a pointer that names nothing, or a value that
 is not a pointer, is refused.
+
+:::unreleased
+`/arrangement` holds the `fallback_space` where one is set, each lineup
+under `lineups`, each Space's pin at the connected screen count under
+`pins`, as a slot such as `2/1`, and `screen_order`, the screens in the
+order `save_profile` stores. `list_monitors` answers the numbers in use
+now, which can differ on screens no profile knows.
+:::
 
 Without a Space, a per-Space override is read at its own pointer
 (`/settings/layout/stack/override/3/stack_position`), and a Space

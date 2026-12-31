@@ -2,7 +2,7 @@ import AppKit
 import KiwiDeskCore
 
 extension JumpKey {
-    /// The Desktops side's own keys (#1229): ← → move as on View,
+    /// The Spaces side's own keys (#1229): ← → move as on View,
     /// ⌘↓ ⌘↑ open and leave a Space, and ↩ reads its modifier —
     /// ⇧ a window moves and you stay, ⌥ Swap here, ⌃ and follow,
     /// ⌃⌘ and show its lineup, ⌘ pick up. ⌃⌘1–9 choose that lineup

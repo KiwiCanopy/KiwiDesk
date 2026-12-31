@@ -29,7 +29,7 @@ struct JumpFooterTakenKeyTests {
             modifiers: fresh,
             heldNow: fresh.union(stale),
             opensNewWindow: true,
-            desktops: scope == .desktops
+            desktops: scope == .spaces
                 ? DesktopsFooterState(DesktopsLineupStripTests.state())
                 : nil,
             layer: JumpLayerKeys(chords: taken)
@@ -53,11 +53,11 @@ struct JumpFooterTakenKeyTests {
             (try chords("cmd+right", "ctrl+opt+right"), [3, 5]),
         ]
         for (taken, lit) in cases {
-            #expect(footer(.desktops, .command, taken: taken).lit == lit)
+            #expect(footer(.spaces, .command, taken: taken).lit == lit)
         }
         // The opener let go, its chords are no longer pressed.
         func alone(_ taken: Set<KeyCombo>) -> Set<Int> {
-            footer(.desktops, .command, stale: [], taken: taken).lit
+            footer(.spaces, .command, stale: [], taken: taken).lit
         }
         #expect(alone(try chords("ctrl+opt+cmd+right")) == [3, 4, 5])
         #expect(alone(try chords("cmd+down")) == [3, 5])
@@ -96,7 +96,7 @@ struct JumpFooterTakenKeyTests {
                 .lit.contains(1)
         )
 
-        for scope in [JumpScope.desktops, .windows, .shortcuts, .view] {
+        for scope in [JumpScope.spaces, .windows, .shortcuts, .view] {
             let free = footer(scope, [], stale: [], taken: [])
             let last = free.hints.count - 1
             #expect(free.lit.contains(last), "\(scope)")

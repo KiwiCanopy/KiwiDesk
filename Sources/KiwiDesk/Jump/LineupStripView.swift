@@ -18,7 +18,7 @@ struct LineupStripView: View {
     func showsNumber(_ number: Int?) -> Bool {
         let input = pointer.input
         let acts =
-            switch input.number(on: .desktops) {
+            switch input.number(on: .spaces) {
             case .quickLineup:
                 number.map { state.lineupChoices.contains($0) } ?? false
             case nil: false

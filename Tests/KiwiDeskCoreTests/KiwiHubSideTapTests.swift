@@ -214,7 +214,7 @@ struct KiwiHubSideTapTests {
                     bindings: [
                         KeyBinding(
                             combo: "cmd+cmd",
-                            lua: KiwiHubSide.desktops.lua
+                            lua: KiwiHubSide.spaces.lua
                         ),
                         KeyBinding(
                             combo: "ctrl+ctrl",
@@ -246,7 +246,7 @@ struct KiwiHubSideTapTests {
             fake.tapRows.first { $0.combo.comboString() == "cmd+cmd" }
         )
         core.keys.tapFire(side.id)
-        #expect(opened == [.desktops])
+        #expect(opened == [.spaces])
     }
 
     /// Right ⌘ single bound to a side (id 1) and left ⌘ single on

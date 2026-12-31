@@ -58,6 +58,32 @@ struct MCPKeepRulesTests {
         }
     }
 
+    @Test("an app-wide keep is told apart from the profile's")
+    func appWideIsTold() {
+        let wide = MCPKeepTests.leaf("/app_wide/refusal/sound", .appWide)
+        let own = MCPKeepTests.leaf("/settings/border/width")
+        #expect(
+            MCPWording.unkept([wide], profile: "Work")
+                .contains("an app-wide value into the settings")
+        )
+        #expect(
+            !MCPWording.unkept([wide], profile: "Work")
+                .contains("profile load")
+        )
+        #expect(
+            !MCPWording.unkept([own], profile: "Work").contains("app-wide")
+        )
+        func kept(_ leaves: [TouchedLeaf]) -> String {
+            MCPWording.kept(leaves, profile: "Work", followers: nil)
+        }
+        #expect(kept([wide]) == "Kept 1 change(s) in the app-wide settings.")
+        #expect(
+            kept([own, wide])
+                == "Kept 2 change(s) in the profile \"Work\" and the "
+                + "app-wide settings."
+        )
+    }
+
     @Test("run tells the model a shortcut saves at once")
     func runWarnsShortcutsSave() throws {
         let run = try #require(

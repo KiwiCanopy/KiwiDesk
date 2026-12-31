@@ -289,30 +289,6 @@ struct DesktopKeyPressTests {
         #expect(machine.rows[120]?.isOn == false)
     }
 
-    /// Built, never posted.
-    @Test("the press carries the shortcut's keys alone, marked ours")
-    func eventsAreTagged() throws {
-        let events = DesktopKeyPress.events(
-            for: .init(isOn: true, key: 20, flags: 0xC_0001)
-        )
-        #expect(events.map(\.type) == [.keyDown, .keyUp])
-        for event in events {
-            #expect(DesktopKeyPress.posted(event))
-            #expect(
-                event.getIntegerValueField(.keyboardEventKeycode) == 20
-            )
-            #expect(
-                event.flags.intersection([
-                    .maskControl, .maskAlternate, .maskShift, .maskCommand,
-                ]) == [.maskControl, .maskAlternate]
-            )
-        }
-        let users = try #require(
-            CGEvent(keyboardEventSource: nil, virtualKey: 20, keyDown: true)
-        )
-        #expect(!DesktopKeyPress.posted(users))
-    }
-
     /// The same chord from the user is taken, so only the mark keeps
     /// the press from answering a KiwiDesk shortcut on those keys.
     @Test("the keyboard tap lets the press through")
@@ -333,11 +309,19 @@ struct DesktopKeyPressTests {
         )
         users.flags = .maskControl
         #expect(tap.handledForTesting(.keyDown, users))
-        let ours = try #require(
-            DesktopKeyPress.events(
-                for: .init(isOn: true, key: 20, flags: 0x40000)
-            ).first
+        var ours: [CGEvent] = []
+        var poster = KeyPoster()
+        poster.held = { [] }
+        poster.post = { ours.append($0) }
+        poster.after = { _, _ in }
+        #expect(
+            poster.press(.init(isOn: true, key: 20, flags: 0x40000))
         )
-        #expect(!tap.handledForTesting(.keyDown, ours))
+        #expect(ours.count == 2)
+        for event in ours {
+            #expect(KeyPoster.posted(event))
+            #expect(!tap.handledForTesting(event.type, event))
+        }
+        #expect(!KeyPoster.posted(users))
     }
 }

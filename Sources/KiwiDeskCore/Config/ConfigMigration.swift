@@ -78,6 +78,7 @@ public enum ConfigMigration {
         migratingKiwiOS09Border,
         migratingLookColors,
         migratingDesktopReachOff,
+        migratingDesktopsSideOntoSpaces,
     ]
 
     /// Runs after `steps`, and is skipped by

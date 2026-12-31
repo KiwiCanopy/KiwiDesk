@@ -4,12 +4,11 @@ import SwiftUI
 
 /// KiwiHub's sides (#2229, #2246, #2265, #2309, #1229): the window
 /// switcher's list, the shortcuts sheet and the view picker's
-/// lines in the order of their keys J K L, then the Desktop
-/// overview and the clipboard history (#4167), one field above all
-/// of them. ⇥ steps forward and ⇧⇥ back, wrapping, and each side's
-/// own shortcut reaches it while the panel is up. One enum with
-/// Core's, so the panel and `kiwihub.show` cannot map a side two
-/// ways.
+/// lines in the order of their keys J K L, then the Spaces side and
+/// the clipboard history (#4167), one field above all of them. ⇥ steps
+/// forward and ⇧⇥ back, wrapping, and each side's own shortcut reaches it
+/// while the panel is up. One enum with Core's, so the panel and
+/// `kiwihub.show` cannot map a side two ways.
 typealias JumpScope = KiwiHubSide
 
 extension KiwiHubSide {
@@ -36,7 +35,7 @@ extension KiwiHubSide {
         case .shortcuts:
             return L("jump.scope.shortcuts", "Shortcuts")
         case .view: return L("jump.scope.view", "View")
-        case .desktops: return L("jump.scope.desktops", "Desktops")
+        case .spaces: return L("jump.scope.desktops", "Spaces")
         case .clipboard: return L("jump.scope.clipboard", "Clipboard")
         }
     }
@@ -56,8 +55,8 @@ extension KiwiHubSide {
             return L("shortcuts.panel.ax_label", "Shortcuts panel")
         case .view:
             return L("view_picker.panel.ax_label", "View picker")
-        case .desktops:
-            return L("desktop_overview.panel.ax_label", "Desktop overview")
+        case .spaces:
+            return L("desktop_overview.panel.ax_label", "Spaces")
         case .clipboard:
             return L("clipboard.panel.ax_label", "Clipboard history")
         }
@@ -74,7 +73,7 @@ extension KiwiHubSide {
                 "view_picker.field.label",
                 "Search layouts, profiles and lenses"
             )
-        case .desktops:
+        case .spaces:
             return L("desktop_overview.field.label", "Search windows")
         case .clipboard:
             return L("clipboard.field.label", "Search clipboard")

@@ -9,7 +9,7 @@ enum JumpHover: Equatable {
     case item(ViewPickList.Pick)
     /// A tile of the Windows side's app strip (#3135).
     case tile(Int)
-    /// The Desktops side (#3209): a Space's line, a window's icon.
+    /// The Spaces side (#3209): a Space's line, a window's icon.
     case place(DesktopsPlace)
     case window(WindowID)
     /// A lineup on the overview's strip (#4229).
@@ -66,11 +66,11 @@ extension JumpModel {
         noteHover(.item(pick), pointer: pointer)
     }
 
-    /// The pointer over a Desktops title, line or icon (#3209). An
+    /// The pointer over a Spaces-side title, line or icon (#3209). An
     /// icon sits inside its line and both report each move, so the
     /// icon keeps the lift while it is under the pointer.
     func hoverDesktops(_ target: JumpHover, pointer: CGPoint) {
-        guard scope == .desktops else { return }
+        guard scope == .spaces else { return }
         switch (target, hover) {
         case (.place(let place), .window(let id)):
             if holds(place, id) { return }

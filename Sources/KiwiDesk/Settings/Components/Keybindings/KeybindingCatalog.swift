@@ -187,7 +187,7 @@ enum KeybindingCatalog {
 
     /// KiwiHub's sides in the order of their keys, J K L (#2265),
     /// the switcher's last-app opener beside its own (#3135), then
-    /// the Desktop overview (#1229) and the clipboard history (#4167).
+    /// the Spaces side (#1229) and the clipboard history (#4167).
     static var kiwiHubRows: [NavCommand] {
         [
             jumpToWindow, jumpToLastApp, showShortcuts, showLayoutPicker,
@@ -212,7 +212,7 @@ enum KeybindingCatalog {
         case .windows: jumpToWindow
         case .shortcuts: showShortcuts
         case .view: showLayoutPicker
-        case .desktops: showDesktopOverview
+        case .spaces: showDesktopOverview
         case .clipboard: showClipboardHistory
         }
     }

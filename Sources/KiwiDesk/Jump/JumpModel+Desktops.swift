@@ -1,7 +1,7 @@
 import AppKit
 import KiwiDeskCore
 
-/// KiwiHub's Desktops side (#1229): its keys, its clicks and its
+/// KiwiHub's Spaces side (#1229): its keys, its clicks and its
 /// query. The state decides; this hands its outcome to the panel.
 extension JumpModel {
     /// Reads the desk now and opens on the KiwiHub screen's line.
@@ -42,7 +42,7 @@ extension JumpModel {
         count: Int,
         modifiers: NSEvent.ModifierFlags
     ) {
-        guard scope == .desktops, var state = desktops?.state else { return }
+        guard scope == .spaces, var state = desktops?.state else { return }
         endDesktopsRefusal()
         restPointerForClick()
         guard count < 2 else { return }
@@ -65,7 +65,7 @@ extension JumpModel {
         count: Int,
         modifiers: NSEvent.ModifierFlags
     ) {
-        guard scope == .desktops, var state = desktops?.state else { return }
+        guard scope == .spaces, var state = desktops?.state else { return }
         endDesktopsRefusal()
         restPointerForClick()
         guard count < 2 else { return }
@@ -93,7 +93,7 @@ extension JumpModel {
     /// A click on a lineup shows it, as ↩ does (#4229); one that
     /// cannot show, or any while windows ride along, takes none.
     func clickLineup(_ name: String) {
-        guard scope == .desktops, var state = desktops?.state else { return }
+        guard scope == .spaces, var state = desktops?.state else { return }
         endDesktopsRefusal()
         restPointerForClick()
         state.select(lineup: name)
@@ -105,7 +105,7 @@ extension JumpModel {
     /// VoiceOver's action on a Space line (#4472): ⌃⌘1–9 there, by
     /// the lineup's name.
     func moveToLineup(_ name: String, at place: DesktopsPlace) {
-        guard scope == .desktops, var state = desktops?.state else { return }
+        guard scope == .spaces, var state = desktops?.state else { return }
         endDesktopsRefusal()
         state.select(place)
         desktops?.state = state
@@ -115,7 +115,7 @@ extension JumpModel {
     /// A "+n" count: opens the Space on the next window hidden on
     /// that side, one more per click (#1229 ▸ Mouse).
     func clickMore(_ place: DesktopsPlace, forward: Bool) {
-        guard scope == .desktops, var state = desktops?.state else { return }
+        guard scope == .spaces, var state = desktops?.state else { return }
         endDesktopsRefusal()
         state.revealMore(place, forward: forward)
         desktops?.state = state
@@ -123,7 +123,7 @@ extension JumpModel {
 
     /// A drop of dragged windows on a place: a move, and you stay.
     func dropWindows(_ ids: [WindowID], on place: DesktopsPlace) {
-        guard scope == .desktops, let state = desktops?.state else { return }
+        guard scope == .spaces, let state = desktops?.state else { return }
         endDesktopsRefusal()
         guard let target = state.target(place) else {
             return answer(.refuse(.noSpace))
@@ -185,7 +185,7 @@ extension JumpModel {
     /// After a drop that keeps KiwiHub open (#3165): reads the desk
     /// again and selects `target`'s line.
     func reloadDesktops(selecting target: DesktopsTarget) {
-        guard scope == .desktops else { return }
+        guard scope == .spaces else { return }
         let query = desktops?.state.query ?? ""
         enterDesktops()
         guard var state = desktops?.state else { return }
@@ -210,7 +210,7 @@ extension JumpModel {
     /// shown refusal stay as they are. Under a carry the read waits
     /// for its end.
     func refreshDesktops() {
-        guard scope == .desktops, var old = desktops?.state else { return }
+        guard scope == .spaces, var old = desktops?.state else { return }
         guard !old.isCarrying else {
             desktops?.owesRead = true
             return
@@ -260,7 +260,7 @@ extension JumpModel {
         // The width the panel grants the side for this overview's
         // columns (#3570 ▸ Ruling 4), read before the state exists.
         let width = room.width(
-            JumpPanelRoom.fit(of: .desktops),
+            JumpPanelRoom.fit(of: .spaces),
             content: DesktopsGeometry.preferredWidth(of: overview)
         )
         let geometry = DesktopsGeometry(

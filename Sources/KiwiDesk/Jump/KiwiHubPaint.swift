@@ -6,7 +6,7 @@ import SwiftUI
 /// plates" (`KiwiShelf.panelHighlight`). Rows, chips and tiles read
 /// it from the environment the panel sets once.
 struct KiwiHubPaint {
-    /// A divider's thickness, which the Desktops columns count.
+    /// A divider's thickness, which the Spaces side's columns count.
     static let hairline: CGFloat = 1
 
     var selection = SettingsTheme.accent

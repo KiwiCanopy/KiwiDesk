@@ -46,14 +46,15 @@ extension DefaultKeybindings {
         )
     }
 
-    /// The Desktop overview on `⌃⌥O` (#3167), O for overview: a
-    /// plain chord, so a default install runs no keyboard tap
-    /// (#2601). Free in `SystemShortcuts.map` and macOS's symbolic
-    /// hotkeys (read 2026-11-10).
+    /// The Spaces side on `⌃⌥O` (#3167), O for overview, its name
+    /// until #4527: a plain chord, so a default install runs no
+    /// keyboard tap (#2601). Free in `SystemShortcuts.map` and
+    /// macOS's symbolic hotkeys (read 2026-11-10). The label is a
+    /// stored identifier nothing shows, kept over #4527's rename.
     public static func desktopOverviewRow() -> KeyBinding {
         KeyBinding(
             combo: "control+option+o",
-            lua: KiwiHubSide.desktops.lua,
+            lua: KiwiHubSide.spaces.lua,
             kind: .navigation,
             label: "Show Desktop overview"
         )

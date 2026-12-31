@@ -86,6 +86,11 @@ extension SettingsModel {
             edits.lenses.removeAll { $0.lens.name == page }
             edits.reach[page] = nil
         }
+        dropLensChords(page)
+    }
+
+    /// The chords toggling `page` out of the draft, with their picks.
+    private func dropLensChords(_ page: String) {
         config.layers = KeybindingCatalog.deleteLens(
             in: config.layers,
             named: page
@@ -153,6 +158,23 @@ extension SettingsModel {
             ) {
                 $0.visionLenses = edits.applied(to: $0.visionLenses)
             }
+        }
+    }
+
+    /// Lays the draft over the stored lenses a keep changed (#4461),
+    /// or its Save would write the old list's fields back. The page's
+    /// chords follow a name the rebase changed.
+    func adoptLensKeep() {
+        let stored = core.kiwiVisionStoredLenses
+        guard let edits = reachEdits.lenses, edits.seed != stored else {
+            return
+        }
+        let (next, moved, dropped) = edits.rebased(onto: stored)
+        reachEdits.lenses = next.isInert(over: stored) ? nil : next
+        // Ahead of the moves: a moved lens may take a dropped name.
+        for page in dropped { dropLensChords(page) }
+        if !moved.isEmpty {
+            config.layers = LensLuaArg.renamed(in: config.layers, moved)
         }
     }
 

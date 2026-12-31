@@ -32,7 +32,7 @@ extension JumpModel {
         case .view:
             handleView(key, repeated: repeated)
             return
-        case .desktops:
+        case .spaces:
             handleDesktops(key, repeated: repeated)
             return
         case .clipboard:

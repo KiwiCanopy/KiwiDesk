@@ -118,15 +118,15 @@ struct JumpFooterReadingTests {
         #expect(checked == 81)
     }
 
-    /// Desktops' ⌘↑ and ⌘↓ are no picks: under a stale ⌘ they read
+    /// Spaces' ⌘↑ and ⌘↓ are no picks: under a stale ⌘ they read
     /// the keys held now, as ↑ and ↓ do in the panel.
-    @Test("each Desktops key reads as the panel reads it")
+    @Test("each Spaces-side key reads as the panel reads it")
     func desktopsReadAsThePanel() {
         var checked = 0
         states { panel, footer, held in
-            panel.scope = { .desktops }
+            panel.scope = { .spaces }
             let desktops = JumpFooter(
-                scope: .desktops,
+                scope: .spaces,
                 modifiers: footer.modifiers,
                 heldNow: footer.heldNow
             )
@@ -152,7 +152,7 @@ struct JumpFooterReadingTests {
     func numbersReadAsThePanel() {
         var shown = 0
         states { panel, footer, held in
-            for scope in [JumpScope.windows, .view, .desktops, .clipboard] {
+            for scope in [JumpScope.windows, .view, .spaces, .clipboard] {
                 panel.scope = { scope }
                 let press = panel.key(for: keyDown(18, "1", held))
                 let acts =

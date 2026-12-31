@@ -308,9 +308,11 @@ no focused-window default here.
 `kiwivision` takes an `action`, as `looks` does, over every
 `kiwivision.*` verb, `kiwivision.current` among them;
 `define_lens` takes `table`, the lens as a JSON object string.
-`keep` cannot write a KiwiVision change: Settings ▸ KiwiVision
-keeps it, so change the setting, or define or delete the lens,
-there.
+
+:::unreleased
+`keep` writes a KiwiVision change too, except a lens list in which a
+lens has a fade of its own.
+:::
 
 A setting changed through MCP is live but not kept, and every
 command result after the change tells the AI app so, with where
@@ -322,9 +324,11 @@ shared rules, which every profile without its own rule for that app
 follows, and removing one of those takes it from every profile
 holding it; `keep` names every profile whose rule changed.
 Say "keep" and `keep` writes those changes as they are now; a
-change `init.lua` owns, one made while no saved profile is live, an
-app-wide one, or one belonging to a Space that is not in the
-profile is named but cannot be kept. A change a Settings Save
+change `init.lua` owns, one made while no saved profile is live, or
+one belonging to a Space that is not in the profile is named but
+cannot be kept. So is a Space's screen pin or a screen's number, which
+only `save_profile` stores. An app-wide change is kept in `gui.json`, with or
+without a saved profile. A change a Settings Save
 stored, or one set back to its saved value, needs no keep. A config
 reload, a profile load, a built-in layout's apply or Settings that
 puts another value there before the keep replaces it, and the AI
@@ -922,7 +926,7 @@ every lens with why it cannot turn on.
 | | `get_state` | — (returns `{active_space, spaces, windows, away_windows, monitor_count, desktop, exec_running}`; `desktop` is the main screen's current Desktop; `away_windows` lists the windows on Desktops no screen shows, each with `id`, `app`, `bundle_id`, `space_id` and `desktop` (`nil` on a full-screen Space), and each space object carries its own `away_windows` ids, its screen's `display` id and whether it is `shown`) |
 | | `reload_config` | — |
 | | `version` | — (returns `{version, commit}`) |
-| Profiles | `save_profile` | name (updates in place when it exists, never the Starter's; see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
+| Profiles | `save_profile` | name (writes over an existing one, never the Starter; see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
 | | `load_profile` | name (see [Profile Screen Setups](lua-reference.md#profile-screen-setups)) |
 | | `delete_profile` | name |
 | | `set_default_profile` | name (this Mac's default for the connected screen count) |
@@ -1179,9 +1183,10 @@ KiwiHub on that side, so a launcher reaches it without a shortcut;
 any other side is refused, naming the sides it takes. See
 [kiwihub.show](lua-reference.md#kiwihubshow).
 
-It also takes `desktops`, the Desktop overview.
-
 :::unreleased
+It also takes `spaces`, the Spaces side; the old name `desktops` is
+refused.
+
 It takes `clipboard` too, while the clipboard history is on.
 :::
 
@@ -1195,7 +1200,7 @@ combo a second key for it while KiwiHub is open; no combo clears it.
 See [kiwihub.set_key](lua-reference.md#kiwihubset_key).
 
 It also takes `open_space`, `leave_space`, `pick_up` and
-`follow`, the Desktop overview's own keys.
+`follow`, the Spaces side's own keys.
 
 :::unreleased
 `follow_lineup` is one more of them.
@@ -1205,12 +1210,12 @@ that side of KiwiHub on or off. See
 [kiwihub.set_side](lua-reference.md#kiwihubset_side).
 
 `kiwihub.set_side_order` takes KiwiHub's sides in the order **Tab**
-steps through them: `kiwidesk kiwihub.set_side_order desktops
+steps through them: `kiwidesk kiwihub.set_side_order spaces
 windows`. See
 [kiwihub.set_side_order](lua-reference.md#kiwihubset_side_order).
 
 `kiwihub.set_space_parts` takes `icon`, `layout` or both, and sets
-what a Space's row in the Desktop overview shows before its ID:
+what a Space's row on the Spaces side shows before its ID:
 `kiwidesk kiwihub.set_space_parts icon layout`. With none it shows
 the ID alone. See
 [kiwihub.set_space_parts](lua-reference.md#kiwihubset_space_parts).
@@ -1885,21 +1890,28 @@ and the response then carries a `changes` object: the live
 `touched`, each an `id` (a JSON Pointer such as
 `/settings/border/width`, `/space_modes/2` or
 `/app_wide/refusal/sound`, `/app_rules/com.spotify.client`), an
-`owner` (`profile`, `shared_look`, `shared_rules`, `init_lua` or
-`none`), its live `value`, whether that is the
+`owner` (`profile`, `shared_look`, `shared_rules`, `app_wide`,
+`init_lua` or `none`), its live `value`, whether that is the
 `stored` one, and a `not_keepable` reason where no keep can write
 it. Ids sent as `"keep_watch": [...]` come back judged the same way
 under `watched`. `keep_settings` writes those ids as they are live
 and answers which ones it `kept`, which it could not
 (`not_keepable`), the live `profile`, the profiles wearing a kept
 shared look (`followers`) and the profiles whose rule a kept rule
-changed (`rule_profiles`). A value set for every profile without its
-own is named under `/shared`, such as `/shared/focus_wrap`, and is kept
-there with no profile loaded too:
+changed (`rule_profiles`). A value set for every profile without its own is named under `/shared`, such as `/shared/focus_wrap`, and is kept
+there with no profile loaded too. An `/app_wide` value is kept in
+`gui.json`, with no profile loaded too:
 
 ```sh
 kiwidesk keep_settings /settings/border/width
 ```
+
+:::unreleased
+The fallback Space and a lineup are named under `/arrangement` and kept
+in the profile. A Space's pin and the screens' numbers are named there
+too, but only `save_profile` stores them, with everything else that is
+live (`saved_with_profile`).
+:::
 
 A touched leaf whose value has no effect, or plays as another, on
 some screen or in some layout carries an `effect`: a `reason` and,

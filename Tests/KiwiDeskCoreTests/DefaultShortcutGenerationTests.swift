@@ -31,7 +31,7 @@ struct DefaultShortcutGenerationTests {
         "KiwiDesk.toggle_maximized(\"height\")",
         "KiwiDesk.toggle_maximized(\"width\")",
         "KiwiDesk.toggle_tiling()",
-        KiwiHubSide.desktops.lua,
+        KiwiHubSide.spaces.lua,
         KiwiHubSide.lastAppLua,
         "KiwiDesk.undo_layout()", "KiwiDesk.redo_layout()",
         ShelfLook.pickerLua,

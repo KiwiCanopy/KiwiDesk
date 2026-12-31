@@ -1,6 +1,6 @@
 import KiwiDeskCore
 
-/// The Desktops side's words (#1229): its hints, its refusals and
+/// The Spaces side's words (#1229): its hints, its refusals and
 /// what VoiceOver hears. Core names; this narrates (#96).
 @MainActor
 enum DesktopsText {

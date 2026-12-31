@@ -5,7 +5,7 @@ import Testing
 @testable import KiwiDesk
 
 /// KiwiHub's size per side (#3570 ▸ Ruling): a fixed 720 pt field
-/// row, Windows and View at most 720 × 488, Desktops and Shortcuts
+/// row, Windows and View at most 720 × 488, Spaces and Shortcuts
 /// as wide as their content up to 96 pt from each side and as tall
 /// as 48 pt above the area's bottom, never lifted. Pure arithmetic
 /// over the rect handed in, a screen's or a screen area's.
@@ -33,9 +33,9 @@ struct JumpPanelRoomTests {
         #expect(room().width(.compact, content: 2000) == 720)
     }
 
-    @Test("Desktops and Shortcuts take their content's width, clamped")
+    @Test("Spaces and Shortcuts take their content's width, clamped")
     func growingWidth() {
-        for scope in [JumpScope.desktops, .shortcuts] {
+        for scope in [JumpScope.spaces, .shortcuts] {
             #expect(Room.fit(of: scope) == .grows)
         }
         let room = room()

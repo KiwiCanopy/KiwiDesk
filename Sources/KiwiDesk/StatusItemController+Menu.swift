@@ -79,7 +79,7 @@ extension StatusItemController {
             menu.addItem(.separator())
         }
 
-        // KiwiHub's one row is its Desktops side (#3470, #3485): the
+        // KiwiHub's one row is its Spaces side (#3470, #3485): the
         // menu keeps only rows that can show their key. Enabled
         // while KiwiDesk boots or waits for Start Tiling (#2309).
         let overview = NSMenuItem(
@@ -87,7 +87,7 @@ extension StatusItemController {
             // a whole phrase, so each language keeps its order.
             title: L(
                 "menu.desktop_overview_in_kiwihub",
-                "Show Desktop overview in %1$@",
+                "Show Spaces in %1$@",
                 L("kiwihub.name", "KiwiHub")
             ),
             action: #selector(openDesktopOverview(_:)),
@@ -96,7 +96,7 @@ extension StatusItemController {
         overview.target = self
         overview.isEnabled = true
         overview.image = symbol(
-            ShortcutsReferenceBuilder.sideSymbol(.desktops)
+            ShortcutsReferenceBuilder.sideSymbol(.spaces)
         )
         // The status menu is not the app's MainMenu, so its key
         // equivalent is active only while this menu is tracking;
