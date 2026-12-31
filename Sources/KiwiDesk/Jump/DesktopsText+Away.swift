@@ -28,6 +28,8 @@ extension DesktopsText {
                 "desktop_overview.refusal.sticky",
                 "Sticky windows keep their Space"
             )
+        case .extraWindow:
+            JumpRowText.refusal(.extraWindow)
         case .onAnotherDesktop:
             L(
                 "desktop_overview.refusal.other_desktop",

@@ -29,8 +29,9 @@ extension KiwiCore {
     /// then files the window under the Space it now holds. Stands
     /// down past the follow's bound, off the Space it was owed for,
     /// after a press or a commanded focus since, and for a window
-    /// no move can take — full screen, held by the sticky gate, or
-    /// on a Desktop no screen showed at the press (#4233).
+    /// no move can take — full screen, an extra window (#4525), held
+    /// by the sticky gate, or on a Desktop no screen showed at the
+    /// press (#4233).
     /// Returns whether it filed the window; the handler, which
     /// decides whether this report retiles, places it.
     @discardableResult
@@ -47,6 +48,7 @@ extension KiwiCore {
         guard age < FollowFocusIntent.drainWindow,
             state.workspaces.activeSpace == owed.space,
             !pressed, !commanded, !managed.isFullscreen,
+            !managed.isExtraWindow,
             landed != owed.space,
             desktopMemory.readWasShown(window, owed.desktops) != false,
             stickyMoveBlock(window, to: owed.space) == nil

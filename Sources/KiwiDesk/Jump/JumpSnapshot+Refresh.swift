@@ -19,7 +19,7 @@ extension JumpSnapshot {
         let joined = fresh.entries.filter { !known.contains($0.target) }
         // `JumpSearch.matches` sorts the rows under their sections.
         let rows = kept + joined
-        let listed = JumpApp.listed(in: [mine].compactMap { $0 } + rows)
+        let listed = JumpApp.listed(in: rows, first: mine)
         let pids = Set(listed.map(\.pid))
         let stayed = apps.filter { pids.contains($0.pid) }
         let new = listed.filter { app in

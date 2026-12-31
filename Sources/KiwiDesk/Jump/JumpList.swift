@@ -230,11 +230,12 @@ extension JumpList {
         return matchedApps.contains(snapshot.apps[index - 1].pid)
     }
 
-    /// How many windows the app has: its rows, a hidden app's row
-    /// being none, and the current window where it is the app's.
+    /// How many windows the app has: its rows, save a hidden app's
+    /// and one only a query lists (#4525), and the current window
+    /// where it is the app's.
     func windowCount(of app: JumpApp) -> Int {
         let listed = snapshot.entries.filter {
-            $0.pid == app.pid && !$0.isHiddenApp
+            $0.pid == app.pid && !$0.isHiddenApp && !$0.needsQuery
         }.count
         return listed + (snapshot.yours?.pid == app.pid ? 1 : 0)
     }
@@ -280,7 +281,8 @@ extension JumpList {
     /// for the last app (#3135), so ↩ goes back.
     mutating func pickLastApp() {
         guard
-            let target = snapshot.lastUsed ?? results.first?.entry.target,
+            let target = snapshot.lastUsed
+                ?? results.first(where: { !$0.entry.isExtra })?.entry.target,
             let entry = snapshot.entries.first(where: { $0.target == target }),
             let index = snapshot.apps.firstIndex(where: {
                 $0.pid == entry.pid

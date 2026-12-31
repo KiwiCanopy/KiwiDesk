@@ -8960,6 +8960,9 @@ A window on a macOS Desktop no screen shows, minimized or not, stays
 there. When no other window is left to move, a refusal says so, and
 the app is not opened. A hidden app's window moves only if its
 Desktop was shown when you pressed the key.
+
+Picture-in-picture and other extra windows never count, open or
+minimized: an app with nothing else is opened.
 :::
 
 **Example:**
@@ -9068,14 +9071,27 @@ Gestures that run the same action share one row under
 **Gestures**, wearing each badge.
 
 The `"windows"` side is the **window switcher**, its field at
-Spotlight's height on the screen under the pointer. It lists every
-window KiwiDesk knows except the one you are in — open windows
+Spotlight's height on the screen under the pointer. It lists your
+windows, save the one you are in: open windows
 first, most recently used first, including those up on another
 macOS Desktop, then minimized windows, then one row per hidden
 app. Typing narrows the list by app name, then by title. While a
 [KiwiVision lens](#kiwivisiondefine_lens) is on, the rows of the
 lens's apps come first and every other app's follow under **Other
 apps**, while you type too. Moving the mouse over a row selects it.
+
+:::unreleased
+Typing also finds a picture-in-picture video, a mini player and other
+extra windows that have a title, by app name or title, after the open
+windows. The list leaves them out until you type, save a minimized
+one, and one on a macOS Desktop no screen shows is not found.
+**⇧Return** and **⌥Return** are refused on them, and the Spaces side
+moves none. An extra window that is not minimized gives its app no
+strip tile and no count, and
+[kiwihub.show_last_app](#kiwihubshow_last_app) never selects one. An
+app with no other window is still listed under **Applications**, marked
+**Reopen**.
+:::
 
 On a screen split into areas, KiwiHub opens centred over the area
 under the pointer, and that area is "here" on every side: Move here

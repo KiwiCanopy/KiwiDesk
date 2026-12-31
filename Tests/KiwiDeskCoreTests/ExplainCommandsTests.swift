@@ -268,7 +268,8 @@ struct ExplainCommandsTests {
                 pid: 4242,
                 bundleID: bundle,
                 app: "App",
-                title: "Folded"
+                title: "Folded",
+                isExtra: false
             )
         )
         core.state.awayWindows[WindowID(9)] = AwayWindow(

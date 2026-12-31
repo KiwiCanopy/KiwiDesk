@@ -1,3 +1,4 @@
+import ApplicationServices
 import CoreGraphics
 import Foundation
 
@@ -83,6 +84,15 @@ public struct ManagedWindow: Sendable, Equatable {
     public var isPopup: Bool {
         isTransientOverlay
             && (isRaisedLayer || hasTitlebarButton == false)
+    }
+    /// An overlay that is a window of its own — picture-in-picture,
+    /// a mini player — and no menu or popup (#4525): Jump to window
+    /// finds it by typing. Never read off the title's text, which
+    /// is localized, nor `isPopup`, since Chrome's
+    /// picture-in-picture has no title-bar button.
+    public var isExtraWindow: Bool {
+        isTransientOverlay && subrole == kAXStandardWindowSubrole
+            && !title.isEmpty
     }
     /// Native fullscreen state (`kAXFullScreenAttribute`).
     public var isFullscreen: Bool
