@@ -866,7 +866,7 @@ every lens with why it cannot turn on.
 | | `focus_space_back` / `focus_space_forward` | — (the Spaces you visited; see `set_space_history`) |
 | | `move_to_space` | space id |
 | | `move_to_space_and_follow` | space id |
-| | `move_to_space_and_follow_lineup` | space id, [lineup name] — moves the window there and shows a lineup holding that Space |
+| | `move_to_space_and_follow_lineup` | space id, [lineup name] — moves the window there and shows a lineup holding that Space: the named one, else the current one, else the one left last |
 | | `focus_desktop` | Desktop number, counted across every screen ([which count](spaces-and-desktops.md#how-desktops-are-numbered)) |
 | | `move_to_desktop` | Desktop number, [space id] — moves the window there; you stay. `space id` names the Space it lands in |
 | | `move_to_desktop_and_follow` | Desktop number, [space id] — moves the window there, switches with it and keeps keyboard focus on it. `space id` names the Space it lands in |

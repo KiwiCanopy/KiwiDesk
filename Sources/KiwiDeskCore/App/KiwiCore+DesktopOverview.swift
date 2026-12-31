@@ -9,6 +9,7 @@ extension KiwiCore {
     /// `area` is the area KiwiHub opened over: its screen's column
     /// and its area group are "here" (#3572).
     public func desktopOverview(on area: PlacementID?) -> DesktopOverview {
+        settleLineup()  // The trail picks `moveLineups`.
         let snapshot = desktopMemory.readDesktops()
         let byUUID = displaysByUUID()
         let main = PositionalDisplays.liveMainID

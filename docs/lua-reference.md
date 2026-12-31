@@ -888,10 +888,11 @@ leaves the lineup out ahead of an id.
 [lineup](#define_lineup--delete_lineup) that holds it, all in one switch. The focus
 goes to the window, not to the lineup's `focus` cell.
 
-Without a name, the lineup shown now is used if it holds the space,
-else the first in the list that does. Only a lineup for the connected
-number of screens counts, and only where the space is still in its own
-area. The lineup you used last plays no part.
+Without a name, it takes the lineup shown now if that holds the space,
+else the one you left most recently that does, else the first in the
+list. KiwiDesk forgets which lineups you left when it restarts. Only a
+lineup for the connected number of screens counts, and only where the
+space is still in its own area.
 
 A window already in the space stays there and the lineup shows. Where
 that space is the focused one and that lineup is the one shown, the

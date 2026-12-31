@@ -26,7 +26,8 @@ extension APIReference {
         ),
         "move_to_space_and_follow_lineup": APIRecord(
             "Moves the focused or named window to a Space and shows "
-                + "a lineup that holds it.",
+                + "a lineup that holds it: the named one, else the "
+                + "current one, else the one left last.",
             .space("space"),
             .text("lineup", optional: true),
             .window("window", optional: true)
