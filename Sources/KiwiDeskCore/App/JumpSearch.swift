@@ -17,15 +17,16 @@ public enum JumpSearch {
         public let titleRange: Range<String.Index>?
     }
 
-    /// `entries` filtered and ranked by `query`; every entry, in
-    /// order and unmarked, for a query that is blank.
+    /// `entries` filtered and ranked by `query`; for a blank one
+    /// every entry that needs no query (#4525), in order and
+    /// unmarked.
     public static func matches(
         _ entries: [JumpEntry],
         query: String
     ) -> [Match] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !isBlank(query) else {
-            return entries.enumerated().sorted {
+            return entries.filter { !$0.needsQuery }.enumerated().sorted {
                 let left = section($0.element)
                 let right = section($1.element)
                 return left != right ? left < right : $0.offset < $1.offset
@@ -46,17 +47,30 @@ public enum JumpSearch {
         }.map(\.match)
     }
 
-    /// The panel's sections in order — the window tiers, then hidden
-    /// apps, then the pocket (#2446), the lens's apps ahead of the
-    /// other apps (#2103 ruling 36) — each drawn under its own
-    /// header, so no match quality lifts a row out of its section.
+    /// The panel's sections in order: an extra window (#4525) ranks
+    /// after the open ones, and the pocket (#2446) last. Each but the
+    /// open and the extra ones draws a header.
+    private enum Section: Int, CaseIterable {
+        case open, extra, minimized, hidden, pocketed
+
+        init(_ entry: JumpEntry) {
+            if entry.isPocketed {
+                self = .pocketed
+            } else if entry.isHiddenApp {
+                self = .hidden
+            } else if entry.tier == .minimized {
+                self = .minimized
+            } else {
+                self = entry.isExtra ? .extra : .open
+            }
+        }
+    }
+
+    /// `entry`'s section, the lens's apps ahead of the other apps
+    /// (#2103 ruling 36), so no match quality lifts a row out of it.
     private static func section(_ entry: JumpEntry) -> Int {
-        let tiers = JumpTier.allCases.count
-        let kind =
-            entry.isPocketed
-            ? tiers + 1
-            : entry.isHiddenApp ? tiers : entry.tier.rawValue
-        return entry.isOtherApp ? kind + tiers + 2 : kind
+        Section(entry).rawValue
+            + (entry.isOtherApp ? Section.allCases.count : 0)
     }
 
     /// The tier `entry` ranks in for `needle`, nil where nothing

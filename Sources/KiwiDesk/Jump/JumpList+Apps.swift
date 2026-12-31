@@ -2,13 +2,15 @@ import Foundation
 import KiwiDeskCore
 
 /// An app the Applications section may list (#3704): installed or
-/// running, with no row in the list.
+/// running, with no row in the list but an extra window's (#4525).
 struct JumpAppCandidate: Equatable {
     /// Lowercased, as Core's app verbs take it.
     let bundleID: String
     let name: String
-    /// Running with no window: "Open, no windows"; else "Not open".
+    /// Running with no listed window; else "Not open".
     let running: Bool
+    /// Running with an extra window alone, picture-in-picture say.
+    var hasExtraWindow = false
 
     /// The installed apps and Core's running ones, less every app a
     /// row or the current window already holds and KiwiDesk itself.
@@ -31,7 +33,8 @@ struct JumpAppCandidate: Equatable {
             byID[app.bundleID] = JumpAppCandidate(
                 bundleID: app.bundleID,
                 name: byID[app.bundleID]?.name ?? app.name,
-                running: true
+                running: true,
+                hasExtraWindow: app.hasExtraWindow
             )
         }
         return byID.values.filter {

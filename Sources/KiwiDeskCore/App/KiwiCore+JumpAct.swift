@@ -18,11 +18,12 @@ extension KiwiCore {
             return Self.mayQuit(pid, bundleID: bundle) ? nil : .finder
         case .hide:
             if own { return .hideKiwiDesk }
-            if case .app = target { return .noWindows }
+            if case .app = target, !hasExtraWindow(pid) { return .noWindows }
             return nil
         case .close:
             switch target {
-            case .app, .process: return .noWindows
+            case .app, .process:
+                return hasExtraWindow(pid) ? .noCloseButton : .noWindows
             case .hiddenApp: return .appHidden
             case .window(let id, _):
                 guard let away = state.awayWindows[id] else { return nil }
@@ -30,6 +31,13 @@ extension KiwiCore {
                     ? nil : .otherDesktop
             }
         }
+    }
+
+    /// Whether an app whose Applications row stays has an extra
+    /// window, so nothing says it has none (#4525).
+    private func hasExtraWindow(_ pid: pid_t) -> Bool {
+        state.windows.windows(pid: pid).contains(where: \.isExtraWindow)
+            || state.minimizeOrder.contains { $0.pid == pid && $0.isExtra }
     }
 
     /// Asks `pid`'s app to quit, as the bars' Quit row does: the app
@@ -98,7 +106,9 @@ extension KiwiCore {
             return !eventLoop.processIdentity.runs(pid)
                 && !jumpStillLists(pid)
         case .hide:
-            guard let pid = target.pid else { return true }
+            // An Applications row names its app alone (#4525).
+            guard let pid = target.pid ?? jumpActPID(target)
+            else { return true }
             let up = !state.windows.windows(pid: pid).isEmpty
             let hidden = eventLoop.appIsHidden(pid)
             return target.isHiddenApp ? !hidden && up : hidden && !up
@@ -179,6 +189,7 @@ public enum JumpActBlock: Sendable, Equatable, CaseIterable {
     /// On a Desktop no screen shows, where AX lists no window and
     /// KiwiDesk kept no element of this one.
     case otherDesktop
-    /// The window has no close button to press.
+    /// The window has no close button to press, or the row is an
+    /// app's whose extra window has its own row (#4525).
     case noCloseButton
 }

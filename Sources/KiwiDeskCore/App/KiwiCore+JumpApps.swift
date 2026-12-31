@@ -25,10 +25,14 @@ extension KiwiCore {
     }
 
     /// The listed window with the newest focus stamp (#1840), nil
-    /// where no listed window has one.
+    /// where no listed window has one. A row only a query lists and
+    /// an extra window never count (#4525): going back is to a
+    /// window worked in.
     func jumpLastUsed(in entries: [JumpEntry]) -> JumpEntry.Target? {
         entries.compactMap { entry -> (JumpEntry.Target, UInt64)? in
-            guard case .window(let id) = entry.target else { return nil }
+            guard case .window(let id) = entry.target,
+                !entry.needsQuery, !entry.isExtra
+            else { return nil }
             let rank = state.focusRecencyRank(of: id)
             return rank > 0 ? (entry.target, rank) : nil
         }

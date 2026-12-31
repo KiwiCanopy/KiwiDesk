@@ -23,6 +23,7 @@ extension KiwiCore {
         if case .otherDesktop(let number) = away {
             return .otherDesktop(number)
         }
+        if record.isExtra { return .floating }  // #4525
         if let block = partnerSlotBlock(partner) { return block }
         let app = AppRef(bundleID: record.bundleID, name: record.app)
         if arrivalFloats(

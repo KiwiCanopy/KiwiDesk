@@ -48,6 +48,8 @@ extension JumpRowText {
         switch block {
         case .fullScreen: L("jump.status.fullscreen", "Full Screen")
         case .sticky: L("jump.place.swap_block.sticky", "Sticky")
+        case .extraWindow:
+            L("jump.place.move_block.cannot_move", "Can't be moved")
         case .otherDesktop(let number): otherDesktop(number)
         }
     }
@@ -73,7 +75,13 @@ extension JumpRowText {
     }
 
     static func moveRefusedSpoken(_ block: JumpMoveBlock) -> String {
-        L("jump.ax.move_here_refused", "Can't move here: %1$@", refusal(block))
+        // This label already says the move is off.
+        if block == .extraWindow { return refusal(block) }
+        return L(
+            "jump.ax.move_here_refused",
+            "Can't move here: %1$@",
+            refusal(block)
+        )
     }
 }
 

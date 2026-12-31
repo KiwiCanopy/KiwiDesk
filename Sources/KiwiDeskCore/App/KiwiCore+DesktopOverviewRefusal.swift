@@ -11,6 +11,9 @@ public enum OverviewMoveRefusal: Sendable, Equatable {
     /// A membership write a sticky window refuses; KiwiHub gives a
     /// screen-sticky one the same sentence.
     case sticky
+    /// Picture-in-picture or another extra window: KiwiHub only goes
+    /// to one (#4525).
+    case extraWindow
     /// Its Desktop is not shown now, and nothing here crosses
     /// Desktops (#4233): a window behind a full-screen Space, or one
     /// left by a Desktop switch under the open panel.
@@ -21,12 +24,12 @@ public enum OverviewMoveRefusal: Sendable, Equatable {
 
 extension KiwiCore {
     /// What `overviewMove` would refuse for `window` into `space`
-    /// now: `move_to_space`'s gates in its own order. It cues
-    /// nothing, since KiwiHub stands over the window and shows the
-    /// reason itself. The Space parse is left to the verb: its
-    /// refusals draw no pill, and KiwiHub then says only that the
-    /// window did not move. `lineup` is the one a follow would show
-    /// (#4472).
+    /// now: `move_to_space`'s gates in its own order, and an extra
+    /// window, which the verb would move. It cues nothing, since
+    /// KiwiHub stands over the window and shows the reason itself.
+    /// The Space parse is left to the verb: its refusals draw no
+    /// pill, and KiwiHub then says only that the window did not move.
+    /// `lineup` is the one a follow would show (#4472).
     public func overviewMoveRefusal(
         _ window: WindowID,
         into space: SpaceID,
@@ -41,7 +44,7 @@ extension KiwiCore {
         {
             return .noLineup
         }
-        guard state.windows[window] != nil else {
+        guard let tracked = state.windows[window] else {
             return state.awayWindows[window].map(awayMoveRefusal)
         }
         // A pocket window that is out is on every Space, so it
@@ -52,6 +55,7 @@ extension KiwiCore {
             return .fullScreenKeepsSpace(window: windowTitle(window))
         case nil: break
         }
+        if tracked.isExtraWindow { return .extraWindow }
         if isOnAnotherDesktop(window) { return .onAnotherDesktop }
         let landing = landingDisplay(of: space, origin: .act(in: actArea))
         if stickyMoveBlock(window, to: space, landingOn: landing) != nil {

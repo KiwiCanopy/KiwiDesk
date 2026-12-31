@@ -48,6 +48,7 @@ extension KiwiCore {
     ) -> JumpMoveBlock? {
         guard case .window(let id) = target else { return nil }
         if let block = awayMoveBlock(id) { return block }
+        if minimizedRecord(id)?.isExtra == true { return .extraWindow }
         guard let window = state.windows[id],
             let here = moveHereSpace(in: area)
         else { return nil }
@@ -103,6 +104,8 @@ extension KiwiCore {
         _ window: WindowID,
         partner: WindowID?
     ) -> JumpSwapBlock? {
+        // It never tiles, whatever yours is (#4525).
+        if state.windows[window]?.isExtraWindow == true { return .floating }
         guard let partner else { return .nothingHere }
         guard let block = swapBlock(window, partner) else { return nil }
         let theirs: Bool
@@ -136,6 +139,8 @@ extension KiwiCore {
     enum MoveHereVerdict: Equatable {
         /// Full screen: its own macOS Space (#670).
         case fullScreen
+        /// Picture-in-picture or another extra window (#4525).
+        case extraWindow
         /// The sticky gate keeps it where it is; `scope` names the
         /// gate's pill.
         case sticky(StickyScope)
@@ -150,6 +155,7 @@ extension KiwiCore {
         into here: SpaceID
     ) -> MoveHereVerdict? {
         if window.isFullscreen { return .fullScreen }
+        if window.isExtraWindow { return .extraWindow }
         guard let block = stickyMoveBlock(window.id, to: here) else {
             return nil
         }
@@ -169,6 +175,7 @@ extension KiwiCore {
         guard !state.isPocketed(window.id) else { return nil }
         switch moveHereVerdict(window, into: here) {
         case .fullScreen: return .fullScreen
+        case .extraWindow: return .extraWindow
         case .sticky: return .sticky
         case .focusOnly, nil: return nil
         }
