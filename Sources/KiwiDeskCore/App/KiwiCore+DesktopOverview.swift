@@ -7,8 +7,11 @@ import AppKit
 /// something it shows has moved.
 extension KiwiCore {
     /// `area` is the area KiwiHub opened over: its screen's column
-    /// and its area group are "here" (#3572).
+    /// and its area group are "here" (#3572). It settles the lineup
+    /// first, since the trail picks `moveLineups`, so it may emit
+    /// `lineup_change`; never call it from a view's body.
     public func desktopOverview(on area: PlacementID?) -> DesktopOverview {
+        settleLineup()
         let snapshot = desktopMemory.readDesktops()
         let byUUID = displaysByUUID()
         let main = PositionalDisplays.liveMainID

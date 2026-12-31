@@ -63,6 +63,12 @@ suite a change runs locally:
   rerun the filtered suites plus the suite that went red, and push
   again. Mutation proving (`scripts/mutate`) stays local: CI does
   not run it.
+- **A macOS job whose note says it "was not acquired by Runner" got
+  no Mac**, and is neither the change's red nor a flake. Where
+  nothing else in the run failed, wait: `rerun-lost-jobs.yml` starts
+  it again once the run is over, up to five tries in all
+  (packaging-and-release-ci.md). Beside a real red it stays: fix the
+  red first.
 - **A CI red is a flake candidate only** when the failing suite is
   one the diff does not touch and it passes `--filter`ed locally.
   A red in a touched suite is the change's own: fix it, no rerun.

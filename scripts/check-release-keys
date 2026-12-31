@@ -1,0 +1,74 @@
+#!/bin/bash
+# Tries each value the signed release needs, for real, and publishes
+# nothing. Prints no value.
+#
+# Needs `scripts/resolve-packages` first, for Sparkle's signer. Reads
+# the names release.yml reads: MACOS_CERT_P12,
+# MACOS_CERT_PASSWORD, NOTARY_KEY_P8, NOTARY_KEY_ID, NOTARY_ISSUER_ID,
+# SPARKLE_PRIVATE_KEY. Exits 1 when one is missing or refused, after
+# trying all of them.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+work="$(mktemp -d)"
+keychain="$work/check.keychain"
+trap 'security delete-keychain "$keychain" 2>/dev/null; rm -rf "$work"' EXIT
+failed=0
+say() { # status, what
+    if [ "$1" = 0 ]; then echo "ok: $2"; else
+        echo "::error::refused: $2"
+        failed=1
+    fi
+}
+
+for name in MACOS_CERT_P12 MACOS_CERT_PASSWORD NOTARY_KEY_P8 \
+    NOTARY_KEY_ID NOTARY_ISSUER_ID SPARKLE_PRIVATE_KEY; do
+    [ -n "${!name:-}" ] || { echo "::error::missing: $name"; failed=1; }
+done
+[ "$failed" = 0 ] || exit 1
+
+certificate() {
+    local password
+    password="$(uuidgen)"
+    printf '%s' "$MACOS_CERT_P12" | base64 --decode >"$work/cert.p12" &&
+        security create-keychain -p "$password" "$keychain" &&
+        security unlock-keychain -p "$password" "$keychain" &&
+        security import "$work/cert.p12" -k "$keychain" \
+            -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign &&
+        security find-identity -v -p codesigning "$keychain" \
+            >"$work/identities" &&
+        grep -q "Developer ID Application" "$work/identities"
+}
+certificate >/dev/null 2>&1
+say $? "the certificate, opened with its password"
+
+notary() {
+    printf '%s' "$NOTARY_KEY_P8" | base64 --decode >"$work/key.p8" &&
+        xcrun notarytool history --key "$work/key.p8" \
+            --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID"
+}
+notary >/dev/null 2>&1
+say $? "the notarization key, signed in at Apple"
+
+trusted_key() {
+    local trusted actual
+    trusted="$(python3 scripts/read-plist-key SUPublicEDKey)" &&
+        actual="$(printf '%s' "$SPARKLE_PRIVATE_KEY" |
+            node scripts/sparkle-public-key.js)" &&
+        [ -n "$trusted" ] && [ "$actual" = "$trusted" ]
+}
+trusted_key >/dev/null 2>&1
+say $? "the update key, against the one installed copies trust"
+
+# Stricter than the check above about the value's form: a stray space
+# or quote is refused here alone.
+signs() {
+    local signature signer=.build/artifacts/sparkle/Sparkle/bin/sign_update
+    echo probe >"$work/probe" &&
+        signature="$(printf '%s' "$SPARKLE_PRIVATE_KEY" |
+            "$signer" --ed-key-file - -p "$work/probe")" &&
+        printf '%s' "$SPARKLE_PRIVATE_KEY" |
+        "$signer" --verify --ed-key-file - "$work/probe" "$signature"
+}
+signs >/dev/null 2>&1
+say $? "the update key, in the form Sparkle's signer takes"
+exit "$failed"
