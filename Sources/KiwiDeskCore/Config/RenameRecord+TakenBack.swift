@@ -27,7 +27,13 @@ extension RenameRecord {
         }
         func lua(_ lua: String, _ place: Place) -> String {
             guard LineupLuaArg.target(of: lua) == nil else { return lua }
-            let was = unrenamed(lua, at: place)
+            var was = unrenamed(lua, at: place)
+            // A move call's Space goes back, its lineup stays (#4472).
+            if let now = LineupLuaArg.named(in: lua),
+                let old = LineupLuaArg.named(in: was)
+            {
+                was = LineupLuaArg.moveRenamed(was, from: old, to: now)
+            }
             return place.family == .shortcut ? was : landed.renamed(was)
         }
         let back = returning(to: page)

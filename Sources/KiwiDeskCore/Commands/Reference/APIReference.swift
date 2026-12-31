@@ -27,6 +27,10 @@ public enum APIReference {
             ("focus_display", "focus_display"),
             ("move_to_space", "move_to_space"),
             ("move_to_space_and_follow", "move_to_space_and_follow"),
+            (
+                "move_to_space_and_follow_lineup",
+                "move_to_space_and_follow_lineup"
+            ),
             ("move_to_display_last", "move_to_display_last"),
             (
                 "move_to_display_last_and_follow",
@@ -147,10 +151,7 @@ public enum APIReference {
             ("check_for_updates", "check_for_updates"),
             ("set_mouse_resize", "set_mouse_resize"),
             ("enable_wake_restore", "enable_wake_restore"),
-            (
-                "set_wake_restore_delay",
-                "set_wake_restore_delay"
-            ),
+            ("set_wake_restore_delay", "set_wake_restore_delay"),
             ("help", "help"),
             ("list_commands", "help"),
             ("version", "version"),

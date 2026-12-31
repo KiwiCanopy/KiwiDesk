@@ -8,12 +8,13 @@ import Testing
 /// GUI generates and nothing else.
 @Suite("Space-targeting Lua parse (#92)")
 struct SpaceLuaArgTargetTests {
-    @Test("parses all three space-targeting calls")
+    @Test("parses every space-targeting calls")
     func parsesAllCalls() {
         for call in [
             "focus_space",
             "move_to_space",
             "move_to_space_and_follow",
+            "move_to_space_and_follow_lineup",
         ] {
             let lua = "KiwiDesk.\(call)(\"6\")"
             #expect(

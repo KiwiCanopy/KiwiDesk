@@ -19,6 +19,7 @@ struct JumpKeyDesktopsTests {
         var keys = KiwiHubKeys()
         keys.openSpace = "control+o"
         keys.follow = "control+command+j"
+        keys.followLineup = "control+command+o"
         return keys
     }
 
@@ -53,10 +54,12 @@ struct JumpKeyDesktopsTests {
         #expect(key(ret, .shift) == .pick(moveHere: true))
         #expect(key(ret, .option) == .swapHere)
         #expect(key(ret, .control) == .follow)
+        #expect(key(ret, [.control, .command]) == .followLineup)
         #expect(key(ret, .command) == .pickUp)
         #expect(key(ret, [.control, .option]) == .dead)
         // Elsewhere ⌃↩ and ⌘↩ stay what they were.
         #expect(key(ret, .control, scope: .windows) == .dead)
+        #expect(key(ret, [.control, .command], scope: .windows) == .dead)
         #expect(key(ret, .command, scope: .view) == nil)
     }
 
@@ -65,5 +68,8 @@ struct JumpKeyDesktopsTests {
         #expect(key(Self.o, .control) == .openSpace)
         #expect(key(Self.o, .control, scope: .windows) == nil)
         #expect(key(Self.j, [.control, .command]) == .follow)
+        let both: NSEvent.ModifierFlags = [.control, .command]
+        #expect(key(Self.o, both) == .followLineup)
+        #expect(key(Self.o, both, scope: .windows) == nil)
     }
 }

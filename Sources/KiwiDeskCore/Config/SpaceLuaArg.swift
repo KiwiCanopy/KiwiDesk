@@ -7,12 +7,21 @@ public enum SpaceLuaArg {
         LuaLiteral.string(raw)
     }
 
+    /// The regular expression of a Space argument as a call may spell
+    /// it: every reader of a call with more behind it uses this one.
+    static let argumentPattern = #"(?:\#(LuaLiteral.stringPattern)|\d+)"#
+
+    /// One more argument of such a call, a plain literal.
+    private static let tailPattern =
+        #"(?:\s*,\s*(?:\#(LuaLiteral.stringPattern)|\d+|nil))"#
+
     /// The verbs a shortcut calls with a SpaceID argument, each with
     /// its catalogue label around the Space's name.
     public enum Call: String, CaseIterable, Sendable {
         case focus = "focus_space"
         case move = "move_to_space"
         case moveAndFollow = "move_to_space_and_follow"
+        case moveAndFollowLineup = "move_to_space_and_follow_lineup"
     }
 
     static let spaceCalls = Call.allCases.map(\.rawValue)
@@ -68,22 +77,58 @@ public enum SpaceLuaArg {
         return nil
     }
 
-    /// Renames SpaceID argument in matching Lua call bodies (#13).
+    /// Renames SpaceID argument in matching Lua call bodies (#13),
+    /// also where a lineup or a window follows it (#4472).
     public static func rename(
         in lua: String,
         from: String,
         to: String
     ) -> String {
-        let old = quote(from)
-        let new = quote(to)
         var result = lua
-        for call in spaceCalls {
-            result = result.replacingOccurrences(
-                of: "\(call)(\(old))",
-                with: "\(call)(\(new))"
-            )
+        for call in calls(in: lua).reversed() where call.space == from {
+            result.replaceSubrange(call.argument, with: quote(to))
         }
         return result
+    }
+
+    /// The Space each call in `lua` names, in order: a rename changes
+    /// the names and never the order.
+    static func called(in lua: String) -> [SpaceID] {
+        calls(in: lua).map { SpaceID($0.space) }
+    }
+
+    /// A quoted Space counts anywhere in `lua`; a bare number only where
+    /// the one call is all of it, as text in a string can read like one.
+    private static func calls(
+        in lua: String
+    ) -> [(argument: Range<String.Index>, space: String)] {
+        let call = #"(?:\#(spaceCalls.joined(separator: "|")))\("#
+        let lone = #"\AKiwiDesk\.\#(call)\d+(?=\#(tailPattern)*\)\z)"#
+        let quoted = call + LuaLiteral.stringPattern + #"(?=\s*[,)])"#
+        var found: [(argument: Range<String.Index>, space: String)] = []
+        func file(_ hit: Range<String.Index>) {
+            guard let open = lua[hit].firstIndex(of: "(") else { return }
+            let argument = lua.index(after: open)..<hit.upperBound
+            let text = String(lua[argument])
+            let space =
+                LuaLiteral.parseString(text)
+                ?? Int(text).map(String.init) ?? text
+            found.append((argument, space))
+        }
+        if let hit = lua.range(of: lone, options: .regularExpression) {
+            file(hit)
+            return found
+        }
+        var rest = lua.startIndex..<lua.endIndex
+        while let hit = lua.range(
+            of: quoted,
+            options: .regularExpression,
+            range: rest
+        ) {
+            rest = hit.upperBound..<lua.endIndex
+            file(hit)
+        }
+        return found
     }
 
     /// The stored label of the row calling `call` on `space`, the
@@ -93,6 +138,8 @@ public enum SpaceLuaArg {
         case .focus: "Go to Space \(space.raw)"
         case .move: "Move to Space \(space.raw)"
         case .moveAndFollow: "Move to Space \(space.raw) & follow"
+        case .moveAndFollowLineup:
+            "Move to Space \(space.raw) & show lineup"
         }
     }
 
@@ -114,9 +161,16 @@ public enum SpaceLuaArg {
     }
 
     /// Whether `lua` is a Space call naming one of `spaces`, its
-    /// argument quoted or a bare number.
+    /// argument quoted or a bare number, and any after it a plain
+    /// literal (#4472): Lua that does more is the user's to keep.
     static func names(_ lua: String, _ spaces: Set<SpaceID>) -> Bool {
-        target(of: lua).map { spaces.contains($0.space) } ?? false
+        let call = lua.replacingOccurrences(
+            of: #"\A(KiwiDesk\.\w+\(\#(argumentPattern))"#
+                + #"\#(tailPattern)+\)\z"#,
+            with: "$1)",
+            options: .regularExpression
+        )
+        return target(of: call).map { spaces.contains($0.space) } ?? false
     }
 
     /// `action` with every Space call naming `from` naming `to`.

@@ -17,6 +17,33 @@ extension DesktopsText {
         L("desktop_overview.footer.show_directly", "%1$@ Show directly", key)
     }
 
+    /// ⌃⌘ with the digits of `choices`, the first to the last.
+    static func choiceKeys(_ choices: [Int]) -> String {
+        guard let first = choices.first, let last = choices.last,
+            first != last
+        else { return "⌃⌘\(choices.first ?? 1)" }
+        return "⌃⌘\(first)–\(last)"
+    }
+
+    static func chooseLineup(_ keys: String) -> String {
+        L("desktop_overview.footer.choose_lineup", "%1$@ Choose lineup", keys)
+    }
+
+    /// VoiceOver's action on a Space line, one per lineup (#4472).
+    static func lineupAction(_ lineup: String, carrying: Bool) -> String {
+        carrying
+            ? L(
+                "desktop_overview.ax.drop_lineup",
+                "Drop & show %1$@",
+                lineup
+            )
+            : L(
+                "desktop_overview.ax.move_lineup",
+                "Move window & show %1$@",
+                lineup
+            )
+    }
+
     static var stepLineup: String {
         L("desktop_overview.footer.step_lineup", "%1$@ Step", stepKeys)
     }

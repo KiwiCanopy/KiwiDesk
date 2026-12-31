@@ -120,7 +120,7 @@ extension JumpKey {
         case .act, .keep, .openSpace, .leaveSpace, .pickUp, .clipboard: true
         case .step, .page, .side, .pick, .swapHere, .quick, .quickSwap,
             .dead, .escape, .stepScope, .settings, .swallow, .newWindow,
-            .follow, .stepLineup:
+            .follow, .followLineup, .quickLineup, .stepLineup:
             false
         }
     }

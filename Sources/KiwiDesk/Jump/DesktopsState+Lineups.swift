@@ -2,7 +2,8 @@ import KiwiDeskCore
 
 /// The strip of lineups above the screens (#4229): ⌘← and ⌘→ step
 /// it from anywhere, ⌘1–9 shows one at once, and nothing on the
-/// screens changes until ↩. While windows ride along it is inert.
+/// screens changes until ↩. While windows ride along it takes no
+/// click, step or ⌘ number; ⌃⌘1–9 drops into one (#4472).
 extension DesktopsState {
     /// The lineups that can show, which the keys and the ⌘ numbers
     /// count, in definition order.

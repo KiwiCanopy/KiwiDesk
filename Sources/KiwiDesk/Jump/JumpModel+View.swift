@@ -51,7 +51,8 @@ extension JumpModel {
             }
         case .pick, .swapHere, .quick, .quickSwap, .page, .stepScope,
             .swallow, .dead, .openSpace, .leaveSpace, .pickUp, .follow,
-            .newWindow, .act, .stepLineup, .clipboard:
+            .followLineup, .quickLineup, .newWindow, .act, .stepLineup,
+            .clipboard:
             break
         }
     }
