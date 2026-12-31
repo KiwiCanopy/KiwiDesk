@@ -70,10 +70,17 @@ struct NewSpaceModeTests {
 
     @Test("a Space that exists keeps its layout")
     func existingKeeps() throws {
-        let core = try docked()
         for command in ["focus_space", "create_space", "move_to_space"] {
-            core.execute(command, args: [.string("4")])
+            // A desk each: after the focus, the move goes nowhere.
+            let core = try docked()
+            let moved = core.focusedWindowID
+            let reply = core.execute(command, args: [.string("4")])
+            #expect(reply.isSuccess, "\(command)")
             #expect(layout(core, "4") == .bsp, "\(command)")
+            if command == "move_to_space" {
+                let window = try #require(moved)
+                #expect(core.state.workspaces.space(of: window) == "4")
+            }
         }
     }
 
@@ -86,6 +93,34 @@ struct NewSpaceModeTests {
         core.execute("create_space", args: [.string("8")])
         core.configLoading = false
         #expect(layout(core, made) == .bsp)
+    }
+
+    /// A line taken out of `init.lua` reads as written, not as the
+    /// last load left it.
+    @Test("a Lua-owned reload reads the layout init.lua sets now")
+    func luaReloadReadsTheFile() throws {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent("new-mode-\(UUID().uuidString)")
+        )
+        try FileManager.default.createDirectory(
+            at: core.configURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        let load = { (lua: String) in
+            try lua.write(
+                to: core.configURL,
+                atomically: true,
+                encoding: .utf8
+            )
+            core.loadConfig()
+        }
+        try load("KiwiDesk.set_new_space_mode('grid')\n")
+        #expect(!core.isGuiManaged)
+        #expect(core.appWide.newSpaceMode == .grid)
+        try load("-- no layout\n")
+        #expect(core.appWide.newSpaceMode == .bsp)
     }
 
     /// A filing nobody asked for, such as an app rule's.

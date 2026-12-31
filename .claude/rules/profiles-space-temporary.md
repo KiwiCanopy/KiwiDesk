@@ -5,6 +5,7 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileResolution.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+SpaceShortcutDrop.swift"
   - "Sources/KiwiDeskCore/Profiles/ProfileCapture.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveAway.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveSpace.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+NewLineup.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+NewSpace.swift"
@@ -16,6 +17,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSwitch.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+TemporarySpaceStep.swift"
   # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Restore.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceMint.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+WakeFocus.swift"

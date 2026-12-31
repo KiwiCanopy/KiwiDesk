@@ -1496,6 +1496,11 @@ KiwiDesk.move_to_track("next")
 **Does:** sets the layout mode for the space. Every space
 defaults to `bsp`.
 
+:::unreleased
+A Space made on the fly starts with the layout
+[`set_new_space_mode`](#set_new_space_mode) names.
+:::
+
 Switching to `floating` while any window sits partly or fully
 outside the screen's visible bounds less any bar strips on that
 space, or entirely inside another window's frame (a monocle
@@ -2362,9 +2367,10 @@ that does not exist, such as [`focus_space`](#focus_space). A Space that
 exists keeps its layout, and so does one made with a layout of its own,
 as [`create_space`](#create_space) can.
 
-Three kinds of Space do not follow it: one `init.lua` makes while it
-loads and one an app rule makes start in BSP, and one KiwiDesk makes
-for a screen that has none takes the layout that suits the screen.
+Other Spaces do not follow it. One added in Settings, one `init.lua`
+makes while it loads and one an app rule makes start in BSP. One
+KiwiDesk makes for a screen that has none takes the layout that suits
+the screen.
 
 The setting is app-wide, stored in `gui.json` as `space.new_mode`; the
 verb changes the running value only. Settings has no row for it.
