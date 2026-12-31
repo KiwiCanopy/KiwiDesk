@@ -332,6 +332,7 @@ extension KiwiCore {
             self?.restoreAndSettleAfterWake(snapshot)
         }
         sleepWake.onRest = { [weak self] in
+            self?.interruptRowPan()  // #4515: no lift will come
             self?.dropRestoreDebt()
         }
         sleepWake.displayFingerprints = { [weak self] in

@@ -69,21 +69,30 @@ public struct ProblemReport: Sendable, Equatable {
         return parts.url!
     }
 
-    /// The exported log's header: the facts, each Space's
-    /// layout, then `changedSettings` as the caller admits them,
-    /// ended by a blank line so the log's own column header
-    /// follows apart.
+    /// The exported log's header: the facts, what the list leaves
+    /// out, each Space's layout, then `changedSettings` as the
+    /// caller admits them, ended by a blank line so the log's own
+    /// column header follows apart.
     public func logHeader(
         spaceLayouts: [String],
         changedSettings: [String]
     ) -> String {
         let lines =
             ["KiwiDesk \(version)", "macOS \(macOS)"] + deskLines
+            + [Self.namesNote]
             + ["Space layouts:"] + Self.indented(spaceLayouts)
             + ["Settings changed from the defaults:"]
             + Self.indented(changedSettings)
         return lines.joined(separator: "\n") + "\n\n"
     }
+
+    /// Speaks for the list alone: the log lines below keep the names
+    /// they were written with (#4538).
+    static let namesNote = """
+        To protect your privacy, the names of apps, windows and \
+        Spaces are left out of
+        the settings listed here.
+        """
 
     private static func indented(_ lines: [String]) -> [String] {
         lines.isEmpty ? ["  (none)"] : lines.map { "  \($0)" }

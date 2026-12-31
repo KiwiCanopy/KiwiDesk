@@ -33,7 +33,7 @@ struct FrameSetReaderCensusTests {
             "off-frame is judged against the frame the window was "
                 + "asked to hold"
         ),
-        "KiwiCore+FocusRaise.swift": (
+        "KiwiCore+FocusRetile.swift": (
             .issued,
             "a scroll target is revealed once the window sits where "
                 + "it was asked to"

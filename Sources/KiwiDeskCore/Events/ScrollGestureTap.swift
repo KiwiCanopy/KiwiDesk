@@ -128,10 +128,11 @@ final class ScrollGestureTap: ScrollTapHandle, @unchecked Sendable {
             // user's input overrode; a disabled tap passes every
             // scroll, so turn it back on.
             if type == .tapDisabledByTimeout
-                || type == .tapDisabledByUserInput,
-                let port
+                || type == .tapDisabledByUserInput
             {
-                CGEvent.tapEnable(tap: port, enable: true)
+                if let port { CGEvent.tapEnable(tap: port, enable: true) }
+                send(router.interrupt(now: CFAbsoluteTimeGetCurrent()))
+                timer?.arm(at: router.deadline)
             }
             return Unmanaged.passUnretained(event)
         }

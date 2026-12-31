@@ -11,6 +11,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopSwitch.swift"
   - "Sources/KiwiDeskCore/Commands/DesktopKeyHandOver.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+FocusEvents.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+RowPan.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+FocusDistrust.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+DesktopRaiseGate.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+CloseReturn.swift"
@@ -308,3 +309,12 @@ family's shared rules and its index.
   every other raise site to the gate, `JumpFullScreenTests` the arms
   and the sweep's order; the
   argument is the design-decisions entry's.
+- **A finger pan's edge raise moves the key and never state focus
+  (#4515).** The raised window's report is dropped for as long as the
+  pan lives, through `isRowPanRaise` ahead of the self-echo drop,
+  whose stamp a resting hand outlives; a click on it still counts
+  (`RowPanTests` ▸ `edgeRaise`). So the Space's focus, the Desktop's
+  memory and the ring stay on the start window, a split of state and
+  key that ends at the lift. A pan that ends on its start window
+  raises that window back and owes `raiseFloatsAbove` itself, since
+  no focus change pays it.

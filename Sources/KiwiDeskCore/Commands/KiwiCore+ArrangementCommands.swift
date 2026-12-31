@@ -134,9 +134,10 @@ extension KiwiCore {
             writeThroughLiveProfile(
                 .moveSpace(space, after: after),
                 applying: {
-                    let live = state.workspaces.allSpaces.map(\.id)
-                    state.workspaces.reorder(
-                        matching: live.moving(space, after: after)
+                    // The profile's alone, so any other stays behind
+                    // its neighbor, as at a Save (#4530).
+                    state.orderSpaces(
+                        profile.orderedSpaces.moving(space, after: after)
                     )
                     syncGuiSpacesToLive()
                 }

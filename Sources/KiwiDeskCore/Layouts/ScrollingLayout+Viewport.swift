@@ -3,6 +3,35 @@ import CoreGraphics
 /// Viewport rest calculations and geometry queries for `ScrollingLayout`
 /// (`TilingEngine.layoutInput`).
 extension ScrollingLayout {
+    /// Where the row is drawn: held by the fingers (#4515), else
+    /// where its anchor rests it. The one reading of a context's
+    /// offset; the pure `offset(anchor:…)` never sees the hold.
+    static func drawnOffset(
+        _ metrics: Metrics,
+        context: LayoutContext
+    ) -> CGFloat {
+        context.heldScrollOffset
+            ?? offset(
+                anchor: context.scrolling.anchor,
+                previous: context.scrollRest,
+                focus: metrics.subject,
+                along: metrics.along,
+                size: metrics.focusedSpan,
+                rowLength: metrics.rowLength,
+                focusedPos: metrics.focusedPos
+            )
+    }
+
+    /// The ends of the row's axis no window may cross (#878, #139).
+    static func blockedEdges(
+        _ neighbors: ScreenNeighbors,
+        horizontal: Bool
+    ) -> (leading: Bool, trailing: Bool) {
+        horizontal
+            ? (neighbors.left, neighbors.right)
+            : (true, neighbors.bottom)
+    }
+
     /// Computes viewport rest for `windows` without materializing frames
     /// (#66, #155, #966).
     /// Preserves existing offset for single-window spaces and floating focus
@@ -24,15 +53,7 @@ extension ScrollingLayout {
             area: area,
             horizontal: horizontal
         )
-        let value = offset(
-            anchor: context.scrolling.anchor,
-            previous: context.scrollRest,
-            focus: metrics.subject,
-            along: metrics.along,
-            size: metrics.focusedSpan,
-            rowLength: metrics.rowLength,
-            focusedPos: metrics.focusedPos
-        )
+        let value = drawnOffset(metrics, context: context)
         guard let focus = metrics.subject,
             let position = metrics.focusedPos
         else {
@@ -91,15 +112,7 @@ extension ScrollingLayout {
             area: area,
             horizontal: horizontal
         )
-        let value = offset(
-            anchor: context.scrolling.anchor,
-            previous: context.scrollRest,
-            focus: m.subject,
-            along: m.along,
-            size: m.focusedSpan,
-            rowLength: m.rowLength,
-            focusedPos: m.focusedPos
-        )
+        let value = drawnOffset(m, context: context)
         return value < -edgeTolerance
             || value + m.rowLength > m.along + edgeTolerance
     }

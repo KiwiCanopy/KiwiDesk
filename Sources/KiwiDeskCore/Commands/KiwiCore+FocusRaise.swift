@@ -82,14 +82,17 @@ extension KiwiCore {
     /// `leaving` names the focus and the key it moves off, for a
     /// caller that already moved state focus (#2703, #3826); nil
     /// reads the anchor and `lastFocused`. `reasserting` marks a
-    /// raise sequence's closing re-assert (#3859).
+    /// raise sequence's closing re-assert (#3859). `panned` is a
+    /// lifted finger pan's landing, which raises at once: the row has
+    /// already moved (#4515).
     @discardableResult
     public func focusWindow(
         _ id: WindowID,
         refocusRetile: Bool = true,
         warp: Bool,
         leaving: WindowID? = nil,
-        reasserting: Bool = false
+        reasserting: Bool = false,
+        panned: Bool = false
     ) -> Bool {
         // Refused WHOLE, ahead of the state write, the warp and
         // the pan (#1345): moving state focus onto a window the
@@ -125,6 +128,11 @@ extension KiwiCore {
         if let space {
             state.workspaces.focus(id, in: space)
         }
+        // The reads below judge where windows REST, which a row the
+        // fingers hold does not show (#4515). Without a pass here to
+        // place the row, the touch's next event ends the pan.
+        let owesRestack = refocusRetile && endRowPanIfRowChanged()
+        defer { if owesRestack { scheduleZOrderRestore() } }
         // A focus onto another tiled window ends a maximize; this
         // command's own pass draws the return (#2448).
         let ended = retireEndedFills()
@@ -149,7 +157,7 @@ extension KiwiCore {
         // focus) keeps raise-first: there the raise IS the
         // visible focus change.
         let defersRaise =
-            refocusRetile
+            refocusRetile && !panned
             && activeSpace?.mode.defersFocusRaise == true
             && space == state.workspaces.activeSpace
             && scrollTargetIsRevealed(
@@ -315,36 +323,5 @@ extension KiwiCore {
             let previousIndex = tiled.firstIndex(of: previous)
         else { return false }
         return abs(targetIndex - previousIndex) > 1
-    }
-
-    /// Whether this focus change leaves the target's own frame
-    /// where it already is — the STATIONARY REVEAL: the target
-    /// sits pinned at a wall (the vertical top, #139, or a
-    /// screen seam, #878) while the pan slides the others away
-    /// to uncover it. Only then does the raise defer. The frame
-    /// comparison subsumes direction, edge topology AND the
-    /// anchor: `follow` reveals wall-pinned targets in place,
-    /// while a re-seating anchor (`start`/`center`/`end`) makes
-    /// the same target TRAVEL to its seat — a moving target
-    /// raises first so its motion stays on top, which a
-    /// direction proxy got wrong. Compared against the SAME
-    /// frames the retile is about to apply
-    /// (`placedFrames`), within the engine's already-there
-    /// tolerance; a window with no known frame yet reads as
-    /// moving, so a raise is never lost. Distance is
-    /// irrelevant, so an App Bar jump across several slots
-    /// classifies exactly like a step. A first focus and the
-    /// close-handoff (`previous == target`) never defer.
-    private func scrollTargetIsRevealed(
-        _ target: WindowID,
-        previous: WindowID?
-    ) -> Bool {
-        guard let previous, previous != target,
-            let window = state.windows[target],
-            let frame = tiler.placedFrames(
-                state: state
-            )[target]
-        else { return false }
-        return TilingEngine.close(window.frame, to: frame)
     }
 }

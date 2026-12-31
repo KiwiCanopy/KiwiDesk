@@ -42,14 +42,14 @@ extension KiwiCore {
     }
 
     /// Moves `batch` behind every other Space, in the order given,
-    /// since the bar lists a display's Spaces in creation order: a
+    /// since the bar lists a display's Spaces in the live order: a
     /// renumbered Space is created last, behind a named one the
     /// walk kept after it.
     func placeHeldBatchLast(_ batch: [SpaceID]) {
-        guard batch.count > 1 else { return }
+        guard !batch.isEmpty else { return }
         let members = Set(batch)
         let rest = state.workspaces.allSpaces.map(\.id)
             .filter { !members.contains($0) }
-        state.workspaces.reorder(matching: rest + batch)
+        state.orderSpaces(rest + batch)
     }
 }

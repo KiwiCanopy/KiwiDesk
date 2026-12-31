@@ -52,20 +52,8 @@ struct ScrollGestureDeadEndTests {
         _ session: ScrollPanSession,
         dx: Double
     ) {
-        for kind in [ScrollGestureEvent.Kind.began, .changed, .ended] {
-            core.handleScrollPan(
-                ScrollGestureEvent(
-                    chord: [.control, .option],
-                    kind: kind,
-                    input: .trackpad,
-                    delta: CGVector(dx: kind == .changed ? dx : 0, dy: 0),
-                    momentum: false,
-                    location: .zero,
-                    time: 0
-                ),
-                session: session,
-                directional: true
-            )
+        for event in scrollSwipe(dx: dx) {
+            core.handleScrollPan(event, session: session, directional: true)
         }
     }
 
@@ -76,7 +64,7 @@ struct ScrollGestureDeadEndTests {
     func rowEndBumps(mode: String) {
         let (core, session, bumps) = makeCore(mode, focus: WindowID(3))
         // Fingers left: the NEXT window, past the last.
-        swipe(core, session, dx: -80)
+        swipe(core, session, dx: -40)
         #expect(core.activeSpace?.focused == WindowID(3))
         #expect(bumps().map(\.window) == [WindowID(3)])
         #expect(bumps().map(\.direction) == [.right])
@@ -85,7 +73,7 @@ struct ScrollGestureDeadEndTests {
     @Test("a step that moves bumps nothing")
     func movedIsSilent() {
         let (core, session, bumps) = makeCore("scrolling", focus: WindowID(2))
-        swipe(core, session, dx: -80)
+        swipe(core, session, dx: -40)
         #expect(core.activeSpace?.focused == WindowID(3))
         #expect(bumps().isEmpty)
     }
@@ -97,7 +85,7 @@ struct ScrollGestureDeadEndTests {
             windows: 1,
             focus: WindowID(1)
         )
-        swipe(core, session, dx: 80)
+        swipe(core, session, dx: 40)
         // A row slides with the fingers; BSP's focus follows them.
         #expect(bumps().map(\.direction) == [.right])
     }
@@ -106,7 +94,7 @@ struct ScrollGestureDeadEndTests {
     /// once, not per window it could not take.
     @Test("one event bumps once")
     func oneBumpPerEvent() {
-        let (core, session, bumps) = makeCore("scrolling", focus: WindowID(2))
+        let (core, session, bumps) = makeCore("monocle", focus: WindowID(2))
         var base = ScrollGestureBase.defaults
         base.longSwipes = true
         base.stepLength = ScrollGestureBase.stepLengthRange.lowerBound
@@ -161,7 +149,7 @@ struct ScrollGestureDeadEndTests {
         gesture.tiler.settings.mouse.followsFocus = true
         var warps = 0
         gesture.pointerWarp = { _ in warps += 1 }
-        swipe(gesture, session, dx: -80)
+        swipe(gesture, session, dx: -40)
         #expect(warps == 0)
         #expect(
             gesture.activeSpace?.focused == keys.activeSpace?.focused
@@ -195,7 +183,7 @@ struct ScrollGestureDeadEndTests {
         // The fixture reaches the tier at all: the keys land on it.
         #expect(keys.activeSpace?.focused == WindowID(3))
         let (gesture, session, bumps) = setUp()
-        swipe(gesture, session, dx: -80)
+        swipe(gesture, session, dx: -40)
         #expect(gesture.activeSpace?.focused == WindowID(3))
         #expect(bumps().isEmpty)
     }

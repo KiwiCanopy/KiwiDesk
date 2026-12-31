@@ -142,7 +142,7 @@ extension KiwiCore {
         for space in fresh {
             state.workspaces.ensureSpace(space)
         }
-        state.workspaces.reorder(matching: fresh)
+        state.orderSpaces(fresh)
         pruneSpaces(keeping: Set(fresh), orderedBy: fresh)
         // The first-launch path proper: seeds gui.json, the
         // starter shortcuts, and the Starter profile (no

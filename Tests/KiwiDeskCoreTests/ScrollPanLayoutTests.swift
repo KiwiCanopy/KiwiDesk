@@ -49,20 +49,8 @@ struct ScrollPanLayoutTests {
         dx: Double,
         input: ScrollGestureEvent.Input = .trackpad
     ) {
-        for kind in [ScrollGestureEvent.Kind.began, .changed, .ended] {
-            core.handleScrollPan(
-                ScrollGestureEvent(
-                    chord: [.control, .option],
-                    kind: kind,
-                    input: input,
-                    delta: CGVector(dx: kind == .changed ? dx : 0, dy: 0),
-                    momentum: false,
-                    location: .zero,
-                    time: 0
-                ),
-                session: session,
-                directional: true
-            )
+        for event in scrollSwipe(dx: dx, input: input) {
+            core.handleScrollPan(event, session: session, directional: true)
         }
     }
 
@@ -72,12 +60,12 @@ struct ScrollPanLayoutTests {
     )
     func otherLayoutsStep(mode: String) {
         let (core, session) = makeCore(mode, focus: WindowID(2))
-        swipe(core, session, dx: -80, input: .wheel)
+        swipe(core, session, dx: -40, input: .wheel)
         #expect(core.activeSpace?.focused == WindowID(3))
-        swipe(core, session, dx: -80, input: .wheel)
-        swipe(core, session, dx: -80, input: .wheel)
+        swipe(core, session, dx: -40, input: .wheel)
+        swipe(core, session, dx: -40, input: .wheel)
         #expect(core.activeSpace?.focused == WindowID(1))
-        swipe(core, session, dx: 80, input: .wheel)
+        swipe(core, session, dx: 40, input: .wheel)
         #expect(core.activeSpace?.focused == WindowID(4))
     }
 
@@ -89,7 +77,7 @@ struct ScrollPanLayoutTests {
         core.state.apply(
             .windowFullscreenChanged(WindowID(3), isFullscreen: true)
         )
-        swipe(core, session, dx: -80, input: .wheel)
+        swipe(core, session, dx: -40, input: .wheel)
         #expect(core.activeSpace?.focused == WindowID(4))
     }
 
@@ -107,7 +95,7 @@ struct ScrollPanLayoutTests {
         swipe(
             core,
             session,
-            dx: -80,
+            dx: -40,
             input: mode == "bsp" ? .wheel : .trackpad
         )
         #expect(core.activeSpace?.focused == WindowID(4))

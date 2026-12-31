@@ -24,6 +24,9 @@ paths:
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/OS/DisplayLink*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Gestures.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+RowPan.swift"
+  - "Sources/KiwiDeskCore/Tiling/RowPan.swift"
+  - "Sources/KiwiDeskCore/Layouts/ScrollPan*.swift"
 ---
 
 # Input & animation

@@ -20945,6 +20945,60 @@ Space under the pointer, so its first step onto another screen
 would always be refused. No step warps the pointer, on any
 layout (owner ruling 2026-09-29).
 
+:::unreleased
+*Amended* (#4515, owner 2026-12-31): **a two-finger swipe moves
+the Scrolling row with the fingers; the wheel and the keyboard keep
+the steps.** The owner tried it on a trackpad build and took it in
+place of the steps, with no setting to choose, since two ways for
+one swipe to move one row is a choice nobody asked for. The
+September objections have answers now.
+
+- **No second writer of the viewport.** The offset under the
+  fingers is not a rest: it lives beside the Space's rest, only
+  while the fingers are down, and the lift drops it and focuses a
+  window, so the view is a function of the focus again: the row goes
+  to the place a focus key would have taken it. Whatever changes the row or the focus meanwhile ends the
+  swipe, rather than moving rests about under the fingers.
+- **The border does not trail.** The held windows are moved by the
+  animation engine, at the display's pace and through its one
+  output, so the border and the marks travel with the frames they
+  always travelled with.
+- **A wheel notch is still about 10 pt**, so a wheel still steps. A
+  trial that moves the row by part of a window per notch waits for
+  a real mouse to judge it.
+
+**The lift lands on the window whose resting place is nearest**, and
+a quick flick goes at least one further. Under `follow` several
+windows share the row's end, where it cannot move; slow travel
+against that end counts on, half a window's distance for each, and
+is dropped the moment the fingers turn back, or the row would lag
+them. **Focus wrap answers a flick that starts on the last window
+alone.** A flick from further in stops there, so a strong one never
+throws the user to the other end, and slow travel never wraps, since
+the row would have to jump under the fingers. Off the end the arrow
+keys' own step answers, so a float beyond the row is reached and a
+dead end bumps the border as it does for them.
+
+**At an edge the row may not cross, the arriving window comes to the
+front on contact**, and stays there until the lift. Such an edge has
+another screen beyond it, or is the top of a vertical row. A
+window cannot slide past that edge, so the two overlap, and the
+arriving one sliding in underneath showed nothing of where the swipe
+was going. macOS cannot order another app's window to the front
+without handing it the keyboard, so the keys move early there: the
+one exception to focus moving at the lift. The border stays with the
+start window until then. Turning around does not give the front
+back, since a second raise per wobble reads as flicker; the lift
+decides. The early raise stands down where the arriving window would
+cover more than 55 % of the one in front at that moment, which only
+wide slots between two such edges do: there it would hide the window
+being read in one frame. The number is a starting value.
+
+**An interrupted swipe gives the start window back**: the keys
+rebound, the Mac going to sleep, the row changing. No lift means no
+choice was made.
+:::
+
 **A held chord always does something, on every layout** (#1656,
 owner and ui-designer ruling 2026-09-29). A Scrolling row pans,
 a Monocle stack steps, and on every other layout — BSP, Stack,
@@ -29406,7 +29460,10 @@ file may land in public. A value KiwiDesk cannot tell to be
 harmless is withheld too, so a later setting leaks nothing. The log
 lines below the header can still name apps, windows, Spaces,
 profiles and folders, which **Export…**'s help says; the home
-folder is `~` in the whole file.
+folder is `~` in the whole file. A line above the list says that
+the names of apps, windows and Spaces are left out of it, to protect
+the reader's privacy, and claims no more than that. There is no
+option to export with names.
 
 **The update state is one component.** What the channel last
 said lands in one store (`UpdateStateStore`, written by the
