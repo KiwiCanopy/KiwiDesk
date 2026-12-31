@@ -29442,8 +29442,9 @@ harmless is withheld too, so a later setting leaks nothing. The log
 lines below the header can still name apps, windows, Spaces,
 profiles and folders, which **Export…**'s help says; the home
 folder is `~` in the whole file. A line above the list says that
-those names are left out of it to protect the reader's privacy, and
-claims no more than that. There is no option to export with names.
+the names of apps, windows and Spaces are left out of it, to protect
+the reader's privacy, and claims no more than that. There is no
+option to export with names.
 
 **The update state is one component.** What the channel last
 said lands in one store (`UpdateStateStore`, written by the
