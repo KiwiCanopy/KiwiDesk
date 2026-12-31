@@ -36,7 +36,7 @@ extension APIReference {
         ),
         "set_window_rule": APIRecord(
             "Lists an app's windows, or those titled with the text, "
-                + "always or only on search.",
+                + "from the start or only on search.",
             .text("app"),
             .choice("rule", KiwiHubWindowRule.self),
             .text("title", optional: true)
@@ -47,8 +47,8 @@ extension APIReference {
             .text("title", optional: true)
         ),
         "set_extra_window_rule": APIRecord(
-            "Lists picture-in-picture and other extra windows always "
-                + "or only on search.",
+            "Lists picture-in-picture and other extra windows from "
+                + "the start or only on search.",
             .choice("rule", KiwiHubWindowRule.self)
         ),
     ]

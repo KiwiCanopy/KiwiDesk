@@ -35,7 +35,7 @@ struct AppWideKeepGroupsTests {
         // The overview's parts are absent at the default (#4460).
         settings.kiwiHubSpaceParts.set([])
         settings.kiwiHubWindowRules.set(.search, at: Self.windowRule)
-        settings.kiwiHubWindowRules.setExtra(.always)
+        settings.kiwiHubWindowRules.setExtra(.list)
         // KiwiVision's maximize is absent while off (#3064).
         settings.visionMaximize = .full
         // Text and lists off their default, or a lost one reads as set.

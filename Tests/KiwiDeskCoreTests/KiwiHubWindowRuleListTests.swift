@@ -77,7 +77,7 @@ struct KiwiHubWindowRuleListTests {
     func tracked() {
         for overlay in [false, true] {
             for (rule, needsQuery) in [
-                (nil, overlay), ("search", true), ("always", false),
+                (nil, overlay), ("search", true), ("list", false),
                 ("later", overlay),
             ] as [(String?, Bool)] {
                 let core = makeCore(rule.map { [Self.bundle: $0] } ?? [:])
@@ -105,8 +105,8 @@ struct KiwiHubWindowRuleListTests {
     @Test("a rule beats the extra windows' own, which spares the rest")
     func extraRule() {
         let titled = "\(Self.bundle):Video"
-        for (extra, other) in [("always", "search"), ("search", "always")] {
-            let atRest = extra == "always"
+        for (extra, other) in [("list", "search"), ("search", "list")] {
+            let atRest = extra == "list"
             for (rules, listed) in [
                 ([:], atRest), (["app.other": other], atRest),
                 ([Self.bundle: other], !atRest), ([titled: other], !atRest),
@@ -125,7 +125,7 @@ struct KiwiHubWindowRuleListTests {
     /// #4525 lists one without a query, whatever the open ones do.
     @Test("a minimized extra window stays listed")
     func minimizedExtra() {
-        for extra in [nil, "search", "always"] {
+        for extra in [nil, "search", "list"] {
             let core = makeCore([:], extra: extra)
             track(core, 1, title: "Video", overlay: true)
             core.state.rememberMinimized(WindowID(1))
@@ -136,9 +136,9 @@ struct KiwiHubWindowRuleListTests {
         }
     }
 
-    @Test("search and always list no menu or popup")
+    @Test("search and list show no menu or popup")
     func popupsStayOut() {
-        let core = makeCore([Self.bundle: "always"], extra: "always")
+        let core = makeCore([Self.bundle: "list"], extra: "list")
         track(core, 1, title: "Menu", overlay: true, subrole: "AXUnknown")
         track(core, 2, title: "", overlay: true)
         #expect(core.jumpEntries().isEmpty)
@@ -220,11 +220,11 @@ struct KiwiHubWindowRuleListTests {
 
     /// ui-designer, 2026-12-31.
     @Test(
-        "an extra window on always has a tile and is never last used",
-        arguments: [([Self.bundle: "always"], nil), ([:], "always")]
+        "an extra window on list has a tile and is never last used",
+        arguments: [([Self.bundle: "list"], nil), ([:], "list")]
             as [([String: String], String?)]
     )
-    func extraOnAlways(rules: [String: String], extra: String?) {
+    func extraOnList(rules: [String: String], extra: String?) {
         let core = makeCore(rules, extra: extra)
         core.frontmostPIDProvider = { 1 }
         track(core, 1, title: "Video", overlay: true)

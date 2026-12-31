@@ -7,7 +7,7 @@ public enum KiwiHubWindowRule: String, CaseIterable, Sendable,
     /// Only typing finds it.
     case search
     /// Listed without a query too.
-    case always
+    case list
 }
 
 /// The window rules (`kiwihub.window_rule`, #4526): app-wide, keyed
@@ -71,9 +71,9 @@ public struct KiwiHubWindowRules: Equatable, Sendable {
     ) -> Bool {
         switch rule(app: app, title: title) {
         case .search?: true
-        case .always?: false
+        case .list?: false
         case nil:
-            openExtra && storedExtra != KiwiHubWindowRule.always.rawValue
+            openExtra && storedExtra != KiwiHubWindowRule.list.rawValue
         }
     }
 

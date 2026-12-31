@@ -9006,7 +9006,7 @@ strip tile and no count, and
 [kiwihub.show_last_app](#kiwihubshow_last_app) never selects one. An
 app with no other window is still listed under **Applications**, marked
 **Reopen**. A [KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
-set to `"always"` lists such a window without typing, with its tile
+set to `"list"` lists such a window without typing, with its tile
 and count, and [kiwihub.set_extra_window_rule](#kiwihubset_extra_window_rule)
 does so for all of them.
 :::
@@ -9509,7 +9509,7 @@ kiwihub.set_space_parts({ "icon", "layout" })
 ### kiwihub.set_window_rule / kiwihub.remove_window_rule
 
 **Expects:** an app's bundle id, or its process name where it has
-none; for `set_window_rule` then `"search"` or `"always"`; optionally
+none; for `set_window_rule` then `"search"` or `"list"`; optionally
 a text the window's title contains.
 
 **Does:** decides which windows the window switcher lists before you
@@ -9519,7 +9519,7 @@ type.
   [kiwihub.show_last_app](#kiwihubshow_last_app) never selects it. The
   app strip does not count it, and an app with no other listed window
   has no tile.
-- `"always"` lists it from the start, such as a picture-in-picture
+- `"list"` lists it from the start, such as a picture-in-picture
   video, and the app strip counts it. A picture-in-picture video comes
   after the open windows.
 
@@ -9544,16 +9544,16 @@ the running value only: from the CLI or an AI app,
 
 ```lua
 kiwihub.set_window_rule("com.apple.finder", "search")
-kiwihub.set_window_rule("org.mozilla.firefox", "always", "Picture-in-Picture")
+kiwihub.set_window_rule("org.mozilla.firefox", "list", "Picture-in-Picture")
 kiwihub.remove_window_rule("com.apple.finder")
 ```
 
 ### kiwihub.set_extra_window_rule
 
-**Expects:** `"search"` (default) or `"always"`.
+**Expects:** `"search"` (default) or `"list"`.
 
 **Does:** decides for every extra window whether the window switcher
-lists it only when typing finds it, or always, with a tile and a count
+lists it only when typing finds it, or from the start, with a tile and a count
 in the app strip. An **extra window** is a picture-in-picture video, a
 mini player or another titled window an app floats above its others.
 These values do not list menus and popups.
@@ -9570,7 +9570,7 @@ it. From the CLI or an AI app,
 **Example:**
 
 ```lua
-kiwihub.set_extra_window_rule("always")
+kiwihub.set_extra_window_rule("list")
 ```
 
 :::

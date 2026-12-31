@@ -22,16 +22,16 @@ struct KiwiHubWindowRulesTests {
     func precedence() {
         let rules = KiwiHubWindowRules(stored: [
             "com.x": "search",
-            "com.x:Video": "always",
+            "com.x:Video": "list",
             "com.x:Video call": "search",
             "com.y:Video": "search",
         ])
         #expect(rules.rule(app: "com.x", title: "Inbox") == .search)
-        #expect(rules.rule(app: "com.x", title: "A Video") == .always)
+        #expect(rules.rule(app: "com.x", title: "A Video") == .list)
         #expect(rules.rule(app: "com.x", title: "Video call") == .search)
         // The title's case counts, the app's does not.
         #expect(rules.rule(app: "com.x", title: "video") == .search)
-        #expect(rules.rule(app: "Com.X", title: "Video") == .always)
+        #expect(rules.rule(app: "Com.X", title: "Video") == .list)
         // A hidden app's row has no title.
         #expect(rules.rule(app: "com.x", title: nil) == .search)
         #expect(rules.rule(app: "com.y", title: nil) == nil)
@@ -43,8 +43,8 @@ struct KiwiHubWindowRulesTests {
     @Test("of two texts of one length the first by alphabet wins")
     func equalLengths() {
         for (first, second) in [
-            (KiwiHubWindowRule.search, KiwiHubWindowRule.always),
-            (.always, .search),
+            (KiwiHubWindowRule.search, KiwiHubWindowRule.list),
+            (.list, .search),
         ] {
             let rules = KiwiHubWindowRules(stored: [
                 "com.x:Beta": second.rawValue,
@@ -56,7 +56,7 @@ struct KiwiHubWindowRulesTests {
 
     @Test("two spellings of one rule read as one, the folded one")
     func twoSpellings() {
-        for (folded, other) in [("search", "always"), ("always", "search")] {
+        for (folded, other) in [("search", "list"), ("list", "search")] {
             let rules = KiwiHubWindowRules(stored: [
                 "Com.X": other, "com.x": folded, "COM.X": other,
             ])
@@ -70,7 +70,7 @@ struct KiwiHubWindowRulesTests {
             "com.x": "search", "com.x:Video": "later",
         ])
         #expect(rules.rule(app: "com.x", title: "Video") == .search)
-        rules.set(.always, at: "com.y")
+        rules.set(.list, at: "com.y")
         #expect(rules.stored["com.x:Video"] == "later")
     }
 
@@ -83,8 +83,8 @@ struct KiwiHubWindowRulesTests {
         var rules = KiwiHubWindowRules(stored: nil, extra: "later")
         #expect(rules.storedExtra == "later")
         #expect(rules.needsQuery(app: "com.x", title: "A", openExtra: true))
-        rules.setExtra(.always)
-        #expect(rules.storedExtra == "always")
+        rules.setExtra(.list)
+        #expect(rules.storedExtra == "list")
         rules.setExtra(.search)
         #expect(rules == KiwiHubWindowRules())
     }
@@ -93,8 +93,8 @@ struct KiwiHubWindowRulesTests {
     func spelledInAnyCase() {
         var rules = KiwiHubWindowRules(stored: ["Com.X:Video": "search"])
         #expect(rules.rule(app: "com.x", title: "Video") == .search)
-        rules.set(.always, at: "com.x:Video")
-        #expect(rules.stored == ["com.x:Video": "always"])
+        rules.set(.list, at: "com.x:Video")
+        #expect(rules.stored == ["com.x:Video": "list"])
         let otherTitle = rules.set(nil, at: "com.x:video")
         #expect(!otherTitle)
         let removed = rules.set(nil, at: "COM.X:Video")
@@ -142,14 +142,14 @@ struct KiwiHubWindowRulesTests {
         let stored = { core.appWide.kiwiHubWindowRules.stored }
         #expect(core.execute(set, args: text("Com.X", "search")).isSuccess)
         #expect(
-            core.execute(set, args: text("com.x", "always", "Video"))
+            core.execute(set, args: text("com.x", "list", "Video"))
                 .isSuccess
         )
-        #expect(stored() == ["com.x": "search", "com.x:Video": "always"])
-        #expect(core.execute(set, args: text("com.x", "always")).isSuccess)
-        #expect(stored() == ["com.x": "always", "com.x:Video": "always"])
+        #expect(stored() == ["com.x": "search", "com.x:Video": "list"])
+        #expect(core.execute(set, args: text("com.x", "list")).isSuccess)
+        #expect(stored() == ["com.x": "list", "com.x:Video": "list"])
         #expect(core.execute(remove, args: text("com.x")).isSuccess)
-        #expect(stored() == ["com.x:Video": "always"])
+        #expect(stored() == ["com.x:Video": "list"])
         #expect(core.execute(remove, args: text("com.x", "Video")).isSuccess)
         #expect(stored().isEmpty)
     }
@@ -200,7 +200,7 @@ struct KiwiHubWindowRulesTests {
         try write(
             """
             kiwihub.set_window_rule('com.x', 'search', 'Video')
-            kiwihub.set_extra_window_rule('always')
+            kiwihub.set_extra_window_rule('list')
             """
         )
         #expect(!core.isGuiManaged)
@@ -208,7 +208,7 @@ struct KiwiHubWindowRulesTests {
             core.appWide.kiwiHubWindowRules.stored
                 == ["com.x:Video": "search"]
         )
-        #expect(core.appWide.kiwiHubWindowRules.storedExtra == "always")
+        #expect(core.appWide.kiwiHubWindowRules.storedExtra == "list")
         try write("-- no rules\n")
         #expect(core.appWide.kiwiHubWindowRules == KiwiHubWindowRules())
     }
@@ -249,7 +249,7 @@ struct KiwiHubWindowRulesTests {
         let id = KeepPointer.string([
             KeepRoot.appWide, "kiwihub", "extra_window_rule",
         ])
-        for (value, inFile) in [("always", "always"), ("search", nil)] {
+        for (value, inFile) in [("list", "list"), ("search", nil)] {
             let changes = KeepFixture.report(core, setExtra, text(value))
                 .changes
             #expect(changes?.touched.map(\.id) == [id], "\(value)")

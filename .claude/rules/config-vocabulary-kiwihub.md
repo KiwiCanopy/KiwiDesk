@@ -78,7 +78,7 @@ names for it.
   Retired as its name in a label, a catalog value or a user doc:
   *key panel*, which `docs/design-decisions.md` may still argue in.
 - **KiwiHub window rule** — an app's or a title's `search` or
-  `always` in Jump to window (Lua `kiwihub.set_window_rule`, #4526),
+  `list` in Jump to window (Lua `kiwihub.set_window_rule`, #4526),
   Lua-only. Write it whole: a bare *window rule* is `float_rules`,
   `app_rules` and their kind.
 - **extra window** — a titled window an app floats above its others,
