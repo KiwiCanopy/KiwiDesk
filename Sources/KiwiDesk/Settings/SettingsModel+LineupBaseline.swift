@@ -11,17 +11,61 @@ extension SettingsModel {
         _ lineups: [Lineup],
         onto draft: GuiConfig? = nil
     ) -> [Lineup] {
+        cleanConfig.carrying(
+            lineups,
+            onto: draft ?? config,
+            renamed: draftLog.spaces,
+            merged: standingMerges
+        )
+    }
+
+    private var standingMerges: [ScreenAreaRemap] {
         var merged = draftLog.mergedAreas
         if !merged.isEmpty {
             let slots = Set(lineupPlaces.slots)
             merged.removeAll { slots.contains($0.vanished) }
         }
-        return cleanConfig.carrying(
-            lineups,
-            onto: draft ?? config,
-            renamed: draftLog.spaces,
-            merged: merged
+        return merged
+    }
+
+    /// Renames the draft's lineup `name` to `stored`, numbered where a
+    /// new one took that name.
+    private func giveBack(_ stored: String, to name: String) {
+        guard config.lineups.named(name) != nil else { return }
+        var free = stored
+        var number = 2
+        while config.lineups.named(free) != nil {
+            free = "\(stored) \(number)"
+            number += 1
+        }
+        renameLineup(from: name, to: free)
+    }
+
+    /// `edit`, a write from outside, in the draft's names and areas.
+    /// A lineup the draft renamed to the name a keep brings gets its
+    /// stored name back first, or the kept one would replace it.
+    func inDraft(_ edit: LiveProfileEdit) -> LiveProfileEdit {
+        if case .kept(let leaves) = edit {
+            for kept in leaves.lineups
+            where draftLog.lineups.names[kept.name] == nil {
+                if let stored = draftLog.lineups.storedName(of: kept.name),
+                    stored != kept.name
+                {
+                    giveBack(stored, to: kept.name)
+                }
+            }
+        }
+        let named = edit.inNames(
+            spaces: draftLog.spaces.names,
+            lineups: draftLog.lineups.names
         )
+        guard case .kept(var leaves) = named else { return named }
+        for at in leaves.lineups.indices {
+            for remap in standingMerges {
+                leaves.lineups[at].lineup?.apply(remap)
+            }
+        }
+        return .kept(leaves)
     }
 
     /// The baseline the diff rows and every ↺ read, under the draft's

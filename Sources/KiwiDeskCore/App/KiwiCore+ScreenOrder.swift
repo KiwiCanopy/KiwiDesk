@@ -107,11 +107,13 @@ extension KiwiCore {
     /// session's renumber, else the order the setup is held in or
     /// numbered by, never the fit rule's (#3647 ▸ no-fit ruling 4).
     var liveMonitorSet: MonitorSet {
-        MonitorSet(
-            monitors: (sessionScreenOrder
-                ?? screenOrder(holding: profiles.active?.monitorSets ?? []))
-                .fingerprints
-        )
+        MonitorSet(monitors: savedScreenOrder.fingerprints)
+    }
+
+    /// The order `liveMonitorSet` holds the screens in.
+    var savedScreenOrder: ScreenOrder {
+        sessionScreenOrder
+            ?? screenOrder(holding: profiles.active?.monitorSets ?? [])
     }
 
     /// The connected screens' set as a profile already holds it, in

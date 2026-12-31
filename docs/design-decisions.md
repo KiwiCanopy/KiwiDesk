@@ -1658,6 +1658,16 @@ a user switching profiles would find the rule gone. The keep
 answers every profile whose rule it changed, so the AI app can say
 so.
 
+:::unreleased
+A keep stores a fallback Space or a lineup, but never a Screen pin or
+a screen's number (#4480). A pin names a screen by its number in one
+set of screens, and saving a profile settles which profile owns that
+set. A keep of one pin would be a second writer of that ownership, so
+the change report names the pin and says that `save_profile` stores
+it. A kept lineup leaves the session's declarations for the profile's
+own list, or the next save would drop it again.
+:::
+
 ### The landing page argues from the papercut, not from the mess
 
 **[Principle]**
@@ -8841,6 +8851,15 @@ and moving a Lua-owned setup into the GUI
 (`adoptConfigIntoGui`) stores the values `init.lua` executed,
 since those are what the user was running.
 
+:::unreleased
+*Amended (#4461):* `keep_settings` stores one too, since a keep is the
+user's own ask to store a value a command set. It writes the values it
+names alone; another session change stays out of the file. It refuses
+the lens list while a lens has a fade of its own, which Settings cannot
+show, and every value until a profile has loaded once on an install
+that has not stored its app-wide values yet.
+:::
+
 **In Settings, the rows sit on General's "Changes apply at once,
 in every profile" card and write `gui.json` at once, with no
 Save.** (#1741,
@@ -15547,7 +15566,9 @@ does a lineup's name. A shortcut that names a Space and a lineup stays
 as it is in a profile that still has either old name, never renamed by
 half (#4472). Save as new profile… gives the rename to the new
 profile, and the one it was drawn from keeps its Space and its
-shortcuts. Keeping the rename in its own profile always is
+shortcuts. The new profile also gets the values only that one has, as
+the Save left them (#4509): it goes live at once, so leaving them out
+would undo them without a word. Keeping the rename in its own profile always is
 rejected: with one profile it would leave dead shared shortcuts behind.
 :::
 
@@ -15903,7 +15924,13 @@ what its words say (#1179, re-ruled by #1790).**
   turns a temporary layout permanent.
 - **`save_profile` = a whole-live snapshot.** "Write down what
   is on screen" — the CLI's Save as New. It takes every live
-  Space, temporary ones included, and held ones never.
+  Space, temporary ones included, and held ones never. Under any name
+  but the loaded profile's it stores the own shortcuts, rules, gestures
+  and other values the loaded profile's file holds, in place of those
+  an existing target had, and the reply names what went
+  (`architect-reviewer`, 2026-12-31, #4519). Keeping the target's own
+  and applying them was rejected: a save would then change what is
+  running.
 - **Settings Save = a draft commit.** "Save what I edited." It
   applies and persists the modes of the spaces the draft
   actually edited, and nothing else. It never re-asserts the
@@ -26024,8 +26051,12 @@ the door skips one of the two, which is why there is one. A
 follower's look IS the shared one, so every write of it lands
 there — `save_profile`, a Save as, a Settings Save, the tour's paint — or
 the next apply would paint the old shared look over it
-(`SharedLookWriteTests`). A new profile copies the switch of the
-profile it is saved from; a "Save copy" of a follower whose draft
+(`SharedLookWriteTests`). A save under any name but the loaded
+profile's copies that profile's switch, onto an existing profile too,
+so a look of one's own never lands in the shared one. With no loaded
+profile that can be read the target follows only where live wears the
+shared look exactly (`architect-reviewer`, 2026-12-31, #4520,
+`SharedLookWriteTests` ▸ `ownOverFollower`). A "Save copy" of a follower whose draft
 changed the look keeps it as its own, since a copy touches no
 global file.
 

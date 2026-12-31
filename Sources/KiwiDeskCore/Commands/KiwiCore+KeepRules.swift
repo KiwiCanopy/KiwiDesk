@@ -47,6 +47,14 @@ extension KiwiCore {
                 base.write(on, into: &snapshot)
             }
         }
+        // A base settled by a write that failed is no edit of the
+        // snapshot, which reads the ledger: write what it owes.
+        let bases = [snapshot.tilingStart, snapshot.tilingOffHides]
+        if !tiling.isEmpty,
+            bases.allSatisfy(\.baseTouched.isEmpty)
+        {
+            setAppWide(persisting: true, retried: false) { _ in }
+        }
         do {
             try saveRuleReach(snapshot, origin: .outside)
         } catch {

@@ -14,6 +14,14 @@ struct KeepJudge {
     /// The shared values `gui.json` stores, which need no profile;
     /// nil where no rule is judged or `gui.json` owns nothing.
     let storedShared: JSONValue?
+    /// The app-wide values `gui.json` holds, read from the file: the
+    /// ledger's settled ones may still wait for a failed write.
+    let storedAppWide: JSONValue?
+    /// A live lens has a fade of its own (#3246).
+    let hasLensFade: Bool
+    /// A newer build wrote a profile that marks a lens a command
+    /// deleted, which a keep of the list would rewrite.
+    let lensMarksAreNewer: Bool
     /// The rule families across the files, read once; nil where
     /// `gui.json` does not own them.
     let rules: RuleReachSnapshot?
@@ -34,12 +42,17 @@ struct KeepJudge {
     /// The app-wide values are in no file yet: a write of one would
     /// end their crossing and replace the live ones (#1741).
     let owesAppWide: Bool
+    /// The paths to judge come from a diff or a report, so one neither side
+    /// holds is a value set and cleared again. Typed ids prove
+    /// nothing: there it names no setting (#4482).
+    var pathsAreReported = false
 
     /// Whether the leaf's live value is the stored one — a removal
     /// that landed included, where neither side holds it any more. An
     /// own value the file only matches by following the shared one is
     /// stored only while that one is: keeping that would move it.
     func holds(_ path: [String]) -> Bool {
+        if path.first == KeepRoot.appWide { return holdsAppWide(path) }
         let isShared = Self.isShared(path)
         guard let side = isShared ? storedShared : stored,
             KeepPointer.value(at: path, in: live)
@@ -52,6 +65,10 @@ struct KeepJudge {
 
     func verdict(of path: [String]) -> TouchedLeaf? {
         if Self.isShared(path) { return sharedVerdict(of: path) }
+        if path.first == KeepRoot.appWide { return appWideVerdict(of: path) }
+        if path.first == KeepRoot.arrangement {
+            return arrangementVerdict(of: path)
+        }
         let id = KeepPointer.string(path)
         let liveValue = KeepPointer.value(at: path, in: live)
         let storedValue = self.stored.flatMap {
@@ -73,24 +90,25 @@ struct KeepJudge {
         let rest = Array(path.dropFirst())
         let known: Bool
         switch path.first {
-        case KeepRoot.appWide?: known = !rest.isEmpty
         case KeepRoot.settings?: known = !rest.isEmpty
         case KeepRoot.spaceModes?: known = rest.count == 1
         default: known = KeepFamily.leaf(at: path) != nil
         }
         guard known else { return leaf(.none, .unknown) }
         guard guiManaged else { return leaf(.initLua, .luaOwned) }
-        if path.first == KeepRoot.appWide { return leaf(.none, .appWide) }
         guard let declared = profile?.declaredSpaces, stored != nil else {
             return leaf(.none, profileIsNewer ? .newerFormat : .noProfile)
         }
         // A path neither side holds names no setting, but for one the
         // profile turned off.
-        if liveValue == nil, storedValue == nil, !liveOwn.contains(path) {
+        if liveValue == nil, storedValue == nil, !liveOwn.contains(path),
+            !pathsAreReported
+        {
             return leaf(.none, .unknown)
         }
         if path.first == KeepRoot.spaceModes {
-            return declared.contains(SpaceID(rest[0]))
+            // With no live value the Space is gone, and nothing is left.
+            return liveValue == nil || declared.contains(SpaceID(rest[0]))
                 ? leaf(.profile) : leaf(.none, .temporarySpace)
         }
         if path.first == KeepRoot.appRules

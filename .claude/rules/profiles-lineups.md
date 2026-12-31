@@ -11,6 +11,7 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/Profile.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile+Spaces.swift"
   - "Sources/KiwiDeskCore/Config/LiveProfileEdit*.swift"
+  - "Sources/KiwiDeskCore/Config/KeptLeaves.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ArrangementCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+MonitorSetForget.swift"
@@ -36,7 +37,9 @@ rules and its index.
   the temporary lineups alike — a merge through `rewriteConfigured`,
   which leaves the temporary ones to follow their Spaces — and the files through `GuiConfig`'s rename, remove,
   restore and `apply(_ remap:)`, `Profile.unpinUnlisted`,
-  `LiveProfileEdit` and `Profile.forgetArrangement`. A new writer of
+  `LiveProfileEdit`, with `KeptLeaves.inNames` and
+  `SettingsModel.inDraft` for a draft, and
+  `Profile.forgetArrangement`. A new writer of
   a Space or area key joins one of those doors and earns a case in
   `LineupWriterTests` or `ScreenAreaRemapParityTests` ▸
   `lineupsTakeTheMerge`; nothing scans for one left out. Where both

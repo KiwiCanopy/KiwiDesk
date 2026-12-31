@@ -8,6 +8,7 @@ paths:
   - "Sources/KiwiDesk/PanelEntrance*.swift"
   - "Sources/KiwiDeskCore/OS/DesktopKeyPress.swift"
   - "Sources/KiwiDeskCore/OS/PasteKeyPress.swift"
+  - "Sources/KiwiDeskCore/OS/KeyPoster.swift"
 ---
 
 # Clipboard history
@@ -138,7 +139,7 @@ code owes.
   `stops`): a press one window off pastes a copied text into the
   wrong app. Any doubt presses nothing and leaves the item on the
   pasteboard. Say that ⌘V was pressed, never that something was
-  pasted: no app answers. The key event is `DesktopKeyPress.events`,
+  pasted: no app answers. The key event is `KeyPoster`'s,
   so a change to its source, flags or tag is a change to the paste.
 - **Bracket KiwiHub's side with `enter` and `leave`.** Every text a
   search opened, and every deleted item's file kept for the undo,

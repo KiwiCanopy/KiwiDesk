@@ -1,15 +1,17 @@
 import Foundation
 
 /// `keep_settings` (#1685 ▸ Ruling 4): the leaves a change report
-/// named, written as they are live NOW — the settings and layouts
-/// as one `LiveProfileEdit` through `writeThroughLiveProfile`, whose
-/// `recordLookWrite` lands a follower's look leaves in the shared
-/// look without repainting the live one, and what a profile may own
-/// through the App Rules page's door (`keepRules`, Ruling 6c). Never
-/// `save_profile`, which snapshots everything live. What it answers
-/// as kept is re-judged after the write, so a write that did not land
-/// is never told as kept; a leaf a load already put back is stored,
-/// so it is kept without a write.
+/// named, written as they are live NOW — the settings, layouts,
+/// fallback Space and lineups as one `LiveProfileEdit` through
+/// `writeThroughLiveProfile`, whose `recordLookWrite` lands a
+/// follower's look leaves in the shared look without repainting the
+/// live one, and what a profile may own through the App Rules
+/// page's door (`keepRules`, Ruling 6c), and the app-wide values
+/// through General's (`keepAppWide`, #4461). Never `save_profile`,
+/// which snapshots everything live. What it answers as kept is
+/// re-judged after the write, so a write that did not land is never
+/// told as kept; a leaf a load already put back is stored, so it is
+/// kept without a write.
 extension KiwiCore {
     /// The verb's name, read by the MCP `keep` tool and its `run`
     /// refusal so a rename cannot leave either aimed at a dead verb.
@@ -45,27 +47,32 @@ extension KiwiCore {
     /// The keep itself, over leaf paths.
     func keep(paths: [[String]]) -> KeepOutcome {
         let unique = Set(paths).sorted { $0.lexicographicallyPrecedes($1) }
-        let judge = keepJudge(
-            judgingRules: paths.contains(where: Self.isRulePath)
-        )
+        let judge = keepJudge(judging: paths)
         let verdicts = unique.compactMap(judge.verdict(of:))
         let pending = verdicts.filter { $0.notKeepable == nil && !$0.stored }
-        let wanted = pending.filter { !Self.isRuleLeaf($0) }
         let rules = pending.filter(Self.isRuleLeaf)
+        let wide = pending.filter {
+            KeepPointer.path($0.id).map(KeepJudge.isAppWide) ?? false
+        }
+        let elsewhere = Set((rules + wide).map(\.id))
+        let wanted = pending.filter { !elsewhere.contains($0.id) }
         var refused = verdicts.filter { $0.notKeepable != nil }
         let (leaves, conflicting) = keptLeaves(wanted, judge)
         refused += conflicting
         let skipped = Set(conflicting.map(\.id))
         let attempted =
-            wanted.filter { !skipped.contains($0.id) } + rules
+            wanted.filter { !skipped.contains($0.id) } + rules + wide
         if !leaves.isEmpty {
-            writeThroughLiveProfile(.kept(leaves))
+            writeThroughLiveProfile(.kept(leaves)) {
+                for kept in leaves.lineups {
+                    lineups.settle(kept.name, as: kept.lineup)
+                }
+            }
         }
         let reached = rules.isEmpty ? [] : keepRules(rules, judge: judge)
+        if !wide.isEmpty { keepAppWide(wide, judge: judge) }
         // Judged again after the write: kept is what landed.
-        let after = keepJudge(
-            judgingRules: paths.contains(where: Self.isRulePath)
-        )
+        let after = keepJudge(judging: paths)
         var kept: [TouchedLeaf] = []
         let held = verdicts.filter { $0.notKeepable == nil && $0.stored }
         for leaf in held + attempted {
@@ -88,12 +95,17 @@ extension KiwiCore {
         _ judge: KeepJudge
     ) -> (KeptLeaves, [TouchedLeaf]) {
         var kept = KeptLeaves()
+        kept.lineups = keptLineups(leaves)
         var settingsLeaves: [TouchedLeaf] = []
         for leaf in leaves {
             guard let path = KeepPointer.path(leaf.id) else { continue }
             let value = KeepPointer.value(at: path, in: judge.live)
             let rest = Array(path.dropFirst())
-            if path.first == KeepRoot.spaceModes {
+            if path == KeepArrangement.fallbackSpace {
+                kept.fallback = .init(value?.stringValue.map { SpaceID($0) })
+            } else if KeepArrangement.isLineup(path) {
+                continue
+            } else if path.first == KeepRoot.spaceModes {
                 if let mode = value?.stringValue
                     .flatMap(LayoutMode.init(rawValue:))
                 {
