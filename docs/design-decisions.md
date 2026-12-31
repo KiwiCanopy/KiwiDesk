@@ -20233,8 +20233,9 @@ rule per app and title. It is a command alone until more users ask
 for it, and app-wide, since a profile says nothing about which windows
 a user goes to. No rule hides a window from a query: a window nothing
 finds would look like a defect. The strip and its counts follow the
-list, being slices of it. An app whose windows are all on `search` gets no
-row under **Applications**, which would open a window it already has.
+list, being slices of it. An app whose normal windows are all on `search`
+gets no row under **Applications**, which would offer to open a window
+for an app that already has one.
 The last-app shortcut never lands on an extra window, on `always`
 too: it goes back to a window worked in.
 :::

@@ -1224,7 +1224,7 @@ the ID alone. See
 optionally a part of a title, and sets which windows the window
 switcher lists before you type: `kiwidesk kiwihub.set_window_rule
 com.apple.finder search`. `kiwihub.remove_window_rule` takes the app
-and the title. See
+and, for a titled rule, the same title. See
 [kiwihub.set_window_rule](lua-reference.md#kiwihubset_window_rule--kiwihubremove_window_rule).
 
 `clipboard.switch_history` takes `true` or `false` and turns the

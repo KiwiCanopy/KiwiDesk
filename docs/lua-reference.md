@@ -9000,8 +9000,9 @@ moves none. An extra window that is not minimized gives its app no
 strip tile and no count, and
 [kiwihub.show_last_app](#kiwihubshow_last_app) never selects one. An
 app with no other window is still listed under **Applications**, marked
-**Reopen**. [kiwihub.set_window_rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
-lists such a window without typing, or leaves another one out.
+**Reopen**. A [window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
+set to `"always"` lists such a window without typing, with its tile
+and count.
 :::
 
 On a screen split into areas, KiwiHub opens centred over the area
@@ -9508,25 +9509,30 @@ a text the window's title contains.
 **Does:** decides which windows the window switcher lists before you
 type.
 
-- `"search"` leaves the window out until typing finds it. Its app
-  loses its tile in the app strip when no other window is listed.
+- `"search"` leaves the window out until typing finds it, and
+  [kiwihub.show_last_app](#kiwihubshow_last_app) never selects it. The
+  app strip does not count it, and an app with no other listed window
+  has no tile.
 - `"always"` lists it from the start, such as a picture-in-picture
-  video.
+  video, and the app strip counts it. A picture-in-picture video comes
+  after the open windows.
 
-Without a rule, normal windows are listed and picture-in-picture is
-found by typing. The app's case does not matter; the title's does. A
+Without a rule, the list is as [kiwihub.show](#kiwihubshow) describes.
+The app's case does not matter; the title's does. A
 rule with a title beats the app's rule without one, and between two
 the longer title wins. A hidden app's row follows the rule without a
 title, since KiwiDesk knows no titles there.
 
-A menu or popup is never listed, whatever a rule says, and the
-greyed current window always shows. The rules change nothing on the
+A menu, a popup or a floating panel without a title is never listed,
+whatever a rule says, and the greyed current window always shows. The rules change nothing on the
 other sides.
 
 `remove_window_rule` removes the one rule that has the same app and
 title, and fails where there is none.
 [`get_settings`](#get_settings) lists the rules. They are the Mac's,
-not a profile's, and Settings has no row for them.
+not a profile's, and Settings has no row for them. A command changes
+the running value only: from the CLI or an AI app,
+[`keep_settings`](cli.md#raw-ipc-protocol) stores it.
 
 **Example:**
 
