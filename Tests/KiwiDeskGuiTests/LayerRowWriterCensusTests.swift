@@ -10,7 +10,7 @@ import Testing
 ///
 /// Scope: an assignment to `.bindings` (whole, by index or to one
 /// field of an indexed row), a
-/// mutating call on it, and `KeybindingMerge` — and, since a row
+/// mutating call on it — and, since a row
 /// view writes through a holder named anything, every file declaring
 /// a writable `[KeyBinding]` holder (`@Binding`, `Binding<…>`,
 /// `inout`). A write through `.layers =` or a `KeyLayer(` built with
@@ -35,10 +35,6 @@ struct LayerRowWriterCensusTests {
                     + " (#1827) and the Space rename, which then takes"
                     + " the dedupe (driven)"
             ),
-        "KiwiDesk/Settings/SettingsModel+LayerAdd.swift":
-            (1, "import: merges, then takes the dedupe (driven)"),
-        "KiwiDesk/Settings/SettingsModel+ImportReach.swift":
-            (1, "import: a new id for a row it placed, adds none (#4421)"),
         "KiwiDeskCore/Profiles/KiwiCore+ShortcutTopUp.swift":
             (
                 1,
@@ -233,7 +229,6 @@ struct LayerRowWriterCensusTests {
     private static let pattern = try! NSRegularExpression(
         pattern: #"\.bindings(\[[^\]]*\](\.\w+)?)?\s*(=(?!=)|\+=)"#
             + #"|\.bindings\.(append|insert|remove\w*|replaceSubrange)\b"#
-            + #"|KeybindingMerge\.(merge|upsert)\("#
     )
 
     /// File → matches of `regex` over both trees, comments stripped.

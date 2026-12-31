@@ -207,13 +207,9 @@ struct ShortcutsCensusRenderTests {
         #expect(censusRows(.layers, .showMore).isEmpty)
     }
 
-    /// Two tiers in one container: the raw-Lua rows hide behind
-    /// the Advanced drawer, while Import draws at rest in the
-    /// header — the affordance a new user needs, kept absent
-    /// until `init.lua` holds something to adopt by its runtime
-    /// gate rather than by a disclosure.
+    /// The raw-Lua rows hide behind the Advanced drawer.
     /// Bespoke container — membership only (see the suite note).
-    @Test("Lua bindings splits across its two census tiers")
+    @Test("Lua bindings render behind the drawer")
     func luaBindingsTier() {
         pin(
             ShortcutsRowOrder.luaBindingsMore,
@@ -221,12 +217,7 @@ struct ShortcutsCensusRenderTests {
             .showMore,
             "lua bindings drawer"
         )
-        pin(
-            ShortcutsRowOrder.luaBindingsAtRest,
-            .luaBindings,
-            .atRest,
-            "import row"
-        )
+        #expect(censusRows(.luaBindings, .atRest).isEmpty)
     }
 
     /// Restore Defaults is the container's only row, at rest.

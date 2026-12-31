@@ -29,11 +29,9 @@ final class SettingsModel: ObservableObject {
     /// user who navigates away mid-run still meets the outcome.
     @Published var isExportingLog = false
     @Published var logExportProblem: LogExportProblem?
-    /// Chords the last import or adoption dropped as an action's
+    /// Chords the last adoption dropped as an action's
     /// second (#1807), named by the Shortcuts header until a reload.
     @Published var droppedChords: [NavigationChords.Dropped] = []
-    /// Layers the last import took under a free name (#2022).
-    @Published var importRenames: [LayerImportRename] = []
     /// Harmless custom Lua in init.lua (never with `forcedLuaEditor`).
     @Published var hasCustomLua = false
     /// Following the sync folder, as Settings shows it (#2324).

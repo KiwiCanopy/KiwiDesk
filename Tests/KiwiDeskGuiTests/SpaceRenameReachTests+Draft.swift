@@ -222,27 +222,4 @@ extension SpaceRenameReachTests {
         #expect(held(model, "Work")[2] == Self.focus("Five"))
         #expect(held(model, "Home")[2] == Self.focus("5"))
     }
-
-    /// The import takes the re-keyed row off and brings the stored one.
-    @Test("an import between an edit and a rename", arguments: [true, false])
-    func importedThenRenamed(_ changesKey: Bool) throws {
-        let model = try makeModel()
-        if changesKey {
-            model.config.layers[0].bindings[0].combo = "ctrl+alt+9"
-        } else {
-            model.config.layers[0].bindings[0].lua = Self.focus("1")
-        }
-        model.importShortcuts([
-            KeyLayer(
-                name: KeyLayer.defaultName,
-                bindings: [
-                    KeyBinding(combo: Self.chord, lua: Self.focus("5"))
-                ]
-            )
-        ])
-        #expect(model.renameSpace(from: "5", to: "Five"))
-        model.updateActiveProfile()
-        #expect(held(model, "Work")[2] == Self.focus("Five"))
-        #expect(held(model, "Home")[2] == Self.focus("5"))
-    }
 }

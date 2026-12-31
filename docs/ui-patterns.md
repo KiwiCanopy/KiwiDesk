@@ -623,8 +623,8 @@ for stateful input triggers (the shortcut recorder); and
 ×-clear, rename, a Space's Customize). List-add actions stay
 `.bordered`; `.plain` + underline is reserved for inline prose
 links. Small controls
-are subordinate inline or popover utilities (Shortcuts import,
-override resets), never a normal row action. Native macOS
+are subordinate inline or popover utilities (override
+resets), never a normal row action. Native macOS
 shape differences between these classes are intentional —
 choose by semantic role, not by a desired silhouette.
 

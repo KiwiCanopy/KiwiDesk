@@ -295,7 +295,7 @@ struct ShortcutsSection: View {
                 onScroll: { rowScroll = $0 }
             )
         case .defaultShortcuts:
-            DefaultShortcutsRow(model: model, selected: selection)
+            DefaultShortcutsRow(model: model, selected: selected)
         case .showHide, .focus, .moveWindows, .macosDesktops, .layout,
             .sizeFloat, .pocket, .openApplications:
             actionGroup(part, expander: expander)

@@ -16,14 +16,13 @@ import Testing
         #"\.layers\.insert\("#,
         #"\.layers \+= "#,
         #"\.layers = KeyLayerEdits\.insertLayer\("#,
-        #"KeybindingMerge\.merge\("#,
     ]
 
     /// File (relative to Sources/KiwiDesk) → how many creators.
     private static let creators: [String: Int] = [
-        // Add's new layer and its rejoin, and Import's merge — all
-        // three recorded through `layerAdmission`.
-        "Settings/SettingsModel+LayerAdd.swift": 3,
+        // Add's new layer and its rejoin, both recorded through
+        // `layerAdmission`.
+        "Settings/SettingsModel+LayerAdd.swift": 2,
         // A layer revert puts back the layer the saved page holds
         // and drops its edit, so the page's layer set is the
         // stored one again and owes no record (#2412).
@@ -38,10 +37,6 @@ import Testing
         "Settings/SettingsModel+LayerReachEdit.swift": (
             1,
             "the page's rename, recorded as the LayerEdit's stored name"
-        ),
-        "Settings/SettingsModel+LayerAdd.swift": (
-            1,
-            "Import's free name, applied before the merge it records"
         ),
         "Settings/SettingsModel+LayerPass.swift": (
             1,

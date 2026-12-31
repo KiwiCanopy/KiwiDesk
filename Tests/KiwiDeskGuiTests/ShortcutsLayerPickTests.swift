@@ -26,8 +26,8 @@ struct ShortcutsLayerPickTests {
         )
         #expect(section.contains("set:{model.pickShortcutsLayer($0)}"))
         #expect(section.contains("model.nav.shortcutsLayerSelection"))
-        // Both strip mounts take that binding, not a local one.
-        #expect(section.occurrences(of: "selected:selection") == 2)
+        // The strip takes that binding, not a local one.
+        #expect(section.occurrences(of: "selected:selection") == 1)
         #expect(section.occurrences(of: "@Stateprivatevarselected") == 0)
     }
 

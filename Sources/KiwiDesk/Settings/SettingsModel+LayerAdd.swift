@@ -1,16 +1,9 @@
 import Foundation
 import KiwiDeskCore
 
-/// An imported layer that took a free name, and why (#2022).
-struct LayerImportRename: Equatable {
-    let from: String
-    let to: String
-    let reason: LayerAdmission
-}
-
 /// Every layer the page gains goes through ONE decider,
 /// `layerAdmission`, and is recorded as a membership the layer pass
-/// places (#2022) — Add and Import alike — so the page never
+/// places (#2022), so the page never
 /// decides on its own which layers exist where.
 extension SettingsModel {
     /// What adding `name` would do; nil for an empty name or one
@@ -95,7 +88,7 @@ extension SettingsModel {
                 into: config.layers,
                 order: layeredReach?.storedKeyBase.map(\.name) ?? []
             )
-            recordRejoined([name])
+            recordRejoined(name)
             return true
         case .new?:
             config.layers.append(
@@ -105,7 +98,7 @@ extension SettingsModel {
                     on: config.shortcutBase
                 )
             )
-            recordCreated([name])
+            recordCreated(name)
             return true
         case .clash?, .sharedElsewhere?, nil:
             return false
@@ -123,133 +116,37 @@ extension SettingsModel {
         layeredReach?.storedKeyBase.first { $0.name == name }
     }
 
-    /// Imports live Lua shortcuts into the page (`KeybindingMerge`,
-    /// #4). Each layer it brings takes `layerAdmission` as Add does;
-    /// one whose name another profile's own layer holds is imported
-    /// under the first free numbered name rather than merged.
-    func importShortcuts(_ recovered: [KeyLayer]) {
-        var incoming = recovered
-        var taken = Set(config.layers.map(\.name))
-            .union(recovered.map(\.name))
-        var created: [String] = []
-        var rejoined: [String] = []
-        var renames: [LayerImportRename] = []
-        for layer in recovered {
-            switch layerAdmission(layer.name) {
-            case .new?: created.append(layer.name)
-            case .rejoin?: rejoined.append(layer.name)
-            case .clash?, .sharedElsewhere?:
-                // Imported as its own layer under a free name, and
-                // said so (`importRenames`).
-                let free = freeLayerName(layer.name, taken: taken)
-                taken.insert(free)
-                incoming = KeyLayerEdits.renameLayer(
-                    in: incoming,
-                    from: layer.name,
-                    to: free
-                )
-                created.append(free)
-                renames.append(
-                    LayerImportRename(
-                        from: layer.name,
-                        to: free,
-                        reason: layerAdmission(layer.name) ?? .new
-                    )
-                )
-            case nil: break
-            }
-        }
-        var updated = config
-        KeybindingMerge.merge(recovered: incoming, into: &updated)
-        KeybindingImportClassifier.classify(
-            &updated,
-            recoverResizeStep: true,
-            secondKeys: .filed(except: listedKeys(in: updated))
-        )
-        // After the classifier, which is what makes a row an
-        // action (#1807).
-        droppedChords = NavigationChords.deduplicate(&updated)
-        let placed = splittingImported(&updated, dropping: droppedChords)
-        importRenames = renames
-        let before = config
-        config = updated
-        recordCreated(created)
-        recordRejoined(rejoined)
-        recordImported(placed, over: before)
-    }
-
-    /// The Lua bindings the page lists that `merged` has unchanged,
-    /// whose keys an import leaves alone (#4437).
-    private func listedKeys(in merged: GuiConfig) -> Set<UUID> {
-        let listed = config.layers.flatMap(\.pressBindings).filter {
-            $0.kind == .custom && !$0.combo.isEmpty
-        }
-        return Set(
-            merged.layers.flatMap(\.pressBindings).filter { row in
-                listed.contains {
-                    $0.id == row.id && $0.lua == row.lua
-                        && KeyCombo.equivalent($0.combo, row.combo)
-                }
-            }.map(\.id)
-        )
-    }
-
-    /// `name 2`, `name 3`, … — the first no layer holds.
-    private func freeLayerName(_ name: String, taken: Set<String>)
-        -> String
-    {
-        var number = 2
-        while true {
-            let candidate = "\(name) \(number)"
-            if !taken.contains(candidate),
-                layerAdmission(candidate) == .new
-            {
-                return candidate
-            }
-            number += 1
-        }
-    }
-
-    /// Records each new page layer where a new row starts
+    /// Records a new page layer where a new row starts
     /// (`RuleReachSnapshot.newLayerMembers`).
-    private func recordCreated(_ names: [String]) {
-        guard !names.isEmpty, let editing = reachProfile,
-            let snapshot = layeredReach
+    private func recordCreated(_ name: String) {
+        guard let editing = reachProfile, let snapshot = layeredReach
         else { return }
-        var edits = reachEdits
-        for name in names {
-            let members = snapshot.newLayerMembers(
-                name,
-                editing: editing,
-                isLoaded: reachIsLoaded
+        let members = snapshot.newLayerMembers(
+            name,
+            editing: editing,
+            isLoaded: reachIsLoaded
+        )
+        reachEdits.layers[name] = LayerEdit(
+            stored: nil,
+            members: LayerMembers(
+                shared: members.shared,
+                profiles: members.profiles
             )
-            edits.layers[name] = LayerEdit(
-                stored: nil,
-                members: LayerMembers(
-                    shared: members.shared,
-                    profiles: members.profiles
-                )
-            )
-        }
-        reachEdits = edits
+        )
     }
 
-    /// Ticks the edited profile back into each shared layer — over a
+    /// Ticks the edited profile back into a shared layer — over a
     /// draft's own Delete from here too, whose switch rows stay gone.
     /// Every other holder keeps the layer.
-    private func recordRejoined(_ names: [String]) {
-        guard !names.isEmpty, let editing = reachProfile else { return }
-        var edits = reachEdits
-        for name in names {
-            let holders = layerReach(name)?.users ?? []
-            edits.layers[name] = LayerEdit(
-                stored: name,
-                members: LayerMembers(
-                    shared: true,
-                    profiles: holders.union([editing])
-                )
+    private func recordRejoined(_ name: String) {
+        guard let editing = reachProfile else { return }
+        let holders = layerReach(name)?.users ?? []
+        reachEdits.layers[name] = LayerEdit(
+            stored: name,
+            members: LayerMembers(
+                shared: true,
+                profiles: holders.union([editing])
             )
-        }
-        reachEdits = edits
+        )
     }
 }

@@ -68,8 +68,8 @@ struct ShortcutsFilterRows {
     static var ownLists: Set<SettingKey> {
         [
             .shortcuts(.pocketApps), .shortcuts(.openApplications),
-            .shortcuts(.advanced), .shortcuts(.import),
-            .shortcuts(.restoreDefaults), .shortcuts(.layers),
+            .shortcuts(.advanced), .shortcuts(.restoreDefaults),
+            .shortcuts(.layers),
             .shortcuts(.layersIcon), .shortcuts(.layersReach),
             .shortcuts(.kiwiHubNavigationKeys),
         ]

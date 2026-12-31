@@ -1608,10 +1608,8 @@ KiwiDesk.set_min_window_size_override("monitoring", 220, 160)
 **Does:** sets the magnitude the **Grow** / **Shrink**
 keybindings nudge the layout by (default 50). The Shortcuts
 page authors the four per-axis bindings as
-`resize("x"|"y", ±step)` from this value, and importing a
-config reads a recovered magnitude back into it. Moves no
-window on its own; it takes effect the next time such a binding
-fires.
+`resize("x"|"y", ±step)` from this value. Moves no window
+on its own; it takes effect the next time such a binding fires.
 
 **Example:**
 

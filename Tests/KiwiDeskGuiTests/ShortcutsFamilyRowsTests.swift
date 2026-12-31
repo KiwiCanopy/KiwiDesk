@@ -45,7 +45,7 @@ struct ShortcutsFamilyRowsTests {
         //
         //  - a container the section draws by hand (the layer
         //    strip and the icon row that rides it, the app list,
-        //    the raw-Lua list and its Import action);
+        //    the raw-Lua list);
         //  - the rows here that are not shortcuts at all: Focus's
         //    Space history setting (#1655) and Size & float's Tiling
         //    off rows (#3089).
@@ -56,7 +56,6 @@ struct ShortcutsFamilyRowsTests {
             .shortcuts(.openApplications),
             .shortcuts(.pocketApps),
             .shortcuts(.advanced),
-            .shortcuts(.import),
             .shortcuts(.restoreDefaults),
             .shortcuts(.spaceHistory),
             .shortcuts(.focusWrap),

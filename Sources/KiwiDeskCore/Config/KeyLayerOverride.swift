@@ -45,9 +45,6 @@ public struct KeyLayerOverride: Sendable, Equatable {
     /// whole — its own rows here too — a left-out combo's base
     /// rows go, then the override wins per combo IN PLACE;
     /// unmentioned base combos and layers survive.
-    /// `KeybindingMerge` folds by the same key with the OPPOSITE
-    /// icon precedence — both are correct for their direction, do
-    /// not unify them.
     public func resolved(
         onto base: [KeyLayer]
     ) -> [KeyLayer] {

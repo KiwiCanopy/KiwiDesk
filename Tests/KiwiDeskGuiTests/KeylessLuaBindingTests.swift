@@ -126,24 +126,4 @@ struct KeylessLuaBindingTests {
         KeybindingImportClassifier.classify(&config)
         #expect(!config.layers[0].bindings.contains { $0.kind == .custom })
     }
-
-    /// An import reads no row without a key, so one already on the page
-    /// is no source for the step (#58).
-    @Test("a keyless resize sets no resize step on an import")
-    func keylessResizeSetsNoStep() {
-        var config = GuiConfig()
-        let step = config.settings.resizeStep
-        config.layers = [
-            KeyLayer(
-                name: KeyLayer.defaultName,
-                bindings: [KeyBinding(lua: "KiwiDesk.resize(\"x\", 120)")]
-            )
-        ]
-        KeybindingImportClassifier.classify(&config, recoverResizeStep: true)
-        #expect(step != 120)
-        #expect(config.settings.resizeStep == step)
-        config.layers[0].bindings[0].combo = "control+option+r"
-        KeybindingImportClassifier.classify(&config, recoverResizeStep: true)
-        #expect(config.settings.resizeStep == 120)
-    }
 }
