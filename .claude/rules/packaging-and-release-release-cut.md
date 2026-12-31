@@ -187,17 +187,13 @@ environment admits `v*` tags and `main` alone, and asks for no approval
 user before the owner publishes it. release.yml therefore refuses a tag
 whose release is published (`PublishedReleaseStaysTests`).
 
-**The owner deletes the repository's copies of the six values only once
-a release was signed from the environment and an installed copy took its
-update.** Until then they hide a value missing from the environment, and
-any branch can read them. In this order: list the six names before that
-release and again before deleting, let the owner confirm an original of
-each value outside GitHub, which never shows one again, delete, then run
-release-keys-check.yml once more: only that run proves the environment
-alone. From then on never "Re-run" a tag cut before release.yml named
-the environment, which GitHub allows for 30 days: it would find no key,
-build unsigned and replace the published assets. Such a tag is not
-rebuilt; cut a patch release.
+**The six signing values live in the `release` environment alone, never
+again as repository secrets**, which any branch can read and which hide
+a value missing from the environment. The owner enters and deletes them,
+and keeps an original of each outside GitHub, which never shows one
+again. Never "Re-run" a tag up to v6.4.0, which GitHub allows for 30
+days: its own release.yml finds no key, builds unsigned and replaces the
+published assets. Such a tag is not rebuilt; cut a patch release.
 
 **Signing credentials are optional in a fork and required in this
 repository**, where a missing one stops the run

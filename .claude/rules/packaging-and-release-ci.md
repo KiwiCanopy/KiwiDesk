@@ -62,11 +62,13 @@ the run is over, `scripts/rerun-lost-jobs` starts it again, up to five
 tries in all, and after the fifth, or when its own run is red, it is a
 person's, by `gh run rerun <id> --failed`. It acts only where every
 failed job was lost: a job that failed for any other reason keeps the
-run red, so never widen it to retry a test (`RerunLostJobsTests`).
-release.yml is not covered: a tag's lost job is started again by hand. A
-renamed judge job moves the script's `JUDGE` with it. Remove the
-workflow, the script, its suite and the `verify-gate` skill's bullet
-once GitHub has solved the shortage (#4532).
+run red, so never widen it to retry a test (`RerunLostJobsTests`). It
+covers ci.yml alone: a tag's run, or a run of release-keys-check.yml,
+can lose its Mac the same way, and whoever cuts the release starts the
+lost job again by hand, before the release is published. A renamed judge
+job moves the script's `JUDGE` with it. Remove the workflow, the script,
+its suite and the `verify-gate` skill's bullet once GitHub has solved
+the shortage (#4532).
 
 **Each test target compiles and runs in a job of its own, and a new
 test target joins one of those jobs, in ci.yml and in release.yml,
