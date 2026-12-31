@@ -52,6 +52,9 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveAway.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DisplayFocus.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+MoveWindow.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+NewLineup.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+NewSpace.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SetMode.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCreation.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDeclaredIn.swift"
@@ -100,7 +103,8 @@ row its doors fall under, and add the file to each sibling's
 | [files](profiles-files.md) | a config file's format stamp, a newer or corrupt file, the backup bundle, a new store or file, this Mac's own leaves, the sync folder |
 | [looks](profiles-looks.md) | the look library, a look's file, export or wallpaper |
 | [screens](profiles-screens.md) | a screen left with no Space, a Space left with no screen, a door that changes no screen, the screen-count settle, a merge or split of areas |
-| [space-holds](profiles-space-holds.md) | a Space a switch holds, its order, return and restart; a temporary Space |
+| [space-holds](profiles-space-holds.md) | a Space a switch holds, its order, return and restart; the number a new Space gets |
+| [space-temporary](profiles-space-temporary.md) | a temporary Space, its place, end and restart; a `T` name; a shortcut that ends with its Space |
 | [change-report](profiles-change-report.md) | what a command reports it changed, a keep, a revert, a look verb's paint, what the exported log's header shows |
 | [monitor-sets](profiles-monitor-sets.md) | a monitor set's claim, match or removal, a screen number a user types or a profile stores, a count's default |
 | [writes](profiles-writes.md) | Keep, a Settings Save, the look switch, the tour's writes, a write of the live profile from outside Settings |
