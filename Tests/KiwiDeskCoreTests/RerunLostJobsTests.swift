@@ -47,7 +47,8 @@ struct RerunLostJobsTests {
     /// the rerun.
     private func run(
         _ scene: Scene,
-        without missing: String? = nil
+        without missing: String? = nil,
+        failures: Int = 0
     ) throws -> (result: ScriptRun, reran: Bool) {
         let files = FileManager.default
         let root =
@@ -118,9 +119,16 @@ struct RerunLostJobsTests {
             "api --method POST "*)
                 [ "$path" = actions/runs/7/rerun-failed-jobs ] || exit 1
                 touch '\(root.path)/reran'; exit 0 ;;
-            "api --paginate --slurp "*"?"*|"api repos/"*) ;;
+            "api --paginate --slurp "*"?"*) ;;
+            "api repos/"*"?"*) echo "not paged: $*" >&2; exit 1 ;;
+            "api repos/"*) ;;
             *) echo "unexpected: $*" >&2; exit 1 ;;
         esac
+        n="$(cat '\(root.path)/failures' 2>/dev/null || echo 0)"
+        if [ "$n" -lt \(failures) ]; then
+            echo $((n + 1)) > '\(root.path)/failures'
+            echo 'HTTP 502' >&2; exit 1
+        fi
         cat '\(root.path)'/"$(printf %s "$path" | tr '/?=&' '____')"
         """.write(to: gh, atomically: true, encoding: .utf8)
         try files.setAttributes(
@@ -130,6 +138,7 @@ struct RerunLostJobsTests {
         var environment = ProcessInfo.processInfo.environment
         environment["PATH"] =
             root.path + ":" + (environment["PATH"] ?? "/usr/bin:/bin")
+        environment["KIWIDESK_RERUN_READ_WAIT"] = "0"
         let result = try runPythonScript(
             at: scriptFixtureRepoRoot()
                 .appendingPathComponent("scripts/rerun-lost-jobs"),
@@ -218,6 +227,14 @@ struct RerunLostJobsTests {
         #expect(!reran)
     }
 
+    /// Nothing calls the script again for the same try.
+    @Test("a read is repeated twice", arguments: [(2, true), (3, false)])
+    func readsAreRepeated(_ failures: Int, _ starts: Bool) throws {
+        let (result, reran) = try run(Scene(), failures: failures)
+        #expect((result.status == 0) == starts, "\(result.stderr)")
+        #expect(reran == starts)
+    }
+
     /// The names the script and the workflow share with ci.yml, and
     /// the checkout that keeps a pull request's code from the token.
     @Test("the workflow listens to ci.yml and runs main's script")
@@ -239,6 +256,8 @@ struct RerunLostJobsTests {
             "\n  workflow_run:\n    workflows: [CI]\n"
                 + "    types: [completed]\n",
             "\n  actions: write\n",
+            "\n  checks: read\n",
+            "\n  pull-requests: read\n",
             "\n    if: github.event.workflow_run.conclusion == 'failure'\n",
             "\n          ref: main\n",
             "\n          RUN: ${{ github.event.workflow_run.id }}\n",

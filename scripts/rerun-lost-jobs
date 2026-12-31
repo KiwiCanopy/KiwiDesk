@@ -14,29 +14,48 @@ other reason keeps the whole run as it is, so a red test stays red.
 """
 
 import json
+import os
 import subprocess
 import sys
+import time
 
 LOST = "The job was not acquired by Runner"
 # ci.yml's judge over the test jobs: it fails when one of them is lost
 # and runs again with it. RerunLostJobsTests holds it to ci.yml.
 JUDGE = "Build, Lint & Test"
-# Tries of one run in all, the first included.
+# Tries of one run in all, the first included. GitHub counts a new
+# contributor's wait for approval as one.
 TRIES = 5
+# Nothing asks again after this script failed, so a read is repeated.
+READS = 3
+READ_WAIT = float(os.environ.get("KIWIDESK_RERUN_READ_WAIT", "10"))
+
+
+def call(path, *options):
+    """What `gh` prints, and why it failed or None."""
+    try:
+        answer = subprocess.run(
+            ["gh", "api", *options, f"repos/{{owner}}/{{repo}}/{path}"],
+            capture_output=True, text=True, timeout=30,
+        )
+    except subprocess.TimeoutExpired:
+        return "", "no answer in 30 s"
+    failed = answer.returncode != 0
+    return answer.stdout, answer.stderr.strip() if failed else None
 
 
 def ask(path, *options):
-    """The answer's pages: a list with one entry per page."""
-    answer = subprocess.run(
-        ["gh", "api", *options, f"repos/{{owner}}/{{repo}}/{path}"],
-        capture_output=True, text=True, timeout=60,
-    )
-    if answer.returncode != 0:
-        sys.exit(f"rerun-lost-jobs: {path}: {answer.stderr.strip()}")
-    return json.loads(answer.stdout) if answer.stdout.strip() else None
+    for attempt in range(READS):
+        if attempt:
+            time.sleep(READ_WAIT)
+        text, why = call(path, *options)
+        if why is None:
+            return json.loads(text)
+    sys.exit(f"rerun-lost-jobs: {path}: {why}")
 
 
 def pages(path):
+    """The answer's pages: a list with one entry per page."""
     return ask(path, "--paginate", "--slurp")
 
 
@@ -107,7 +126,12 @@ def main():
     if why is not None:
         print(f"run {number} left alone: {why}")
         return
-    ask(f"actions/runs/{number}/rerun-failed-jobs", "--method", "POST")
+    # Never repeated: a refusal may mean somebody else started it.
+    _, why = call(
+        f"actions/runs/{number}/rerun-failed-jobs", "--method", "POST"
+    )
+    if why is not None:
+        sys.exit(f"rerun-lost-jobs: run {number} not started: {why}")
     print(f"run {number}: started its lost jobs again")
 
 
