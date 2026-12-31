@@ -32,7 +32,7 @@ extension RenameRecord {
             if let now = LineupLuaArg.named(in: lua),
                 let old = LineupLuaArg.named(in: was)
             {
-                was = LineupLuaArg.moveRenamed(was, from: old, to: now)
+                was = LineupLuaArg.secondRenamed(was, from: old, to: now)
             }
             return place.family == .shortcut ? was : landed.renamed(was)
         }

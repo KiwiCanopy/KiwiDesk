@@ -19,14 +19,10 @@ final class OverflowMarkView: NSView, BarPeekMorphAnchor {
     var placedScreenFrame: CGRect? { placedFrame() }
 
     let label = NSTextField(labelWithString: "")
-    private let content = NSView()
-    private let solid = NSView()
-    private let tint = GlassBackdrop()
-    private let rim = ShelfBorder.make()
+    private let plate = ShelfPlateView()
     /// The shelf's hover fill under the count while the pointer is
     /// on the mark.
     let highlight = NSView()
-    private var glass: NSView?
     private var tracking: NSTrackingArea?
     /// The gated shelf the mark draws in — the peek wears it.
     private(set) var shelfLook = KiwiShelf()
@@ -43,21 +39,16 @@ final class OverflowMarkView: NSView, BarPeekMorphAnchor {
     override init(frame: CGRect) {
         super.init(frame: frame)
         wantsLayer = true
-        solid.wantsLayer = true
-        solid.layer?.masksToBounds = true
-        content.wantsLayer = true
         highlight.wantsLayer = true
         highlight.isHidden = true
         highlight.setAccessibilityElement(false)
-        content.addSubview(highlight)
+        plate.content.addSubview(highlight)
         label.alignment = .center
         label.isBezeled = false
         label.drawsBackground = false
         label.setAccessibilityElement(false)
-        content.addSubview(label)
-        addSubview(solid)
-        addSubview(content)
-        addSubview(rim)
+        plate.content.addSubview(label)
+        addSubview(plate)
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
     }
@@ -90,7 +81,7 @@ final class OverflowMarkView: NSView, BarPeekMorphAnchor {
     override func layout() {
         super.layout()
         let radius = min(bounds.width, bounds.height) / 2
-        content.frame = bounds
+        plate.frame = bounds
         highlight.frame = bounds
         highlight.layer?.cornerRadius = radius
         label.sizeToFit()
@@ -106,57 +97,7 @@ final class OverflowMarkView: NSView, BarPeekMorphAnchor {
             width: width,
             height: label.frame.height
         )
-        paintPlate(radius: radius)
-        rim.frame = bounds
-        // The shelf rims whichever surface it draws, so the mark
-        // takes its border whenever the border is on.
-        ShelfBorder.paint(
-            rim,
-            shelf: shelfLook,
-            surface: shelfLook.drawsPlate ? .plate : .box,
-            under: nil,
-            cornerRadius: radius,
-            sheen: 0
-        )
-    }
-
-    private func paintPlate(radius: CGFloat) {
-        if shelfLook.glassEnabled, let glass = glassView() {
-            solid.isHidden = true
-            glass.isHidden = false
-            GlassPlate.setContent(glass, content)
-            GlassPlate.update(glass, frame: bounds, cornerRadius: radius)
-            GlassTint.apply(
-                tint,
-                in: glass,
-                cornerRadius: radius,
-                fill: shelfLook.glassFill,
-                edge: .top
-            )
-            return
-        }
-        if let glass, GlassPlate.holds(glass, content) {
-            GlassPlate.release(glass)
-        }
-        glass?.isHidden = true
-        solid.isHidden = false
-        solid.frame = bounds
-        solid.layer?.cornerRadius = radius
-        solid.layer?.backgroundColor =
-            NSColor(kiwiFill: shelfLook.fillColor).cgColor
-        if content.superview !== self {
-            addSubview(content, positioned: .above, relativeTo: solid)
-        }
-        content.frame = bounds
-    }
-
-    /// The glass, made once beneath the count; nil below 26.
-    private func glassView() -> NSView? {
-        if let glass { return glass }
-        guard let made = GlassPlate.make() else { return nil }
-        addSubview(made, positioned: .above, relativeTo: solid)
-        glass = made
-        return made
+        plate.paint(shelfLook, radius: radius)
     }
 
     override func updateTrackingAreas() {

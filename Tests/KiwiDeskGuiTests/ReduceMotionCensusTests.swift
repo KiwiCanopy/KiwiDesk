@@ -163,6 +163,14 @@ struct ReduceMotionCensusTests {
             "gated in its caller",
         "PanelScale.swift: CATransaction":
             "a completion block that refreshes the shadow",
+        // #4528: the overview draws each frame itself, and its panels'
+        // one fade takes no time under the gate, which its callers ask.
+        "SpaceOverviewView.swift: CATransaction":
+            "a suppression: each frame draws with no animation",
+        "SpaceOverviewController+Drawing.swift: .animator":
+            "gated in its callers, 0 seconds landing at once",
+        "SpaceOverviewController+Drawing.swift: NSAnimation":
+            "gated in its callers, 0 seconds landing at once",
     ]
 
     @Test("No uncensused way to start motion ships")

@@ -91,6 +91,7 @@ row its doors fall under, and add the file to each sibling's
   pixels need Screen Recording. Read them (#4528) only through the
   public ScreenCaptureKit in its one home
   (`ScreenCaptureSeamTests`), and only behind `WindowPictures.want`,
+  the wallpaper's window included (`KiwiCore.wallpaperWindow(on:)`),
   which asks `ScreenCaptureAccess` ahead of any capture call, since
   the first may make macOS prompt (`WindowPicturesTests` ▸
   `deniedCallsNothing`). A further reader is a ruling of its own. A

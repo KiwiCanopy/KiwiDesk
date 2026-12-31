@@ -26,6 +26,11 @@ public final class SleepWakeManager {
     /// on: what a replay still owes is void (#2626).
     public var onRest: @MainActor () -> Void = {}
 
+    /// Every sleep, lock and display sleep, whether or not
+    /// `isEnabled` is on: nothing may go on reading the screens
+    /// (#4528). The GUI's one, `onRest` being Core's own.
+    public var onScreensRest: @MainActor () -> Void = {}
+
     /// Display topology of a held snapshot, re-read when the
     /// delayed restore fires — replaying onto changed geometry is
     /// what scrambled wakes (#633). Compared as a sorted MULTISET,
@@ -73,6 +78,16 @@ public final class SleepWakeManager {
             NSWorkspace.didWakeNotification,
             leg: .wake
         )
+        // No leg: the displays alone sleeping scrambles nothing, so
+        // no state is captured for it.
+        let screens = workspace.addObserver(
+            forName: NSWorkspace.screensDidSleepNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.onScreensRest() }
+        }
+        tokens.append((workspace, screens))
         let distributed = DistributedNotificationCenter.default()
         observe(
             distributed,
@@ -139,6 +154,7 @@ public final class SleepWakeManager {
     }
 
     func systemWillRest(_ leg: Leg) {
+        onScreensRest()
         onRest()
         guard isEnabled else { return }
         restoreTask?.cancel()

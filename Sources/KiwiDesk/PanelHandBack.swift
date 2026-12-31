@@ -63,6 +63,12 @@ final class PanelHandBack {
         orderOut()
     }
 
+    /// Whether a pick arms the own-window handoff distrust: never
+    /// for our own window, whose focus report the distrust eats.
+    static func distrustsHandoff(pick pid: pid_t, own: pid_t) -> Bool {
+        pid != own
+    }
+
     /// The screen a panel opens on: the one under the pointer.
     static func screenUnderPointer() -> NSScreen? {
         let mouse = NSEvent.mouseLocation

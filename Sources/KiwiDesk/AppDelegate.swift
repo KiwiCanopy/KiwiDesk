@@ -55,6 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
     var jumpPanel: JumpPanelController?
     /// The look picker (#3038).
     var lookPicker: LookPickerController?
+    var spaceOverview: SpaceOverviewController?
     /// Held strongly so the source stays active for the
     /// lifetime of the process.
     private var sigtermSource: DispatchSourceSignal?
@@ -122,6 +123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         core.uiBridge.onLookShowPicker = { [weak lookPicker] in
             lookPicker?.toggle()
         }
+        wireSpaceOverview()
         wireOpenVerbs()
         // `open_whats_new` and `check_for_updates` (#4185).
         core.uiBridge.onOpenWhatsNew = { [updater] version in
@@ -200,6 +202,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         }
         wireKiwiVision()
         wireSettingsReaders()
+        wireDesktopReaders()
 
         wireDashboardAdopters()
         core.drawLookWallpaper = LookWallpaperDrawing.draw

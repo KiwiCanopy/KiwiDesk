@@ -10,12 +10,7 @@ import Testing
 struct SpaceLuaArgTargetTests {
     @Test("parses every space-targeting calls")
     func parsesAllCalls() {
-        for call in [
-            "focus_space",
-            "move_to_space",
-            "move_to_space_and_follow",
-            "move_to_space_and_follow_lineup",
-        ] {
+        for call in SpaceLuaArg.Call.allCases.map(\.rawValue) {
             let lua = "KiwiDesk.\(call)(\"6\")"
             #expect(
                 SpaceLuaArg.targetSpace(of: lua)

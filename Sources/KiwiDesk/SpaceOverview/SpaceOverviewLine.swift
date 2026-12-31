@@ -1,0 +1,71 @@
+import KiwiDeskCore
+
+/// What the line at the bottom says (#4528): why a drop is refused,
+/// the lineups while their keys are held, else the keys.
+@MainActor
+enum SpaceOverviewLine {
+    /// A lineup's name is cut here.
+    static let nameLimit = 18
+
+    static func parts(
+        _ model: SpaceOverviewModel
+    ) -> [ShelfChipView.Part] {
+        if let lift = model.lift {
+            return lift.refusal.map {
+                [.text(DesktopsText.moveRefusal($0))]
+            } ?? []
+        }
+        if let refusal = model.refusal { return [.text(refusal)] }
+        guard model.query.isEmpty else { return [] }
+        if model.showsLineups { return lineups(model) }
+        var groups: [[ShelfChipView.Part]] = [
+            [.text("↩"), .text(SpaceOverviewText.jump)]
+        ]
+        if let lineup = model.lineup {
+            groups.append([
+                .text("⌃⌘↩"),
+                .text(SpaceOverviewText.jumpShowing(cut(lineup))),
+            ])
+        }
+        groups += [
+            [.symbol("magnifyingglass"), .text(SpaceOverviewText.search)],
+            [.text("⌘N")]
+                + (model.doors.newSpaceSymbol().map { [.symbol($0)] } ?? [])
+                + [.text(SpaceOverviewText.newSpace)],
+            [.text("Esc"), .text(SpaceOverviewText.close)],
+        ]
+        return joined(groups)
+    }
+
+    private static func lineups(
+        _ model: SpaceOverviewModel
+    ) -> [ShelfChipView.Part] {
+        var groups: [[ShelfChipView.Part]] = []
+        if let lineup = model.lineup {
+            groups.append([
+                .text("↩"),
+                .text(SpaceOverviewText.jumpShowing(cut(lineup))),
+            ])
+        }
+        let choices = model.lineupChoices
+        if choices.count > 5 {
+            let keys = DesktopsText.choiceKeys(choices.map(\.number))
+            groups.append([.text(DesktopsText.chooseLineup(keys))])
+        } else {
+            groups += choices.map {
+                [.text("\($0.number)"), .text(cut($0.name))]
+            }
+        }
+        return joined(groups)
+    }
+
+    private static func cut(_ name: String) -> String {
+        name.count > nameLimit ? name.prefix(nameLimit - 1) + "…" : name
+    }
+
+    private static func joined(
+        _ groups: [[ShelfChipView.Part]]
+    ) -> [ShelfChipView.Part] {
+        Array(groups.joined(separator: [.text("·")]))
+    }
+}

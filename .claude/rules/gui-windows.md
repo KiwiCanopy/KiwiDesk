@@ -18,6 +18,7 @@ paths:
   - "Sources/KiwiDesk/NewScreenSetup/**"
   - "Sources/KiwiDesk/CuePlate/**"
   - "Sources/KiwiDesk/LookPicker/LookPicker*.swift"
+  - "Sources/KiwiDesk/SpaceOverview/SpaceOverview*.swift"
   - "Sources/KiwiDesk/Jump/JumpPanel*.swift"
   - "Sources/KiwiDesk/Jump/JumpKey*.swift"
   - "Sources/KiwiDesk/Shortcuts/KeySequenceHint*.swift"

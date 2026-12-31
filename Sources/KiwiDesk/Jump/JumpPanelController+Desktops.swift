@@ -82,7 +82,7 @@ extension JumpPanelController {
         guard
             dismiss(
                 distrusting: pid.map {
-                    Self.distrustsHandoff(pick: $0, own: own)
+                    PanelHandBack.distrustsHandoff(pick: $0, own: own)
                 } ?? false
             )
         else { return }

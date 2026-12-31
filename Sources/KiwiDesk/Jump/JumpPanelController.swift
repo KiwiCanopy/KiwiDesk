@@ -32,6 +32,8 @@ final class JumpPanelController: NSObject {
     private(set) var presence = PanelPresence(reduceMotion: true)
     /// The bus sink a Desktop switch is seen through (#4233).
     var desktopSink: UUID?
+    /// A Desktop switched while the Spaces side watches (#4233).
+    var desktopSwitched = false
     /// The overview is read again on the next main turn (#4347).
     var owesDesktopRead = false
     /// Watches ⌘Q, ⌘H and ⌘W land while the panel is open (#3951).
@@ -184,7 +186,7 @@ final class JumpPanelController: NSObject {
         }
         guard
             dismiss(
-                distrusting: Self.distrustsHandoff(
+                distrusting: PanelHandBack.distrustsHandoff(
                     pick: entry.pid,
                     own: ProcessInfo.processInfo.processIdentifier
                 )

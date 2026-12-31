@@ -23,6 +23,8 @@ final class SpaceSlideOverlay {
     /// `makeTestCore` pins it ON, so a suite's switch is instant
     /// unless it states otherwise.
     var reduceMotion: @MainActor () -> Bool = { BarMotion.isReduced }
+    /// Set by `withoutSpaceTransition` alone (#4528).
+    var isCovered = false
     /// Puts a panel on screen as a play starts — live by default;
     /// a slide suite pins it inert so no panel flashes on the runner.
     var present: @MainActor (NSPanel) -> Void = {

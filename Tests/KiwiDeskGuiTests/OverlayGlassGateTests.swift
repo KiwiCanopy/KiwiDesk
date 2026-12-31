@@ -38,6 +38,12 @@ struct OverlayGlassGateTests {
             stored: "tiler.settings.kiwishelf"
         ),
         (
+            // A name or count in the Space overview (#4528).
+            file: "Bar/ShelfChipView.swift",
+            function: "override public func layout(",
+            stored: "stored"
+        ),
+        (
             // A hidden bar's mark wears its bar's glass (#2567).
             file: "App/KiwiCore+ShelfReveal.swift",
             function: "func fileEdge(",
@@ -139,7 +145,7 @@ struct OverlayGlassGateTests {
         "Bar/AppBarOverlay+BoxGlass.swift": "ReduceTransparencySeamTests",
         "Bar/ShelfOverlay+Views.swift": "ShelfPlateGlassGateTests",
         "Borders/StickyMarkPlate+Glass.swift": "OverlayGlassGateTests",
-        "Borders/OverflowMarkView.swift": "OverlayGlassGateTests",
+        "Bar/ShelfPlateView.swift": "OverlayGlassGateTests",
         "Animation/SpaceSlideOverlay+Plates.swift": "OverlayGlassGateTests",
         "Bar/SwitchPlateView.swift": "OverlayGlassGateTests",
         "Tiling/DragMarkerView.swift": "OverlayGlassGateTests",

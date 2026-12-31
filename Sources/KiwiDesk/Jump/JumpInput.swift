@@ -21,7 +21,7 @@ final class JumpInput {
     var pressedModifiers: NSEvent.ModifierFlags = []
     /// Modifiers still held from the chord that opened or stepped
     /// the panel: none counts for a pick until it is let go (#3168).
-    var staleModifiers: NSEvent.ModifierFlags = []
+    var opener = OpenerModifiers()
     /// The item the pointer lifts, grey; never the selection
     /// (#2365).
     var hover: JumpHover?

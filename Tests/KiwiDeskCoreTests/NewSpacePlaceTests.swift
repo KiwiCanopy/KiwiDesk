@@ -46,6 +46,29 @@ struct NewSpacePlaceTests {
         #expect(order(core) == ["1", "2", "3", space.raw, "5", "6"])
     }
 
+    @Test("The Space overview makes it behind the one given, unshown")
+    func fromTheOverview() throws {
+        let core = try desk.docked()
+        core.execute("focus_space", args: [.string("2")])
+        let made = core.newSpaceInPlace(beside: SpaceID(1))
+        #expect(made == SpaceID("T1"))
+        #expect(order(core) == ["1", "T1", "2", "3", "4"])
+        #expect(core.state.workspaces.activeSpace == SpaceID(2))
+        #expect(core.newSpaceInPlace(beside: "gone") == nil)
+        core.configLoading = true
+        #expect(core.newSpaceInPlace(beside: SpaceID(1)) == nil)
+        core.configLoading = false
+        #expect(order(core) == ["1", "T1", "2", "3", "4"])
+    }
+
+    @Test("It is marked temporary only under a live arrangement")
+    func marked() throws {
+        #expect(try desk.docked().temporarySymbol == "hourglass")
+        let fresh = makeTestCore()
+        try #require(fresh.liveHome == nil)
+        #expect(fresh.temporarySymbol == nil)
+    }
+
     @Test("The bar menu makes it behind the clicked Space, unshown")
     func fromTheBar() throws {
         let core = try desk.docked()

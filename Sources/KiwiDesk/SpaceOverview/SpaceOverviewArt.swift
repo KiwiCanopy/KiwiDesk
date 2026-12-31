@@ -1,0 +1,108 @@
+import AppKit
+import CoreImage
+import KiwiDeskCore
+import SwiftUI
+
+/// What one opening of the Space overview draws with (#4528): the
+/// windows' pictures and icons and each screen's wallpaper. Let go at
+/// the close, so no picture outlives it.
+@MainActor
+final class SpaceOverviewArt {
+    struct Wallpaper {
+        let sharp: WindowPicture
+        let blurred: CGImage?
+    }
+
+    private(set) var pictures: [WindowID: WindowPicture] = [:]
+    private(set) var wallpapers: [DisplayID: Wallpaper] = [:]
+    /// Whether a window without a picture shows a plate now; the first
+    /// moments show nothing, since most pictures arrive within them.
+    var showsPlaceholders = false
+    private var icons: [pid_t: NSImage] = [:]
+    private let readIcon: (pid_t) -> NSImage?
+    private static let context = CIContext()
+
+    init(
+        readIcon: @escaping (pid_t) -> NSImage? = {
+            NSRunningApplication(processIdentifier: $0)?.icon
+        }
+    ) {
+        self.readIcon = readIcon
+    }
+
+    func icon(_ pid: pid_t) -> NSImage? {
+        if let icon = icons[pid] { return icon }
+        let icon = readIcon(pid)
+        icons[pid] = icon
+        return icon
+    }
+
+    func take(_ picture: WindowPicture, of id: WindowID) {
+        pictures[id] = picture
+    }
+
+    func take(wallpaper: WindowPicture, on display: DisplayID, width: CGFloat)
+    {
+        wallpapers[display] = Wallpaper(
+            sharp: wallpaper,
+            blurred: Self.blurred(wallpaper, width: width)
+        )
+    }
+
+    /// 40 pt of blur over a screen `width` points wide, worked out at a
+    /// quarter of its size.
+    private static func blurred(
+        _ picture: WindowPicture,
+        width: CGFloat
+    ) -> CGImage? {
+        guard let contents = picture.contents,
+            CFGetTypeID(contents as CFTypeRef) == IOSurfaceGetTypeID()
+        else { return nil }
+        let surface = unsafeDowncast(
+            contents as AnyObject,
+            to: IOSurfaceRef.self
+        )
+        let full = CIImage(ioSurface: surface)
+        let scale = width / 4 / max(full.extent.width, 1)
+        let small = full.transformed(
+            by: CGAffineTransform(scaleX: scale, y: scale)
+        )
+        return context.createCGImage(
+            small.clampedToExtent().applyingGaussianBlur(sigma: 10),
+            from: small.extent.integral
+        )
+    }
+}
+
+/// The colours of one appearance, as layers take them.
+@MainActor
+struct SpaceOverviewPaint {
+    let ground: CGColor
+    let edge: CGColor
+    let hover: CGColor
+    let ringGap: CGColor
+    let ring: CGColor
+    let isPlain: Bool
+
+    init(_ appearance: NSAppearance, ring hex: String) {
+        isPlain = LiquidGlassGate.reducesTransparency
+        let strong = LiquidGlassGate.increasesContrast
+        var colors: [CGColor] = []
+        appearance.performAsCurrentDrawingAppearance {
+            colors = [
+                SettingsTheme.overviewGround,
+                strong
+                    ? SettingsTheme.overviewStrongEdge
+                    : SettingsTheme.overviewEdge,
+                SettingsTheme.overviewHover,
+                SettingsTheme.overviewRingGap,
+                Color(kiwiHex: hex),
+            ].map { NSColor($0).cgColor }
+        }
+        ground = colors[0]
+        edge = colors[1]
+        hover = colors[2]
+        ringGap = colors[3]
+        ring = colors[4]
+    }
+}

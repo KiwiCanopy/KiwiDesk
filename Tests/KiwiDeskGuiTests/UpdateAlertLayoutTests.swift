@@ -93,10 +93,11 @@ struct UpdateAlertLayoutTests {
         }
     }
 
-    /// The capsule is an exception ruled for these two windows: one
-    /// button in the check, two in the failed one, by the bare name
+    /// The capsule is an exception ruled for these windows: one
+    /// button in the check, two in the failed one and in the Space
+    /// overview's permission card (#4528), by the bare name
     /// so an `.init(` spelling counts too.
-    @Test("only the two alerts take the alert button")
+    @Test("only the ruled alerts take the alert button")
     func styleStaysInTheAlerts() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
@@ -111,6 +112,7 @@ struct UpdateAlertLayoutTests {
             uses == [
                 "UpdateCheckingWindowController.swift": 1,
                 "UpdateCheckFailedWindowController.swift": 2,
+                "SpaceOverviewPermission.swift": 2,
             ]
         )
     }

@@ -71,7 +71,9 @@ extension RefusalCueSeamTests {
         // The GUI's beeps refuse nothing: a settings preview,
         // KiwiHub's dead ↩ chord (#2931, `JumpRefusalRowTests`), and
         // the look picker's dead keys: ⌘S off the Current card, and
-        // a name Core refuses, which keeps the field open (#3038).
+        // a name Core refuses, which keeps the field open (#3038),
+        // and the Space overview's dead keys and refused lineup,
+        // whose reason its bottom line shows (#4528).
         let gui = try Self.tree("KiwiDesk")
         let general = try Self.file(
             Self.root.appendingPathComponent(
@@ -89,6 +91,14 @@ extension RefusalCueSeamTests {
                 "Sources/KiwiDesk/LookPicker/LookPickerController.swift"
             )
         )
+        let overview = try ["", "+Closing"].map {
+            try Self.file(
+                Self.root.appendingPathComponent(
+                    "Sources/KiwiDesk/SpaceOverview/"
+                        + "SpaceOverviewController\($0).swift"
+                )
+            )
+        }
         #expect(general.occurrences(of: "NSSound.beep()") == 1)
         // Derived from the beeps it names (#2938), so a beep moved
         // to another GUI file breaks the sum.
@@ -96,6 +106,12 @@ extension RefusalCueSeamTests {
             general.occurrences(of: "NSSound.beep()")
             + hub.occurrences(of: "model.onDeadKey={NSSound.beep()}")
             + picker.occurrences(of: "model.onDeadKey={NSSound.beep()}")
+            + overview[0]
+            .occurrences(of: "model.onDeadKey={NSSound.beep()}")
+            + overview[1].occurrences(
+                of: "model.refusal=DesktopsText.lineupReason(block)"
+                    + "NSSound.beep()"
+            )
         #expect(gui.occurrences(of: "NSSound.beep()") == named)
     }
 
