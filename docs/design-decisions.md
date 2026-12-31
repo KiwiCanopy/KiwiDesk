@@ -20131,11 +20131,15 @@ trade.
 What counts is read from facts alone: an overlay whose subrole is
 `AXStandardWindow` and whose title is not empty. The title's words are
 localized, and the title-bar buttons do not tell, since Chrome's
-picture-in-picture has none. Menus and popups fail the test, so typing
-never finds them (`ExtraWindowCorpusTests`).
+picture-in-picture has none. The recorded menus and popups fail the test
+(`ExtraWindowCorpusTests`).
+
+One the user minimized stays in the list at rest, under Minimized, as
+before: it was put away on purpose. The Desktops side refuses to move
+an extra window too, so its Move here and a drop agree.
 
 The Applications section keeps an app whose only window is such an
-extra one, amending #3704's "no row here": the user may be after a
+extra one (ui-designer, 2026-12-31), amending #3704's "no row here": the user may be after a
 real window, and "Reopen" opens one.
 :::
 

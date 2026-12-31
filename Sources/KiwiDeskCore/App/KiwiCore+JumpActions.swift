@@ -68,6 +68,16 @@ extension KiwiCore {
                 return moveTracked(window, into: active)
             }
             if let parked = minimizedRecord(id) {
+                guard !parked.isExtra else {  // #4525
+                    cueOnFocusedWindow(
+                        .cannotMoveHere(
+                            window: parked.title.isEmpty
+                                ? parked.app : parked.title
+                        ),
+                        verb: "move here"
+                    )
+                    return false
+                }
                 // Filed here at its arrival, wherever it lands.
                 enterMoveHereSpace(active)
                 jump.owe(id, in: active, at: wallClock(), relocates: true)

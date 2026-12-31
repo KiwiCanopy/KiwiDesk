@@ -240,7 +240,10 @@ extension KiwiCore {
         return state.minimizeOrder.reversed().filter { record in
             known.map { $0.contains(record.id) } ?? true
         }.map { record in
-            let moveBlock = awayMoveBlock(record.id)
+            // Listed at rest, as any minimized window (#4525).
+            let moveBlock =
+                awayMoveBlock(record.id)
+                ?? (record.isExtra ? .extraWindow : nil)
             return JumpEntry(
                 target: .window(record.id),
                 pid: record.pid,
@@ -258,7 +261,8 @@ extension KiwiCore {
                 moveBlock: moveBlock,
                 isOtherApp: jumpIsOtherApp(
                     AppRef(bundleID: record.bundleID, name: record.app)
-                )
+                ),
+                isExtra: record.isExtra
             )
         }
     }

@@ -167,7 +167,7 @@ public struct JumpSnapshot: Sendable, Equatable {
 /// window — tracked or up on an away Desktop — before one put away
 /// in the Dock, each by recency. The ONE rule Jump to window's list
 /// and `move_here`'s pick share; hidden apps sit below both.
-public enum JumpTier: Int, Comparable, CaseIterable, Sendable {
+public enum JumpTier: Int, Comparable, Sendable {
     case open
     case minimized
 

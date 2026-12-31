@@ -281,7 +281,8 @@ extension JumpList {
     /// for the last app (#3135), so ↩ goes back.
     mutating func pickLastApp() {
         guard
-            let target = snapshot.lastUsed ?? results.first?.entry.target,
+            let target = snapshot.lastUsed
+                ?? results.first(where: { !$0.entry.isExtra })?.entry.target,
             let entry = snapshot.entries.first(where: { $0.target == target }),
             let index = snapshot.apps.firstIndex(where: {
                 $0.pid == entry.pid

@@ -48,6 +48,7 @@ extension KiwiCore {
     ) -> JumpMoveBlock? {
         guard case .window(let id) = target else { return nil }
         if let block = awayMoveBlock(id) { return block }
+        if minimizedRecord(id)?.isExtra == true { return .extraWindow }
         guard let window = state.windows[id],
             let here = moveHereSpace(in: area)
         else { return nil }

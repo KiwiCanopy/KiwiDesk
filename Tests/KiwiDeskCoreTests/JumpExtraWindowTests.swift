@@ -121,6 +121,121 @@ struct JumpExtraWindowTests {
         #expect(core.jumpSnapshot().running.first?.listed == true)
     }
 
+    /// Either flag alone keeps a row from being the last-used one.
+    @Test("a row on a query and an extra row are each never last used")
+    func lastUsedAsksBoth() {
+        let core = makeCore()
+        core.state.stampFocusRecency(WindowID(1))
+        core.state.stampFocusRecency(WindowID(2))
+        func rows(extra: Bool, needsQuery: Bool) -> [JumpEntry] {
+            [
+                JumpEntry(
+                    target: .window(WindowID(1)),
+                    pid: 1,
+                    app: "A",
+                    title: "",
+                    space: nil,
+                    spaceIcon: nil,
+                    status: .shown
+                ),
+                JumpEntry(
+                    target: .window(WindowID(2)),
+                    pid: 2,
+                    app: "B",
+                    title: "",
+                    space: nil,
+                    spaceIcon: nil,
+                    status: .shown,
+                    isExtra: extra,
+                    needsQuery: needsQuery
+                ),
+            ]
+        }
+        func last(extra: Bool, needsQuery: Bool) -> JumpEntry.Target? {
+            core.jumpLastUsed(in: rows(extra: extra, needsQuery: needsQuery))
+        }
+        // The control: neither flag, so the newer one wins.
+        #expect(
+            last(extra: false, needsQuery: false) == .window(WindowID(2))
+        )
+        #expect(
+            last(extra: true, needsQuery: false) == .window(WindowID(1))
+        )
+        #expect(
+            last(extra: false, needsQuery: true) == .window(WindowID(1))
+        )
+    }
+
+    /// Put away by the user, so it is listed as it always was; it
+    /// still moves and swaps nowhere.
+    @Test("a minimized one is listed at rest and refuses both moves")
+    func minimizedOne() {
+        let core = makeCore()
+        let recorder = Recorder()
+        core.onLog = { recorder.logs.append($0) }
+        core.jump.knownWindows = { nil }
+        track(core, 2, pid: 900_002, title: "Page")
+        core.state.workspaces.focus(WindowID(2), in: "1")
+        track(core, 1, pid: 900_001, title: "Video", overlay: true)
+        core.state.rememberMinimized(WindowID(1))
+        core.state.windows.remove(WindowID(1))
+        core.state.workspaces.remove(WindowID(1))
+        let target = JumpEntry.Target.window(WindowID(1))
+        let entry = row(core, 1)
+        #expect(entry?.status == .minimized)
+        #expect(entry?.isExtra == true)
+        #expect(entry?.needsQuery == false)
+        #expect(entry?.moveBlock == .extraWindow)
+        #expect(entry?.movesHere == false)
+        #expect(entry?.swapBlock == .floating)
+        #expect(core.moveHereRefusal(target) == .extraWindow)
+        #expect(core.swapRefusal(target) == .floating)
+        #expect(!core.moveHere(target))
+        #expect(core.jump.owed == nil)
+        let reason = WindowActionRefusal.cannotMoveHere(window: "").logReason
+        #expect(recorder.logs.contains { $0.contains(reason) })
+    }
+
+    @Test("a hidden app's Move here files no extra window")
+    func hiddenAppLeavesIt() {
+        for overlay in [false, true] {
+            let core = makeCore()
+            core.openOrFocus.activate = { _ in }
+            core.moveHere(.hiddenApp(100))
+            track(core, 1, title: "Video", in: "2", overlay: overlay)
+            let filed = core.payHiddenAppMove(focused: WindowID(1))
+            #expect(filed == !overlay)
+            #expect(
+                core.state.workspaces.space(of: WindowID(1))
+                    == (overlay ? "2" : "1")
+            )
+        }
+    }
+
+    @Test("the Desktops side moves none, as its Move here")
+    func overviewRefuses() {
+        let core = makeCore()
+        track(core, 1, title: "Video", overlay: true)
+        track(core, 2, title: "Page")
+        func refusal(_ id: UInt32) -> OverviewMoveRefusal? {
+            core.overviewMoveRefusal(WindowID(id), into: "2", follow: false)
+        }
+        #expect(refusal(1) == .extraWindow)
+        #expect(refusal(2) == nil)
+    }
+
+    @Test("⌘H hides its app from the Applications row, ⌘W says why not")
+    func applicationsRowActs() {
+        let core = makeCore()
+        core.openOrFocus.runningAppPID = { _ in 900_001 }
+        let target = JumpActTarget.app("app.test.zen")
+        #expect(core.jumpActRefusal(.hide, on: target) == .noWindows)
+        #expect(core.jumpActRefusal(.close, on: target) == .noWindows)
+        track(core, 1, pid: 900_001, title: "Video", overlay: true)
+        #expect(core.jumpActRefusal(.hide, on: target) == nil)
+        #expect(core.jumpActRefusal(.close, on: target) == .noCloseButton)
+    }
+
     @Test("Move here refuses it, in the row, at the press and in the verb")
     func moveHereRefuses() {
         let core = makeCore()

@@ -305,3 +305,10 @@ field, the side and the footer on every event
 is mounted `.equatable()` on the value `JumpModel.drawnRows()`
 builds, and observes nothing (`JumpRowRenderSeamTests`,
 `JumpRowRenderCountTests`).
+
+## A row only typing finds (#4525)
+
+**A reader of `JumpSnapshot.entries` here picks `needsQuery` or
+`isExtra` by the rule in
+[state-and-layout-kiwihub.md](state-and-layout-kiwihub.md)**, whose
+`paths:` load for Core alone.

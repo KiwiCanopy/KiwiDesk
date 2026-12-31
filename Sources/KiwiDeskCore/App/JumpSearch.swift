@@ -47,24 +47,30 @@ public enum JumpSearch {
         }.map(\.match)
     }
 
-    /// The panel's sections in order — the open windows, the extra
-    /// ones (#4525), the minimized, then hidden apps, then the
-    /// pocket (#2446), the lens's apps ahead of the other apps
-    /// (#2103 ruling 36) — so no match quality lifts a row out of
-    /// its section. Each but the open and the extra ones draws a
-    /// header.
-    private static func section(_ entry: JumpEntry) -> Int {
-        let kind =
+    /// The panel's sections in order: an extra window (#4525) ranks
+    /// after the open ones, and the pocket (#2446) last. Each but the
+    /// open and the extra ones draws a header.
+    private enum Section: Int, CaseIterable {
+        case open, extra, minimized, hidden, pocketed
+
+        init(_ entry: JumpEntry) {
             if entry.isPocketed {
-                4
+                self = .pocketed
             } else if entry.isHiddenApp {
-                3
+                self = .hidden
             } else if entry.tier == .minimized {
-                2
+                self = .minimized
             } else {
-                entry.isExtra ? 1 : 0
+                self = entry.isExtra ? .extra : .open
             }
-        return entry.isOtherApp ? kind + 5 : kind
+        }
+    }
+
+    /// `entry`'s section, the lens's apps ahead of the other apps
+    /// (#2103 ruling 36), so no match quality lifts a row out of it.
+    private static func section(_ entry: JumpEntry) -> Int {
+        Section(entry).rawValue
+            + (entry.isOtherApp ? Section.allCases.count : 0)
     }
 
     /// The tier `entry` ranks in for `needle`, nil where nothing

@@ -15,7 +15,8 @@ struct JumpExtraRowTests {
         pid: pid_t,
         _ title: String,
         status: JumpEntry.Status = .shown,
-        extra: Bool = false
+        extra: Bool = false,
+        needsQuery: Bool? = nil
     ) -> JumpEntry {
         JumpEntry(
             target: .window(WindowID(id)),
@@ -26,7 +27,7 @@ struct JumpExtraRowTests {
             spaceIcon: nil,
             status: status,
             isExtra: extra,
-            needsQuery: extra
+            needsQuery: needsQuery ?? extra
         )
     }
 
@@ -73,6 +74,76 @@ struct JumpExtraRowTests {
         #expect(list.snapshot.apps.map(\.pid) == [10])
         list.pickTile(1)
         #expect(ids(list) == [.window(WindowID(1))])
+    }
+
+    /// A normal window that needs a query, and an extra one that
+    /// does not: what a row is and when it is listed are two answers.
+    @Test("each reader asks its own flag of the two")
+    func fieldsAreApart() {
+        let first = snapshot([
+            row(1, pid: 10, "video", extra: true, needsQuery: false),
+            row(2, pid: 20, "video", needsQuery: true),
+            row(3, pid: 30, "video"),
+        ])
+        var list = JumpList(snapshot: first)
+        // Listing, tiles and counts ask whether it needs a query.
+        #expect(ids(list) == [3, 1].map { .window(WindowID($0)) })
+        #expect(first.apps.map(\.pid) == [10, 30])
+        #expect(list.windowCount(of: first.apps[0]) == 1)
+        // Order asks what it is.
+        list.setQuery("video")
+        #expect(ids(list) == [2, 3, 1].map { .window(WindowID($0)) })
+    }
+
+    @Test("a re-read drops the tile of an app left with one alone")
+    func refreshDropsTheTile() {
+        let page = row(1, pid: 10, "Page")
+        let video = row(2, pid: 10, "Video", extra: true)
+        let other = row(3, pid: 20, "Other")
+        var list = JumpList(snapshot: snapshot([page, video, other]))
+        list.refresh(
+            snapshot([page, video, other]).refreshed(
+                by: snapshot([video, other])
+            ),
+            candidates: []
+        )
+        #expect(list.snapshot.apps.map(\.pid) == [20])
+        #expect(ids(list) == [.window(WindowID(3))])
+        list.setQuery("video")
+        #expect(ids(list) == [.window(WindowID(2))])
+    }
+
+    @Test("a re-read adds one for a query alone")
+    func refreshAddsForAQuery() {
+        let page = row(1, pid: 10, "Page")
+        let video = row(2, pid: 20, "Video", extra: true)
+        let again = snapshot([page]).refreshed(by: snapshot([page, video]))
+        var list = JumpList(snapshot: again)
+        #expect(again.apps.map(\.pid) == [10])
+        #expect(ids(list) == [.window(WindowID(1))])
+        list.setQuery("video")
+        #expect(ids(list) == [.window(WindowID(2))])
+    }
+
+    /// With no last-used window the opener takes row 1, never an
+    /// extra window's.
+    @Test("the last-app opener passes over an extra window")
+    func lastAppFallback() {
+        var list = JumpList(
+            snapshot: snapshot([
+                row(
+                    1,
+                    pid: 10,
+                    "Video",
+                    status: .minimized,
+                    extra: true,
+                    needsQuery: false
+                ),
+                row(2, pid: 20, "Page", status: .minimized),
+            ])
+        )
+        list.pickLastApp()
+        #expect(ids(list) == [.window(WindowID(2))])
     }
 
     @Test("the current window keeps its app's tile")
@@ -122,5 +193,6 @@ struct JumpExtraRowTests {
         #expect(
             JumpRowText.moveRefusedSpoken(.extraWindow) == "Can't be moved"
         )
+        #expect(DesktopsText.moveRefusal(.extraWindow) == "Can't be moved")
     }
 }

@@ -7,7 +7,7 @@ struct JumpAppCandidate: Equatable {
     /// Lowercased, as Core's app verbs take it.
     let bundleID: String
     let name: String
-    /// Running with no window: "Open, no windows"; else "Not open".
+    /// Running with no listed window; else "Not open".
     let running: Bool
     /// Running with an extra window alone, picture-in-picture say.
     var hasExtraWindow = false
