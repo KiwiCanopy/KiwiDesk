@@ -150,6 +150,7 @@ enum KeepSetterSamples {
         "kiwihub.set_side_order": [.string("view")],
         "kiwihub.set_space_parts": [.string("layout")],
         "kiwihub.set_window_rule": [app, .string("search")],
+        "kiwihub.remove_window_rule": [app],
     ]
 
     /// What a command needs in place first, kept before it runs.

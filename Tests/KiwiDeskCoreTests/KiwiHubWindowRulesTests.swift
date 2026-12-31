@@ -194,6 +194,8 @@ struct KiwiHubWindowRulesTests {
     @Test("a rule set and removed again is settled once reported")
     func clearedIsSettled() throws {
         let core = try KeepFixture.core()
+        // `gui.json` stores the app-wide values.
+        core.setAppWide(persisting: true) { $0.refusalSound.toggle() }
         var judge = core.keepJudge(judging: [Self.path])
         #expect(judge.verdict(of: Self.path)?.notKeepable == .unknown)
         judge.pathsAreReported = true
