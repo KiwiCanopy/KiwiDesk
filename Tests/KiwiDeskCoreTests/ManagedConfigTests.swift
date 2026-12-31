@@ -84,6 +84,7 @@ struct ManagedConfigTests {
         for line in [
             #"gesture.bind("tap5", "", "KiwiDesk.cycle_mode()")"#,
             #"gesture.unbind ("tap3", "")"#,
+            #"gesture.restore_defaults("mouse")"#,
         ] {
             #expect(ManagedConfig.hasForeignCode(line), "\(line)")
             #expect(ManagedConfig.declaresManagedSettings(line))

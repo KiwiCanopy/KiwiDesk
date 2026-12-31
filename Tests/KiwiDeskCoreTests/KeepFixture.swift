@@ -61,6 +61,33 @@ enum KeepFixture {
         )
     }
 
+    /// Marks `file` as written by a KiwiDesk newer than this one.
+    static func stampNewer(_ file: URL) throws {
+        var root = try #require(
+            try JSONSerialization.jsonObject(with: Data(contentsOf: file))
+                as? [String: Any]
+        )
+        root["format"] = 9999
+        try JSONSerialization.data(withJSONObject: root).write(to: file)
+    }
+
+    /// A core per file a newer KiwiDesk wrote: `gui.json`, then a
+    /// profile that is not live.
+    static func newerFiles(
+        _ core: () throws -> KiwiCore,
+        other: String = "Home"
+    ) throws -> [KiwiCore] {
+        try [true, false].map { shared in
+            let core = try core()
+            try stampNewer(
+                shared
+                    ? core.guiConfigStore.url
+                    : try core.profiles.fileURL(name: other)
+            )
+            return core
+        }
+    }
+
     /// `command` asked over the socket with a change report.
     static func report(
         _ core: KiwiCore,

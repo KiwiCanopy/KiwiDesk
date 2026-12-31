@@ -5,7 +5,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/VisionLens*.swift"
   - "Sources/KiwiDeskCore/Config/VisionLook*.swift"
   - "Sources/KiwiDeskCore/Tiling/AnimationSettings*.swift"
-  - "Sources/KiwiDeskCore/Commands/KiwiCore+LookCommands*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Look*.swift"
   - "Sources/KiwiDeskCore/Commands/Reference/APIRecords+Look*.swift"
   - "Sources/KiwiDeskCore/Vision/LensRefusal*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+VisionLens*.swift"

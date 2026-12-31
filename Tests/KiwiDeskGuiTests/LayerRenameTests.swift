@@ -3,7 +3,7 @@ import Testing
 
 @testable import KiwiDesk
 
-/// Pins `KeybindingCatalog.renameLayer` — the pure core of the
+/// Pins `KeyLayerEdits.renameLayer` — the pure core of the
 /// Shortcuts header's layer rename: the layer itself and every
 /// switch-layer row targeting it rewrite together, through the
 /// same catalog authority the import classifier matches (#4).
@@ -33,7 +33,7 @@ struct ModeRenameTests {
                 label: "left"
             ),
         ]
-        let renamed = KeybindingCatalog.renameLayer(
+        let renamed = KeyLayerEdits.renameLayer(
             in: [base, focus],
             from: "focus",
             to: "deep work"
@@ -60,7 +60,7 @@ struct ModeRenameTests {
     func defaultLayerIsAnchored() {
         var base = KeyLayer(name: KeyLayer.defaultName)
         base.bindings = [switchRow(KeyLayer.defaultName)]
-        let out = KeybindingCatalog.renameLayer(
+        let out = KeyLayerEdits.renameLayer(
             in: [base],
             from: KeyLayer.defaultName,
             to: "base"
@@ -72,7 +72,7 @@ struct ModeRenameTests {
     func absentModeIsNoOp() {
         var base = KeyLayer(name: KeyLayer.defaultName)
         base.bindings = [switchRow("focus")]
-        let out = KeybindingCatalog.renameLayer(
+        let out = KeyLayerEdits.renameLayer(
             in: [base],
             from: "ghost",
             to: "phantom"

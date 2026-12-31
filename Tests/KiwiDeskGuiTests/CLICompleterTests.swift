@@ -171,6 +171,11 @@ struct CLICompleterTests {
         "bind_profile_to_desktop": ["screen"],
         "rename_profile": ["new_name"],
         "copy_profile": ["new_name"],
+        "look.rename": ["new_name"],
+        // Paths complete as files; the flag has one spelling.
+        "look.export": ["path", "flag"],
+        "look.import": ["path", "flag"],
+        "look.set_wallpaper": ["path"],
     ]
 
     /// A new profile- or look-naming argument joins `textSources`

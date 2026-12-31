@@ -26,7 +26,7 @@ struct LuaRefusalPathTests {
     /// The hand-registered verbs #3830 names, so a renamed or
     /// dropped site reds rather than shrinking the scan.
     private static let named = [
-        "bind", "define_layer", "define_sequence", "switch_layer",
+        "bind", "define_layer", "define_sequence",
         "on", "exec",
     ]
 

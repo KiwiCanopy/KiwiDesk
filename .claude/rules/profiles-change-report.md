@@ -19,6 +19,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+ProblemReport.swift"
   - "Sources/KiwiDeskCore/Config/AppWideSettings+Keep*.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingSettings+Encoding.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+LookWallpaperCommand.swift"
 ---
 
 # Profiles: the change report
@@ -190,8 +191,8 @@ fact about its command*. The obligations:
   `SettingsLiveRevertTests` ▸ `revertIsWired`). A new
   `SessionRatios` field joins `sizingShadows`
   (`RevertSettingsApplyTests` ▸ `everyFieldHasAnEntry`).
-- **A look verb paints live only (#1685).** `look.apply` writes no
-  file; a wear that must also WRITE takes `writeThroughLiveProfile`
+- **A verb that paints paints live only (#1685).** `look.apply` and
+  `palette.apply` write no file; a wear that must also WRITE takes `writeThroughLiveProfile`
   as the tour's paint does, never a grown `wearLook`, and a verb
   that changes `looks.json` tells an open Settings through
   `onLookLibraryChanged` (`LookCommandsTests`).

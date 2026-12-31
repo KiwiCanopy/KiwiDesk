@@ -81,6 +81,12 @@ struct AppSwitchWiringTests {
                     + "self?.dashboardIfCreated?.model.showAdopted(dropped)}"
             )
         )
+        #expect(
+            adopters.contains(
+                "core.settingsLink.onPalettesChanged={[weakself]in"
+                    + "self?.dashboardIfCreated?.model.refreshPalettes()}"
+            )
+        )
         let verbs = try source("AppDelegate+OpenVerbs.swift")
         #expect(verbs.contains("model.setAppearance(choice)"))
         // A verb's language retitles the window too.

@@ -25,6 +25,13 @@ struct KeepFamily: Sendable {
     var reached:
         @Sendable (RuleReachSnapshot, RuleReachSnapshot, [KeepEdit]) ->
             [String]
+    /// How the profile's value at a path stands; nil where it has none.
+    var standing:
+        @Sendable (RuleReachSnapshot, [String], String) -> ReachStanding?
+    /// Gives the profile's value at a path to a reach (#4369).
+    var pick:
+        @Sendable (inout RuleReachSnapshot, [String], RuleReach, String) ->
+            Void
 }
 
 /// A family's values on one side, live or stored.

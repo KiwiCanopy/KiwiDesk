@@ -37,7 +37,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Revert*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+UnsavedLive.swift"
   # Looks, shortcut rows and lineups.
-  - "Sources/KiwiDeskCore/Commands/KiwiCore+LookCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+Look*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Shortcut*.swift"
   - "Sources/KiwiDeskCore/Commands/SequenceKeyEdit.swift"
   - "Sources/KiwiDeskCore/Commands/ShortcutCall.swift"

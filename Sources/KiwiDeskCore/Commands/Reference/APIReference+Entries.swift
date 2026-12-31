@@ -67,7 +67,8 @@ extension APIReference {
                 record: records[command] ?? Self.pendingRecord
             )
         }
-        result += cliOnly.map { name in
+        // One in a namespace is listed with its table.
+        result += cliOnly.filter { !$0.contains(".") }.map { name in
             APIEntry(
                 group: coreGroup,
                 name: name,
@@ -99,7 +100,8 @@ extension APIReference {
                 name: function,
                 command: "\(table).\(function)",
                 aliases: [],
-                channel: .both,
+                channel: cliOnly.contains("\(table).\(function)")
+                    ? .cli : .both,
                 record: records[function] ?? Self.pendingRecord
             )
         }
@@ -139,7 +141,13 @@ extension APIReference {
     /// with each. The app-wide switches (#4366) are Settings' own,
     /// and a shift moves the Mac's screens. The sync verbs (#4370)
     /// copy whole configurations, `init.lua` itself among them,
-    /// and `adopt_config` (#4372) rewrites it.
+    /// and `adopt_config` (#4372) rewrites it. A look or palette file
+    /// (#4361) would be written or added again on every load, as a
+    /// bundled look's copy would (#4368), and the shared-look switch
+    /// writes profiles, as a `layer.*` edit does (#4367), where Lua has
+    /// `define_layer`, and as the shortcut base (#4363) and a
+    /// row's reach do (#4369); a namespaced name stands in its table's
+    /// list too.
     public static let cliOnly: [String] = [
         socketOnlyCommand,
         ServiceManager.prepareRestartCommand,
@@ -148,6 +156,8 @@ extension APIReference {
         KiwiCore.keepSettingsCommand,
         KiwiCore.revertSettingsCommand,
         KiwiCore.takeOverHyperRemapCommand,
+        KiwiCore.setShortcutBaseCommand,
+        KiwiCore.setReachCommand,
         KiwiCore.exportSetupCommand,
         KiwiCore.restoreSetupCommand,
         KiwiCore.resetAllSettingsCommand,
@@ -173,5 +183,15 @@ extension APIReference {
         KiwiCore.syncFromThisMacCommand,
         KiwiCore.syncFromFolderCommand,
         KiwiCore.adoptConfigCommand,
+        KiwiCore.exportLookCommand,
+        KiwiCore.importLookCommand,
+        KiwiCore.setLookWallpaperCommand,
+        KiwiCore.setLookSharedCommand,
+        KiwiCore.exportPaletteCommand,
+        KiwiCore.importPaletteCommand,
+        KiwiCore.addLayerCommand,
+        KiwiCore.renameLayerCommand,
+        KiwiCore.setLayerIconCommand,
+        KiwiCore.deleteLayerCommand,
     ]
 }

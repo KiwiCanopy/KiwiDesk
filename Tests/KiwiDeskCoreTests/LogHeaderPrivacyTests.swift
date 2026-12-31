@@ -300,7 +300,8 @@ struct LogHeaderPrivacyTests {
     }
 
     private static let withheld: Set<String> = [
-        "/app_rules", "/float_rules", "/gesture", "/arrangement/lineups",
+        "/app_rules", "/float_rules", "/tile_rules", "/gesture",
+        "/arrangement/lineups",
         "/app_wide/kiwivision/never_dimmed", "/app_wide/kiwivision/lenses",
         "/settings/kiwishelf/font_family", "/settings/space/icon/1",
         "/settings/display_areas/1~11/areas",

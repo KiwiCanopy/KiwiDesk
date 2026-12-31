@@ -1,7 +1,7 @@
 import Foundation
 
 /// The `app_rule.*` verbs (#1685 ▸ Ruling 6c): read and change the
-/// live app→Space and float rules from Lua, the CLI and
+/// live app→Space, float and tile rules from Lua, the CLI and
 /// `kiwidesk mcp`. A change is live only — `keep_settings` or a
 /// Settings Save stores it — and a config reload, a profile apply
 /// or a rule Save re-resolves it from the files.
@@ -57,6 +57,20 @@ extension KiwiCore {
                 return .fail("no float rule \(rule)")
             }
             setLiveFloatRules(live.filter { $0 != rule })
+            return .ok()
+        case "app_rule.set_tile":
+            guard let app = tileApp(args) else { return noApp }
+            let live = eventLoop.floatRules.guess.tileRules
+            guard !live.contains(app) else { return .ok() }
+            setLiveTileRules(live + [app])
+            return .ok()
+        case "app_rule.remove_tile":
+            guard let app = tileApp(args) else { return noApp }
+            let live = eventLoop.floatRules.guess.tileRules
+            guard live.contains(app) else {
+                return .fail("no tile rule for \(app)")
+            }
+            setLiveTileRules(live.filter { $0 != app })
             return .ok()
         default:
             return .fail("unknown command: \(command)")
@@ -116,6 +130,26 @@ extension KiwiCore {
         let live = eventLoop.floatRules
         installFloatRules(FloatRules(rules, guess: live.guess))
         if mayReconcileWindowRulesNow { eventLoop.reconcileAll() }
+    }
+
+    /// `setLiveFloatRules` for the Tile rules (#4363).
+    private func setLiveTileRules(_ rules: [String]) {
+        let live = eventLoop.floatRules
+        installFloatRules(
+            FloatRules(
+                live.rawRules,
+                guess: FloatGuess(
+                    enabled: live.guess.enabled,
+                    tileRules: rules
+                )
+            )
+        )
+        if mayReconcileWindowRulesNow { eventLoop.reconcileAll() }
+    }
+
+    /// A Tile rule's app; nil beside a title, which it cannot take.
+    private func tileApp(_ args: [JSONValue]) -> String? {
+        args.count == 1 ? ruleApp(args) : nil
     }
 
     /// The first argument as a lowercased rule key — a bundle id,

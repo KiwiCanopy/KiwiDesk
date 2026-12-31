@@ -10,7 +10,10 @@ extension KiwiCore {
         _ command: String,
         _ args: [JSONValue]
     ) -> CommandResponse {
-        withReach(command, args) { args, reach in
+        if command == Self.restoreGesturesCommand {
+            return restoreGestureDefaults(args)
+        }
+        return withReach(command, args) { args, reach in
             writeGesture(command, args, reach)
         }
     }

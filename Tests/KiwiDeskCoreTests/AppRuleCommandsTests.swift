@@ -60,6 +60,33 @@ struct AppRuleCommandsTests {
         #expect(!core.eventLoop.floatRules.rawRules.contains(rule))
     }
 
+    /// The rule ends the guess for that app alone, at once.
+    @Test("a tile rule stops the automatic float and comes off again")
+    func tileRoundTrip() throws {
+        let core = try KeepFixture.core()
+        #expect(
+            run(core, "app_rule.set_float", ["com.y"]).isSuccess
+        )
+        #expect(run(core, "app_rule.set_tile", ["Com.X"]).isSuccess)
+        let guess = core.eventLoop.floatRules.guess
+        #expect(!guess.applies(toApp: "com.x"))
+        #expect(guess.applies(toApp: "com.y"))
+        #expect(core.eventLoop.floatRules.rawRules == ["com.y"])
+        #expect(core.guiConfigStore.load()?.tileRules == [])
+        #expect(run(core, "app_rule.remove_tile", ["com.x"]).isSuccess)
+        #expect(
+            core.eventLoop.floatRules.guess.applies(toApp: "com.x")
+        )
+        #expect(
+            run(core, "app_rule.remove_tile", ["com.x"]).error
+                == "no tile rule for com.x"
+        )
+        // A Tile rule names an app, never a title.
+        #expect(
+            !run(core, "app_rule.set_tile", ["com.x", "Info"]).isSuccess
+        )
+    }
+
     @Test("a bad app, an unknown Space or a missing rule is refused")
     func refusals() throws {
         let core = try KeepFixture.core()
