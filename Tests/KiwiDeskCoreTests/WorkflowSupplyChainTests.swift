@@ -111,10 +111,10 @@ struct WorkflowSupplyChainTests {
     }
 
     /// The keys that sign the app and its updates belong in the
-    /// `release` environment, which waits for the owner. A job that
-    /// reads one without it takes a repository secret, which any
-    /// branch's workflow can read.
-    @Test("a signing key is read only behind the owner's approval")
+    /// `release` environment, which admits only `v*` tags and `main`.
+    /// A job that reads one without it takes a repository secret,
+    /// which any branch's workflow can read.
+    @Test("a signing key is read only in the release environment")
     func signingKeysNeedTheEnvironment() throws {
         let key = #/(MACOS_CERT|NOTARY_|SPARKLE_PRIVATE)/#.ignoresCase()
         let anySecret = #/toJSON\(\s*secrets|secrets:\s*inherit/#
@@ -149,9 +149,12 @@ struct WorkflowSupplyChainTests {
                 "\(file) reads a key outside a job"
             )
         }
-        #expect(behind == ["release-keys-check.yml ▸ check"])
-        // Until the environment's keys are proven.
-        #expect(open == ["release.yml ▸ release"])
+        #expect(
+            behind.sorted() == [
+                "release-keys-check.yml ▸ check", "release.yml ▸ release",
+            ]
+        )
+        #expect(open.isEmpty, "\(open)")
     }
 
     private func secretNames(
