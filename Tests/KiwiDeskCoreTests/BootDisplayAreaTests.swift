@@ -60,12 +60,18 @@ struct BootDisplayAreaTests {
     }
 
     /// Runs `body` with the external screen as main, so screen 2 is
-    /// the built-in one.
-    private func externalMain(_ body: () throws -> Void) rethrows {
+    /// the built-in one. It hands over the builder, since a build
+    /// installs the machine's own main.
+    private func externalMain(
+        _ body: (_ build: () throws -> KiwiCore) throws -> Void
+    ) throws {
         let saved = PositionalDisplays.mainIDOverride
         defer { PositionalDisplays.mainIDOverride = saved }
-        PositionalDisplays.mainIDOverride = { Self.external.id }
-        try body()
+        try body {
+            let core = try makeCore()
+            PositionalDisplays.mainIDOverride = { Self.external.id }
+            return core
+        }
     }
 
     @Test("a split by name loaded with no screen lands at the report")
@@ -87,8 +93,8 @@ struct BootDisplayAreaTests {
     /// the count the report connects — Screen 1 of two, never of one.
     @Test("a split by number waits for the report's count")
     func numberSplitApplies() throws {
-        try externalMain {
-            let core = try makeCore()
+        try externalMain { build in
+            let core = try build()
             try load(
                 core,
                 #"KiwiDesk.set_display_areas(2, "side_by_side", 756, 756)"#
@@ -101,7 +107,7 @@ struct BootDisplayAreaTests {
                     .map(\.w) == [500, 500]
             )
             #expect(areas(core) == 2)
-            let screenOne = try makeCore()
+            let screenOne = try build()
             try load(
                 screenOne,
                 #"KiwiDesk.set_display_areas(1, "side_by_side", 1280, 1280)"#
@@ -196,8 +202,8 @@ struct BootDisplayAreaTests {
     /// screen holding it there draws it.
     @Test("a bar edge by number lands on that screen at the report")
     func edgeByNumberApplies() throws {
-        try externalMain {
-            let core = try makeCore()
+        try externalMain { build in
+            let core = try build()
             try load(core, #"space_bar.set_edge("left", 1)"#)
             #expect(core.tiler.settings.spaceBarStyle.edgeOverride.isEmpty)
             dock(core)
@@ -212,7 +218,7 @@ struct BootDisplayAreaTests {
             )
             #expect(core.settings(on: first.id).spaceBarStyle.edge == .left)
             // An area's `N#id` waits too, and lands at that count.
-            let area = try makeCore()
+            let area = try build()
             try load(
                 area,
                 #"KiwiDesk.set_display_areas(1, "side_by_side", 1280, 1280)"#

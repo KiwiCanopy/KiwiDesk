@@ -23,7 +23,7 @@ extension KiwiCore {
         beside neighbor: SpaceID?
     ) -> SpaceID {
         let space = mintedTemporaryName()
-        state.workspaces.ensureSpace(space)
+        ensureCommandSpace(space, layout: nil)
         placeNewSpace(space, origin: .act(in: area))
         if let neighbor { state.placeSpace(space, after: neighbor) }
         return space

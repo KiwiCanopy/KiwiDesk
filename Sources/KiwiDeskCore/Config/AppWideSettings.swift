@@ -32,6 +32,10 @@ public struct AppWideSettings: Equatable, Sendable {
     /// and the layout it landed on (`mode.cue`, #2144). ON by
     /// default: the press asked for it.
     public var modeCue = true
+    /// The layout a Space made on the fly starts with
+    /// (`space.new_mode`, #4530), read where a command makes one
+    /// (`KiwiCore.ensureCommandSpace`). BSP by default.
+    public var newSpaceMode = LayoutMode.bsp
     /// Whether a Space starts with tiling on where neither the
     /// profile nor the Space says (`tiling.start_global`, #3008).
     /// ON by default.

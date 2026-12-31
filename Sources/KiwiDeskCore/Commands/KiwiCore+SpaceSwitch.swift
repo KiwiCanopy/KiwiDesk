@@ -42,7 +42,7 @@ extension KiwiCore {
             // A first visit to an undeclared id gets its screen ahead
             // of the slide's read, so it slides too (#1994), pinned
             // where it was made (#3805).
-            state.workspaces.ensureSpace(space)
+            ensureCommandSpace(space, layout: nil)
             placeNewSpace(space, origin: .act(in: nil))
             let slide = spaceSlideIntent(
                 to: space,

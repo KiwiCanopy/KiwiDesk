@@ -32,9 +32,11 @@ extension AppWideSettings {
         var transition: SpaceTransition?
         var scrollTransition: SpaceTransition?
         var slideDuration: Int?
+        var newMode: LayoutMode?
 
         enum CodingKeys: String, CodingKey {
             case transition
+            case newMode = "new_mode"
             case scrollTransition = "scroll_transition"
             case slideDuration = "slide_duration"
         }
@@ -217,6 +219,7 @@ extension AppWideSettings {
         if let ms = space?.slideDuration {
             spaceSlideDuration = Self.clampedSlideDuration(ms)
         }
+        if let layout = space?.newMode { newSpaceMode = layout }
         if let cue = mode?.cue { modeCue = cue }
         if let start = tiling?.startGlobal { tilingStartGlobal = start }
         if let hides = tiling?.offHidesBorders {
@@ -271,7 +274,8 @@ extension AppWideSettings {
         Space(
             transition: spaceTransition,
             scrollTransition: spaceScrollTransition,
-            slideDuration: spaceSlideDuration
+            slideDuration: spaceSlideDuration,
+            newMode: newSpaceMode
         )
     }
     var mode: Mode { Mode(cue: modeCue) }

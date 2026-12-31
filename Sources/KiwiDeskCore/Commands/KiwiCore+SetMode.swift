@@ -20,7 +20,7 @@ extension KiwiCore {
         else {
             return .fail("expected [space,] mode")
         }
-        state.workspaces.ensureSpace(spaceID)
+        ensureCommandSpace(spaceID, layout: mode)
         state.keepHeldLast()
         setSpaceMode(spaceID, mode, keepingSizes: false)
         // Forced: an explicit config apply (AGENTS.md §5),

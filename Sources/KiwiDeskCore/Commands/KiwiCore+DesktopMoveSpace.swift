@@ -41,6 +41,7 @@ extension KiwiCore {
             "move_to_desktop: w\(window.raw) filed into space "
                 + "\(space.raw) on the shown Desktop"
         )
+        ensureCommandSpace(space, layout: nil)
         fileMembership(window, into: space, from: from)
         retile(animated: true)
     }

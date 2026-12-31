@@ -117,7 +117,8 @@ extension SettingsValueReadout {
         // Lua-only (#3008): no draft writes the per-Space values,
         // and the app-wide ones are undrafted.
         case .tilingStartOverride, .tilingStartGlobal,
-            .tilingOffHidesBordersGlobal, .tilingOffHidesBarsGlobal:
+            .tilingOffHidesBordersGlobal, .tilingOffHidesBarsGlobal,
+            .newSpaceMode:
             return []
         // Lua-only (#3369): a live `set_mouse_resize` still owes the
         // save pill its row.

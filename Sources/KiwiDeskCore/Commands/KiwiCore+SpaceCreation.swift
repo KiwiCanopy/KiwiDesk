@@ -34,6 +34,28 @@ extension KiwiCore {
         state.keepHeldLast()
     }
 
+    /// Brings a Space a command names into being (#4530): in `layout`
+    /// where the command says one, else in `set_new_space_mode`'s. One
+    /// that exists keeps its layout. During a config load it is BSP, or
+    /// `init.lua`'s own Spaces would start apart at a launch and at a
+    /// reload. Every command door makes its Space here
+    /// (`CommandSpaceSeamTests`), ahead of any write that would make it.
+    func ensureCommandSpace(_ space: SpaceID, layout: LayoutMode?) {
+        let unsaid = configLoading ? .bsp : appWide.newSpaceMode
+        state.workspaces.ensureSpace(space, mode: layout ?? unsaid)
+    }
+
+    /// `KiwiDesk.set_new_space_mode(mode)` (#4530): app-wide and
+    /// session-only, as every app-wide verb; no Space that exists
+    /// changes.
+    func setNewSpaceMode(_ args: [JSONValue]) -> CommandResponse {
+        guard let raw = args.first?.stringValue,
+            let mode = LayoutMode(rawValue: raw)
+        else { return .expected(LayoutMode.self) }
+        setAppWide(persisting: false) { $0.newSpaceMode = mode }
+        return .ok()
+    }
+
     /// The area `origin` pins `space` to, the one home of the rule
     /// `placeNewSpace` writes and `landingDisplay` answers: an act's
     /// area for a Space with no screen and no pin, outside a config

@@ -149,6 +149,10 @@ extension APIReference {
                 + "Space's screen after cycle_mode.",
             .boolean("enabled")
         ),
+        "set_new_space_mode": APIRecord(
+            "Sets the layout a Space made on the fly starts with.",
+            .choice("mode", LayoutMode.self)
+        ),
         "set_space_history": APIRecord(
             "Sets whether Space history is kept per screen or "
                 + "across every screen.",

@@ -117,14 +117,12 @@ public enum APIReference {
             ("reset_layout_sizing", "reset_layout_sizing"),
             ("undo_layout", "undo_layout"),
             ("redo_layout", "redo_layout"),
-            (
-                "set_refusal_sound",
-                "set_refusal_sound"
-            ),
+            ("set_refusal_sound", "set_refusal_sound"),
             ("set_desktop_cue", "set_desktop_cue"),
             ("set_hyper_key", "set_hyper_key"),
             ("set_modifier_sides", "set_modifier_sides"),
             ("set_mode_cue", "set_mode_cue"),
+            ("set_new_space_mode", "set_new_space_mode"),
             ("set_tiling_start_global", "set_tiling_start_global"),
             ("set_space_transition", "set_space_transition"),
             ("set_space_scroll_transition", "set_space_scroll_transition"),

@@ -123,6 +123,8 @@ extension KiwiCore {
         let takesFocus =
             state.workspaces.lastFocused == window
             || target == state.workspaces.activeSpace
+        // Ahead of the add, which would make it in BSP (#4530).
+        if case .act = origin { ensureCommandSpace(target, layout: nil) }
         // A move reshapes both Spaces (#3822); a filing no user
         // drove fits nothing.
         let reshaped: Set<SpaceID> =
