@@ -60,9 +60,9 @@ rerun beside it before the fifth try.** GitHub gives up on a job it
 finds no Mac for within 15 minutes (`actions/runner-images#15616`); once
 the run is over, `scripts/rerun-lost-jobs` starts it again, up to five
 tries in all, and after the fifth, or when its own run is red, it is a
-person's, by the command `scripts/ci-passed` prints. It acts only where
-every failed job was lost: a job that failed for any other reason keeps
-the run red, so never widen it to retry a test (`RerunLostJobsTests`).
+person's, by `gh run rerun <id> --failed`. It acts only where every
+failed job was lost: a job that failed for any other reason keeps the
+run red, so never widen it to retry a test (`RerunLostJobsTests`).
 release.yml is not covered: a tag's lost job is started again by hand. A
 renamed judge job moves the script's `JUDGE` with it. Remove the
 workflow, the script, its suite and the `verify-gate` skill's bullet
