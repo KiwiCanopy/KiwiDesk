@@ -3,7 +3,10 @@ import CoreGraphics
 /// What a scroll-gesture consumer hears (#1656, #1519).
 public struct ScrollGestureEvent: Equatable, Sendable {
     public enum Kind: Equatable, Sendable {
-        case began, changed, ended
+        /// `.lifted` is the fingers leaving the pad, ahead of any
+        /// momentum: trackpad only, and only after a `.began`. An
+        /// `.ended` with none before it is an interruption (#4515).
+        case began, changed, lifted, ended
     }
 
     /// A trackpad gesture carries phases and momentum; a wheel
@@ -15,7 +18,7 @@ public struct ScrollGestureEvent: Equatable, Sendable {
     public var chord: ScrollChord
     public var kind: Kind
     public var input: Input
-    /// Points; zero on `.began` and `.ended`. The direction is
+    /// Points; zero on every kind but `.changed`. The direction is
     /// final: `ScrollGestureSettings.isNatural` is applied before a
     /// consumer hears it.
     public var delta: CGVector
@@ -190,7 +193,10 @@ struct ScrollGestureRouter {
                 return (false, [])
             }
             deadline = now + Self.momentumGrace
-            return (true, [])
+            guard owner?.began == true else { return (true, []) }
+            var lift = event(.lifted, sample)
+            lift.delta = .zero
+            return (true, [lift])
         case .cancelled:
             guard owner?.input == .trackpad else {
                 passing = false
@@ -217,6 +223,14 @@ struct ScrollGestureRouter {
         guard let deadline, now >= deadline, let owner else {
             return []
         }
+        clock = now
+        return end(at: owner.location)
+    }
+
+    /// Ends an owned gesture at once: the tap missed events, so the
+    /// lift may be among them (#4515).
+    mutating func interrupt(now: Double) -> [ScrollGestureEvent] {
+        guard let owner else { return [] }
         clock = now
         return end(at: owner.location)
     }

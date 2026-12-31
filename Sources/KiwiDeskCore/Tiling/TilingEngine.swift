@@ -312,6 +312,7 @@ public final class TilingEngine {
     /// one key; nil for a screen with no number or no display, which
     /// takes the bars' own values.
     var screenSlot: @MainActor (NSScreen) -> String? = { _ in nil }
+    var rowPan: RowPan?  // a Scrolling row under the fingers (#4515)
 
     /// The side a Space draws on the Desktop shown now, where it
     /// was flipped there (#2771); `bootstrapCoreServices` wires it

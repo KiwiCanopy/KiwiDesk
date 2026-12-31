@@ -6,7 +6,7 @@ public struct FrameAnimation: Sendable {
     public private(set) var current: [Double]
     public private(set) var velocity: [Double]
     public private(set) var target: [Double]
-    public let spring: Spring
+    public private(set) var spring: Spring
 
     /// Sizing promise for this animation pass (#593).
     public private(set) var sizing: BatchSizing
@@ -22,6 +22,10 @@ public struct FrameAnimation: Sendable {
 
     /// Flag set by non-finite recovery net (#611).
     var pendingRescueNotice = false
+
+    /// Whether a hand holds the frame (#4515): it stands where
+    /// `moveHeld` put it, never stepping, settling or ageing.
+    private(set) var isHeld = false
 
     /// Initializes animation with optional sizing promise (#593).
     public init(
@@ -57,6 +61,7 @@ public struct FrameAnimation: Sendable {
             age = 0
         }
         target = next
+        isHeld = false
         self.sizing = sizing
         initialDistance = Self.distance(current, target)
     }
@@ -87,6 +92,7 @@ public struct FrameAnimation: Sendable {
 
     /// Advances simulation by `dt`; returns true when settled (#599, #611).
     public mutating func step(dt: Double) -> Bool {
+        guard !isHeld else { return false }
         age += Spring.integratedSpan(dt)
         var settled = true
         for i in 0..<4 {
@@ -117,6 +123,32 @@ public struct FrameAnimation: Sendable {
             forceSettle()
         }
         return settled
+    }
+
+    /// Hands the frame to a hand where it is drawn. Its size goes
+    /// to the target at once: a held frame moves, it never resizes.
+    mutating func hold() {
+        isHeld = true
+        velocity = [0, 0, 0, 0]
+        current[2] = target[2]
+        current[3] = target[3]
+        target = current
+    }
+
+    mutating func moveHeld(to origin: CGPoint) {
+        guard isHeld else { return }
+        current[0] = origin.x
+        current[1] = origin.y
+        target = current
+    }
+
+    /// Lets a held frame go at `speed`, in points per second.
+    mutating func letGo(speed: CGVector, spring: Spring) {
+        guard isHeld else { return }
+        isHeld = false
+        age = 0
+        self.spring = spring
+        velocity = [speed.dx, speed.dy, 0, 0]
     }
 
     /// Snaps current state directly to target with zero velocity.

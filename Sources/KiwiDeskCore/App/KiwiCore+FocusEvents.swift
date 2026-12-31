@@ -23,6 +23,12 @@ extension KiwiCore {
         if consumeEmptiedSpaceReport(id, effects: effects, now: now) {
             return
         }
+        // The window an edge raised under the fingers (#4515): the
+        // lift decides the focus, however long the hand rests.
+        if isRowPanRaise(id, now: now) {
+            revertFocusEcho(of: id, effects)
+            return
+        }
         // A focus echo from our own z-order raise (#418/#425):
         // AX couples the raise with app activation, so raising a
         // float above the tiled plane, or a pile member during a

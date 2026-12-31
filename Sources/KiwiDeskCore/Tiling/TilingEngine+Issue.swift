@@ -16,7 +16,9 @@ extension TilingEngine {
         sizing promised: BatchSizing,
         latestWins: Bool
     ) {
-        guard let current = state.windows[id]?.frame
+        // The fingers hold it (#4515); the lift places it.
+        guard let current = state.windows[id]?.frame,
+            !animation.isHeld(window: id)
         else { return }
         // #677: the settled, echo-quiet state frame is the
         // app's answer to the engine's last ask — the gate
@@ -86,7 +88,13 @@ extension TilingEngine {
             meter.add(\.framesSkipped)
             return
         }
-        if probe == nil, !pass.reissues, !leftThePark,
+        // A window its spring still draws elsewhere has not arrived,
+        // however old its app's last report is (#4515).
+        let away =
+            animation.drawnFrame(window: id).map {
+                !Self.close($0, to: target)
+            } ?? false
+        if probe == nil, !pass.reissues, !leftThePark, !away,
             Self.close(current, to: target)
                 || sizeBoundExplains(
                     id,

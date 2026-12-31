@@ -56,4 +56,38 @@ extension KiwiCore {
             )
         }
     }
+
+    /// Whether this focus change leaves the target's own frame
+    /// where it already is — the STATIONARY REVEAL: the target
+    /// sits pinned at a wall (the vertical top, #139, or a
+    /// screen seam, #878) while the pan slides the others away
+    /// to uncover it. Only then does the raise defer. The frame
+    /// comparison subsumes direction, edge topology AND the
+    /// anchor: `follow` reveals wall-pinned targets in place,
+    /// while a re-seating anchor (`start`/`center`/`end`) makes
+    /// the same target TRAVEL to its seat — a moving target
+    /// raises first so its motion stays on top, which a
+    /// direction proxy got wrong. Compared against the SAME
+    /// frames the retile is about to apply
+    /// (`placedFrames`), within the engine's already-there
+    /// tolerance; a window with no known frame yet reads as
+    /// moving, so a raise is never lost. Distance is
+    /// irrelevant, so an App Bar jump across several slots
+    /// classifies exactly like a step. A first focus and the
+    /// close-handoff (`previous == target`) never defer.
+    func scrollTargetIsRevealed(
+        _ target: WindowID,
+        previous: WindowID?
+    ) -> Bool {
+        guard let previous, previous != target,
+            let window = state.windows[target],
+            let frame = tiler.placedFrames(
+                state: state
+            )[target]
+        else { return false }
+        // A window its animation draws elsewhere is not there yet,
+        // whatever its app last reported (#4515).
+        let drawn = tiler.animation.drawnFrame(window: target)
+        return TilingEngine.close(drawn ?? window.frame, to: frame)
+    }
 }

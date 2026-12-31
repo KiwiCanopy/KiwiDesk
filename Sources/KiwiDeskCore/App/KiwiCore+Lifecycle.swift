@@ -217,6 +217,7 @@ extension KiwiCore {
         desktopMemory.keyPress.landAll()
         keys.yieldMacOSChords()  // macOS answers ⌘⇥ again (#3136)
         tiler.motionGate.dropAll()  // the gather owns the motion (#804)
+        tiler.endRowPan()  // its end must not retile later (#4515)
         dropRestoreDebt()
         // Retire focus rings first: the gather below moves windows
         // by direct AX (no animation tee), so a ring left up would

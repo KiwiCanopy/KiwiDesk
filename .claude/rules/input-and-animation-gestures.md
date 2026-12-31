@@ -11,6 +11,10 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+Gestures.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ScrollGestureSettings*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+GestureRunner*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ScrollPan.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+RowPan.swift"
+  - "Sources/KiwiDeskCore/Tiling/RowPan.swift"
+  - "Sources/KiwiDeskCore/Layouts/ScrollPan*.swift"
   - "Sources/KiwiDeskCore/Config/GestureInput*.swift"
   - "Sources/KiwiDeskCore/Config/ScrollGestureConfig*.swift"
 ---
@@ -58,6 +62,21 @@ family's shared rules and its index.
     event onto an axis of its own, nor takes a second reading of
     the travel (`ScrollPanSwipeTests` ▸ `lockReadsTheTravel`,
     `longSwipeTurns`; a projection returning is review's).
+  - **A swipe on a Scrolling row that can move takes no step: it
+    goes through `handleRowPan`, whose lift focuses one window**
+    (#4515, `RowPanTests`). Where it lands and what it raises is
+    the pure `ScrollPan`'s, and a push off the row's end is
+    `navigate`'s, so the float tier, the wrap and the bump stay the
+    keys'. A row that cannot move, and a wheel, step. A pan takes no
+    step, so its axis and speed are `ScrollFingerTravel`'s, not the
+    meter's.
+  - **The fingers' lift is `.lifted`, told at once; `.ended` waits
+    for the momentum, and one with no `.lifted` before it is an
+    interruption** (#4515, `ScrollGestureLiftTests`). A consumer
+    that resets on a kind other than `.changed` names `.lifted`
+    first, or a lift reads as a new touch. A path that can lose the
+    lift ends the gesture itself: resting fingers send nothing, so
+    no timeout finds it.
   - **Finger travel and point travel meet in `ScrollStepMeter`
     and nowhere else** (#1873 ▸ Ruling 2026-11-16). A consumer
     hands the meter the touch reading beside the event and does
