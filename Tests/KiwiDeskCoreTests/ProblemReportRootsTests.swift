@@ -45,4 +45,20 @@ struct ProblemReportRootsTests {
             )
         )
     }
+
+    /// An app and a window title are the user's own, and a log may
+    /// land in public (#4526).
+    @Test("a KiwiHub window rule never reaches the header")
+    func windowRulesStayOut() {
+        let core = makeTestCore()
+        core.setAppWide(persisting: false) {
+            $0.kiwiHubWindowRules.set(.search, at: "com.secret:Salary")
+            $0.kiwiHubSpaceParts.set([])
+        }
+        let header = core.logExportHeader
+        #expect(!header.contains("com.secret"))
+        #expect(!header.contains("Salary"))
+        // The group's other values stay in it.
+        #expect(header.contains("/app_wide/kiwihub/space_parts"))
+    }
 }

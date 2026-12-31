@@ -39,6 +39,30 @@ struct KiwiHubWindowRulesTests {
         #expect(rules.rule(app: nil, title: "Video") == nil)
     }
 
+    @Test("of two texts of one length the first by alphabet wins")
+    func equalLengths() {
+        for (first, second) in [
+            (KiwiHubWindowRule.search, KiwiHubWindowRule.always),
+            (.always, .search),
+        ] {
+            let rules = KiwiHubWindowRules(stored: [
+                "com.x:Beta": second.rawValue,
+                "com.x:Alfa": first.rawValue,
+            ])
+            #expect(rules.rule(app: "com.x", title: "Beta Alfa") == first)
+        }
+    }
+
+    @Test("two spellings of one rule read as one, the folded one")
+    func twoSpellings() {
+        for (folded, other) in [("search", "always"), ("always", "search")] {
+            let rules = KiwiHubWindowRules(stored: [
+                "Com.X": other, "com.x": folded, "COM.X": other,
+            ])
+            #expect(rules.stored == ["com.x": folded])
+        }
+    }
+
     @Test("a later release's rule is skipped and kept")
     func unknownStays() {
         var rules = KiwiHubWindowRules(stored: [
@@ -128,7 +152,7 @@ struct KiwiHubWindowRulesTests {
         )
         #expect(
             core.execute(remove, args: text("com.x", "Video")).error
-                == "no window rule for com.x:Video"
+                == "no KiwiHub window rule for com.x:Video"
         )
         #expect(core.appWide.kiwiHubWindowRules == KiwiHubWindowRules())
     }

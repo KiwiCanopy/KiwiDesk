@@ -57,9 +57,13 @@ extension KiwiCore {
             .sorted()
     }
 
-    /// Every live value that differs from its built-in default.
+    /// Every live value that differs from its built-in default, but
+    /// for the app-wide maps keyed by an app or a title (#4526), left
+    /// out as the rule lists are.
     var changedSettingsLines: [String] {
-        let live = keepDocument
+        let live = AppWideSettings.openKeyed.reduce(keepDocument) {
+            KeepPointer.setting(nil, at: [KeepRoot.appWide] + $1, in: $0)
+        }
         return Self.headerDefaults.keys.sorted().flatMap { root in
             ChangedSettings.lines(
                 root: root,

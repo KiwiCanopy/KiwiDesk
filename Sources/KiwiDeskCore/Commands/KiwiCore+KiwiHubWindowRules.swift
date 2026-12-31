@@ -21,7 +21,7 @@ extension KiwiCore {
         let key = AppTitleRule.rule(app: app, title: ruleTitle(args, at: 1))
         var rules = appWide.kiwiHubWindowRules
         guard rules.set(nil, at: key) else {
-            return .fail("no window rule for \(key)")
+            return .fail("no KiwiHub window rule for \(key)")
         }
         setAppWide(persisting: false) { $0.kiwiHubWindowRules = rules }
         return .ok()

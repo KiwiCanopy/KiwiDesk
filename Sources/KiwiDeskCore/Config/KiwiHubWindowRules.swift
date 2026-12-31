@@ -20,7 +20,15 @@ public struct KiwiHubWindowRules: Equatable, Sendable {
 
     public init() { stored = [:] }
 
-    init(stored: [String: String]?) { self.stored = stored ?? [:] }
+    /// Keys fold the app's case. Of two spellings of one rule the
+    /// last in code-point order wins, so a folded one beats another
+    /// at every launch.
+    init(stored: [String: String]?) {
+        self.stored = (stored ?? [:]).sorted { $0.key < $1.key }
+            .reduce(into: [:]) {
+                $0[AppTitleRule.normalizedRule($1.key)] = $1.value
+            }
+    }
 
     /// The rule for a window of `app`, its `AppRef.listKey`, titled
     /// `title`, or for a hidden app's row, which has no title. A
@@ -48,16 +56,13 @@ public struct KiwiHubWindowRules: Equatable, Sendable {
         return titled?.rule ?? bare
     }
 
-    /// Sets the rule at `key`, or removes it for nil, in whatever
-    /// case the file spells the app; false where nil found none.
+    /// Sets the rule at `key`, or removes it for nil; false where nil
+    /// found none.
     @discardableResult
     mutating func set(_ rule: KiwiHubWindowRule?, at key: String) -> Bool {
         let key = AppTitleRule.normalizedRule(key)
-        let same = stored.keys.filter {
-            AppTitleRule.normalizedRule($0) == key
-        }
-        for old in same { stored[old] = nil }
+        let held = stored[key] != nil
         stored[key] = rule?.rawValue
-        return rule != nil || !same.isEmpty
+        return rule != nil || held
     }
 }

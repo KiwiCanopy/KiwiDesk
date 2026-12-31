@@ -81,7 +81,12 @@ fact about its command*. The obligations:
   member decodes back from its leaf (`AppWideKeepGroupsTests` ▸
   `everyLeafRoundTrips`), and one Settings cannot show or a file must
   not hold is refused in `KeepJudge.appWideVerdict`, never dropped by
-  the write (`fadeRefusesTheList`). The three tiling bases stay
+  the write (`fadeRefusesTheList`). A map keyed by an app, a title or
+  another name of the user's joins `AppWideSettings.openKeyed`
+  (#4526), or a value set and removed again reads as unknown
+  (`KiwiHubWindowRulesTests` ▸ `clearedIsSettled`) and the exported
+  log's header names it in public (`ProblemReportRootsTests` ▸
+  `windowRulesStayOut`). The three tiling bases stay
   `KeepTilingBase`'s.
 - **An arrangement value joins `KeepArrangement` (#4480).** The
   fallback Space and the lineups are kept through `LiveProfileEdit.kept`,

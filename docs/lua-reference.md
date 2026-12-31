@@ -7083,6 +7083,11 @@ crossing re-stacks the zone.
 
 ## Window Rules
 
+:::unreleased
+Which windows KiwiHub lists is
+[kiwihub.set_window_rule](#kiwihubset_window_rule--kiwihubremove_window_rule)'s.
+:::
+
 ### float_rules
 
 **Expects:** a Lua table of strings (bundle-id or
@@ -9000,7 +9005,7 @@ moves none. An extra window that is not minimized gives its app no
 strip tile and no count, and
 [kiwihub.show_last_app](#kiwihubshow_last_app) never selects one. An
 app with no other window is still listed under **Applications**, marked
-**Reopen**. A [window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
+**Reopen**. A [KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
 set to `"always"` lists such a window without typing, with its tile
 and count.
 :::

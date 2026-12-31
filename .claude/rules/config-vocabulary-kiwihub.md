@@ -77,9 +77,10 @@ names for it.
   Settings page, titled `destination.kiwihub` as every page is (#4166).
   Retired as its name in a label, a catalog value or a user doc:
   *key panel*, which `docs/design-decisions.md` may still argue in.
-- **window rule** — an app's or a title's `search` or `always` in
-  Jump to window (Lua `kiwihub.set_window_rule`, #4526). Lua-only;
-  *app rule* stays the word for the App Rules page's own.
+- **KiwiHub window rule** — an app's or a title's `search` or
+  `always` in Jump to window (Lua `kiwihub.set_window_rule`, #4526),
+  Lua-only. Write it whole: a bare *window rule* is `float_rules`,
+  `app_rules` and their kind.
 - **shortcuts panel** — the key panel's Shortcuts side, the
   read-only list ⌃⌥K opens (#326, #2246); its VoiceOver name.
   Retired as names for it: *shortcuts reference*, *reference
