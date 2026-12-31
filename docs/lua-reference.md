@@ -520,6 +520,28 @@ KiwiDesk.define_lineup("Work", { ["2/1"] = "mail", ["2/2#1"] = 4 },
 KiwiDesk.delete_lineup("Work")
 ```
 
+### new_space
+
+:::unreleased
+**Expects:** nothing.
+
+**Does:** makes a [temporary Space](spaces-and-desktops.md) next to the
+current one, in the same area, and goes there. It is called `T1`, `T2`
+and on, by the lowest free name. **New Space** on a Space's right-click
+menu makes one next to that Space and stays where you are.
+
+It returns a table with the new Space's name as `space`. It refuses
+while `init.lua` loads. With no profile live, as under a config
+`init.lua` owns, the Space is an ordinary one and stays until you
+delete it.
+
+**Example:**
+
+```lua
+KiwiDesk.bind("ctrl+alt+n", function() KiwiDesk.new_space() end)
+```
+:::
+
 ### new_lineup
 
 :::unreleased
@@ -550,7 +572,7 @@ loads. **New Lineup** on a Space's right-click menu does the same.
 **Example:**
 
 ```lua
-KiwiDesk.bind("ctrl+alt+n", function() KiwiDesk.new_lineup() end)
+KiwiDesk.bind("ctrl+alt+shift+n", function() KiwiDesk.new_lineup() end)
 ```
 :::
 

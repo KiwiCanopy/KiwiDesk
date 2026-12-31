@@ -1143,6 +1143,9 @@ kiwidesk define_lineup Work '{"2/1":"mail","2/2#1":"4"}' '{"focus":"2/2#1"}'
 `get_state` also returns `lineups` and `current_lineup`.
 
 :::unreleased
+`new_space` takes nothing and prints the new Space's name as `space`; see
+[new_space](lua-reference.md#new_space).
+
 `new_lineup` takes nothing and prints the new lineup's `name` and
 `cells`; see [new_lineup](lua-reference.md#new_lineup).
 :::

@@ -1241,6 +1241,8 @@
   "keybinding.new_lineup": "新規ラインナップを作成",
   "keybinding.new_lineup.help": "各エリアに一時的なスペースを新しく1つずつ作り、まとめて表示します。ラインナップは、そのスペースがなくなると削除されます。",
   "keybinding.new_lineup.no_profile": "新規ラインナップにはプロファイルが必要です。",
+  "keybinding.new_space": "新規スペースを作成",
+  "keybinding.new_space.help": "現在のスペースの隣に一時的なスペースを作り、そこへ移動します。",
   "keybinding.next_layout": "次のレイアウトに切り替える",
   "keybinding.open_settings": "設定を開く",
   "keybinding.pocket": "Pocket に入れる/取り出す",

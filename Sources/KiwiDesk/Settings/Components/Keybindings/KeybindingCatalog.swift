@@ -154,7 +154,8 @@ enum KeybindingCatalog {
             NavGroup(
                 title: "Focus",
                 commands: focusDirections + [screenLastRow]
-                    + spaceStepRows + lineupStepRows + [newLineup()]
+                    + spaceStepRows + [newSpaceRow]
+                    + lineupStepRows + [newLineup()]
                     + spaceHistoryRows + [spaceLastRow]
                     + goToSpace(spaces)
             ),

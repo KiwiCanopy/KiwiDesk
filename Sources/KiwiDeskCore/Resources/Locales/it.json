@@ -1241,6 +1241,8 @@
   "keybinding.new_lineup": "Crea una nuova formazione",
   "keybinding.new_lineup.help": "Crea un nuovo spazio temporaneo in ogni area e li mostra insieme. La formazione sparisce insieme ai suoi spazi.",
   "keybinding.new_lineup.no_profile": "Una nuova formazione richiede un profilo.",
+  "keybinding.new_space": "Crea un nuovo spazio",
+  "keybinding.new_space.help": "Crea uno spazio temporaneo accanto a quello attuale e ti ci porta.",
   "keybinding.next_layout": "Passa al layout successivo",
   "keybinding.open_settings": "Apri Impostazioni",
   "keybinding.pocket": "Metti nella Pocket o tira fuori",

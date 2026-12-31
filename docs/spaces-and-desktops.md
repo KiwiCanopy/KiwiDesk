@@ -104,8 +104,9 @@ it and then left it with nothing in it, so a Space shortcut that
 made one by mistake leaves nothing behind.
 
 :::unreleased
-**New Space** calls its Space `T1`, `T2` and on, by the lowest free
-name, and puts it next to the Space you clicked. A Space you make by
+**New Space**, or [`new_space`](lua-reference.md#new_space) from a key,
+calls its Space `T1`, `T2` and on, by the lowest free
+name, and puts it next to the Space you clicked or are in. A Space you make by
 naming a number goes last. A `T` Space gets no digit shortcut by itself
 and does not count as a place for one. Adding a Space to the
 profile keeps its name. A held `T1` stays `T1`, or takes the next free
