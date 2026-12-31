@@ -221,9 +221,6 @@ enum SettingsSearchSynonyms {
             return ["icloud", "dropbox", "folder"]
         case .general(.installUpdatesAutomatically):
             return ["auto update", "automatic updates", "sparkle"]
-        // The side's retired names (#4527).
-        case .shortcuts(.desktopOverview):
-            return ["desktops", "desktop overview"]
         case .shortcuts(.pocket):
             // The competitors' words (#2446 design preview).
             return ["scratchpad", "summon", "hotkey window", "stash"]

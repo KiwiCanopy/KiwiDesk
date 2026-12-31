@@ -214,20 +214,15 @@ struct SettingsSearchCatalogSynonymTests {
         #expect(hits.contains { $0.anchor.anchor == anchor })
     }
 
-    /// The side was called "Desktops" until #4527: its card and its
-    /// shortcut row both answer to the names a user learned.
+    /// The side was called "Desktops" until #4527: its card answers
+    /// to the names a user learned.
     @Test(
         "desktops and Desktop overview find the Spaces side",
         arguments: ["desktops", "desktop overview"]
     )
-    func retiredNamesFindTheSpacesSide(word: String) throws {
+    func retiredNamesFindTheSpacesSide(word: String) {
         pinEnglish()
         defer { reset() }
-        let row = try #require(
-            SettingsSearchIndex.rows(.noDesktops).first {
-                $0.key == .shortcuts(.desktopOverview)
-            }
-        )
         let hits = SettingsSearch.results(
             query: word,
             context: SettingsSearchContext(
@@ -237,7 +232,6 @@ struct SettingsSearchCatalogSynonymTests {
         ).settings
         let card = SettingsCatalog.kiwiHub.overview.id
         #expect(hits.contains { $0.anchor.anchor == card })
-        #expect(hits.contains { $0.anchor == row.anchor })
     }
 
     /// The support strip sits at General's foot now that Home is

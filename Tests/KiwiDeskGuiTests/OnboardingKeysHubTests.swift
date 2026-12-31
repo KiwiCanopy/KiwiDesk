@@ -77,7 +77,7 @@ struct OnboardingKeysHubTests {
             row?.chord == .shared([.control, .option], keys: "J K L O")
         )
         #expect(
-            row?.label == "KiwiHub: Windows, Shortcuts, View, and Desktops"
+            row?.label == "KiwiHub: Windows, Shortcuts, View, and Spaces"
         )
         seeded.bindings = seeded.bindings.map {
             guard $0.lua == KiwiHubSide.spaces.lua else { return $0 }
