@@ -30,6 +30,11 @@ extension ShortcutsKey {
                 "keybinding.new_space",
                 help: "keybinding.new_space.help"
             )
+        case .temporarySpace:
+            return .text(
+                "keybinding.space_temporary",
+                help: "keybinding.space_temporary.help"
+            )
         case .newLineup:
             return .text(
                 "keybinding.new_lineup",

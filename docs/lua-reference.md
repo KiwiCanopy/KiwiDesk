@@ -542,6 +542,33 @@ KiwiDesk.bind("ctrl+alt+n", function() KiwiDesk.new_space() end)
 ```
 :::
 
+### focus_space_temporary
+
+:::unreleased
+**Expects:** nothing.
+
+**Does:** goes through the
+[temporary Spaces](spaces-and-desktops.md) of all screens. From any
+other Space it goes to the temporary one you used last. From a
+temporary one it goes to the next in the list, and from the last to the
+first: the order of the list counts, not the number in a name. With
+none there it makes one, as [`new_space`](#new_space) does. The Space
+KiwiDesk made for a screen that had none is left out.
+
+It returns a table with the Space's name as `space`. It refuses on the
+only temporary Space, while `init.lua` loads, and with no profile live,
+where no Space is temporary.
+
+It is **Go to temporary Space** under Settings ▸ Shortcuts, on `⌃⌥0`
+where that is free.
+
+**Example:**
+
+```lua
+KiwiDesk.focus_space_temporary()
+```
+:::
+
 ### new_lineup
 
 :::unreleased

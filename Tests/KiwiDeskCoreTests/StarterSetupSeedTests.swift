@@ -229,7 +229,12 @@ struct StarterSetupSeedTests {
         let combos = Set((base?.bindings ?? []).map(\.combo))
         #expect(combos.contains("control+option+3"))
         #expect(!combos.contains("control+option+4"))
-        #expect(!combos.contains("control+option+0"))
+        // Never a Space's: ⌃⌥0 goes through the temporary ones (#4530).
+        #expect(
+            (base?.bindings ?? [])
+                .filter { $0.combo == "control+option+0" }.map(\.lua)
+                == ["KiwiDesk.focus_space_temporary()"]
+        )
     }
 
     @Test("first-run profile carries modes, pins, tuning")

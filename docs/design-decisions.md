@@ -28580,6 +28580,26 @@ its user calls it something else, and a temporary Space can be an 8,
 so only the hourglass says which Spaces are temporary. The Space
 KiwiDesk makes for a screen that has none takes a number: it stands
 in for one of the profile's.
+
+**One key goes through them all, `⌃⌥0` (#4530, 2026-12-31).** A `T`
+Space has no key of its own, so without one it could only be reached by
+stepping or by the bar. `⌃⌥` with a digit means "go to a Space", and `0`
+is the one digit left for the Spaces without a number. It cost the
+tenth Space its key, in new setups only: few setups have ten, and a
+key that already goes to one stays until its user restores the
+defaults, and the dialog says so. The first press goes
+to the temporary Space used last, because that is the one you left, and
+further presses follow the bar's order on every screen, so what you see
+is where you go. The Space KiwiDesk made for an empty screen is left
+out, since it stands in for one of the profile's. With none there it
+makes one, or the key would do nothing on most days.
+
+JetBrains apps reset their zoom with the same chord. That is accepted:
+the reset is rare, and the seed already meets that keymap in other
+places. `⌃⌥X`, the runner-up, is free there and says nothing about
+`T1`. A tenth Space therefore ships without a number key, as an
+eleventh always did. `⌃⌥⇧0` and `⌃⌥⌘0` stay unbound in new setups,
+kept for sending a window to a temporary Space.
 :::
 
 **A marker, never a name change.** The same argument as the held

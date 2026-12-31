@@ -263,7 +263,8 @@ struct SettingsSearchIndexTests {
                 // 25 #4234: Make a new lineup, at rest.
                 // 24 #4367: Import from init.lua is gone.
                 // 25 #4530: Make a new Space, at rest.
-                .shortcuts: 25,
+                // 26 #4530: Go to temporary Space, at rest.
+                .shortcuts: 26,
                 // 4 since #1022: the one `app_rules.add_rule`
                 // action became two, one picker per rule, because
                 // a row can no longer be a no-op — a new census

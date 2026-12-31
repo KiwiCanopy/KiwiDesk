@@ -1144,7 +1144,9 @@ kiwidesk define_lineup Work '{"2/1":"mail","2/2#1":"4"}' '{"focus":"2/2#1"}'
 
 :::unreleased
 `new_space` takes nothing and prints the new Space's name as `space`; see
-[new_space](lua-reference.md#new_space).
+[new_space](lua-reference.md#new_space). `focus_space_temporary` takes
+nothing either and prints the Space it went to the same way; see
+[focus_space_temporary](lua-reference.md#focus_space_temporary).
 
 `new_lineup` takes nothing and prints the new lineup's `name` and
 `cells`; see [new_lineup](lua-reference.md#new_lineup).

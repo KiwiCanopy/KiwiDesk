@@ -58,7 +58,7 @@ struct ClipboardHistorySeedTests {
                 existing: [mine],
                 above: 16,
                 base: .standard
-            ).isEmpty
+            ) == DefaultKeybindings.rows(ofGeneration: 18)
         )
     }
 
@@ -74,7 +74,7 @@ struct ClipboardHistorySeedTests {
                 existing: [mine],
                 above: 16,
                 base: .standard
-            ).isEmpty
+            ) == DefaultKeybindings.rows(ofGeneration: 18)
         )
     }
 

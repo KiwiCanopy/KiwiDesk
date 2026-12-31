@@ -1161,6 +1161,14 @@ with** on the Spaces step, in place of a preset of that name.
 
 **Open Settings** ships on `⌃⌥,` as well.
 
+:::unreleased
+`⌃⌥0` goes through your
+[temporary Spaces](spaces-and-desktops.md)
+([`focus_space_temporary`](lua-reference.md#focus_space_temporary)). In
+a new setup no space has a `0` key, so the tenth has none; a setup from
+before, where `0` belongs to a tenth space, keeps it.
+:::
+
 `⌃⌥Z` takes back the last change to the space's arrangement and
 `⌃⌥⇧Z` makes it again
 ([`undo_layout`](lua-reference.md#undo_layout)).

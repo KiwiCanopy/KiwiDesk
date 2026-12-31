@@ -129,6 +129,7 @@ keybinding.show_look_picker
 keybinding.show_shortcuts
 keybinding.shrink_height
 keybinding.shrink_width
+keybinding.space_temporary
 keybinding.toggle_app_bar
 keybinding.toggle_floating
 keybinding.toggle_kiwivision

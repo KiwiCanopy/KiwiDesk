@@ -143,6 +143,7 @@ extension SettingsModel {
                 spaces: spaces,
                 base: .standard
             )
+            + DefaultKeybindings.tenthSpaceRows(spaces, base: .standard)
         return seed.reduce(into: [:]) {
             $0[$1.lua, default: []].insert($1.combo)
         }

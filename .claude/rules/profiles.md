@@ -60,6 +60,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDeclaredIn.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSwitch.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+TemporarySpaceStep.swift"
   # Desktop numbers, keys and the one snapshot.
   - "Sources/KiwiDeskCore/Commands/KiwiCore+AwayMoveVerdict.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopCommands.swift"

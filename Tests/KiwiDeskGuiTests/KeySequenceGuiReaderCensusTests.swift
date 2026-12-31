@@ -113,6 +113,8 @@ struct KeySequenceGuiReaderCensusTests {
             (1, "the naming roster's Desktops: a leader names none"),
         "Settings/SettingsModel+SwitcherRestore.swift":
             (1, "who holds ⌘⇥: a leader on it is another action"),
+        "Settings/SettingsModel+TenthSpaceRestore.swift":
+            (1, "a Space's row on ⌃⌥0 by its Lua: a leader names none"),
         "Shortcuts/KeySequenceHintController.swift":
             (1, "the running sequence appended whole for its hint"),
         "Shortcuts/ShortcutsOpenBinding.swift":

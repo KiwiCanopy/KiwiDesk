@@ -140,6 +140,7 @@ struct RestoreSwitcherChordTests {
             source.contains(
                 "Text(resetMessage"
                     + "+Self.switcherLine(model.restoredSwitcherChord)"
+                    + "+Self.tenthSpaceLine(model.spaceLosingItsKey)"
                     + "+changedLine)"
             )
         )

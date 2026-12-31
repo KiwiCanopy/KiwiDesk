@@ -167,8 +167,11 @@ extension ShortcutsReferenceBuilder {
         case KeybindingCatalog.screenMoveRows[0].lua,
             KeybindingCatalog.screenMoveRows[1].lua:
             return "display.and.arrow.down"
-        // The bar menu's mark on New Space (#4234, #4530).
+        // The Space marker's hourglass, with a plus on the row that
+        // always makes one (#4530).
         case KeybindingCatalog.newSpaceRow.lua:
+            return "hourglass.badge.plus"
+        case KeybindingCatalog.temporarySpaceRow.lua:
             return "hourglass"
         // Owner ruling on #2448.
         case "KiwiDesk.toggle_maximized()":

@@ -73,6 +73,17 @@ extension DefaultKeybindings {
         )
     }
 
+    /// Through the temporary Spaces on `⌃⌥0` (#4530), the digit left
+    /// for the Spaces without one of their own.
+    public static func temporarySpaceRow() -> KeyBinding {
+        KeyBinding(
+            combo: "control+option+0",
+            lua: "KiwiDesk.focus_space_temporary()",
+            kind: .navigation,
+            label: "Go to temporary Space"
+        )
+    }
+
     /// KiwiVision on `⌃⌥V` (#2103), V for vision. Free in
     /// `SystemShortcuts.map` and macOS's symbolic hotkeys
     /// (read 2026-10-14).
