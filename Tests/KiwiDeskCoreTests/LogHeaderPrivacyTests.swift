@@ -290,8 +290,8 @@ struct LogHeaderPrivacyTests {
         "/settings/space_bar/edge_override",
         "/settings/space_bar/visibility_override",
         "/settings/kiwishelf/pocket_edge_override",
-        "/settings/monocle/app_bar/visibility_override",
-        "/settings/scrolling/app_bar/visibility_override",
+        "/settings/layout/monocle/app_bar/visibility_override",
+        "/settings/layout/scroll/app_bar/visibility_override",
     ]
 
     private func takesScreen(_ verb: String) -> Bool {
