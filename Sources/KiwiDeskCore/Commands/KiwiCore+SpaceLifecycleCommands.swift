@@ -14,12 +14,7 @@ extension KiwiCore {
     /// profile's file too — an existing temporary Space included.
     /// `scope` may stand in the mode's place: no mode is spelled
     /// like a scope (`TemporarySpaceScopeTests`).
-    /// `area` is where the bar's New Space was chosen; nil for a
-    /// command's call (`SpaceCreationOrigin.act`).
-    func createSpace(
-        _ args: [JSONValue],
-        in area: PlacementID? = nil
-    ) -> CommandResponse {
+    func createSpace(_ args: [JSONValue]) -> CommandResponse {
         guard let raw = args.first?.stringValue else {
             return .fail("expected space id")
         }
@@ -47,7 +42,7 @@ extension KiwiCore {
         // A new Space is pinned where it was made, ahead of the
         // profile write that reads the pin (#3805), and placed
         // touching no other Space (#3578).
-        placeNewSpace(space, origin: .act(in: area))
+        placeNewSpace(space, origin: .act(in: nil))
         var refusal: ProfileScopeRefusal?
         if scope == .profile, case .failure(let failed) = addToProfile(space) {
             refusal = failed

@@ -63,7 +63,8 @@ incoming arrangement does not name*. The obligations:
   the one `holdAndPrune`, and never on a re-apply. A Space on a
   connected screen is held only through the one `holdsUnnamed`:
   the incoming arrangement does not name it, and it is temporary
-  or the outgoing arrangement declared it — a heal seed is
+  or the outgoing arrangement declared it — a heal
+  seed is
   temporary and held (#3802); an `init.lua` Space is forwarded
   instead, since the next load re-creates it empty from `init.lua`
   (`SwitchHoldTests` ▸ `loadHoldsAndReturns`, `SwitchHoldTests` ▸
@@ -110,17 +111,39 @@ incoming arrangement does not name*. The obligations:
   (`SpaceForwardingSeamTests` ▸ `removeSpaceHasOneHome`), so a
   reclaim that renumbers more routes through
   `forwardWindows(of:to:)`, never a retire beside it.
-- **A renumber takes `SpaceID.nextNumber(past:)` over every live
+- **The `T` in a name never says the Space is temporary (#4530).**
+  A kept one keeps its name and a temporary one may be a number, so
+  ask `isTemporary`. `temporarySeriesNumber` picks a series alone: a
+  mint, a held name that moves, the bar's cut, and through
+  `isChanceMatch` a temporary Space that must not join its namesake.
+  Each apply door renames that Space first, through
+  `temporariesParted`, ahead of every incoming write, so the hold
+  meets no namesake and a shown one stays shown, sparing the memory
+  of the Desktops bound to another profile, whose T1 is its own
+  (`TemporarySpaceDesktopTests`); a `T` Space that ends unheld ends
+  its filings, sizes, pocket places, flips and tiling toggles. Every replay of a snapshot — a boot, a
+  login's late match, an unlock — takes it through
+  `partingChanceMatches` first (`TemporarySpaceNameTests` ▸
+  `shownItStaysShown`, `hiddenWindowStaysApart`, `bootIntoAnother`,
+  `loginStaysApart`, `unlockStaysApart`). A held `T` name
+  moves only when claimed, to the lowest free `T` name
+  (`HeldSpaceOrderTests` ▸ `temporaryNamingWalk`,
+  `TemporarySpaceNameTests` ▸ `intoAnOwnT1AndBack`). Neither digit
+  path gives a `T` name a digit, kept or temporary, or counts its
+  place (`DigitTopUpActionTests` ▸ `temporaryNames`).
+- **A renumber takes `SpaceID.renamed(_:past:)`, which is
+  `SpaceID.nextNumber(past:)` for all but a `T` name, over every live
   id, never `smallestFreeNumber(among:)` and never the declared
   set alone.** A Space the prune is about to drop still exists,
   and numbering into it merges. `HeldSpaceTests` ▸ `unplugHolds`
   and `HeldSpaceTests` ▸ `claimedHeldNumberIsReclaimed` pin
   renumbers, but on fixtures whose live set has no gap, where the
   rules agree — a swap between them is review's to refuse.
-- **A minted Space avoids every name (#1790).** A new Space's
-  number — the empty-display heal's seed, a Space chip's New
-  Space — comes from the one `KiwiCore.mintedSpaceNumber`, whose
-  taken set is every live id, every Space a remembered window
+- **A minted Space avoids every name (#1790).** The empty-display
+  heal's seed takes a number from the one
+  `KiwiCore.mintedSpaceNumber`, and New Space and `new_lineup` a `T`
+  name from `KiwiCore.mintedTemporaryName` (#4530), over one
+  taken set, which is every live id, every Space a remembered window
   will come back to, every declaration a later apply re-creates
   and every number the heal's ledger names; a minting path beside
   it would file a returning window into its new Space, be
@@ -362,11 +385,13 @@ in the profile*. The obligations:
   empty Space `focus_space` made goes once left, and a New Space
   nobody has visited waits for its first (#1994,
   `TemporarySpaceTests` ▸ `visitedEmptyGoes`).
-- **It sorts by number among its own slots** at the head of
-  `retile()`, through `WorkspaceManager.sortInPlace`: made on the
-  fly, its place carries no choice, while a declared or held
-  Space keeps the order it was given (#1994,
-  `TemporarySpaceTests` ▸ `sortByNumber`).
+- **It stays where it was made, and nothing sorts it (#4530,
+  amending #1994).** One made next to a Space goes through
+  `makeSpace(beside:)`; one a command makes by naming its id goes last
+  ahead of the held ones: its door ends on `placeNewSpace` or calls
+  `keepHeldLast` (`SpaceOrderDoorsTests` ▸ `madeByAnyVerb`,
+  `NewSpacePlaceTests`,
+  `TemporarySpaceTests` ▸ `numberedOnesStandLast`).
 - **The live-write door keeps the adoption record with its write,
   and no other write does.** `ProfileManager.redeclare`, called by
   `writeThroughLiveProfile` alone, re-adopts the file the door

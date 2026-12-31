@@ -19,13 +19,10 @@ struct SpaceOrderSeamTests {
         #"\.\s*arrange\s*\(\s*naming"#: [
             "State/StateCoordinator+SpaceOrder.swift": 1
         ],
-        #"\.\s*sortInPlace\s*\("#: [
-            "Profiles/KiwiCore+TemporarySpaces.swift": 1
-        ],
-        // A write of the property: made, dropped, merged, sorted.
+        // A write of the property: made, dropped, merged.
         Self.orderWrite: [
             "State/WorkspaceManager.swift": 2,
-            "State/WorkspaceManager+Order.swift": 2,
+            "State/WorkspaceManager+Order.swift": 1,
         ],
     ]
 

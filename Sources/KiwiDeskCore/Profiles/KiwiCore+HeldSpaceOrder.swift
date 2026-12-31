@@ -8,7 +8,8 @@ extension KiwiCore {
     /// Names for `ids`, walked in the order given: each keeps its
     /// own name unless `mustMove` says otherwise or that name does
     /// not number above every name handed out before it, and then
-    /// takes the next number past `taken`.
+    /// takes `SpaceID.renamed`. A `T` name has no such floor: the
+    /// newest stands nearest, so T2 ahead of T1 is in order (#4530).
     static func orderedHeldNames(
         _ ids: [SpaceID],
         taken: Set<SpaceID>,
@@ -20,7 +21,7 @@ extension KiwiCore {
             var name = id
             let belowFloor = Int(id.raw).map { $0 <= floor } ?? false
             if mustMove(id) || belowFloor {
-                name = SpaceID.nextNumber(past: taken)
+                name = SpaceID.renamed(id, past: taken)
                 taken.insert(name)
             }
             if let number = Int(name.raw) { floor = max(floor, number) }

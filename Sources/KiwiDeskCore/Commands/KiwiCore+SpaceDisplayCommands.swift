@@ -54,6 +54,7 @@ extension KiwiCore {
         let space = SpaceID(raw)
         recordingSwitch {
             state.workspaces.ensureSpace(space)
+            state.keepHeldLast()
             state.workspaces.assign(space, to: area)
             // The one relocation that bypasses the resolve, so it
             // heals the screen it may have emptied itself (#1175).
@@ -122,6 +123,7 @@ extension KiwiCore {
             return .refused(.fail("expected display index or name"))
         }
         state.workspaces.ensureSpace(space)
+        state.keepHeldLast()
         spacePins[space] = key.description
         return .stored(space)
     }

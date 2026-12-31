@@ -37,9 +37,12 @@ extension KiwiCore {
             declared: profile.declaredSpaces,
             into: .profile(profile.name)
         )
-        // Read before anything moves what is live or declared (#1790).
-        let temporaries = Set(liveTemporarySpaces)
         let switching = recordOutgoingPartitioning(before: profile)
+        // Before any incoming write moves what is live (#1790, #4530).
+        let (temporaries, parted) =
+            switching
+            ? temporariesParted(from: profile.declaredSpaces)
+            : (Set(liveTemporarySpaces), [:])
         // Its own pass draws the incoming sizes (#2921).
         desktopMemory.installing = .init(
             arrangement: .profile(profile.name),
@@ -90,7 +93,7 @@ extension KiwiCore {
             holdAndPrune(
                 declared: declared,
                 orderedBy: profile.orderedSpaces,
-                icons: outgoingIcons,
+                icons: outgoingIcons.renamed(parted),
                 temporaries: temporaries,
                 preferring: profile.fallbackSpace
             )
@@ -195,7 +198,6 @@ extension KiwiCore {
         profiles.arrangementInFlight += 1  // #1790: no retire mid-apply
         defer { profiles.arrangementInFlight -= 1 }
         defer { desktopMemory.installing = nil }
-        let temporaries = Set(liveTemporarySpaces)
         let heldBefore = Set(state.heldSpaces.keys)
         let isFirst = liveHome == nil
         let outgoingIcons = tiler.settings.spaceIcons
@@ -207,6 +209,10 @@ extension KiwiCore {
         // profile — file the outgoing one, restore its own.
         let standard = HeldOrigin.Arrangement.standard(composed.sourceName)
         let switching = recordOutgoingPartitioning(before: standard)
+        let (temporaries, parted) =
+            switching
+            ? temporariesParted(from: Set(composed.spaces))
+            : (Set(liveTemporarySpaces), [:])
         desktopMemory.installing =
             .init(arrangement: standard, switching: switching)
         profiles.screenOrderInFlight = screenOrder(holding: [])
@@ -237,7 +243,7 @@ extension KiwiCore {
             holdAndPrune(
                 declared: Set(composed.spaces),
                 orderedBy: composed.spaces,
-                icons: outgoingIcons,
+                icons: outgoingIcons.renamed(parted),
                 temporaries: temporaries
             )
         }

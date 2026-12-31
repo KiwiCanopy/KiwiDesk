@@ -217,6 +217,28 @@ struct SpaceOrderDoorsTests {
         #expect(order(core) == ["3", "2", "1", "5", "6"])
     }
 
+    @Test("A Space made by its number goes last, ahead of held ones")
+    func madeByItsNumber() throws {
+        let core = try undocked()
+        core.execute("create_space", args: [.string("9")])
+        core.execute("create_space", args: [.string("8")])
+        #expect(order(core) == ["1", "2", "3", "9", "8", "5", "6"])
+    }
+
+    @Test(
+        "Any verb that makes one puts it ahead of the held ones",
+        arguments: [
+            "set_mode", "move_space_to_display", "pin_space_to_display",
+        ]
+    )
+    func madeByAnyVerb(verb: String) throws {
+        let core = try undocked()
+        let mode = verb == "set_mode"
+        let second: JSONValue = mode ? .string("bsp") : .number(1)
+        #expect(core.execute(verb, args: [.string("9"), second]).isSuccess)
+        #expect(order(core) == ["1", "2", "3", "9", "5", "6"])
+    }
+
     // MARK: - Screens and restarts
 
     @Test("A screen unplugged and back leaves the order as it was")

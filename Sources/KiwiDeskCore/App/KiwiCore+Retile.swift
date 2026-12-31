@@ -64,7 +64,6 @@ extension KiwiCore {
             resolveSpaceDisplays(of: [])
             spacesChanged = true
         }
-        if sortTemporarySpaces() { spacesChanged = true }
         if spacesChanged { emitSpaceChange() }
         payOwedShortcutDrops()  // #1827
         // A retire here names what it changed, a follow's two (#3063).

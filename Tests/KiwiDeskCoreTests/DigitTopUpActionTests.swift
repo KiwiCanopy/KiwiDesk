@@ -140,4 +140,20 @@ struct DigitTopUpActionTests {
             }
         )
     }
+
+    @Test("a T name gets no digit and shifts no other Space")
+    func temporaryNames() {
+        let spaces = ids(["1", "T1", "2", "mail", "T2", "8"])
+        let added = DefaultKeybindings.digitTopUp(
+            existing: [],
+            spaces: spaces,
+            base: .standard
+        )
+        for rows in [added, seed(spaces.map(\.raw))] {
+            #expect(!rows.contains { $0.lua.contains("(\"T") })
+            let mail = rows.filter { $0.lua.contains("(\"mail\")") }
+            #expect(mail.count == 3)
+            #expect(mail.allSatisfy { $0.combo.hasSuffix("+3") })
+        }
+    }
 }

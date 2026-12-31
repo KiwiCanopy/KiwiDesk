@@ -229,10 +229,7 @@ extension KiwiCore {
     /// (ruling 5).
     func forgetDroppedSessionRatios(of space: SpaceID) {
         guard desktopMemory.installing?.switching != true else { return }
-        let owner = sizingOwner(of: space)
-        mapSessionRatios { arrangement, id, ratios in
-            if id == space, arrangement == owner { ratios = SessionRatios() }
-        }
+        forgetSessionRatios(of: space, under: sizingOwner(of: space))
     }
 
     /// A renumbered Space keeps its sizes under `owner`, the
@@ -271,7 +268,7 @@ extension KiwiCore {
             }
     }
 
-    private func mapSessionRatios(
+    func mapSessionRatios(
         _ body: (HeldOrigin.Arrangement?, SpaceID, inout SessionRatios)
             -> Void
     ) {

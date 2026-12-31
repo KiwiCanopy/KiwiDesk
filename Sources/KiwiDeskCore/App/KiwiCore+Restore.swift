@@ -186,6 +186,7 @@ extension KiwiCore {
         // A file the id gates refused is matched by its stable
         // keys instead — never over this session's own (#1385).
         let refused = crash.takeCrossSessionCandidate()
+            .map(partingChanceMatches)
         guard let session = session ?? refused.flatMap(armCrossSessionMatch)
         else {
             retile()
@@ -194,7 +195,7 @@ extension KiwiCore {
         let signposter = BootSignpost.signposter
         let span = signposter.beginInterval("sessionRestore")
         // Held Spaces first, so the replay files into them (#1646).
-        let holds = restoreHeldSpaces(from: session)
+        let holds = restoreHeldSpaces(from: partingChanceMatches(in: session))
         // The temporary ones too, on the same ground (#1790).
         restoreTemporarySpaces(from: holds.snapshot)
         // Placed ahead of the activation below, which reads it.

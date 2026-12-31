@@ -103,4 +103,21 @@ struct HeldSpaceOrderTests {
         )
         #expect(kept.map(\.raw) == ["7", "9"])
     }
+
+    @Test("a T name moves only when claimed, to the next free T name")
+    func temporaryNamingWalk() {
+        let held = ["T3", "7", "T2", "T1", "4"].map { SpaceID($0) }
+        let free = KiwiCore.orderedHeldNames(
+            held,
+            taken: Set(held),
+            mustMove: { _ in false }
+        )
+        #expect(free.map(\.raw) == ["T3", "7", "T2", "T1", "8"])
+        let claimed = KiwiCore.orderedHeldNames(
+            held,
+            taken: Set(held),
+            mustMove: { $0 == SpaceID("T2") }
+        )
+        #expect(claimed.map(\.raw) == ["T3", "7", "T4", "T1", "8"])
+    }
 }

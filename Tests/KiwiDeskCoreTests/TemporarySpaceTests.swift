@@ -207,10 +207,10 @@ struct TemporarySpaceTests {
         #expect(core.state.workspaces[SpaceID(7)] != nil)
     }
 
-    /// Made on the fly, they carry no chosen order: they sort by
-    /// number among their own slots, declared Spaces untouched.
-    @Test("they line up by number")
-    func sortByNumber() throws {
+    /// Each stays where it was made (#4530): one made by naming a
+    /// number goes to the end, declared Spaces untouched.
+    @Test("made by a number, they stand last in the order made")
+    func numberedOnesStandLast() throws {
         let core = try docked()
         let live = core.state.workspaces.allSpaces.map(\.id)
         // The DELL's heal seed is temporary too (#3802).
@@ -227,7 +227,7 @@ struct TemporarySpaceTests {
         let temporaries = order.filter {
             core.isTemporary($0) && !seeds.contains($0)
         }
-        #expect(temporaries == [SpaceID(6), SpaceID(7), SpaceID(8)])
+        #expect(temporaries == [SpaceID(8), SpaceID(6), SpaceID(7)])
     }
 
     @Test("a hidden app's window keeps it")
