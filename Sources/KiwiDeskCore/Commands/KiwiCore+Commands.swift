@@ -87,6 +87,8 @@ extension KiwiCore {
             return setDisplayAreaName(args)
         case "create_space":
             return createSpace(args)
+        case Self.newSpaceCommand:
+            return newSpace()
         case "delete_space":
             return deleteSpace(args)
         case "reset_space_overrides", Self.renameSpaceCommand,
@@ -95,8 +97,7 @@ extension KiwiCore {
             return arrangementCommand(command, args)
         case Self.defineLineupCommand, Self.deleteLineupCommand:
             return lineupCommand(command, args)
-        case Self.newLineupCommand:
-            return newLineup()
+        case Self.newLineupCommand: return newLineup()
         case Self.focusLineupCommand, Self.focusLineupNextCommand,
             Self.focusLineupPreviousCommand, Self.focusLineupLastCommand:
             return lineupFocusCommand(command, args)

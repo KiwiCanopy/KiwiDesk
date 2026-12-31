@@ -57,6 +57,8 @@ struct ShortcutsFamilyRows {
             return [KeybindingCatalog.screenLastRow]
         case .spaceStep:
             return KeybindingCatalog.spaceStepRows
+        case .newSpace:
+            return [KeybindingCatalog.newSpaceRow]
         case .lineupStep:
             return lineupSteps ? KeybindingCatalog.lineupStepRows : []
         case .showLineup:

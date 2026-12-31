@@ -43,6 +43,7 @@ struct FocusedCommandPolicyTests {
         "move_lineup",
         "reset_space_overrides",
         "create_space",
+        "new_space",
         "delete_space",
         // Session declarations, moving no window (#3821).
         "define_lineup",

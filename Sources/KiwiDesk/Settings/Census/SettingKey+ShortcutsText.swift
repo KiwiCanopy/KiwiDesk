@@ -25,6 +25,11 @@ extension ShortcutsKey {
             return .text("shortcuts.menu_bar_icon")
         case .layersReach:
             return .text("app_rules.reach")
+        case .newSpace:
+            return .text(
+                "keybinding.new_space",
+                help: "keybinding.new_space.help"
+            )
         case .newLineup:
             return .text(
                 "keybinding.new_lineup",

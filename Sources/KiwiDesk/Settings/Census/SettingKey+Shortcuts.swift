@@ -12,6 +12,8 @@ enum ShortcutsKey: String, CaseIterable, Hashable {
     case screenLast = "keybinding.focus_display_last"
     /// The previous / next Space in the screen's order (#1655).
     case spaceStep = "keybinding.space_{previous,next}"
+    /// A temporary Space next to the current one (#4530).
+    case newSpace = "keybinding.new_space"
     /// The previous, next and last lineup, the last Space or lineup,
     /// and one row per lineup (#3821).
     case lineupStep =
@@ -151,7 +153,7 @@ extension ShortcutsKey {
                 gate: .runtime(.layersExist)
             )
         case .focusWrap, .focusDir, .screenLast, .spaceStep,
-            .lineupStep, .showLineup, .newLineup,
+            .newSpace, .lineupStep, .showLineup, .newLineup,
             .spaceHistoryStep, .spaceHistory, .spaceLast, .goToSpace:
             return .row(.shortcuts, .focus, .atRest)
         // One card for what shows and hides: KiwiHub's sides
