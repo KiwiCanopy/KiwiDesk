@@ -16,12 +16,10 @@ extension TilingSettings {
     fileprivate static let headerSchema: JSONValue = {
         var root = filled.keepJSON ?? .object([:])
         // Text a user or another author wrote, and a picture's name.
-        for path in [
-            ["look_origin"], ["look_wallpaper"], ["kiwishelf", "font_family"],
-        ] {
+        for key in ["look_origin", "look_wallpaper"] {
             root = KeepPointer.setting(
                 .string(ChangedSettings.userText),
-                at: path,
+                at: [key],
                 in: root
             )
         }
