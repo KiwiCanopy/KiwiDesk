@@ -19766,6 +19766,13 @@ acts on. So the strip and `focus_app_window` never share an order.
 *Amended (#3951):* after ⌘Q, ⌘H or ⌘W the list is read again. What
 is gone leaves, what appeared joins its section, and nothing else
 moves, so a key pressed again still acts on the order drawn.
+
+:::unreleased
+An extra window, or a popup that a titled window rule lists, can also
+leave by itself
+(#4539, below), but only before the user touches the list.
+:::
+
 The hold-and-release form was ruled out on its costs — ⌘⇥ and
 ⌃⌥J ↩ already flip back in one tap, the release raised a Secure
 Input spike and picked early on a slipped key, it lost ⌥↩ Swap,
@@ -20258,6 +20265,22 @@ One more value decides for every extra window that no rule names
 knowing their names). It is a command of its own and no wildcard app
 (architect-reviewer): it speaks for extra windows alone, and any word
 reserved for "every app" could be a process's name.
+
+**A titled window rule also lists a dialog, a panel or a popup (#4539,
+owner ruling 2026-12-31; architect-reviewer).** [Rationale] A title
+names exactly the window the user means, so tooltips and unseen
+helper windows of the same kind stay out; a rule without a title
+would let all of them in. The row refuses Move here and Swap here.
+Only the Windows side's row refuses them, not the verdicts it shares
+with the Spaces side and the commands: a rule about a list must not
+change what those move.
+Most popups close as KiwiHub takes the keyboard, within 0.1 s of the
+list being read (measured 2026-12-31). Such a row, or an extra window's, leaves as Core drops
+the window, with no timer. It leaves only from a list the user has not
+touched, since ⌘1–9 would otherwise hit a row that moved up; after that it
+stays drawn until the user types, switches sides or picks it. ↩ on any row whose window is
+gone picks nothing and takes the row away. macOS's "on screen" flag is
+no filter: it says no of a dialog in plain view.
 :::
 
 **⌘↩ opens a new window of the picked app (#3704, owner ruling

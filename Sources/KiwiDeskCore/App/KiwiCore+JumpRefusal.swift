@@ -55,6 +55,44 @@ extension KiwiCore {
         return jumpMoveBlock(window, into: here)
     }
 
+    /// Why a row of the Windows side would not swap: `swapRefusal`,
+    /// and never for a dialog, panel or popup a titled rule lists
+    /// (#4539). The Spaces side and the verbs ask `swapRefusal`, or a
+    /// rule on the list would change them.
+    public func listSwapRefusal(
+        _ target: JumpEntry.Target,
+        on area: PlacementID? = nil
+    ) -> JumpSwapBlock? {
+        let block = swapRefusal(target, on: area)
+        return isListedByTitle(target) ? titledRowBlock(block) : block
+    }
+
+    /// Why a row of the Windows side would not move here, as above.
+    public func listMoveHereRefusal(
+        _ target: JumpEntry.Target,
+        on area: PlacementID? = nil
+    ) -> JumpMoveBlock? {
+        let block = moveHereRefusal(target, on: area)
+        return isListedByTitle(target) ? titledRowBlock(block) : block
+    }
+
+    /// What such a row refuses over the window's own `block`: the row
+    /// and the press both read it.
+    func titledRowBlock(_ block: JumpSwapBlock?) -> JumpSwapBlock {
+        if let block, case .otherDesktop = block { return block }
+        return .floating
+    }
+
+    func titledRowBlock(_ block: JumpMoveBlock?) -> JumpMoveBlock {
+        block ?? .extraWindow
+    }
+
+    /// A tracked window of this kind has a row by a titled rule only.
+    private func isListedByTitle(_ target: JumpEntry.Target) -> Bool {
+        guard case .window(let id) = target else { return false }
+        return state.windows[id]?.needsTitledRule == true
+    }
+
     /// Why Swap here leaves `away` where it is (#4233): your
     /// full-screen window answers first (#2930), then its own
     /// full-screen Space, then its Desktop. The KiwiHub row and the

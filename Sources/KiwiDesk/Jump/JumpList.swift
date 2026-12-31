@@ -71,6 +71,21 @@ struct JumpList {
             snapshot: before.snapshot.refreshed(by: fresh),
             candidates: candidates
         )
+        settle(from: before)
+    }
+
+    /// Without the rows of `gone`; the rest as `refresh` keeps it.
+    mutating func drop(_ gone: Set<JumpEntry.Target>) {
+        guard !gone.isEmpty else { return }
+        let before = self
+        self = JumpList(
+            snapshot: snapshot.dropping(gone),
+            candidates: candidates
+        )
+        settle(from: before)
+    }
+
+    private mutating func settle(from before: JumpList) {
         setQuery(before.query)
         let tiles = snapshot.apps.map(\.pid)
         if before.tile > 0,

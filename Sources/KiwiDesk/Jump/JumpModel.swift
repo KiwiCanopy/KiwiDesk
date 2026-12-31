@@ -134,6 +134,10 @@ final class JumpModel: ObservableObject {
     /// wires Core's, a test keeps the snapshot's.
     var swapRefusal: (JumpEntry) -> JumpSwapBlock? = { $0.swapBlock }
     var moveRefusal: (JumpEntry) -> JumpMoveBlock? = { $0.moveBlock }
+    /// Whether a row's window is still there, asked live (#4539).
+    var holds: (JumpEntry.Target) -> Bool = { _ in true }
+    /// The user acted on the list: no row leaves by itself (#4539).
+    var touched = false
     /// Core's answer for an Applications row's ↩ (#3704).
     var openRefusal: (String) -> JumpOpenBlock? = { _ in nil }
     /// Why the refused Applications row would not open, which it
@@ -206,6 +210,7 @@ final class JumpModel: ObservableObject {
             sheetCap ?? JumpPanelController.sheetCap(in: room, .grows)
         self.panelWidth = panelWidth ?? room.fieldWidth
         noteModifiers(modifiers)
+        touched = false
     }
 
     var query: String {
@@ -220,6 +225,7 @@ final class JumpModel: ObservableObject {
         }
         set {
             guard newValue != query else { return }
+            touched = true
             endActNotice()
             if isNaming {
                 typeName(newValue)
@@ -243,6 +249,7 @@ final class JumpModel: ObservableObject {
                 return
             }
             let stripWas = list.stripShown
+            list.drop(goneRows)
             list.setQuery(newValue)
             listChanged(stripWas: stripWas)
             onAnnounce(resultsSpoken)
@@ -269,6 +276,7 @@ final class JumpModel: ObservableObject {
         leaveClipboard()
         if scope == .clipboard { enterClipboard() }
         // Every side switch lands Windows as a fresh open (#3769).
+        list.drop(goneRows)
         list.rest()
         view?.setQuery("")
         editSheet { $0.setQuery("") }
@@ -283,6 +291,7 @@ final class JumpModel: ObservableObject {
     func clickRow(_ index: Int, pick: JumpPick) {
         guard scope == .windows else { return }
         guard index >= 0, index < list.rowCount else { return }
+        touched = true
         endActNotice()
         list.select(index)
         self.pick(index, pick)
@@ -304,6 +313,8 @@ final class JumpModel: ObservableObject {
         let pressed = held.intersection(
             [.shift, .option, .command, .control]
         )
+        // ⌘ numbers the rows; one latched from the opener is no act.
+        if !pressed.isSubset(of: staleModifiers) { touched = true }
         if pressed != pressedModifiers { input.pressedModifiers = pressed }
         readPickModifiers()
         if !shiftHeld, !optionHeld, !commandHeld, revealedRow != nil {

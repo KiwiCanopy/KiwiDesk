@@ -34,6 +34,7 @@ extension JumpModel {
     func newWindow(tile index: Int) {
         guard index > 0, list.snapshot.apps.indices.contains(index - 1)
         else { return }
+        touched = true
         let app = list.snapshot.apps[index - 1]
         openNewWindow(.process(app.pid), name: app.name, row: nil)
     }

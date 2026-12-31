@@ -9,6 +9,7 @@ extension JumpModel {
     /// repeat does nothing (#4343).
     func handle(_ key: JumpKey, repeated: Bool) {
         guard !leaving, !repeated || key.repeats else { return }
+        touched = true
         restPointer()
         endActNotice()
         if key.keepsOpen { stayOpen() }

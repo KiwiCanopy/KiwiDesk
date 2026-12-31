@@ -44,7 +44,8 @@ public struct JumpRunningApp: Sendable, Equatable {
     /// KiwiDesk ignores the app: either way the section leaves it
     /// out. An extra window's row is no such row (#4525).
     public let listed: Bool
-    /// Whether an extra window is open, so no words say it has none.
+    /// Whether it has an extra row (`JumpEntry.isExtra`), so no words
+    /// say it has none.
     public let hasExtraWindow: Bool
 
     public init(

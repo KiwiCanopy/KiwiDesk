@@ -9682,9 +9682,21 @@ rule with a title beats the app's rule without one, and between two
 the longer title wins. A hidden app's row follows the rule without a
 title, since KiwiDesk knows no titles there.
 
-These values do not list menus, popups or floating panels without a
-title. The greyed current window always shows. The rules change
-nothing on the other sides.
+A rule with a title also reaches a dialog, a floating panel or a popup
+whose title contains the text, such as a browser's screen sharing bar.
+Its row comes after the open windows. You can jump to it, but Move here
+and Swap here are refused, and
+[kiwihub.show_last_app](#kiwihubshow_last_app) never takes it for the
+window you used last. A rule without a title does not add one. A window with no title cannot be
+listed this way, nor can one of an app KiwiDesk ignores, and one on a
+macOS Desktop no screen shows is not found.
+
+Some popups close when the switcher opens. Their row leaves the list if
+you have not pressed or clicked anything yet. A row that stays leaves
+when you pick it.
+
+The greyed current window always shows. The rules change nothing on the
+other sides.
 
 `remove_window_rule` removes the one rule that has the same app and
 title, and fails where there is none.
@@ -9709,7 +9721,8 @@ kiwihub.remove_window_rule("com.apple.finder")
 lists it only when typing finds it, or from the start, with a tile and a count
 in the app strip. An **extra window** is a picture-in-picture video, a
 mini player or another titled window an app floats above its others.
-These values do not list menus and popups.
+This value does not list dialogs, menus or popups; a rule with a title
+does.
 
 A [KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
 for the app, with or without a title, beats this value. A minimized

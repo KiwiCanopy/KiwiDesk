@@ -54,4 +54,19 @@ extension KiwiCore {
             openExtra: openExtra
         )
     }
+
+    /// Whether only a query lists tracked `window`; nil where it has
+    /// no row, a dialog, panel or popup no titled rule names (#4539).
+    func jumpNeedsQuery(_ window: ManagedWindow) -> Bool? {
+        guard window.needsTitledRule else {
+            return jumpNeedsQuery(
+                window.appRef,
+                title: window.title,
+                openExtra: window.isExtraWindow
+            )
+        }
+        return appWide.kiwiHubWindowRules
+            .titledRule(app: window.appRef.listKey, title: window.title)
+            .map { $0 == .search }
+    }
 }
