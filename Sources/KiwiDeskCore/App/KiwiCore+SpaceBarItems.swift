@@ -234,7 +234,8 @@ extension KiwiCore {
         // the `N.square` symbol read as a box-in-a-box under the
         // boxed background and stops at 50. Three digits fit the
         // square cell; longer ids truncate like the monogram.
-        if Int(name) != nil {
+        // `T10` keeps three too, or it would read as T1 (#4530).
+        if Int(name) != nil || SpaceID(name).temporarySeriesNumber != nil {
             return textGlyph(String(name.prefix(3)))
         }
         return monogram(name)

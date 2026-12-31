@@ -21,7 +21,8 @@ extension KiwiCore {
     /// unplaced Space is placed; a placed Space, a pinned one and a
     /// declaration are only placed. A call during a config load is a
     /// declaration whatever its origin. Pins before any profile
-    /// write, which reads `spacePins`.
+    /// write, which reads `spacePins`. A new one stands last, ahead of
+    /// the held ones (#4530).
     func placeNewSpace(_ space: SpaceID, origin: SpaceCreationOrigin) {
         if state.workspaces[space] != nil,
             let area = actPlacement(of: space, origin: origin),
@@ -30,6 +31,7 @@ extension KiwiCore {
             spacePins[space] = key.description
         }
         placeUnplacedSpaces()
+        state.keepHeldLast()
     }
 
     /// The area `origin` pins `space` to, the one home of the rule

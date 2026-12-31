@@ -158,9 +158,21 @@ extension KiwiCore {
         declared: Set<SpaceID>,
         temporaries: Set<SpaceID>
     ) -> Bool {
-        guard !declared.contains(id) else { return false }
-        return temporaries.contains(id)
-            || liveHome?.declared.contains(id) == true
+        !declared.contains(id)
+            && (temporaries.contains(id)
+                || liveHome?.declared.contains(id) == true)
+    }
+
+    /// Whether `id` is a temporary `T` Space whose name `declared` has
+    /// too: KiwiDesk picked it, so the match is chance and must not
+    /// merge the two (#4530).
+    func isChanceMatch(
+        _ id: SpaceID,
+        declared: Set<SpaceID>,
+        temporaries: Set<SpaceID>
+    ) -> Bool {
+        declared.contains(id) && temporaries.contains(id)
+            && id.temporarySeriesNumber != nil
     }
 
     /// The area key `id` lays out in now; one the resolve has not

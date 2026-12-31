@@ -37,10 +37,7 @@ struct SpaceCreationOriginTests {
     func barPinsToItsArea() throws {
         let core = try desk.docked()
         core.execute("focus_space", args: [.string("3")])
-        let area = try #require(
-            core.state.workspaces.leadPlacement(of: desk.builtIn.id)
-        )
-        _ = core.createSpace([.string(made.raw)], in: area)
+        let made = try #require(core.makeSpace(beside: SpaceID(1)))
         #expect(core.spacePins[made] == desk.builtIn.fingerprint)
     }
 

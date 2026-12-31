@@ -11,7 +11,7 @@ import Testing
 struct NewLineupBootTests {
     private let desk = HeldSpaceDesk()
 
-    /// `desk` docked with Temp up on 5 and 6, a window in each, then
+    /// `desk` docked with Temp up on T1 and T2, a window in each, then
     /// switched to `other`, which holds both.
     private func heldCore() throws -> KiwiCore {
         LocalizationManager.shared.select("en")
@@ -19,7 +19,7 @@ struct NewLineupBootTests {
         core.execute("focus_space", args: [.string("3")])
         core.execute("focus_space", args: [.string("1")])
         #expect(core.execute("new_lineup").isSuccess)
-        for (window, space) in [(30, "5"), (31, "6")] {
+        for (window, space) in [(30, "T1"), (31, "T2")] {
             core.state.windows.upsert(desk.window(window))
             core.state.workspaces.add(
                 WindowID(UInt32(window)),
@@ -36,8 +36,8 @@ struct NewLineupBootTests {
         )
         core.execute("load_profile", args: [.string("other")])
         try #require(core.profiles.currentName == "other")
-        try #require(core.state.heldSpaces["5"] != nil)
-        try #require(core.state.heldSpaces["6"] != nil)
+        try #require(core.state.heldSpaces["T1"] != nil)
+        try #require(core.state.heldSpaces["T2"] != nil)
         return core
     }
 
@@ -79,8 +79,8 @@ struct NewLineupBootTests {
     func restartUnderAnotherProfile() throws {
         let b = try boot(from: heldCore(), profile: "desk")
         // Vacuity: the Spaces of its cells are back.
-        #expect(b.state.workspaces["5"] != nil)
-        #expect(b.state.workspaces["6"] != nil)
+        #expect(b.state.workspaces["T1"] != nil)
+        #expect(b.state.workspaces["T2"] != nil)
         #expect(b.lineups.temporary.isEmpty)
     }
 

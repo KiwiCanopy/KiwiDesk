@@ -33,6 +33,32 @@ extension KiwiCore {
         }
     }
 
+    /// `snapshot` with each temporary `T` Space the booting
+    /// arrangement has a namesake of moved off that name (#4530).
+    /// Under another arrangement it is not re-created, and the replay
+    /// would file its windows into the namesake.
+    func partingChanceMatches(in snapshot: StateSnapshot) -> StateSnapshot {
+        guard snapshot.arrangement != liveArrangement else {
+            return snapshot
+        }
+        let recorded = snapshot.spaces.map { SpaceID($0.id) }
+        let temporaries = Set(
+            snapshot.spaces.filter { $0.temporary != nil && $0.held == nil }
+                .map { SpaceID($0.id) }
+        )
+        let live = Set(state.workspaces.allSpaces.map(\.id))
+            .union(liveHome?.declared ?? [])
+        var taken = live.union(recorded).union(expectingSpaces)
+        var renames: [SpaceID: SpaceID] = [:]
+        for id in recorded
+        where isChanceMatch(id, declared: live, temporaries: temporaries) {
+            let name = SpaceID.renamed(id, past: taken)
+            taken.insert(name)
+            renames[id] = name
+        }
+        return snapshot.renamingSpaces(renames)
+    }
+
     /// The temporary lineups the snapshot recorded (#4234), under the
     /// same arrangement alone, each with the cells whose Space is
     /// still the one recorded, and its own name where that is free.

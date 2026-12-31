@@ -1,9 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpace*.swift"
-  - "Sources/KiwiDeskCore/Profiles/KiwiCore+TemporarySpace*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RestoreFollow.swift"
-  - "Sources/KiwiDeskCore/Profiles/KiwiCore+SpaceShortcutDrop.swift"
   - "Sources/KiwiDeskCore/Profiles/ProfileCapture.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveAway.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DisplayFocus.swift"
@@ -17,10 +15,11 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceMint.swift"
 ---
 
-# Profiles: held and temporary Spaces
+# Profiles: held Spaces
 
 Part of [profiles.md](profiles.md), which holds the family's shared
-rules and its index.
+rules and its index. A temporary Space's rules, its shortcuts and a
+`T` name's are [profiles-space-temporary.md](profiles-space-temporary.md)'s.
 
 ## A switch holds what it does not name (#1507, #1790)
 
@@ -110,17 +109,19 @@ incoming arrangement does not name*. The obligations:
   (`SpaceForwardingSeamTests` ▸ `removeSpaceHasOneHome`), so a
   reclaim that renumbers more routes through
   `forwardWindows(of:to:)`, never a retire beside it.
-- **A renumber takes `SpaceID.nextNumber(past:)` over every live
+- **A renumber takes `SpaceID.renamed(_:past:)`, which is
+  `SpaceID.nextNumber(past:)` for all but a `T` name, over every live
   id, never `smallestFreeNumber(among:)` and never the declared
   set alone.** A Space the prune is about to drop still exists,
   and numbering into it merges. `HeldSpaceTests` ▸ `unplugHolds`
   and `HeldSpaceTests` ▸ `claimedHeldNumberIsReclaimed` pin
   renumbers, but on fixtures whose live set has no gap, where the
   rules agree — a swap between them is review's to refuse.
-- **A minted Space avoids every name (#1790).** A new Space's
-  number — the empty-display heal's seed, a Space chip's New
-  Space — comes from the one `KiwiCore.mintedSpaceNumber`, whose
-  taken set is every live id, every Space a remembered window
+- **A minted Space avoids every name (#1790).** The empty-display
+  heal's seed takes a number from the one
+  `KiwiCore.mintedSpaceNumber`, and New Space and `new_lineup` a `T`
+  name from `KiwiCore.mintedTemporaryName` (#4530), over one
+  taken set, which is every live id, every Space a remembered window
   will come back to, every declaration a later apply re-creates
   and every number the heal's ledger names; a minting path beside
   it would file a returning window into its new Space, be
@@ -298,103 +299,3 @@ incoming arrangement does not name*. The obligations:
   `spacePins` raw. `topUpDigitShortcuts` reads `allSpaces` by
   ruling: it writes a chord, not an arrangement, and a held
   Space's chord is how it stays reachable.
-
-## A Space made on the fly is temporary (#1790)
-
-A live Space that no source declares is **temporary** until it is
-added to the profile; the argument is `docs/design-decisions.md` ▸
-Profiles ▸ *A Space made on the fly is temporary until you put it
-in the profile*. The obligations:
-
-- **Derive it; never store it.** `isTemporary` is the one answer:
-  an arrangement is live, and the Space is live, declared by no
-  profile, Standard or `init.lua`, not held, and not the
-  placeholder — a heal seed is one (#3802). A stored mark let a Space be
-  declared AND temporary, and missed every way of making a Space
-  it was not hooked into; a derived answer has no third state to
-  fall into. What a temporary Space owns beside it is the
-  `temporaryArmed` ledger, whose writers
-  `TemporaryLedgerSeamTests` counts (`TemporarySpaceTests` ▸
-  `commandsMakeTemporary`, `declarationEndsIt`).
-- **No arrangement write takes it.** `capturedSpaces` and
-  `capturedPins(alsoOf:)` leave it out beside held Spaces; the
-  whole-live snapshot takes every one through the one
-  `declaredTemporaries(modes:name:)`, and a draft commit the ones
-  its draft lists, which it is about to declare, through
-  `draftCapture`; the first alone decides that
-  a whole-live save over a file `ProfileManager.hasFile(named:)`
-  finds, readable or not, leaves the standing heal seeds out
-  (#3807, `HealSeedSaveTests`); a pin reset an apply or a Save
-  makes keeps its pin through
-  `keepingPins` (`TemporarySpaceTests` ▸
-  `invisibleToArrangementWrites`, `draftCommitWritesItsSpace`).
-- **A switch holds it; a config load never touches it.** Each
-  apply door reads the live temporary Spaces and whether the
-  arrangement changes BEFORE it makes anything live; on a switch
-  the hold takes one with windows and the prune drops an empty
-  one, and otherwise the prune keeps them all. A number the
-  incoming arrangement declares is that arrangement's. A new
-  apply door owes the same pair (`TemporarySpaceTests` ▸
-  `switchHoldsIt`, `TemporarySpaceTests` ▸
-  `standardSwitchHolds`, `TemporarySpaceTests` ▸
-  `incomingDeclarationSurvives`).
-- **An unplug holds it even where nothing switches (#3802).**
-  The monitor-change arms that keep the live profile run no
-  apply, so `returnHeldSpacesWithoutApply` first holds each
-  temporary Space with windows whose screen is gone, through
-  `holdDepartingSpaces`' `goneOnly`, never one on a connected
-  screen (`HealSeedTemporaryTests` ▸
-  `unplugHoldsAndReplugReturns`).
-- **A hold carries it home temporary.** `HeldOrigin.temporary`
-  rides the hold and `returnsHome` sends it home without a
-  declaration (`TemporarySpaceRestartTests` ▸
-  `unplugHoldsAndReturns`).
-- **Every snapshot carries it with its pin, and boot re-creates
-  it ahead of the replay only under the arrangement it was taken
-  in** — the other Space a restore creates (#633), through
-  `restoreTemporarySpaces`; `sessionSnapshot` fills the record,
-  since only Core can say what is temporary
-  (`TemporarySpaceRestartTests`).
-- **It deletes itself at the head of `retile()`**, armed once it
-  has held anything or a screen has shown it, while no screen
-  shows it and never a screen's last Space
-  (`TemporarySpaceTests` ▸ `autoDelete`). A visit arms it so an
-  empty Space `focus_space` made goes once left, and a New Space
-  nobody has visited waits for its first (#1994,
-  `TemporarySpaceTests` ▸ `visitedEmptyGoes`).
-- **It sorts by number among its own slots** at the head of
-  `retile()`, through `WorkspaceManager.sortInPlace`: made on the
-  fly, its place carries no choice, while a declared or held
-  Space keeps the order it was given (#1994,
-  `TemporarySpaceTests` ▸ `sortByNumber`).
-- **The live-write door keeps the adoption record with its write,
-  and no other write does.** `ProfileManager.redeclare`, called by
-  `writeThroughLiveProfile` alone, re-adopts the file the door
-  wrote, so a Space added stops being temporary in the same step;
-  every other write of the live profile leaves the declared Spaces
-  to the next apply, which judges a Space the file dropped against
-  what was declared — re-adopting there turned a removed Space
-  temporary instead of deleting it. The door announces only after
-  live has settled (`TemporarySpaceScopeTests`).
-- **Its shortcuts go with it, and a held Space's with its hold
-  (#1827).** Owe the drop where the Space ENDS, never by diffing
-  Space ids between passes — a hold outlives its workspace, and a
-  freed number is minted again: the one Space drop,
-  `forwardWindows(of:to:)`, owes a temporary or held Space's
-  through `oweShortcutDropIfLiveOnly`, and a held go-home arm that
-  clears the hold first owes it by hand (`SpaceDropHookNeedleTests`
-  pins both). `payOwedShortcutDrops`, after the retires at the
-  head of `retile()`, takes every binding naming an owed Space out
-  of the base layers and every profile override, unless an
-  arrangement declares it — that binding is #92's to keep — and an
-  owed number stays taken until then (`mintedSpaceNumber`, the
-  hold's renumbers). It writes through `dropShortcuts(naming:)`,
-  which re-registers the keys and tells an open draft of ANY target
-  through `onShortcutsDropped`, never the live-profile door
-  (`SpaceShortcutDropTests`, `SpaceShortcutDropOwedTests`,
-  `LiveOnlyShortcutRowsTests`, `LayerRowWriterCensusTests`). A
-  binding is a shortcut row or a gesture run alike: owe, drop and
-  draft adoption each take both, the gesture through
-  `LayerGestures.removingRuns`, which leaves it dead rather than
-  letting a seed or the base answer (#3870,
-  `SpaceGestureDropTests`).

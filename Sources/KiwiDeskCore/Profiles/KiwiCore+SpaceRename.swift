@@ -8,7 +8,11 @@ extension KiwiCore {
     /// so a swap or a chain is no collision. A Space already live
     /// under a new name was deleted in the same write, so its windows
     /// join the renamed one.
-    func renameLiveSpaces(_ names: [SpaceID: SpaceID]) {
+    /// `sparing` lists the Desktops whose memory keeps the old name.
+    func renameLiveSpaces(
+        _ names: [SpaceID: SpaceID],
+        sparing desktops: Set<DesktopKey> = []
+    ) {
         renameHeldHomes(names)
         profiles.renameSessionPins(names)
         let moves = names.filter {
@@ -26,18 +30,24 @@ extension KiwiCore {
         for (at, move) in moves.enumerated()
         where renamed[move.value] != nil {
             let aside = SpaceID("\u{1F}\(at)")
-            renameLiveSpace(move.key, to: aside)
+            renameLiveSpace(move.key, to: aside, sparing: desktops)
             parked.append((aside, move.value))
         }
         for move in moves where renamed[move.value] == nil {
-            renameLiveSpace(move.key, to: move.value)
+            renameLiveSpace(move.key, to: move.value, sparing: desktops)
         }
-        for (aside, name) in parked { renameLiveSpace(aside, to: name) }
+        for (aside, name) in parked {
+            renameLiveSpace(aside, to: name, sparing: desktops)
+        }
         state.owedShortcutDrops = owed
         state.orderSpaces(order)
     }
 
-    private func renameLiveSpace(_ old: SpaceID, to new: SpaceID) {
+    private func renameLiveSpace(
+        _ old: SpaceID,
+        to new: SpaceID,
+        sparing desktops: Set<DesktopKey>
+    ) {
         var focus = heldFocusTrackers()
         if state.workspaces[new] != nil {
             forwardWindows(of: new, to: old)
@@ -69,7 +79,7 @@ extension KiwiCore {
             state.temporaryArmed.insert(new)
         }
         renameHealSeed(old, to: new)
-        renameDesktopSpaces(old, to: new)
+        renameDesktopSpaces(old, to: new, sparing: desktops)
         forwardWindows(of: old, to: new)
         focus.restore(into: &state.workspaces)
     }

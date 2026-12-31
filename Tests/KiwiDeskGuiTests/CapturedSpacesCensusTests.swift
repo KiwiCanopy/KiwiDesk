@@ -27,6 +27,8 @@ struct CapturedSpacesCensusTests {
             (1, "the prune; its callers keep held and temporary"),
         "KiwiDeskCore/Profiles/KiwiCore+HeldSpaces.swift":
             (4, "the held machinery itself"),
+        "KiwiDeskCore/Profiles/KiwiCore+HeldSpaceDoors.swift":
+            (2, "live names and members a `T` rename reads (#4530)"),
         "KiwiDeskCore/Profiles/KiwiCore+HeldSpaceFocus.swift":
             (1, "the focus trackers a held move keeps; no capture"),
         "KiwiDeskCore/Profiles/KiwiCore+HeldSpaceReads.swift":
@@ -41,6 +43,8 @@ struct CapturedSpacesCensusTests {
             (1, "the restore's focus snapshot"),
         "KiwiDeskCore/Profiles/KiwiCore+TemporarySpaces.swift":
             (3, "the temporary machinery itself (#1790)"),
+        "KiwiDeskCore/Profiles/KiwiCore+TemporarySpaceBoot.swift":
+            (1, "the live names a replayed `T` moves past (#4530)"),
         "KiwiDeskCore/Profiles/KiwiCore+SpaceProfileScope.swift":
             (1, "an added Space's place in live order (#1790)"),
         "KiwiDeskCore/Profiles/KiwiCore+LineupProfileScope.swift":

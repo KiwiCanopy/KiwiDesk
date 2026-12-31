@@ -233,6 +233,19 @@ extension StateCoordinator {
         }
     }
 
+    /// Ends every filing in `space`, which is gone: its windows come
+    /// back as new ones do (#4530).
+    mutating func forgetFilings(in space: SpaceID) {
+        for id in rememberedSpaces.keys
+        where rememberedSpaces[id]?.space == space {
+            rememberedSpaces[id] = nil
+            restoredFrames[id] = nil
+            unjudgedFilings.remove(id)
+            departedOwners[id] = nil
+            retireDepartureRecord(of: id)
+        }
+    }
+
     /// The ONE ender of a departure record (#1387): promotes the
     /// holder the record names, then drops it. A bare
     /// `departedSlots[id] = nil` beside a call site is how an

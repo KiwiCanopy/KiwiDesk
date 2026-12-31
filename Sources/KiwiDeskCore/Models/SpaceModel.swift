@@ -46,7 +46,8 @@ public struct SpaceID: Hashable, Sendable, Codable,
 }
 
 extension SpaceID {
-    /// Sorts space IDs: numeric IDs ascending, then named IDs alphabetically.
+    /// Sorts space IDs: numeric IDs ascending, then named IDs
+    /// alphabetically, `T10` behind `T2` (#4530).
     public static func numericLexicalSorted(
         _ ids: [SpaceID]
     ) -> [SpaceID] {
@@ -55,9 +56,15 @@ extension SpaceID {
             case (let l?, let r?): return l < r
             case (_?, nil): return true
             case (nil, _?): return false
-            default: return a.raw < b.raw
+            default: return a.nameSortKey < b.nameSortKey
             }
         }
+    }
+
+    /// One key per name, so the order holds between a `T2` and any
+    /// other name too.
+    private var nameSortKey: (String, Int) {
+        temporarySeriesNumber.map { ("T", $0) } ?? (raw, 0)
     }
 
     /// Order-preserving de-duplication: first occurrence wins.

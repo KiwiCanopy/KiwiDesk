@@ -143,6 +143,15 @@ struct LogHeaderPrivacyTests {
 
     // MARK: Spaces
 
+    @Test("a New Space's own name stays, a lookalike does not (#4530)")
+    func temporarySpaceLabels() {
+        let labels = SpaceLabels(["T1", "T03", "Tom", "T12"])
+        #expect(labels["T1"] == "T1")
+        #expect(labels["T12"] == "T12")
+        #expect(labels["T03"] == "named Space 1")
+        #expect(labels["Tom"] == "named Space 2")
+    }
+
     @Test("a named Space takes one label, a number stays")
     func spaceLabels() {
         let labels = SpaceLabels(["mail", "2", "named Space 1"])

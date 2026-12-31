@@ -11,14 +11,14 @@ import Testing
 struct NewLineupFollowTests {
     private let desk = HeldSpaceDesk()
 
-    /// `desk` docked with Temp up on 5 and 6, a window in each.
+    /// `desk` docked with Temp up on T1 and T2, a window in each.
     private func core() throws -> KiwiCore {
         LocalizationManager.shared.select("en")
         let core = try desk.docked()
         core.execute("focus_space", args: [.string("3")])
         core.execute("focus_space", args: [.string("1")])
         #expect(core.execute("new_lineup").isSuccess)
-        file([(30, "5"), (31, "6")], in: core)
+        file([(30, "T1"), (31, "T2")], in: core)
         return core
     }
 
@@ -46,13 +46,13 @@ struct NewLineupFollowTests {
     @Test("a renumber of the screens moves the cells along")
     func renumber() throws {
         let core = try core()
-        #expect(cells(core) == [slot(1): "5", slot(2): "6"])
+        #expect(cells(core) == [slot(1): "T1", slot(2): "T2"])
         core.profiles.setSessionScreenOrder(
             ScreenOrder([desk.dell.fingerprint, desk.builtIn.fingerprint]),
             for: core.profiles.currentName
         )
         core.retile()
-        #expect(cells(core) == [slot(2): "5", slot(1): "6"])
+        #expect(cells(core) == [slot(2): "T1", slot(1): "T2"])
         #expect(core.lineupReadings.first?.showable == true)
     }
 
@@ -75,7 +75,7 @@ struct NewLineupFollowTests {
         core.storeShares(halves, slot: left)
         for name in ["Temp", "Lua"] {
             let lineup = try #require(
-                Lineup(name: name, count: 1, cells: [left: "5", right: "6"])
+                Lineup(name: name, count: 1, cells: [left: "T1", right: "T2"])
             )
             if name == "Lua" {
                 core.lineups.define(lineup)
@@ -85,20 +85,20 @@ struct NewLineupFollowTests {
         }
         core.storeShares(whole, slot: left)
         #expect(core.lineups.defined.first?.cells.count == 1)
-        #expect(Set(cells(core)?.values.map(\.raw) ?? []) == ["5", "6"])
+        #expect(Set(cells(core)?.values.map(\.raw) ?? []) == ["T1", "T2"])
     }
 
     /// 6 joins 5 on the built-in, so its cell is dead.
     @Test("a cell whose Space shares an area is not stored")
     func keepsLiveCellsAlone() throws {
         let core = try core()
-        core.spacePins["6"] = desk.builtIn.fingerprint
+        core.spacePins["T2"] = desk.builtIn.fingerprint
         core.resolveSpaceDisplays()
-        try #require(core.liveSlot(of: "6") == slot(1))
+        try #require(core.liveSlot(of: "T2") == slot(1))
         let name = try core.addLineupToProfile("Temp").get()
         let file = try core.profiles.read(name: "desk")
-        #expect(file.lineups?.named(name)?.cells == [slot(1): "5"])
-        #expect(file.orderedSpaces.contains("6"), "its Space is kept")
+        #expect(file.lineups?.named(name)?.cells == [slot(1): "T1"])
+        #expect(file.orderedSpaces.contains("T2"), "its Space is kept")
     }
 
     /// A move by hand changes no pin (#3578), and a stored cell
@@ -106,19 +106,19 @@ struct NewLineupFollowTests {
     @Test("moved Spaces are stored where they are, and still show")
     func storesMovedPins() throws {
         let core = try core()
-        for (space, screen) in [("5", desk.dell), ("6", desk.builtIn)] {
+        for (space, screen) in [("T1", desk.dell), ("T2", desk.builtIn)] {
             let moved = core.execute(
                 "move_space_to_display",
                 args: [.string(space), .string(screen.name)]
             )
             try #require(moved.isSuccess)
         }
-        #expect(cells(core) == [slot(2): "5", slot(1): "6"])
+        #expect(cells(core) == [slot(2): "T1", slot(1): "T2"])
         let name = try core.addLineupToProfile("Temp").get()
         let file = try core.profiles.read(name: "desk")
         let pins = core.runtimePins(of: file)
-        #expect(pins["5"] == desk.dell.fingerprint)
-        #expect(pins["6"] == desk.builtIn.fingerprint)
+        #expect(pins["T1"] == desk.dell.fingerprint)
+        #expect(pins["T2"] == desk.builtIn.fingerprint)
         core.execute("load_profile", args: [.string("desk")])
         #expect(core.execute("focus_lineup", args: [.string(name)]).isSuccess)
         #expect(core.lineupReadings.first?.liveCells.count == 2)
@@ -127,18 +127,18 @@ struct NewLineupFollowTests {
     @Test("a profile Space moved off its pin is left out")
     func leavesOutAMovedProfileSpace() throws {
         let core = try core()
-        #expect(core.addSpaceToProfile("5"))
+        #expect(core.addSpaceToProfile("T1"))
         core.execute(
             "move_space_to_display",
-            args: [.string("5"), .string(desk.dell.name)]
+            args: [.string("T1"), .string(desk.dell.name)]
         )
         core.execute(
             "move_space_to_display",
-            args: [.string("6"), .string(desk.builtIn.name)]
+            args: [.string("T2"), .string(desk.builtIn.name)]
         )
         let name = try core.addLineupToProfile("Temp").get()
         let file = try core.profiles.read(name: "desk")
-        #expect(file.lineups?.named(name)?.cells == [slot(1): "6"])
+        #expect(file.lineups?.named(name)?.cells == [slot(1): "T2"])
     }
 
     private func move(_ core: KiwiCore, _ space: String, to screen: Display) {
@@ -152,10 +152,10 @@ struct NewLineupFollowTests {
     @Test("Spaces all moved off their pins say so and write nothing")
     func refusesMovedProfileSpaces() throws {
         let core = try core()
-        #expect(core.addSpaceToProfile("5"))
-        #expect(core.addSpaceToProfile("6"))
-        move(core, "5", to: desk.dell)
-        move(core, "6", to: desk.builtIn)
+        #expect(core.addSpaceToProfile("T1"))
+        #expect(core.addSpaceToProfile("T2"))
+        move(core, "T1", to: desk.dell)
+        move(core, "T2", to: desk.builtIn)
         let before = try core.profiles.read(name: "desk")
         #expect(core.addLineupToProfile("Temp") == .failure(.movedSpaces))
         #expect(try core.profiles.read(name: "desk") == before)
@@ -166,11 +166,11 @@ struct NewLineupFollowTests {
     @Test("a profile Space with no pin is kept on the main screen alone")
     func unpinnedProfileSpace() throws {
         let core = try core()
-        #expect(core.addSpaceToProfile("5"))
-        #expect(core.addSpaceToProfile("6"))
+        #expect(core.addSpaceToProfile("T1"))
+        #expect(core.addSpaceToProfile("T2"))
         var file = try core.profiles.read(name: "desk")
-        file.unpinAll("5")
-        file.unpinAll("6")
+        file.unpinAll("T1")
+        file.unpinAll("T2")
         try core.profiles.write(file)
         let name = try core.addLineupToProfile("Temp").get()
         let kept = try core.profiles.read(name: "desk").lineups?.named(name)
@@ -198,8 +198,8 @@ struct NewLineupFollowTests {
     @Test("a failed write moves no pin and keeps the lineup temporary")
     func failedWriteKeepsPins() throws {
         let core = try core()
-        move(core, "5", to: desk.dell)
-        move(core, "6", to: desk.builtIn)
+        move(core, "T1", to: desk.dell)
+        move(core, "T2", to: desk.builtIn)
         let pins = core.spacePins
         let folder = try core.profiles.fileURL(name: "desk")
             .deletingLastPathComponent().path
@@ -255,7 +255,7 @@ struct NewLineupFollowTests {
             "define_lineup",
             args: [.string("Temp"), .object(["2/1": .string("1")])]
         )
-        #expect(cells(core, "Temp 2") == [slot(1): "5", slot(2): "6"])
+        #expect(cells(core, "Temp 2") == [slot(1): "T1", slot(2): "T2"])
         #expect(core.lineupHistory.current == "Temp 2")
         #expect(!core.lineupHistory.left.contains("Temp"))
     }
@@ -280,31 +280,31 @@ struct NewLineupFollowTests {
     @Test("a restart keeps the Spaces the profile took in")
     func restartKeepsAdded() throws {
         let a = try core()
-        #expect(a.addSpaceToProfile("5"))
+        #expect(a.addSpaceToProfile("T1"))
         #expect(cells(a)?.count == 2)
         let b = try boot(from: a)
-        #expect(Set(cells(b)?.values.map(\.raw) ?? []) == ["5", "6"])
+        #expect(Set(cells(b)?.values.map(\.raw) ?? []) == ["T1", "T2"])
     }
 
-    /// The number 5 is the profile's own by the time it boots.
-    @Test("a restart drops a cell whose number was declared since")
+    /// T1 is the profile's own by the time it boots.
+    @Test("a restart drops a cell whose name was declared since")
     func restartDropsDeclaredSince() throws {
         let a = try core()
         let session = a.sessionSnapshot()
-        #expect(a.addSpaceToProfile("5"))
+        #expect(a.addSpaceToProfile("T1"))
         let b = makeTestCore(configDirectory: a.configDirectory)
         b.handle(.displaysChanged([desk.builtIn, desk.dell]))
         b.execute("load_profile", args: [.string("desk")])
         file([(30, "1"), (31, "1")], in: b)
         b.arrangeBootDesk(session: session)
-        #expect(cells(b).map { Array($0.values) } == ["6"])
+        #expect(cells(b).map { Array($0.values) } == ["T2"])
     }
 
     @Test("a restart keeps the name where it is free")
     func restartKeepsTheName() throws {
         let a = try core()
         #expect(a.execute("new_lineup").isSuccess)
-        file([(40, "7"), (41, "8")], in: a)
+        file([(40, "T3"), (41, "T4")], in: a)
         #expect(a.execute("delete_lineup", args: [.string("Temp")]).isSuccess)
         let b = try boot(from: a)
         #expect(b.lineups.temporary.map(\.name) == ["Temp 2"])
@@ -322,10 +322,10 @@ struct NewLineupFollowTests {
     @Test("a boot renumber reaches the recorded cells at once")
     func snapshotRename() throws {
         let session = try core().sessionSnapshot()
-        let renamed = session.renamingSpaces(["5": "6", "6": "9"])
+        let renamed = session.renamingSpaces(["T1": "T2", "T2": "9"])
         #expect(
             renamed.temporaryLineups?.first?.cells
-                == [slot(1): "6", slot(2): "9"]
+                == [slot(1): "T2", slot(2): "9"]
         )
     }
 }

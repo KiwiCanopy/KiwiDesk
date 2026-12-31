@@ -3,12 +3,19 @@ import Foundation
 /// The number a new live Space takes (#1790): the smallest one
 /// nothing already names — a live Space, a window that will come
 /// back to a Space of that number, or a declaration a later apply
-/// re-creates. The empty-display heal and a Space chip's New Space
-/// both take it here (profiles-space-holds.md ▸ A minted Space avoids every
-/// name).
+/// re-creates. The empty-display heal takes a number here, every New
+/// Space a `T` name (profiles-space-holds.md ▸ A minted Space avoids
+/// every name).
 extension KiwiCore {
     func mintedSpaceNumber() -> SpaceID {
         SpaceID.smallestFreeNumber(among: unmintableSpaces)
+    }
+
+    /// The name a New Space takes (#4530): the lowest free of `T1`,
+    /// `T2`, …, past the same taken names, so the numbers stay the
+    /// profile's.
+    func mintedTemporaryName() -> SpaceID {
+        SpaceID.smallestFreeTemporary(among: unmintableSpaces)
     }
 
     private var unmintableSpaces: Set<SpaceID> {

@@ -227,7 +227,8 @@ public enum DefaultKeybindings {
     /// each Space verb with no row in `existing` takes its digit
     /// when that combo is free, and otherwise stays unbound. A
     /// Space named 1–10 claims its own number first; any other
-    /// takes its place among the first ten. Rows land on `base`
+    /// takes its place among the first ten. A `T` name gets none and
+    /// counts as no place (#4530). Rows land on `base`
     /// (#2460). Combo identity is by parsed `KeyCombo` as
     /// registered, so `ctrl+alt+6` counts as taken and a Hyper row
     /// holds its bare chord (#1870).
@@ -244,7 +245,7 @@ public enum DefaultKeybindings {
         let bound = Set(
             existing.compactMap { SpaceLuaArg.target(of: $0.lua) }
         )
-        let slots = topUpDigits(spaces)
+        let slots = topUpDigits(digitSpaces(spaces))
         // A numbered Space's own digit stays its own even when that
         // Space needs nothing, so a positional Space never takes it.
         let reserved = Set(
@@ -320,10 +321,16 @@ public enum DefaultKeybindings {
         return number == digitCapacity ? "0" : String(number)
     }
 
+    /// The Spaces a digit by place counts: no `T` name, kept or
+    /// temporary (#4530).
+    private static func digitSpaces(_ spaces: [SpaceID]) -> [SpaceID] {
+        spaces.filter { $0.temporarySeriesNumber == nil }
+    }
+
     private static func numbered(
         _ spaces: [SpaceID]
     ) -> [(String, SpaceID)] {
-        spaces.prefix(digitCapacity).enumerated().map {
+        digitSpaces(spaces).prefix(digitCapacity).enumerated().map {
             index,
             space in
             (
