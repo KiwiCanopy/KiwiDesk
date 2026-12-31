@@ -54,6 +54,8 @@ struct APIDestructiveCensusTests {
             + "back, and only a keep writes (#1685 ▸ Ruling 6c)",
         "app_rule.remove_float": "live only: a set puts the rule "
             + "back, and only a keep writes (#1685 ▸ Ruling 6c)",
+        "kiwihub.remove_window_rule": "live only: a set puts the "
+            + "rule back, and only a keep writes (#4526)",
         "app_rule.remove_tile": "live only: a set puts the rule "
             + "back, and only a keep writes (#4363)",
         "rename_profile": "refuses a taken name, and a second rename "

@@ -15,6 +15,13 @@ struct AppWideKeepGroupsTests {
         KeepPointer.diff(.object([:]), value)
     }
 
+    /// A rule's key is the user's own, so no list of every leaf can
+    /// name it (#4526).
+    private static let windowRule = "com.x:Video"
+    private static let windowRulePath = [
+        "kiwihub", "window_rule", windowRule,
+    ]
+
     /// Every member present, the ones absent by default included.
     private var full: AppWideSettings {
         var settings = AppWideSettings()
@@ -27,6 +34,8 @@ struct AppWideKeepGroupsTests {
         )
         // The overview's parts are absent at the default (#4460).
         settings.kiwiHubSpaceParts.set([])
+        settings.kiwiHubWindowRules.set(.search, at: Self.windowRule)
+        settings.kiwiHubWindowRules.setExtra(.list)
         // KiwiVision's maximize is absent while off (#3064).
         settings.visionMaximize = .full
         // Text and lists off their default, or a lost one reads as set.
@@ -51,7 +60,8 @@ struct AppWideKeepGroupsTests {
         // `animationPaceStored` is where the group is, not a value
         // (#3237), so it is no leaf. KiwiHub's keys are one member and
         // a leaf per key (#2600), its sides one and a leaf per side
-        // beside their order (#4166).
+        // beside their order (#4166),
+        // and the window rules one, the extra windows' own (#4526).
         let members = Mirror(reflecting: AppWideSettings()).children
             .filter { $0.label != "animationPaceStored" }.count
         #expect(members > 0)
@@ -61,7 +71,9 @@ struct AppWideKeepGroupsTests {
                 + KiwiHubSide.allCases.count + 1
         )
         #expect(
-            AppWideSettings.everyLeaf.isSuperset(of: leaves(full.groupsJSON))
+            Set(leaves(full.groupsJSON))
+                .subtracting(AppWideSettings.everyLeaf)
+                == [Self.windowRulePath]
         )
     }
 

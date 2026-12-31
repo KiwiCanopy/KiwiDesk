@@ -312,6 +312,7 @@ struct LogHeaderPrivacyTests {
         "/app_rules", "/float_rules", "/tile_rules", "/gesture",
         "/arrangement/lineups",
         "/app_wide/kiwivision/never_dimmed", "/app_wide/kiwivision/lenses",
+        "/app_wide/kiwihub/window_rule",
         "/settings/kiwishelf/font_family", "/settings/space/icon/1",
         "/settings/display_areas/1~11/areas",
     ]

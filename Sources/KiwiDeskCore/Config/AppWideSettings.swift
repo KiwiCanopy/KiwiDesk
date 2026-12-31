@@ -88,6 +88,9 @@ public struct AppWideSettings: Equatable, Sendable {
     /// What a Space's row on the Spaces side shows beside its
     /// ID (`kiwihub.space_parts`, #4460). The icon by default.
     public var kiwiHubSpaceParts = KiwiHubSpaceParts()
+    /// Which windows Jump to window lists (`kiwihub.window_rule`,
+    /// #4526). None by default.
+    public var kiwiHubWindowRules = KiwiHubWindowRules()
     /// Whether shortcuts tell left and right modifiers apart
     /// (`modifier.sides`, #2601). Off by default: no keyboard tap.
     public var modifierSides = false

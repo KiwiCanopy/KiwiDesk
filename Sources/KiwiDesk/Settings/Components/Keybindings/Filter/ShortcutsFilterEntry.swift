@@ -72,6 +72,7 @@ struct ShortcutsFilterRows {
             .shortcuts(.layers),
             .shortcuts(.layersIcon), .shortcuts(.layersReach),
             .shortcuts(.kiwiHubNavigationKeys),
+            .shortcuts(.kiwiHubWindowRules),
         ]
     }
 

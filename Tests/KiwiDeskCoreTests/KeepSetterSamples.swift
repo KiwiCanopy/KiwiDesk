@@ -165,6 +165,8 @@ enum KeepSetterSamples {
         "kiwihub.set_key": [.string("up"), .string("ctrl+n")],
         "kiwihub.set_side_order": [.string("view")],
         "kiwihub.set_space_parts": [.string("layout")],
+        "kiwihub.set_window_rule": [app, .string("search")],
+        "kiwihub.remove_window_rule": [app],
     ]
 
     /// What a command needs in place first, kept before it runs.
@@ -176,6 +178,9 @@ enum KeepSetterSamples {
         "delete_lineup": [Call("define_lineup", lineup)],
         "app_rule.remove_space": [Call("app_rule.set_space", [app, one])],
         "app_rule.remove_float": [Call("app_rule.set_float", [app])],
+        "kiwihub.remove_window_rule": [
+            Call("kiwihub.set_window_rule", [app, .string("search")])
+        ],
         "app_rule.remove_tile": [Call("app_rule.set_tile", [app])],
         KiwiCore.restoreGesturesCommand: [
             Call("gesture.unbind", [.string("tap3"), .string("")])

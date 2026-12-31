@@ -7224,6 +7224,11 @@ crossing re-stacks the zone.
 
 ## Window Rules
 
+:::unreleased
+Which windows KiwiHub lists is
+[kiwihub.set_window_rule](#kiwihubset_window_rule--kiwihubremove_window_rule)'s.
+:::
+
 ### float_rules
 
 **Expects:** a Lua table of strings (bundle-id or
@@ -9153,7 +9158,10 @@ moves none. An extra window that is not minimized gives its app no
 strip tile and no count, and
 [kiwihub.show_last_app](#kiwihubshow_last_app) never selects one. An
 app with no other window is still listed under **Applications**, marked
-**Reopen**.
+**Reopen**. A [KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
+set to `"list"` lists such a window without typing, with its tile
+and count, and [kiwihub.set_extra_window_rule](#kiwihubset_extra_window_rule)
+does so for all of them.
 :::
 
 On a screen split into areas, KiwiHub opens centred over the area
@@ -9649,6 +9657,73 @@ Settings ▸ KiwiHub ▸ Spaces in KiwiHub switches them too.
 
 ```lua
 kiwihub.set_space_parts({ "icon", "layout" })
+```
+
+### kiwihub.set_window_rule / kiwihub.remove_window_rule
+
+**Expects:** an app's bundle id, or its process name where it has
+none; for `set_window_rule` then `"search"` or `"list"`; optionally
+a text the window's title contains.
+
+**Does:** decides which windows the window switcher lists before you
+type.
+
+- `"search"` leaves the window out until typing finds it, and
+  [kiwihub.show_last_app](#kiwihubshow_last_app) never selects it. The
+  app strip does not count it, and an app with no other listed window
+  has no tile.
+- `"list"` lists it from the start, such as a picture-in-picture
+  video, and the app strip counts it. A picture-in-picture video comes
+  after the open windows.
+
+Without a rule, the list is as [kiwihub.show](#kiwihubshow) describes.
+The app's case does not matter; the title's does. A
+rule with a title beats the app's rule without one, and between two
+the longer title wins. A hidden app's row follows the rule without a
+title, since KiwiDesk knows no titles there.
+
+These values do not list menus, popups or floating panels without a
+title. The greyed current window always shows. The rules change
+nothing on the other sides.
+
+`remove_window_rule` removes the one rule that has the same app and
+title, and fails where there is none.
+[`get_settings`](#get_settings) lists the rules. They are the Mac's,
+not a profile's, and Settings has no row for them. A command changes
+the running value only: from the CLI or an AI app,
+[`keep_settings`](cli.md#raw-ipc-protocol) stores it.
+
+**Example:**
+
+```lua
+kiwihub.set_window_rule("com.apple.finder", "search")
+kiwihub.set_window_rule("org.mozilla.firefox", "list", "Picture-in-Picture")
+kiwihub.remove_window_rule("com.apple.finder")
+```
+
+### kiwihub.set_extra_window_rule
+
+**Expects:** `"search"` (default) or `"list"`.
+
+**Does:** decides for every extra window whether the window switcher
+lists it only when typing finds it, or from the start, with a tile and a count
+in the app strip. An **extra window** is a picture-in-picture video, a
+mini player or another titled window an app floats above its others.
+These values do not list menus and popups.
+
+A [KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
+for the app, with or without a title, beats this value. A minimized
+extra window is listed either way, and one on a macOS Desktop no screen
+shows is not found.
+
+The value is the Mac's, not a profile's, and Settings has no row for
+it. From the CLI or an AI app,
+[`keep_settings`](cli.md#raw-ipc-protocol) stores it.
+
+**Example:**
+
+```lua
+kiwihub.set_extra_window_rule("list")
 ```
 
 :::
