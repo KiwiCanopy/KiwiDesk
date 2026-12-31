@@ -46,7 +46,7 @@ struct SaveAsNewTilingOffTests {
             Table.offHidesBordersKey: base.tilingOffHidesBorders,
             Table.offHidesBarsKey: base.tilingOffHidesBars,
         ]
-        return try #require(values[key])
+        return try #require(values[key] as Bool?)
     }
 
     private func own(_ key: String, _ name: String, _ core: KiwiCore)
