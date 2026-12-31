@@ -9,6 +9,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+KiwiHub.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+DepartureRedirect.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+FocusRecency.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+Minimize.swift"
+  - "Sources/KiwiDeskCore/Models/WindowModel*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+WindowAway.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+PocketAway.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LayoutPicker.swift"
@@ -113,3 +115,15 @@ family's shared rules and its index.
   placed first in `jumpSnapshot`, never left to recency; a second
   reader of "the window you are in" in the list takes that value
   (`JumpYoursTests`).
+- **A reader of `JumpSnapshot.entries` that speaks for the list
+  without a query skips `JumpEntry.needsQuery` (#4525)**: the
+  entries also hold rows only typing finds, such as
+  picture-in-picture, which take no strip tile, no count and no
+  "used last" (`JumpExtraRowTests`, `JumpExtraWindowTests` ▸
+  `outsideTheStrip`). A reader that asks what the window IS — its
+  section, whether its app has a real window, a move or swap refusal —
+  reads `isExtra` instead, and "used last" reads both; the two differ
+  on a minimized extra window (`JumpExtraRowTests` ▸ `fieldsAreApart`,
+  `JumpExtraWindowTests` ▸ `minimizedOne`). Admit such a window through
+  `ManagedWindow.isExtraWindow` alone, never its title's words or
+  `isPopup` (`ExtraWindowCorpusTests`).

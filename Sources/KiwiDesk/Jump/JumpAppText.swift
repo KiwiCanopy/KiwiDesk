@@ -20,7 +20,10 @@ enum JumpAppText {
 
     /// The row as VoiceOver reads it.
     static func spoken(_ app: JumpAppCandidate) -> String {
-        app.running
+        if app.hasExtraWindow {
+            return L("jump.app.ax.open", "%1$@, application, open", app.name)
+        }
+        return app.running
             ? L(
                 "jump.app.ax.open_no_windows",
                 "%1$@, application, open, no windows",
