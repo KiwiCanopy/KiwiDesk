@@ -77,6 +77,9 @@ struct ProblemReportTests {
                 macOS Version 27.2 (Build 26C5)
                 Screens: 2
                 Displays have separate Spaces: on
+                To protect your privacy, the names of apps, windows and \
+                Spaces are left out of
+                the settings listed here.
                 Space layouts:
                   1 = bsp
                 Settings changed from the defaults:
@@ -99,47 +102,56 @@ struct ProblemReportTests {
         let live: JSONValue = .object([
             "gap": .object(["global": .number(4), "inner": .number(10)]),
             "border": .object(["enabled": .bool(true)]),
-            "name": .string("a/b"),
+            "side": .string("left"),
         ])
-        let lines = ChangedSettings.lines(
+        let lines = ChangedSettings(spaces: SpaceLabels([])).lines(
             root: "settings",
             base: base,
-            live: live
+            live: live,
+            schema: live
         )
         #expect(
             lines == [
                 "/settings/gap/global = 4",
-                "/settings/name = \"a/b\"",
+                "/settings/side = \"left\"",
             ]
         )
         #expect(
-            ChangedSettings.lines(root: "settings", base: base, live: base)
-                .isEmpty
+            ChangedSettings(spaces: SpaceLabels([])).lines(
+                root: "settings",
+                base: base,
+                live: base,
+                schema: live
+            )
+            .isEmpty
         )
         // A leaf the live document omits still shows, as unset.
-        let unset = ChangedSettings.lines(
+        let unset = ChangedSettings(spaces: SpaceLabels([])).lines(
             root: "settings",
             base: live,
-            live: base
+            live: base,
+            schema: live
         )
-        #expect(unset.contains("/settings/name = unset"))
+        #expect(unset.contains("/settings/side = unset"))
     }
 
     @Test("default settings report no change")
     func defaultsAreSilent() {
         #expect(
-            ChangedSettings.lines(
+            ChangedSettings(spaces: SpaceLabels([])).lines(
                 root: "settings",
                 base: TilingSettings().keepJSON,
-                live: TilingSettings().keepJSON
+                live: TilingSettings().keepJSON,
+                schema: TilingSettings().keepJSON
             ).isEmpty
         )
         var changed = TilingSettings()
         changed.gapsGlobal.outer.top += 3
-        let lines = ChangedSettings.lines(
+        let lines = ChangedSettings(spaces: SpaceLabels([])).lines(
             root: "settings",
             base: TilingSettings().keepJSON,
-            live: changed.keepJSON
+            live: changed.keepJSON,
+            schema: TilingSettings().keepJSON
         )
         #expect(lines.count == 1)
         #expect(lines.first?.hasPrefix("/settings/") == true)

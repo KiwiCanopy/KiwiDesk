@@ -75,6 +75,10 @@ public struct LogExport: Sendable {
     /// fake in tests so no suite spawns a process (tests-machine.md).
     public var run: @Sendable ([String]) throws -> ToolResult
 
+    /// The home folder, written as `~` in the file: its path names
+    /// the Mac account, and the file may land in public (#4538).
+    var home = NSHomeDirectory()
+
     public init(
         run: @escaping @Sendable ([String]) throws -> ToolResult =
             LogExport.runLogTool
@@ -136,12 +140,45 @@ public struct LogExport: Sendable {
         let lines = Self.logLines(in: text)
         guard lines > 0 else { return .empty }
         do {
-            try Data((header + text).utf8)
+            try Data(Self.hiding(home: home, in: header + text).utf8)
                 .write(to: destination, options: .atomic)
         } catch {
             throw Failure.writeFailed(destination)
         }
         return .written(lines: lines)
+    }
+
+    /// `text` with `home` as `~`, a folder name that goes on in a
+    /// letter, digit, `_` or `-` left alone.
+    static func hiding(home: String, in text: String) -> String {
+        guard home.count > 1 else { return text }
+        let names = spellings(of: home)
+            .map(NSRegularExpression.escapedPattern(for:))
+        return text.replacingOccurrences(
+            of: "(?:\(names.joined(separator: "|")))(?![\\p{L}\\p{N}_-])",
+            with: "~",
+            options: [.regularExpression, .caseInsensitive]
+        )
+    }
+
+    /// `home` as a log line may spell it: itself or what it links to,
+    /// plain or as in a URL, each accent as one character or two.
+    private static func spellings(of home: String) -> [String] {
+        let resolved = URL(fileURLWithPath: home)
+            .resolvingSymlinksInPath().path
+        let forms = [home, resolved].filter { $0.count > 1 }.flatMap {
+            [
+                $0.precomposedStringWithCanonicalMapping,
+                $0.decomposedStringWithCanonicalMapping,
+            ]
+        }
+        let encoded = forms.compactMap {
+            $0.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
+        }
+        // Longest first, so one that starts another cannot cut it.
+        return (forms + encoded).sorted {
+            $0.unicodeScalars.count > $1.unicodeScalars.count
+        }
     }
 
     /// Lines carrying a log entry — the compact style prints a

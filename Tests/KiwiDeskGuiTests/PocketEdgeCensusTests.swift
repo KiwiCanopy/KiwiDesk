@@ -32,6 +32,9 @@ struct PocketEdgeCensusTests {
         "SettingsRevertRegister+Rules.swift": (
             2, "the ↺ copies the baseline's edge pair (#792)"
         ),
+        "ChangedSettings+Schema.swift": (
+            1, "the exported log header's sample sets it (#4538)"
+        ),
     ]
 
     /// File → (unresolved Core reads it holds, why).

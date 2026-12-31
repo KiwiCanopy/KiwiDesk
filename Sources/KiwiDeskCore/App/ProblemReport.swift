@@ -69,49 +69,32 @@ public struct ProblemReport: Sendable, Equatable {
         return parts.url!
     }
 
-    /// The exported log's header: the facts, each Space's
-    /// layout, then every value that differs from what an install
-    /// starts from, ended by a blank line so the log's own column
-    /// header follows apart.
+    /// The exported log's header: the facts, what the list leaves
+    /// out, each Space's layout, then `changedSettings` as the
+    /// caller admits them, ended by a blank line so the log's own
+    /// column header follows apart.
     public func logHeader(
         spaceLayouts: [String],
         changedSettings: [String]
     ) -> String {
         let lines =
             ["KiwiDesk \(version)", "macOS \(macOS)"] + deskLines
+            + [Self.namesNote]
             + ["Space layouts:"] + Self.indented(spaceLayouts)
             + ["Settings changed from the defaults:"]
             + Self.indented(changedSettings)
         return lines.joined(separator: "\n") + "\n\n"
     }
 
+    /// Speaks for the list alone: the log lines below keep the names
+    /// they were written with (#4538).
+    static let namesNote = """
+        To protect your privacy, the names of apps, windows and \
+        Spaces are left out of
+        the settings listed here.
+        """
+
     private static func indented(_ lines: [String]) -> [String] {
         lines.isEmpty ? ["  (none)"] : lines.map { "  \($0)" }
-    }
-}
-
-/// The leaves where a live keep-document root differs from its
-/// built-in default, as `pointer = JSON` lines (#3214).
-enum ChangedSettings {
-    static func lines(
-        root: String,
-        base: JSONValue?,
-        live: JSONValue?
-    ) -> [String] {
-        KeepPointer.diff(base, live).map { path in
-            let value = live.flatMap { KeepPointer.value(at: path, in: $0) }
-            return KeepPointer.string([root] + path) + " = "
-                + compact(value)
-        }
-    }
-
-    /// `value` as one line of key-sorted JSON; a leaf the live
-    /// document omits reads `unset`.
-    static func compact(_ value: JSONValue?) -> String {
-        guard let value else { return "unset" }
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        guard let data = try? encoder.encode(value) else { return "?" }
-        return String(decoding: data, as: UTF8.self)
     }
 }

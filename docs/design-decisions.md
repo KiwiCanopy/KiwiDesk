@@ -29468,6 +29468,19 @@ the form's one door: the Log row gains search words, not a
 button. "Report a problem" names the act; "bug report" stays the
 name of the thing filed.
 
+**The header counts what may name something of the user's own**
+(#4538, owner ruling 2026-12-31). App lists, lenses, rules,
+gestures, lineups and Screen pins appear as a number, other text as
+"not shown", and a Space with a name as "named Space 1", since the
+file may land in public. A value KiwiDesk cannot tell to be
+harmless is withheld too, so a later setting leaks nothing. The log
+lines below the header can still name apps, windows, Spaces,
+profiles and folders, which **Export…**'s help says; the home
+folder is `~` in the whole file. A line above the list says that
+the names of apps, windows and Spaces are left out of it, to protect
+the reader's privacy, and claims no more than that. There is no
+option to export with names.
+
 **The update state is one component.** What the channel last
 said lands in one store (`UpdateStateStore`, written by the
 updater and its Sparkle delegate) and one view draws it, on
