@@ -94,4 +94,21 @@ extension KeybindingCatalog {
             }
         ),
     ]
+
+    /// Makes a temporary Space (#4530); it works with any Space
+    /// shown, so nothing greys it.
+    static let newSpaceRow = NavCommand(
+        label: "Make a new Space",
+        lua: "KiwiDesk.new_space()",
+        displayLabel: {
+            L("keybinding.new_space", "Make a new Space")
+        },
+        help: {
+            L(
+                "keybinding.new_space.help",
+                "Makes a temporary Space next to the current one and "
+                    + "goes there."
+            )
+        }
+    )
 }
