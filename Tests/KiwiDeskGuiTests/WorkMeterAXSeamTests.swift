@@ -2,11 +2,13 @@ import Foundation
 import Testing
 
 /// Every AX round trip into another app is counted (#1508): an
-/// `AXUIElement` call that messages the app runs inside
+/// AX call that messages the app runs inside
 /// `WorkMeter.shared.ax { … }` in Core, or the per-switch AX count
 /// under-reports and the #1508 before/after measures nothing.
-/// Local AX calls (`AXUIElementGetPid`, element creation, the
-/// messaging timeout, observer registration) send no message and
+/// Adding or removing an observer's notification does message it:
+/// both wait out the timeout on a suspended app (#4497, macOS
+/// 27.3). Local AX calls (`AXUIElementGetPid`, element and
+/// observer creation, the messaging timeout) send no message and
 /// are not in the set.
 @Suite("Work meter AX seam (#1508)", .tags(.census))
 struct WorkMeterAXSeamTests {
@@ -27,6 +29,9 @@ struct WorkMeterAXSeamTests {
         "AXUIElementCopyActionNames(",
         "AXUIElementCopyActionDescription(",
         "AXUIElementCopyElementAtPosition(",
+        "_AXUIElementGetWindow(",
+        "AXObserverAddNotification(",
+        "AXObserverRemoveNotification(",
     ]
 
     /// The calls Core makes today, each of which the scan must
@@ -37,13 +42,17 @@ struct WorkMeterAXSeamTests {
         "AXUIElementSetAttributeValue(",
         "AXUIElementPerformAction(",
         "AXUIElementCopyMultipleAttributeValues(",
+        "_AXUIElementGetWindow(",
+        "AXObserverAddNotification(",
+        "AXObserverRemoveNotification(",
     ]
 
     private static let wrapper = "WorkMeter.shared.ax {"
 
     /// (raw calls, wrapped calls per call) in `text`: a call is
     /// wrapped when the code right before it is the wrapper's
-    /// brace.
+    /// brace. The private symbol's own `func` declaration is no
+    /// call (#4497).
     private static func census(
         in text: String
     ) -> (Int, [String: Int]) {
@@ -60,7 +69,7 @@ struct WorkMeterAXSeamTests {
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                 if before.hasSuffix(wrapper) {
                     wrapped[call, default: 0] += 1
-                } else {
+                } else if !before.hasSuffix(" func") {
                     raw += 1
                 }
             }
