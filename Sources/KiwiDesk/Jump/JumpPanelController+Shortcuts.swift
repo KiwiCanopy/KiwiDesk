@@ -71,8 +71,8 @@ extension JumpPanelController {
                 ? core.liveShortcutContext() : core.loadGuiConfig()
             if snapshot.isLuaOwned {
                 // Recovered bodies arrive as raw Lua; sort the ones
-                // the catalog knows into its bands, as Settings ▸
-                // Import does (#2482).
+                // the catalog knows into its bands, as an
+                // adoption does (#2482).
                 var classified = config
                 classified.layers = layers
                 KeybindingImportClassifier.classify(&classified)

@@ -1506,8 +1506,7 @@ MCP server then sends it only through `run_destructive` (▸ *A
 command that cannot be undone has its own MCP tool*). The scope is
 Settings and the status item's menu both, since Check for Updates
 lives in that menu. `ActionVerbParityTests` holds the rows and calls
-it can scan to a verb or an exemption, and lists the verbs still
-owed (#4188).
+it can scan to a verb or an exemption (#4188).
 
 ### A command that cannot be undone has its own MCP tool
 
@@ -16137,6 +16136,17 @@ search field, which takes focus as the picker opens.
 
 ### Shortcuts
 
+:::unreleased
+**`init.lua` comes into Settings through Adopt alone (#4367, owner
+ruling 2026-12-31).** [Rationale] An import of its shortcuts read what
+`init.lua` had bound in the running session, and in a setup `gui.json`
+owns, the load replaces those bindings first, so it found nothing but a
+shortcut an event hook had set since. Such a shortcut still works from
+`init.lua` once its event has happened, and is added by hand where
+Settings should hold it. So Settings has no import button, and there is
+no `import_shortcuts` verb.
+:::
+
 **[Rationale]**
 
 **A shortcut is modifiers plus exactly one key.** Carbon's
@@ -16658,7 +16668,7 @@ it, below the matching rows that work.
 
 **Config presence expands the surface.** A first-week Settings
 is not a smaller product, it is a smaller *offer*. Anything
-already in the user's config — a shortcut layer, an imported Lua
+already in the user's config — a shortcut layer, an adopted Lua
 binding, a per-profile override — is drawn on arrival; what a
 disclosure withholds is only the invitation to create the first
 one, and the disclosure opens on arrival the moment that
@@ -18283,9 +18293,9 @@ top-up, which counts every profile's override against the shared
 base, never makes one — so a verb one profile binds on its own
 chord leaves the others without its digit, the lesser harm. The
 rule binds every writer and every navigation action, since a row
-draws one chord for focus-left as much as for a Space: an import
-from Lua and the adoption into Settings keep a Space verb's own
-digit, else the first chord, and name each chord they left out. A
+draws one chord for focus-left as much as for a Space: the
+adoption into Settings keeps a Space verb's own digit, else the first
+chord, and names each chord it left out. A
 second key the user gives an action themselves, on a Lua binding,
 stays: it is listed there, where it can be changed or removed, while
 another binding has the action's row (#4437). A rename over a
@@ -21704,7 +21714,7 @@ name makes a group of its own, shown as written and never
 translated, after the built-in groups and before Personal. An
 unknown name is never an error: a typo makes a visible group,
 which says more than a refusal would. The fields live on the
-stored binding, so a binding imported into `gui.json` or written
+stored binding, so a binding adopted into `gui.json` or written
 there by hand carries them as one `init.lua` declares does. `</>`
 marks your own Lua everywhere — Personal rows, a name-less handler,
 the Lua editor's tab — and a symbol that is no SF Symbol falls
@@ -29566,9 +29576,8 @@ version appears.
   follow-up pass" note.)
 - **Configurable resize step** (#58): the `resize.step` setting
   is authoritative only at *authoring* time — it sizes
-  newly-authored Grow/Shrink bindings and is recovered from
-  bindings on import, but changing it does **not** rewrite
-  existing bound rows (their literal keeps firing). An in-GUI
+  newly-authored Grow/Shrink bindings, and changing it does **not**
+  rewrite existing bound rows (their literal keeps firing). An in-GUI
   step control (a slider in Shortcuts ▸ Built-in ▸ Size & float)
   and a live-rewrite of already-bound rows are deliberately out of
   scope for now; the reserved slot is additive, so their later

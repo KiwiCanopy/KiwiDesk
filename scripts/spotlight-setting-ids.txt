@@ -44,7 +44,6 @@
 (action) profiles.sets.move
 (action) profiles.starter.load
 (action) profiles.starter.restore
-(action) shortcuts.import
 (action) shortcuts.restore_defaults
 (action) space_override.reset_all
 (action) spaces.delete

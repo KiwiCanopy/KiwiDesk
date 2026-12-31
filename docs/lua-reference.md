@@ -1608,10 +1608,8 @@ KiwiDesk.set_min_window_size_override("monitoring", 220, 160)
 **Does:** sets the magnitude the **Grow** / **Shrink**
 keybindings nudge the layout by (default 50). The Shortcuts
 page authors the four per-axis bindings as
-`resize("x"|"y", ±step)` from this value, and importing a
-config reads a recovered magnitude back into it. Moves no
-window on its own; it takes effect the next time such a binding
-fires.
+`resize("x"|"y", ±step)` from this value. Moves no window
+on its own; it takes effect the next time such a binding fires.
 
 **Example:**
 
@@ -5860,6 +5858,12 @@ and, where it cannot turn on, `refusal`: `{reason = "no_apps"}`,
 or `{reason = "out_of_reach", profile = "Studio"}` for the live
 profile that leaves it out. `kiwivision.toggle` returns the same
 `on` and `lens`.
+
+:::unreleased
+A lens that `gui.json` holds, edited since or not, also carries the
+`id` that [`set_reach`](cli.md#commands) takes and `profiles`, the
+saved profiles it applies to.
+:::
 
 ### kiwivision.define_lens
 

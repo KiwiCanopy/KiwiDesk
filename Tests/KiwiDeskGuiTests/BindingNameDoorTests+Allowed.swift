@@ -114,7 +114,7 @@ extension BindingNameDoorTests {
                 + "creates (#2612)"
         ),
         "KeybindingImportClassifier.swift": (
-            5,
+            4,
             "a NavCommand's or shape's label WRITTEN into a binding: "
                 + "the stored identifier, never displayed"
         ),

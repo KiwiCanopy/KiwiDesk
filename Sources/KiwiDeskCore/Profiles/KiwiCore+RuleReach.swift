@@ -78,7 +78,7 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     /// Each profile's sparse `lens_reach` (#2103 ruling 38), with
     /// the draft's lens edits laid over it (`RuleReachSnapshot+Lenses`).
     public internal(set) var lensReach: [String: [String: Bool]]
-    /// The marks as the files hold them, which a save compares
+    /// The files' marks, by `VisionLens.marks`, which a save compares
     /// against.
     public let fileLensReach: [String: [String: Bool]]
 
@@ -322,7 +322,7 @@ extension KiwiCore {
             },
             lensReach: Dictionary(
                 uniqueKeysWithValues: stored.map {
-                    ($0.name, $0.lensReach ?? [:])
+                    ($0.name, VisionLens.marks($0.lensReach))
                 }
             )
         )

@@ -320,14 +320,12 @@ extension KeybindingCatalog {
         }
     )
 
-    /// Parses single-axis resize magnitude and label from Lua
-    /// (#56, #58). A SHAPE match, not byte-for-byte: a config
-    /// whose step differs from the current one still lands in
-    /// Size & float, and its magnitude reads back into
-    /// `resize.step`.
-    static func resizeShape(
+    /// The label of a single-axis resize in Lua (#56, #58). A SHAPE
+    /// match, not byte-for-byte: a config whose step differs from the
+    /// current one still lands in Size & float.
+    static func resizeLabel(
         from lua: String
-    ) -> (label: String, step: Int)? {
+    ) -> String? {
         let suffix = ")"
         let axes = [
             ("KiwiDesk.resize(\"x\", ", "width"),
@@ -342,7 +340,7 @@ extension KeybindingCatalog {
                 return nil
             }
             let verb = value < 0 ? "Shrink" : "Grow"
-            return ("\(verb) \(dimension)", abs(value))
+            return "\(verb) \(dimension)"
         }
         return nil
     }

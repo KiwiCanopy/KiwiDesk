@@ -118,7 +118,6 @@ enum ShortcutsKey: String, CaseIterable, Hashable {
     case switchToLayer = "keybinding.switch_to_layer (x N-1)"
     case openApplications = "(rows) shortcuts.open_applications"
     case advanced = "(rows) shortcuts.advanced"
-    case `import` = "(action) shortcuts.import"
     case restoreDefaults = "(action) shortcuts.restore_defaults"
     // The scroll gestures (#1656, #1519).
     case scrollLongSwipes = "config.scrollGesture.longSwipes"
@@ -235,15 +234,6 @@ extension ShortcutsKey {
             return .row(.shortcuts, .showHide, .atRest)
         case .advanced:
             return .row(.shortcuts, .luaBindings, .showMore)
-        case .`import`:
-            // Drawn in the Default shortcuts row (#3074) when init.lua
-            // has unadopted shortcuts; its container stays Lua bindings.
-            return .row(
-                .shortcuts,
-                .luaBindings,
-                .atRest,
-                gate: .runtime(.luaImportAvailable)
-            )
         case .scrollStepLength:
             // Long swipes' dependent slider (#3505): greyed while
             // Long swipes is off or greyed.

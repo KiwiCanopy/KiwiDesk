@@ -5,7 +5,7 @@ import Testing
 
 /// What a binding says of itself (#2544) has one home and travels
 /// with the row: `KeyBinding.meta` holds the three fields whole, and
-/// every comparison, re-import, profile diff and live re-derivation
+/// every comparison, profile diff and live re-derivation
 /// carries a change to them alone.
 @Suite("A binding's description travels with it (#2544)", .serialized)
 @MainActor
@@ -137,39 +137,6 @@ struct ShortcutMetaCarryTests {
                 )
             )
         }
-    }
-
-    @Test("Re-import refreshes the fields and clears dropped ones")
-    func reimportCarriesMeta() {
-        var config = GuiConfig()
-        config.layers = [
-            KeyLayer(
-                name: KeyLayer.defaultName,
-                bindings: [
-                    KeyBinding(
-                        combo: "alt+h",
-                        lua: "x()",
-                        desc: "Old",
-                        group: "Mine",
-                        symbol: "star"
-                    )
-                ]
-            )
-        ]
-        KeybindingMerge.merge(
-            recovered: [
-                KeyLayer(
-                    name: KeyLayer.defaultName,
-                    bindings: [
-                        KeyBinding(combo: "alt+h", lua: "x()", desc: "New")
-                    ]
-                )
-            ],
-            into: &config
-        )
-        let row = config.layers[0].bindings
-        #expect(row.count == 1)
-        #expect(row.first?.meta == KeyBindingMeta(desc: "New"))
     }
 
     @Test("A profile row that only re-describes the base row is kept")

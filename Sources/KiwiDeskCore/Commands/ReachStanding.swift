@@ -57,6 +57,7 @@ enum ReachTarget {
 
     static let shortcuts = "shortcuts"
     static let layers = "layers"
+    private static let lenses = "lenses"
 
     init?(_ path: [String]) {
         switch path.first {
@@ -84,6 +85,16 @@ enum ReachTarget {
         case .shortcut(let layer, _): return layer
         case .tiling, .layer: return nil
         }
+    }
+
+    /// The lens `path` names. It is no case: a lens is app-wide, with
+    /// no value of the live profile's to give (`setLensReach`).
+    static func lens(at path: [String]) -> String? {
+        path.count == 2 && path[0] == lenses ? path[1] : nil
+    }
+
+    static func lensID(_ name: String) -> String {
+        KeepPointer.string([lenses, name])
     }
 
     /// The id of the shortcut on `chord`.

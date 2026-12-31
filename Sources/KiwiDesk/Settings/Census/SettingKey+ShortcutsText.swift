@@ -98,8 +98,6 @@ extension ShortcutsKey {
             return .text("keybinding.open_settings")
         case .lookPicker:
             return .text("keybinding.show_look_picker")
-        case .`import`:
-            return .text("shortcuts.import", help: "shortcuts.import.help")
         case .restoreDefaults:
             return .text(
                 "shortcuts.restore_defaults",

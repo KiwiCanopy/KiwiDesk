@@ -42,7 +42,6 @@ struct ResizeStepImportTests {
     @Test("A non-default resize magnitude still classifies")
     func nonDefaultMagnitudeClassifies() {
         var config = config(lua: "KiwiDesk.resize(\"x\", -75)")
-        // Classification is not gated (only the step read-back is).
         KeybindingImportClassifier.classify(&config)
         let row = config.layers[0].bindings[0]
         // Old code demoted any non-±50 resize to Custom; now the
@@ -51,81 +50,37 @@ struct ResizeStepImportTests {
         #expect(row.label == "Shrink width")
     }
 
-    @Test("Import reads the resize magnitude back into the step")
-    func importReadsStepBack() {
-        var config = config(lua: "KiwiDesk.resize(\"x\", 120)")
-        #expect(config.settings.resizeStep == 50)
-        KeybindingImportClassifier.classify(
-            &config,
-            recoverResizeStep: true
-        )
-        #expect(config.settings.resizeStep == 120)
-        #expect(
-            config.layers[0].bindings[0].label == "Grow width"
-        )
-    }
-
-    @Test("A Shrink+Enlarge pair recovers one agreed magnitude")
-    func pairRecoversStep() {
-        var config = config(luas: [
-            "KiwiDesk.resize(\"x\", -90)",
-            "KiwiDesk.resize(\"x\", 90)",
-        ])
-        KeybindingImportClassifier.classify(
-            &config,
-            recoverResizeStep: true
-        )
-        #expect(config.settings.resizeStep == 90)
-        #expect(
-            config.layers[0].bindings[0].label == "Shrink width"
-        )
-        #expect(
-            config.layers[0].bindings[1].label == "Grow width"
-        )
-    }
-
     @Test("A load-for-edit never overwrites the step")
     func loadForEditKeepsStep() {
-        // Without `recoverResizeStep`, a resize row still
-        // classifies but must not clobber the authoritative
-        // setting (#58 review).
+        // A resize row classifies but must not clobber the
+        // authoritative setting (#58 review).
         var config = config(lua: "KiwiDesk.resize(\"x\", 120)")
         KeybindingImportClassifier.classify(&config)
         #expect(config.settings.resizeStep == 50)
         #expect(config.layers[0].bindings[0].kind == .navigation)
     }
 
-    @Test("No resize row leaves the step at its default")
-    func noResizeRowKeepsDefault() {
-        var config = config(lua: "KiwiDesk.focus(\"left\")")
-        KeybindingImportClassifier.classify(
-            &config,
-            recoverResizeStep: true
-        )
-        #expect(config.settings.resizeStep == 50)
-    }
-
     @Test("A non-resize or malformed row is not a resize shape")
     func shapeRejectsNonResize() {
         #expect(
-            KeybindingCatalog.resizeShape(
+            KeybindingCatalog.resizeLabel(
                 from: "KiwiDesk.focus(\"left\")"
             ) == nil
         )
         // A zero delta is not a Grow or a Shrink.
         #expect(
-            KeybindingCatalog.resizeShape(
+            KeybindingCatalog.resizeLabel(
                 from: "KiwiDesk.resize(\"x\", 0)"
             ) == nil
         )
         // The y axis classifies too (2-axis, #56).
         #expect(
-            KeybindingCatalog.resizeShape(
+            KeybindingCatalog.resizeLabel(
                 from: "KiwiDesk.resize(\"y\", 50)"
-            )?.label == "Grow height"
+            ) == "Grow height"
         )
         #expect(
-            KeybindingCatalog.resizeShape(
+            KeybindingCatalog.resizeLabel(
                 from: "KiwiDesk.resize(\"y\", 0)"
             ) == nil
         )

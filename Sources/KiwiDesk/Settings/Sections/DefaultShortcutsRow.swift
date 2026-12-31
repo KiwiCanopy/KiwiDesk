@@ -2,15 +2,13 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The Default shortcuts row under the Layers card (#3074): Restore
-/// and, while `init.lua` holds shortcuts, Import (#4, #1096), in
-/// the `SettingsActionRow` shape Files & Reset uses. Drawn while the
-/// `default` layer is selected alone, since its defaults are that
-/// layer's (#3260); what Restore does is its `?`, and a caption
+/// (#1096), in the `SettingsActionRow` shape Files & Reset uses. Drawn
+/// while the `default` layer is selected alone, since its defaults are
+/// that layer's (#3260); what Restore does is its `?`, and a caption
 /// states only that nothing is left to restore (#3178).
 struct DefaultShortcutsRow: View {
     @ObservedObject var model: SettingsModel
-    @Binding var selected: String
-    @State private var importedNote = false
+    let selected: String
     @State private var confirmingReset = false
     /// Who else changed the seeded rows, read as the dialog opens
     /// (#3248): empty asks as before, and the restore stays here.
@@ -44,43 +42,26 @@ struct DefaultShortcutsRow: View {
     private func container(
         _ reason: ShortcutsGates.InertReason?
     ) -> some View {
-        let imports = model.hasCustomLua && !model.editingStoredProfile
-        return VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             SettingsActionRow(
                 title: Self.title,
                 caption: caption(reason),
                 help: restoreExplain,
-                helpSubject: restoreName,
-                // Two buttons leave the title no room beside them.
-                stacks: imports
+                helpSubject: restoreName
             ) {
-                HStack(spacing: 8) {
-                    if imports { importButton }
-                    resetButton(reason)
-                }
-                .fixedSize()
+                resetButton(reason).fixedSize()
             }
             .padding(12)
             .background(SettingsCardPlate())
-            if importedNote {
-                Text(importedNoteText)
-                    .font(.caption)
-                    .foregroundStyle(SettingsTheme.groupHeading)
-            }
             ForEach(Array(droppedLines.enumerated()), id: \.offset) {
                 Text($0.element)
-                    .font(.caption)
-                    .foregroundStyle(SettingsTheme.groupHeading)
-            }
-            ForEach(Array(model.importRenames.enumerated()), id: \.offset) {
-                Text(LayerReachWords.importRenamed($0.element))
                     .font(.caption)
                     .foregroundStyle(SettingsTheme.groupHeading)
             }
         }
     }
 
-    /// One line per chord the import or adoption left out (#1807).
+    /// One line per chord an adoption left out (#1807).
     private var droppedLines: [String] {
         model.droppedChords.map {
             Self.droppedLine($0, config: model.config)
@@ -273,43 +254,6 @@ struct DefaultShortcutsRow: View {
                 + "shortcuts come back and how many of yours "
                 + "are lost because they use a key a default "
                 + "needs. Your init.lua is never changed."
-        )
-    }
-
-    /// Import button reading shortcuts from init.lua (#4, #818).
-    private var importButton: some View {
-        Button(L("shortcuts.import", "Import from init.lua…")) {
-            model.importCurrentShortcuts()
-            if !model.config.layers.contains(where: {
-                $0.name == selected
-            }) {
-                selected = KeyLayer.defaultName
-            }
-            importedNote = true
-        }
-        .settingsActionButton()
-        .help(importHelp)
-    }
-
-    /// The destination group is interpolated from the key that
-    /// labels it, never named as text (#818).
-    private var importHelp: String {
-        L(
-            "shortcuts.import.help",
-            "Reads the shortcuts active in init.lua and adds "
-                + "them here, matching each combo. Known "
-                + "actions sort into the groups below; "
-                + "anything else lands in \u{201C}%1$@\u{201D}. "
-                + "Review, then Save.",
-            L("shortcuts.advanced.title", "Lua bindings")
-        )
-    }
-
-    private var importedNoteText: String {
-        L(
-            "shortcuts.imported_note",
-            "Shortcuts imported — review below, then %1$@.",
-            L("footer.save", "Save")
         )
     }
 }

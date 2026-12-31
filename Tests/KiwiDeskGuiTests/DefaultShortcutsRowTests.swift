@@ -74,10 +74,9 @@ struct DefaultShortcutsRowTests {
         )
     }
 
-    /// A hit on a row the container draws — Restore, or Import from
-    /// init.lua, whose census row is Lua bindings' — while another
-    /// layer is selected selects `default` first, so it lands on a
-    /// drawn row (#3260).
+    /// A hit on a row the container draws while another layer is
+    /// selected selects `default` first, so it lands on a drawn row
+    /// (#3260).
     @Test("a hit on the container's rows selects the default layer")
     @MainActor
     func restoreHitSelectsDefault() throws {
@@ -85,7 +84,8 @@ struct DefaultShortcutsRowTests {
         defer { LocalizationManager.shared.select(nil) }
         let model = makeTestModel()
         #expect(
-            ShortcutsGates.defaultLayerRows.contains(.shortcuts(.`import`))
+            ShortcutsGates.defaultLayerRows
+                == [.shortcuts(.restoreDefaults)]
         )
         for key in ShortcutsGates.defaultLayerRows.sorted(by: { $0.id < $1.id }
         ) {
@@ -128,7 +128,7 @@ struct DefaultShortcutsRowTests {
         #expect(
             squashed.contains(
                 "case.defaultShortcuts:"
-                    + "DefaultShortcutsRow(model:model,selected:selection)"
+                    + "DefaultShortcutsRow(model:model,selected:selected)"
             )
         )
         #expect(
@@ -153,35 +153,13 @@ struct DefaultShortcutsRowTests {
                     + ".inertReason(for:.shortcuts(.restoreDefaults))"
             )
         )
-        // The button stack, brace-balanced: Import's gate, then
-        // Restore as its last view, with nothing wrapping it.
-        let chars = Array(body)
-        let stack = try #require(body.range(of: "HStack(spacing: 8)"))
-        var cursor = body.distance(
-            from: body.startIndex,
-            to: stack.upperBound
-        )
-        let run = try #require(
-            SourceScan.balanced(
-                chars,
-                from: &cursor,
-                open: "{",
-                close: "}"
-            )
-        )
-        let collapsed = run.split(whereSeparator: \.isWhitespace)
-            .joined(separator: " ")
-        #expect(
-            collapsed
-                == "if imports { importButton } resetButton(reason)"
-        )
+        // Restore is the row's one button, with nothing wrapping it.
         #expect(
             squashed.contains(
-                "letimports=model.hasCustomLua"
-                    + "&&!model.editingStoredProfile"
+                "helpSubject:restoreName){resetButton(reason).fixedSize()}"
             )
         )
-        // Greyed on Restore itself, never on the stack.
+        // Greyed on Restore itself.
         let button = try SourceScan.functionBody(
             of: "resetButton",
             in: "DefaultShortcutsRow.swift",

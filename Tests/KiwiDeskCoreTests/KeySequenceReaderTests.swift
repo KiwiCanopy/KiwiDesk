@@ -17,21 +17,6 @@ struct KeySequenceReaderTests {
         ]
     )
 
-    @Test("A re-import replaces a sequence whole, its id kept")
-    func mergeReplacesWhole() {
-        var config = GuiConfig()
-        let stored = KeySequenceStorageTests.windows
-        config.layers = [KeyLayer(name: "default", bindings: [stored])]
-        KeybindingMerge.merge(
-            recovered: [KeyLayer(name: "default", bindings: [Self.goToTwo])],
-            into: &config
-        )
-        let row = config.layers[0].bindings
-        #expect(row.count == 1)
-        #expect(row.first == Self.goToTwo)
-        #expect(row.first?.id == stored.id)
-    }
-
     @Test("A Space rename reaches the end keys")
     func renameReachesEndKeys() {
         var config = GuiConfig()

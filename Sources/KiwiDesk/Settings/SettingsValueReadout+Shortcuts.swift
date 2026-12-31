@@ -31,7 +31,7 @@ extension SettingsValueReadout {
             .showShortcuts,
             .openSettings, .lookPicker, .switchToLayer, .openApplications,
             .pocketApps,
-            .advanced, .`import`, .restoreDefaults:
+            .advanced, .restoreDefaults:
             return []
         // App-wide, written at once, never in the draft (#1741).
         case .modeCue, .desktopCue, .hyperKey,

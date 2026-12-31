@@ -167,7 +167,7 @@ struct ShortcutsFamilyRows {
         case .layers, .layersIcon, .layersReach, .openApplications,
             .pocketApps,
             .advanced,
-            .`import`, .restoreDefaults, .scrollLongSwipes,
+            .restoreDefaults, .scrollLongSwipes,
             .scrollStepLength, .scrollNaturalTrackpad,
             .scrollNaturalMouse, .gestureBindings, .spaceHistory,
             .focusWrap, .modeCycle, .modeCue, .desktopCue, .hyperKey,
