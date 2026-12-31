@@ -106,7 +106,9 @@ extension KiwiCore {
             return !eventLoop.processIdentity.runs(pid)
                 && !jumpStillLists(pid)
         case .hide:
-            guard let pid = target.pid else { return true }
+            // An Applications row names its app alone (#4525).
+            guard let pid = target.pid ?? jumpActPID(target)
+            else { return true }
             let up = !state.windows.windows(pid: pid).isEmpty
             let hidden = eventLoop.appIsHidden(pid)
             return target.isHiddenApp ? !hidden && up : hidden && !up

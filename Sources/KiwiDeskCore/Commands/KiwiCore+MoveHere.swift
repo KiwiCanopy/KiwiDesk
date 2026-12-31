@@ -85,6 +85,7 @@ extension KiwiCore {
         let minimized = state.minimizeOrder.reversed()
             .filter { record in
                 record.bundleID?.lowercased() == bundleID
+                    && !record.isExtra  // as the ring's (#4525)
                     && (known.map { $0.contains(record.id) } ?? true)
             }.map(\.id)
         let elsewhere =

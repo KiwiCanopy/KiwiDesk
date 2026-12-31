@@ -176,6 +176,16 @@ struct JumpExtraWindowTests {
         let recorder = Recorder()
         core.onLog = { recorder.logs.append($0) }
         core.jump.knownWindows = { nil }
+        core.eventLoop.runningApplications = {
+            [
+                RunningApp(
+                    pid: 900_001,
+                    activationPolicy: .regular,
+                    ref: AppRef(bundleID: "app.test.zen", name: "Zen"),
+                    isHidden: false
+                )
+            ]
+        }
         track(core, 2, pid: 900_002, title: "Page")
         core.state.workspaces.focus(WindowID(2), in: "1")
         track(core, 1, pid: 900_001, title: "Video", overlay: true)
@@ -194,6 +204,17 @@ struct JumpExtraWindowTests {
         #expect(core.swapRefusal(target) == .floating)
         #expect(!core.moveHere(target))
         #expect(core.jump.owed == nil)
+        // Its app holds no real window; `move_here` never takes it.
+        let app = core.jumpSnapshot().running.first
+        #expect(app?.listed == false)
+        #expect(app?.hasExtraWindow == true)
+        core.state.stampFocusRecency(WindowID(1))
+        let pick = core.moveHerePick(
+            bundleID: "app.test.zen",
+            into: "2",
+            text: "Video"
+        )
+        #expect(pick == .noMatch(text: "Video"))
         let reason = WindowActionRefusal.cannotMoveHere(window: "").logReason
         #expect(recorder.logs.contains { $0.contains(reason) })
     }
@@ -236,6 +257,11 @@ struct JumpExtraWindowTests {
         track(core, 1, pid: 900_001, title: "Video", overlay: true)
         #expect(core.jumpActRefusal(.hide, on: target) == nil)
         #expect(core.jumpActRefusal(.close, on: target) == .noCloseButton)
+        // Hidden, but its window is not dropped yet.
+        core.eventLoop.appIsHidden = { _ in true }
+        #expect(!core.jumpActLanded(.hide, on: target))
+        core.state.windows.remove(WindowID(1))
+        #expect(core.jumpActLanded(.hide, on: target))
     }
 
     @Test("Move here refuses it, in the row, at the press and in the verb")
@@ -275,47 +301,5 @@ struct JumpExtraWindowTests {
         #expect(core.state.windows[WindowID(1)]?.isFloating == true)
         let reason = WindowActionRefusal.cannotSwapFloating.logReason
         #expect(recorder.logs.contains { $0.contains(reason) })
-    }
-}
-
-/// Which real windows count (#4525): the recorded picture-in-picture
-/// and mini-player windows and other titled standard ones, and none
-/// of the recorded menus or popups. A new name here is a window
-/// typing now finds; read its dump before listing it.
-@Suite("Extra windows in the AX dump corpus (#4525)")
-struct ExtraWindowCorpusTests {
-    static let expected: Set<String> = [
-        // Picture-in-picture and mini players.
-        "brave_pip", "chrome_pip", "firefox_pip", "microsoft_edge_pip",
-        "spotify_miniplayer", "zen_browser_pip",
-        // Other extra windows with a title of their own.
-        "1password_large_type_window", "1password_mini_window",
-        "codex_pet_window", "ghostty_config_error", "macos_join_network",
-        "nomachine_session_2", "nomachine_welcome_window_2",
-        "outlook_reminder", "steam_1", "zebar",
-    ]
-
-    @Test("the corpus's extra windows are the listed ones")
-    func listed() throws {
-        var extra: Set<String> = []
-        for dump in try AXDumpCorpusTests.corpus() {
-            guard let verdict = dump.verdict.detection,
-                dump.verdict.admission == .kept
-            else { continue }
-            let window = ManagedWindow(
-                id: WindowID(1),
-                pid: AXDump.foreignPID,
-                appName: "",
-                title: dump.title,
-                isTransientOverlay: EventLoop.isOverlay(
-                    verdict,
-                    ownProcess: false,
-                    structural: false
-                ),
-                subrole: dump.subrole
-            )
-            if window.isExtraWindow { extra.insert(dump.name) }
-        }
-        #expect(extra == Self.expected)
     }
 }

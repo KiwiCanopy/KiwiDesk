@@ -121,9 +121,9 @@ family's shared rules and its index.
   picture-in-picture, which take no strip tile, no count and no
   "used last" (`JumpExtraRowTests`, `JumpExtraWindowTests` ▸
   `outsideTheStrip`). A reader that asks what the window IS — its
-  section, "used last", whether its app has a real window, a move or
-  swap refusal — reads `isExtra` instead; the two differ on a
-  minimized extra window (`JumpExtraRowTests` ▸ `fieldsAreApart`,
+  section, whether its app has a real window, a move or swap refusal —
+  reads `isExtra` instead, and "used last" reads both; the two differ
+  on a minimized extra window (`JumpExtraRowTests` ▸ `fieldsAreApart`,
   `JumpExtraWindowTests` ▸ `minimizedOne`). Admit such a window through
   `ManagedWindow.isExtraWindow` alone, never its title's words or
   `isPopup` (`ExtraWindowCorpusTests`).

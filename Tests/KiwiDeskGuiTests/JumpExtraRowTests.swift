@@ -157,13 +157,23 @@ struct JumpExtraRowTests {
     @Test("a list of nothing but such rows says there are no windows")
     func emptyAtRest() {
         LocalizationManager.shared.select("en")
-        let model = JumpModel(
-            snapshot: snapshot([row(1, pid: 10, "Video", extra: true)]),
-            icons: [:],
-            rowCap: 6
-        )
-        #expect(model.list.selection == nil)
-        #expect(model.emptyText == "No other windows")
+        // The second is a normal window that needs a query.
+        for extra in [true, false] {
+            let video = row(
+                1,
+                pid: 10,
+                "Video",
+                extra: extra,
+                needsQuery: true
+            )
+            let model = JumpModel(
+                snapshot: snapshot([video]),
+                icons: [:],
+                rowCap: 6
+            )
+            #expect(model.list.selection == nil)
+            #expect(model.emptyText == "No other windows")
+        }
     }
 
     @Test("its app's row never says the app has no windows")
