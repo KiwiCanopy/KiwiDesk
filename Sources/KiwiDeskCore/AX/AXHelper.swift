@@ -21,14 +21,16 @@ public enum AXHelper {
         AXUIElementCreateApplication(pid)
     }
 
-    /// Stable window ID for an AX window element.
+    /// Stable window ID for an AX window element. A round trip into
+    /// its app, so it is metered like any other (#4497).
     public static func windowID(
         of element: AXUIElement
     ) -> WindowID? {
         var raw: UInt32 = 0
-        guard _AXUIElementGetWindow(element, &raw) == .success,
-            raw != 0
-        else { return nil }
+        let err = WorkMeter.shared.ax {
+            _AXUIElementGetWindow(element, &raw)
+        }
+        guard err == .success, raw != 0 else { return nil }
         return WindowID(raw)
     }
 

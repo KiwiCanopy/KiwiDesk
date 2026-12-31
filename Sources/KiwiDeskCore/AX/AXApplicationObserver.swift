@@ -129,12 +129,14 @@ public final class AXApplicationObserver {
         let refcon = Unmanaged.passUnretained(self).toOpaque()
         let element = appElement
         return Self.register(names, now: now) { name in
-            AXObserverAddNotification(
-                observer,
-                element,
-                name as CFString,
-                refcon
-            )
+            WorkMeter.shared.ax {
+                AXObserverAddNotification(
+                    observer,
+                    element,
+                    name as CFString,
+                    refcon
+                )
+            }
         }
     }
 
@@ -186,12 +188,14 @@ public final class AXApplicationObserver {
         guard let observer else { return }
         let refcon = Unmanaged.passUnretained(self).toOpaque()
         for name in Self.windowNotifications {
-            AXObserverAddNotification(
-                observer,
-                window,
-                name as CFString,
-                refcon
-            )
+            WorkMeter.shared.ax {
+                AXObserverAddNotification(
+                    observer,
+                    window,
+                    name as CFString,
+                    refcon
+                )
+            }
         }
     }
 
@@ -199,11 +203,13 @@ public final class AXApplicationObserver {
     public func invalidate() {
         guard let observer else { return }
         for name in Self.appNotifications {
-            AXObserverRemoveNotification(
-                observer,
-                appElement,
-                name as CFString
-            )
+            WorkMeter.shared.ax {
+                AXObserverRemoveNotification(
+                    observer,
+                    appElement,
+                    name as CFString
+                )
+            }
         }
         for mode in runLoopModes {
             CFRunLoopRemoveSource(
