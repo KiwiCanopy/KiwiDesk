@@ -136,7 +136,7 @@ struct KiwiHubWindowRuleListTests {
         }
     }
 
-    @Test("no rule lists a menu or popup")
+    @Test("search and always list no menu or popup")
     func popupsStayOut() {
         let core = makeCore([Self.bundle: "always"], extra: "always")
         track(core, 1, title: "Menu", overlay: true, subrole: "AXUnknown")
