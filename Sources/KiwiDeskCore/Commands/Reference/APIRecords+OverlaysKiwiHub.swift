@@ -35,8 +35,8 @@ extension APIReference {
             .choice("parts", KiwiHubSpacePart.self, optional: true)
         ),
         "set_window_rule": APIRecord(
-            "Lists an app's windows, or those titled with the text, in "
-                + "Jump to window always or only on search.",
+            "Lists an app's windows, or those titled with the text, "
+                + "always or only on search.",
             .text("app"),
             .choice("rule", KiwiHubWindowRule.self),
             .text("title", optional: true)
