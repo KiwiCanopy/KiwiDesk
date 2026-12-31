@@ -9,8 +9,8 @@ import AppKit
 /// instead (#3168, `docs/design-decisions.md`). An extra window,
 /// such as picture-in-picture, rides along for a query (#4525), and
 /// so does a dialog, panel or popup a titled rule names (#4539).
-/// Read once when the panel opens, which keeps that snapshot until
-/// a ⌘Q, ⌘H or ⌘W reads it again (#3951).
+/// Read once when the panel opens. A ⌘Q, ⌘H or ⌘W reads it again
+/// (#3951), and a gone extra row can drop out of it (#4539).
 extension KiwiCore {
     /// `area` is the area the panel opened over: "here" is the
     /// Space Move here would file into from it (#2791), and a row
@@ -166,6 +166,8 @@ extension KiwiCore {
     ) -> JumpEntry {
         // Its row allows the jump alone (#4539).
         let jumpOnly = window.needsTitledRule && needsQuery != nil
+        let swap = jumpSwapBlock(window.id, partner: partner)
+        let move = here.flatMap { jumpMoveBlock(window, into: $0) }
         let space = state.workspaces.space(of: window.id)
         let status: JumpEntry.Status =
             state.isPocketed(window.id)
@@ -183,10 +185,8 @@ extension KiwiCore {
             status: status,
             movesHere: !jumpOnly
                 && jumpMovesHere(window, from: space, into: here),
-            swapBlock: jumpOnly
-                ? .floating : jumpSwapBlock(window.id, partner: partner),
-            moveBlock: here.flatMap { jumpMoveBlock(window, into: $0) }
-                ?? (jumpOnly ? .extraWindow : nil),
+            swapBlock: jumpOnly ? titledRowBlock(swap) : swap,
+            moveBlock: jumpOnly ? titledRowBlock(move) : move,
             isOtherApp: jumpIsOtherApp(window.appRef),
             screen: status == .shown ? jumpScreen(shownOn, hub: hub) : nil,
             isFloating: window.isFloating,

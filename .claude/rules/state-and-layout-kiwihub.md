@@ -132,7 +132,7 @@ family's shared rules and its index.
   `jumpNeedsQuery(_:)` (#4539). `isExtra` is the row's fact and covers
   both; the verdicts the verbs and the Spaces side share stay on
   `isExtraWindow`, and the Windows side refuses such a row through the
-  `swapRefusal` and `moveHereRefusal` that take the `JumpEntry`
+  `listSwapRefusal` and `listMoveHereRefusal`
   (`KiwiHubTitledRuleTests` ▸ `otherSidesStand`, `jumpOnly`). Every builder of a row asks
   `jumpNeedsQuery` for the flag, and one of an extra window that is not
   minimized says so through `openExtra`

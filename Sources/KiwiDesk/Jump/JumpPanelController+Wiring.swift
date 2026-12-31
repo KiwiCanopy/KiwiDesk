@@ -27,10 +27,16 @@ extension JumpPanelController {
         model.onDeadKey = { NSSound.beep() }
         // Core answers at the press, from the panel's area.
         model.swapRefusal = { [weak self] entry in
-            self?.core.swapRefusal(entry, on: self?.hubArea)
+            self?.core.listSwapRefusal(
+                entry.target,
+                on: self?.hubArea
+            )
         }
         model.moveRefusal = { [weak self] entry in
-            self?.core.moveHereRefusal(entry, on: self?.hubArea)
+            self?.core.listMoveHereRefusal(
+                entry.target,
+                on: self?.hubArea
+            )
         }
         model.holds = { [weak self] in self?.core.jumpHolds($0) ?? true }
         wireApps(model)

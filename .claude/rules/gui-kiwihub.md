@@ -126,15 +126,16 @@ the keyboard tap takes it ahead of macOS; a taken press returns
 through `deliverBackChord` (#3136, `KiwiHubFollowWiringTests`,
 `MacOSChordHoldTests` ▸ `backKey`).
 
-## A row leaves an open list by one door (#4539)
+## A gone window's row never leaves an open list unasked (#4539)
 
-**A window that leaves Core's state takes its row off an open list
-through `JumpModel.windowGone` alone, never through `reread`**, which
-lets rows join: only an `isExtra` row, and only while `touched` is
-false, so a new door the user acts through sets `touched`. "Gone" is
-`KiwiCore.jumpHolds`, never the event's id, since a minimize raises the
-same event for a window still in reach. A pick
-asks `holds` before any refusal (`JumpGoneRowTests`).
+**When a window leaves Core's state, call `JumpModel.windowGone`,
+never `reread`**, which lets rows join and is for the user's own act.
+`windowGone` removes only `isExtra`
+rows, and only while `touched` is false, so a new door the user acts
+through sets `touched`. A gone row also leaves when the user picks it,
+presses ⌘W on it, types or switches sides. "Gone" is `KiwiCore.jumpHolds`, never the
+event's id, since a minimize raises the same event for a window still
+in reach. A pick and ⌘W ask `holds` before any refusal (`JumpGoneRowTests`).
 
 ## A KiwiHub pick asks Core at the press (#2885)
 

@@ -55,27 +55,36 @@ extension KiwiCore {
         return jumpMoveBlock(window, into: here)
     }
 
-    /// Why the Windows side's `entry` would not swap: `swapRefusal(_:on:)`,
+    /// Why a row of the Windows side would not swap: `swapRefusal`,
     /// and never for a dialog, panel or popup a titled rule lists
-    /// (#4539). The Spaces side and the verbs ask the target alone, or
-    /// a rule on the list would change them.
-    public func swapRefusal(
-        _ entry: JumpEntry,
+    /// (#4539). The Spaces side and the verbs ask `swapRefusal`, or a
+    /// rule on the list would change them.
+    public func listSwapRefusal(
+        _ target: JumpEntry.Target,
         on area: PlacementID? = nil
     ) -> JumpSwapBlock? {
-        let block = swapRefusal(entry.target, on: area)
-        guard isListedByTitle(entry.target) else { return block }
-        if case .otherDesktop = block { return block }
+        let block = swapRefusal(target, on: area)
+        return isListedByTitle(target) ? titledRowBlock(block) : block
+    }
+
+    /// Why a row of the Windows side would not move here, as above.
+    public func listMoveHereRefusal(
+        _ target: JumpEntry.Target,
+        on area: PlacementID? = nil
+    ) -> JumpMoveBlock? {
+        let block = moveHereRefusal(target, on: area)
+        return isListedByTitle(target) ? titledRowBlock(block) : block
+    }
+
+    /// What such a row refuses over the window's own `block`: the row
+    /// and the press both read it.
+    func titledRowBlock(_ block: JumpSwapBlock?) -> JumpSwapBlock {
+        if let block, case .otherDesktop = block { return block }
         return .floating
     }
 
-    /// Why the Windows side's `entry` would not move here, as above.
-    public func moveHereRefusal(
-        _ entry: JumpEntry,
-        on area: PlacementID? = nil
-    ) -> JumpMoveBlock? {
-        moveHereRefusal(entry.target, on: area)
-            ?? (isListedByTitle(entry.target) ? .extraWindow : nil)
+    func titledRowBlock(_ block: JumpMoveBlock?) -> JumpMoveBlock {
+        block ?? .extraWindow
     }
 
     /// A tracked window of this kind has a row by a titled rule only.

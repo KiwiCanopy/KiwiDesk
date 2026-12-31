@@ -104,13 +104,13 @@ struct KiwiHubTitledRuleTests {
         #expect(row.moveBlock == .extraWindow)
         #expect(row.swapBlock == .floating)
         #expect(!row.movesHere)
-        #expect(core.moveHereRefusal(row) == .extraWindow)
-        #expect(core.swapRefusal(row) == .floating)
+        #expect(core.listMoveHereRefusal(row.target) == .extraWindow)
+        #expect(core.listSwapRefusal(row.target) == .floating)
         // The window beside it keeps its own answers.
         let page = try #require(
             core.jumpEntries().first { $0.target != dialog }
         )
-        #expect(core.moveHereRefusal(page) == nil)
+        #expect(core.listMoveHereRefusal(page.target) == nil)
         #expect(page.moveBlock == nil)
         #expect(!page.isExtra)
     }

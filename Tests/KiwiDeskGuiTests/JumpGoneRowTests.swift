@@ -24,18 +24,23 @@ struct JumpGoneRowTests {
         )
     }
 
+    private func snapshot(without gone: UInt32? = nil) -> JumpSnapshot {
+        JumpSnapshot(
+            entries: [
+                row(1), row(2), row(3, extra: true), row(4, extra: true),
+            ].filter { $0.target != gone.map { .window(WindowID($0)) } },
+            here: "1",
+            hereIcon: nil
+        )
+    }
+
     /// Rows 1 and 2, then the extra ones 3 and 4, on `list`.
-    private func model() -> JumpModel {
+    private func model(held: NSEvent.ModifierFlags = []) -> JumpModel {
         JumpModel(
-            snapshot: JumpSnapshot(
-                entries: [
-                    row(1), row(2), row(3, extra: true), row(4, extra: true),
-                ],
-                here: "1",
-                hereIcon: nil
-            ),
+            snapshot: snapshot(),
             icons: [:],
-            rowCap: 8
+            rowCap: 8,
+            modifiers: held
         )
     }
 
@@ -134,6 +139,7 @@ struct JumpGoneRowTests {
         model.handle(.step(1), repeated: false)
         // A normal window's row too: the read is live.
         model.holds = { $0 != .window(WindowID(2)) }
+        model.actDoors.loadList = { (self.snapshot(without: 2), []) }
         model.pick(1, pick)
         #expect(picked.isEmpty)
         #expect(beeps == 1)
@@ -144,10 +150,30 @@ struct JumpGoneRowTests {
         #expect(picked == windows(3))
     }
 
+    @Test("⌘W on a gone row asks no window to close, and the row leaves")
+    func closeOnGone() {
+        let model = model()
+        var asked = 0
+        var beeps = 0
+        model.actDoors.run = { _, _, _ in asked += 1 }
+        model.onDeadKey = { beeps += 1 }
+        model.handle(.step(1), repeated: false)
+        model.holds = { $0 != .window(WindowID(2)) }
+        model.actDoors.loadList = { (self.snapshot(without: 2), []) }
+        model.handle(.act(.close), repeated: false)
+        #expect(asked == 0)
+        #expect(beeps == 1)
+        #expect(ids(model) == windows(1, 3, 4))
+        // The next press is for the row now selected.
+        model.handle(.act(.close), repeated: false)
+        #expect(asked == 1)
+    }
+
     @Test("a modifier latched from the opener is no act, a fresh one is")
     func heldOpener() {
         for (latched, stays) in [(true, false), (false, true)] {
-            let model = model()
+            // The panel opens with the opener's own already held.
+            let model = model(held: latched ? .command : [])
             if latched {
                 model.latchOpener(.command)
             } else {
@@ -207,5 +233,10 @@ struct JumpGoneRowTests {
         let row = try #require(model.list.selected?.entry)
         #expect(model.moveRefusal(row) == .extraWindow)
         #expect(model.swapRefusal(row) == .floating)
+        // A press on the panel holds the rows until its release.
+        controller.panel?.onMouseDown()
+        core.state.windows.remove(WindowID(2))
+        core.bus.emit(.windowDestroyed, data: .object([:]), luaArgs: [])
+        #expect(ids(model) == windows(2))
     }
 }

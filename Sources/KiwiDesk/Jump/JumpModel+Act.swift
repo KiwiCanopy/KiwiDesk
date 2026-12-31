@@ -35,6 +35,11 @@ extension JumpModel {
     func act(_ act: JumpAct) {
         if scope == .spaces { endDesktopsRefusal() }
         guard let (target, app) = actTarget else { return onDeadKey() }
+        if act == .close, scope == .windows,
+            let row = list.selected?.entry.target, !holds(row)
+        {
+            return pickGone()
+        }
         if let block = actDoors.refusal(act, target) {
             return refuseAct(block, on: target, app: app)
         }

@@ -82,8 +82,8 @@ names for it.
 - **KiwiHub window rule** — an app's or a title's `search` or
   `list` in Jump to window (Lua `kiwihub.set_window_rule`, #4526),
   Lua-only. With a title it also reaches a dialog, panel or popup
-  (#4539): say it so, never "an extra window". Write it whole: a bare *window rule* is `float_rules`,
-  `app_rules` and their kind.
+  (#4539): say it so, never "an extra window". Write it whole: a
+  bare *window rule* is `float_rules`, `app_rules` and their kind.
 - **extra window** — a titled window an app floats above its others,
   such as picture-in-picture or a mini player
   (`ManagedWindow.isExtraWindow`, #4525; Lua

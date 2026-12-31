@@ -9662,10 +9662,16 @@ title, since KiwiDesk knows no titles there.
 
 A rule with a title also reaches a dialog, a floating panel or a popup
 whose title contains the text, such as a browser's screen sharing bar.
-Its row comes after the open windows and offers only the jump, not
-Move here or Swap here. A rule without a title never lists one, and one
-without a title of its own cannot be named. An app KiwiDesk ignores
-stays out. A popup that closes as the switcher opens leaves the list.
+Its row comes after the open windows. You can jump to it, but Move here
+and Swap here are refused, and
+[kiwihub.show_last_app](#kiwihubshow_last_app) never selects it. A rule
+without a title does not add one. A window with no title cannot be
+listed this way, nor can one of an app KiwiDesk ignores, and one on a
+macOS Desktop no screen shows is not found.
+
+Some popups close when the switcher opens. Their row leaves the list if
+you have not pressed or clicked anything yet. A row that stays leaves
+when you pick it.
 
 The greyed current window always shows. The rules change nothing on the
 other sides.
