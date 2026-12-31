@@ -27,6 +27,8 @@ struct JSONTableDecoderScanTests {
         "Commands/SequenceKeyEdit.swift": 1,
         // Its own encoding, never an argument.
         "Tiling/AnimationSettings.swift": 1,
+        // The live keep document, never an argument (#4538).
+        "App/ChangedSettings.swift": 2,
     ]
 
     private static let pattern = try! NSRegularExpression(

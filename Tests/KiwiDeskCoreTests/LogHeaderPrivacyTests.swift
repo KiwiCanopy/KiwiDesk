@@ -99,6 +99,22 @@ struct LogHeaderPrivacyTests {
         )
     }
 
+    @Test("a length prints in points and as a share")
+    func lengths() {
+        let points: JSONValue = .object(["points": .number(900)])
+        #expect(
+            lines(.number(0.5), schema: points, base: points) == ["/r = 0.5"]
+        )
+        #expect(
+            lines(points, schema: .number(1), base: .number(1))
+                == ["/r = {\"points\":900}"]
+        )
+        #expect(
+            lines(.object(["Tax return": .number(1)]), schema: .number(1))
+                == ["/r = not shown"]
+        )
+    }
+
     // MARK: Spaces
 
     @Test("a named Space takes one label, a number stays")
@@ -207,8 +223,7 @@ struct LogHeaderPrivacyTests {
     }
 
     private static let withheld: Set<String> = [
-        "/app_rules", "/titled_app_rules", "/float_rules", "/tile_rules",
-        "/gesture", "/arrangement/lineups", "/arrangement/pins",
+        "/app_rules", "/float_rules", "/gesture", "/arrangement/lineups",
         "/app_wide/kiwivision/never_dimmed", "/app_wide/kiwivision/lenses",
         "/settings/kiwishelf/font_family", "/settings/space/icon/1",
     ]
