@@ -54,10 +54,14 @@ extension KeepJudge {
     }
 
     /// Whether `path` is a leaf a group can hold, or one live or
-    /// `gui.json` does. A group is none: `tiling`'s would pass the
-    /// door its values take.
+    /// `gui.json` does, or a reported one of an open-keyed map neither
+    /// side holds any more (#4526). A group is none: `tiling`'s would
+    /// pass the door its values take.
     private func namesAppWideLeaf(_ path: [String]) -> Bool {
-        AppWideSettings.everyLeaf.contains(Array(path.dropFirst()))
+        let leaf = Array(path.dropFirst())
+        return pathsAreReported
+            && AppWideSettings.openKeyed.contains(leaf.dropLast())
+            || AppWideSettings.everyLeaf.contains(leaf)
             || [live, storedAppWide].contains { side in
                 side.map { KeepPointer.isLeaf(path, in: $0) } ?? false
             }

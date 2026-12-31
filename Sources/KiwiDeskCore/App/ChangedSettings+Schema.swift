@@ -8,8 +8,17 @@ import Foundation
 extension KiwiCore {
     static let headerSchemas: [String: JSONValue] = headerDefaults.merging([
         KeepRoot.settings: TilingSettings.headerSchema,
-        KeepRoot.appWide: AppWideSettings.filled.groupsJSON,
+        KeepRoot.appWide: AppWideSettings.headerSchema,
     ]) { $1 }
+}
+
+extension AppWideSettings {
+    /// A map keyed by the user's own names is an empty one: counted.
+    fileprivate static let headerSchema = openKeyed.reduce(
+        filled.groupsJSON
+    ) {
+        KeepPointer.setting(.object([:]), at: Array($1), in: $0)
+    }
 }
 
 extension TilingSettings {

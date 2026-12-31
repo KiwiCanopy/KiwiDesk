@@ -51,9 +51,16 @@ extension AppWideSettings {
         )
     }
 
-    /// Every leaf a group can hold, those absent at their default
-    /// included: a cleared KiwiHub key is still a setting. A member
-    /// left out while at its default joins here
+    /// The maps whose keys are the user's own, such as an app or a
+    /// window title (#4526): `everyLeaf` cannot name their leaves, and
+    /// the exported log's header counts them.
+    static let openKeyed: Set<ArraySlice<String>> = [
+        ["kiwihub", KiwiHub.CodingKeys.windowRule.rawValue]
+    ]
+
+    /// Every leaf a group can hold but `openKeyed`'s, those absent
+    /// at their default included: a cleared KiwiHub key is still a
+    /// setting. A member left out while at its default joins here
     /// (`AppWideKeepGroupsTests` ▸ `everyMemberIsALeaf`).
     static let everyLeaf = Set(
         KeepPointer.diff(.object([:]), filled.groupsJSON)
@@ -73,6 +80,7 @@ extension AppWideSettings {
             enabled: Dictionary(uniqueKeysWithValues: sides.map { ($0, true) })
         )
         settings.kiwiHubSpaceParts.set([.layout])
+        settings.kiwiHubWindowRules.setExtra(.list)
         settings.visionMaximize = .full
         return settings
     }()

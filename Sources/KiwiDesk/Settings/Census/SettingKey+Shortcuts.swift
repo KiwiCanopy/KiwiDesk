@@ -73,6 +73,9 @@ enum ShortcutsKey: String, CaseIterable, Hashable {
     /// KiwiHub's navigation key alternatives (#2600): app-wide,
     /// Lua-only.
     case kiwiHubNavigationKeys = "appWide.kiwiHubKeys"
+    /// Which windows Jump to window lists (#4526): app-wide,
+    /// Lua-only.
+    case kiwiHubWindowRules = "appWide.kiwiHubWindowRules"
     /// KiwiHub's sides, on or off and in order (#4166): app-wide,
     /// on the KiwiHub page.
     case kiwiHubSides = "appWide.kiwiHubSides"
@@ -128,7 +131,7 @@ enum ShortcutsKey: String, CaseIterable, Hashable {
 extension ShortcutsKey {
     var placement: SettingPlacement {
         switch self {
-        case .kiwiHubNavigationKeys:
+        case .kiwiHubNavigationKeys, .kiwiHubWindowRules:
             return .luaOnly
         case .kiwiHubSides:
             return .row(

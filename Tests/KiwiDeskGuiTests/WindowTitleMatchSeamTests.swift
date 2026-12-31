@@ -3,9 +3,10 @@ import Testing
 
 /// A window title is matched against a rule's fragment by ONE
 /// predicate, `WindowTitleMatch` (#2103 ruling 43): App Rules'
-/// Float rows, its titled Space rows (#3341) and a KiwiVision lens
-/// member all read a title rule, and a second spelling of the match
-/// beside any would let one pattern pick different windows.
+/// Float rows, its titled Space rows (#3341), a KiwiVision lens
+/// member and a KiwiHub window rule (#4526) all read a title rule,
+/// and a second spelling of the match beside any would let one
+/// pattern pick different windows.
 ///
 /// Reads comment-stripped Core source; no main actor.
 @Suite("Window title match seam (#2103)", .tags(.census))
@@ -24,8 +25,9 @@ struct WindowTitleMatchSeamTests {
         return sources
     }
 
-    /// The Float rules, the titled Space rules and the lens resolver
-    /// each ask the predicate, once, and nothing else in Core does.
+    /// The Float rules, the titled Space rules, the lens resolver and
+    /// KiwiHub's window rules each ask the predicate, once, and
+    /// nothing else in Core does.
     @Test("every title rule asks the one predicate")
     func everyRuleAsksThePredicate() throws {
         let callers = try coreSources()
@@ -36,6 +38,7 @@ struct WindowTitleMatchSeamTests {
                 "AX/WindowRules.swift": 1,
                 "Models/TitledSpaceRules.swift": 1,
                 "App/KiwiCore+VisionLens.swift": 1,
+                "Config/KiwiHubWindowRules.swift": 1,
             ]
         )
     }

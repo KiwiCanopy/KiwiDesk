@@ -51,6 +51,8 @@ extension KiwiCore {
             appWideLedger.live.kiwiHubSides = KiwiHubSides()
             // And the overview's parts (#4460).
             appWideLedger.live.kiwiHubSpaceParts = KiwiHubSpaceParts()
+            // And the window rules (#4526).
+            appWideLedger.live.kiwiHubWindowRules = KiwiHubWindowRules()
             // The sides too (#2601), applied at once: a line removed
             // reads off, and init.lua setting it again re-arms.
             appWideLedger.live.modifierSides = false

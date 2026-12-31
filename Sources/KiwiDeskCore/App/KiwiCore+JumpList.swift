@@ -170,7 +170,11 @@ extension KiwiCore {
             isFloating: window.isFloating,
             sticky: window.stickyScope,
             isExtra: window.isExtraWindow,
-            needsQuery: window.isExtraWindow
+            needsQuery: jumpNeedsQuery(
+                window.appRef,
+                title: window.title,
+                openExtra: window.isExtraWindow
+            )
         )
     }
 
@@ -190,6 +194,10 @@ extension KiwiCore {
             let space = state.rememberedSpace(of: entry.id)
             let host = snapshot.spaces.first { $0.id == entry.nativeSpace }
             let fullScreen = awayIsFullScreen(entry, in: snapshot)
+            let app = AppRef(
+                bundleID: entry.appBundleID,
+                name: entry.appName
+            )
             return JumpEntry(
                 target: .window(entry.id),
                 pid: entry.pid,
@@ -209,13 +217,12 @@ extension KiwiCore {
                     desktops: snapshot
                 ),
                 moveBlock: awayMoveBlock(entry, in: snapshot),
-                isOtherApp: jumpIsOtherApp(
-                    AppRef(bundleID: entry.appBundleID, name: entry.appName)
-                ),
+                isOtherApp: jumpIsOtherApp(app),
                 screen: jumpScreen(
                     display(forUUID: host?.displayUUID),
                     hub: hub
-                )
+                ),
+                needsQuery: jumpNeedsQuery(app, title: entry.title)
             )
         }
     }
@@ -240,7 +247,7 @@ extension KiwiCore {
         return state.minimizeOrder.reversed().filter { record in
             known.map { $0.contains(record.id) } ?? true
         }.map { record in
-            // Listed at rest, as any minimized window (#4525).
+            let app = AppRef(bundleID: record.bundleID, name: record.app)
             let moveBlock =
                 awayMoveBlock(record.id)
                 ?? (record.isExtra ? .extraWindow : nil)
@@ -259,10 +266,10 @@ extension KiwiCore {
                     away: moveBlock
                 ),
                 moveBlock: moveBlock,
-                isOtherApp: jumpIsOtherApp(
-                    AppRef(bundleID: record.bundleID, name: record.app)
-                ),
-                isExtra: record.isExtra
+                isOtherApp: jumpIsOtherApp(app),
+                isExtra: record.isExtra,
+                // An extra one is listed at rest too (#4525).
+                needsQuery: jumpNeedsQuery(app, title: record.title)
             )
         }
     }
@@ -294,7 +301,8 @@ extension KiwiCore {
                     spaceIcon: nil,
                     status: .shown,
                     swapBlock: yours ?? .hiddenApp,
-                    isOtherApp: jumpIsOtherApp(app.ref)
+                    isOtherApp: jumpIsOtherApp(app.ref),
+                    needsQuery: jumpNeedsQuery(app.ref, title: nil)
                 )
             }
     }

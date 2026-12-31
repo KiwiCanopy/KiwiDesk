@@ -20239,6 +20239,25 @@ an extra window too, so its Move here and a drop agree.
 The Applications section keeps an app whose only window is such an
 extra one (ui-designer, 2026-12-31), amending #3704's "no row
 here": the user may be after a real window, and "Reopen" opens one.
+
+**A KiwiHub window rule decides what the list shows without a query:
+`search` or `list` (#4526, owner ruling 2026-12-31;
+architect-reviewer and ui-designer).** [Rationale] Which windows are never a target, and
+which extra one is wanted at all times, differs by user, so it is a
+rule per app and title. It is a command alone until more users ask
+for it, and app-wide, since a profile says nothing about which windows
+a user goes to. No rule hides a window from a query: a window nothing
+finds would look like a defect. The strip and its counts follow the
+list, being slices of it. An app whose normal windows are all on `search`
+gets no row under **Applications**, which would offer to open a window
+for an app that already has one.
+The last-app shortcut never lands on an extra window, on `list`
+too: it goes back to a window worked in.
+One more value decides for every extra window that no rule names
+(owner ruling 2026-12-31, after a user asked to see them all without
+knowing their names). It is a command of its own and no wildcard app
+(architect-reviewer): it speaks for extra windows alone, and any word
+reserved for "every app" could be a process's name.
 :::
 
 **⌘↩ opens a new window of the picked app (#3704, owner ruling

@@ -97,6 +97,7 @@ extension APIReference {
         "kiwivision.rename_lens": .setting,
         "app_rule.remove_space": .setting,
         "app_rule.remove_float": .setting,
+        "kiwihub.remove_window_rule": .setting,
         "app_rule.remove_tile": .setting,
     ]
 
