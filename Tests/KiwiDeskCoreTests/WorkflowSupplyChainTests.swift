@@ -110,6 +110,90 @@ struct WorkflowSupplyChainTests {
         }
     }
 
+    /// The keys that sign the app and its updates belong in the
+    /// `release` environment, which waits for the owner. A job that
+    /// reads one without it takes a repository secret, which any
+    /// branch's workflow can read.
+    @Test("a signing key is read only behind the owner's approval")
+    func signingKeysNeedTheEnvironment() throws {
+        let key = #/(MACOS_CERT|NOTARY_|SPARKLE_PRIVATE)/#.ignoresCase()
+        let anySecret = #/toJSON\(\s*secrets|secrets:\s*inherit/#
+        let release = try secretNames("release", of: "release.yml")
+        var behind: [String] = []
+        var open: [String] = []
+        for file in try workflowFileNames() {
+            let yaml = try workflowSource(file)
+            #expect(yaml.firstMatch(of: anySecret) == nil, "\(file)")
+            let lines = yaml.components(separatedBy: "\n").filter { line in
+                line.contains("secrets")
+                    && (line.firstMatch(of: key) != nil
+                        || release.contains { line.contains($0) })
+            }
+            var inJobs = 0
+            for job in CiPathFilterTests.jobIDs(in: yaml) {
+                let block = try #require(
+                    CiPathFilterTests.jobBlock(job, in: yaml)
+                )
+                let count = block.components(separatedBy: "\n")
+                    .filter(lines.contains).count
+                guard count > 0 else { continue }
+                inJobs += count
+                if block.contains("\n    environment: release\n") {
+                    behind.append("\(file) ▸ \(job)")
+                } else {
+                    open.append("\(file) ▸ \(job)")
+                }
+            }
+            #expect(
+                inJobs == lines.count,
+                "\(file) reads a key outside a job"
+            )
+        }
+        #expect(behind == ["release-keys-check.yml ▸ check"])
+        // Until the environment's keys are proven.
+        #expect(open == ["release.yml ▸ release"])
+    }
+
+    private func secretNames(
+        _ job: String,
+        of file: String
+    ) throws -> Set<String> {
+        let block = try #require(
+            CiPathFilterTests.jobBlock(job, in: try workflowSource(file))
+        )
+        let names = block.matches(of: #/secrets\.(\w+)/#)
+            .map { String($0.output.1) }
+        return Set(names).subtracting(["GITHUB_TOKEN"])
+    }
+
+    /// A value the release reads and the check does not would stay
+    /// untried behind a green check.
+    @Test("the key check tries every value the release reads")
+    func checkTriesEveryReleaseKey() throws {
+        let release = try secretNames("release", of: "release.yml")
+        #expect(release.count >= 6)
+        #expect(
+            try secretNames("check", of: "release-keys-check.yml")
+                == release
+        )
+        let script = try String(
+            contentsOf: scriptFixtureRepoRoot()
+                .appendingPathComponent("scripts/check-release-keys"),
+            encoding: .utf8
+        )
+        let loop = try #require(
+            script.firstMatch(of: #/for name in ([A-Z0-9_\s\\]+); do/#)
+        )
+        let tried = loop.output.1.split {
+            !($0.isLetter || $0.isNumber || $0 == "_")
+        }
+        #expect(Set(tried.map(String.init)) == release)
+        // The loop asks only whether a value is there.
+        for name in release {
+            #expect(script.contains("\"$\(name)\""), "\(name) is not tried")
+        }
+    }
+
     @Test("every workflow states its token's scope")
     func permissionsAreStated() throws {
         for file in try workflowFileNames() {

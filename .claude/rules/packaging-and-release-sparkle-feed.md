@@ -1,5 +1,6 @@
 ---
 paths:
+  - "scripts/check-release-keys"
   - "scripts/build-app.sh"
   - "scripts/appcast-sync"
   - ".github/workflows/release.yml"
