@@ -47,6 +47,19 @@ struct ScrollingRowFramesTests {
         #expect(whole.allSatisfy { row[$0] == issued[$0] })
     }
 
+    @Test("A row the fingers hold lies where they have it (#4551)")
+    func heldRow() throws {
+        let free = ScrollingLayout.rowFrames(for: ids, in: context())
+        let held = ScrollingLayout.rowFrames(
+            for: ids,
+            in: context { $0.heldScrollOffset = -130 }
+        )
+        let first = try #require(held[ids[0]]).minX
+        #expect(first == context().usable.minX - 130)
+        #expect(first != free[ids[0]]?.minX)
+        #expect(held[ids[8]]?.minX == first + 8 * 400)
+    }
+
     @Test("A screen beside the row changes nothing")
     func neighborsDoNotClamp() {
         let walled = context {
