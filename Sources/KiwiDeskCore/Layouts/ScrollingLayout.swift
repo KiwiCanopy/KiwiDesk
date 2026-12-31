@@ -41,15 +41,7 @@ public struct ScrollingLayout: LayoutSystem {
             area: area,
             horizontal: horizontal
         )
-        let offset = Self.offset(
-            anchor: context.scrolling.anchor,
-            previous: context.scrollRest,
-            focus: metrics.subject,
-            along: metrics.along,
-            size: metrics.focusedSpan,
-            rowLength: metrics.rowLength,
-            focusedPos: metrics.focusedPos
-        )
+        let offset = Self.drawnOffset(metrics, context: context)
 
         return frames(
             windows: windows,
@@ -172,7 +164,7 @@ public struct ScrollingLayout: LayoutSystem {
         return remembered
     }
 
-    private func frames(
+    func frames(
         windows: [WindowID],
         area: CGRect,
         horizontal: Bool,
@@ -189,10 +181,10 @@ public struct ScrollingLayout: LayoutSystem {
         // flush and stacks behind the viewport (the #150 pile,
         // relocated). An open edge keeps the
         // overhang-with-sliver pin below.
-        let leadingBlocked =
-            horizontal ? neighbors.left : true
-        let trailingBlocked =
-            horizontal ? neighbors.right : neighbors.bottom
+        let (leadingBlocked, trailingBlocked) = Self.blockedEdges(
+            neighbors,
+            horizontal: horizontal
+        )
         var result: [WindowID: CGRect] = [:]
         for (index, window) in windows.enumerated() {
             let span = metrics.spans[index]

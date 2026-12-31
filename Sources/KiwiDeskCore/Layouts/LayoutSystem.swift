@@ -91,6 +91,8 @@ public struct LayoutContext: Sendable {
     public var runSizes: [WindowID: RunSize] = [:]
     /// Viewport offset and anchor slot from last scrolling tile (#66, #966).
     public var scrollRest: ScrollRest?
+    /// The offset the fingers hold a Scrolling row at (#4515).
+    var heldScrollOffset: CGFloat?
     /// Track layout break markers (#128).
     public var trackBreaks: Set<WindowID>
     /// Where each Stack zone's or Track track's run rests

@@ -67,7 +67,8 @@ public struct ScrollStepMeter: Sendable {
         if event.kind == .changed, event.input == .wheel {
             return notch(along, at: event.time)
         }
-        guard !event.momentum else { return 0 }
+        // A lift steps nothing and re-arms nothing: `.ended` does.
+        guard !event.momentum, event.kind != .lifted else { return 0 }
         guard event.kind == .changed else {
             fired = false
             travel = .zero

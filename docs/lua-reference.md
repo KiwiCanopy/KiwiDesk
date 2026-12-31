@@ -6559,6 +6559,12 @@ swipe or wheel notch, and its direction follows
 [step length](#scroll_gestureset_step_length) with
 [long swipes](#scroll_gestureset_long_swipes) on.
 
+:::unreleased
+On a Scrolling Space, a `swipe2` bound to `focus` or `walk` takes no
+steps: the row follows the fingers
+([Scroll focus and Space step](#scroll-focus-and-space-step)).
+:::
+
 `move` moves the window under the pointer, as a drag by its title
 bar does: a tiled window swaps with the one under the pointer at
 the drop, a floating window takes the new frame, and a drop on
@@ -6637,6 +6643,28 @@ becomes the active one. The pointer does not move, even with
   as [`focus`](#focus) in the row's direction, with the ordinary
   focus animation and border, wrapping at the ends as the focus
   keys do.
+
+  :::unreleased
+  A two-finger swipe along either axis moves the row itself, with
+  the fingers, and
+  focus moves once they lift: to the window whose resting place is
+  nearest, or at least one further after a quick flick. A flick off
+  the window at either end wraps where
+  [`set_focus_wrap`](#set_focus_wrap) allows it; slow travel does
+  not. At an edge a window cannot slide past (another screen beyond
+  it, or the top of a vertical row), the arriving window comes to the front, and takes the
+  keyboard, as it reaches the current one, unless it would cover
+  more than 55 % of it. Swiping back to the start leaves the focus
+  where it was. The wheel, and a row with nowhere to go, step as
+  above. Where the row follows the fingers, a swipe takes no steps:
+  what this section says about a swipe's steps, long swipes and
+  step length does not apply to it.
+
+  Under the `follow` anchor, where the row stops at its end with
+  several windows in view, travel on against that end moves the
+  focus one window for each half window's distance, and turning
+  back drops it.
+  :::
 - **Monocle:** it steps through the windows, wrapping the same
   way: right or down to the next, left or up to the previous.
 
@@ -6994,6 +7022,11 @@ every layout; off, a swipe moves one window however long it is.
 A mouse wheel moves one window per notch either way, as the
 section above qualifies. The Space step always steps one Space
 per swipe.
+
+:::unreleased
+A Scrolling row that follows the fingers takes no steps, so the
+setting changes nothing there.
+:::
 
 Long swipes are on by default, and each window, the first
 included, costs a [step length](#scroll_gestureset_step_length)

@@ -1433,6 +1433,11 @@ active.
   **Long two-finger swipes move focus further** on; each step
   goes the way your fingers lead, so right, right, down is one
   movement.
+
+  :::unreleased
+  On a Scrolling Space the row follows your fingers instead, and
+  focus lands on the nearest window when you lift them.
+  :::
 - **Three- to five-finger swipes** step after a longer travel, or
   on a quick flick, and take one step per touch.
 

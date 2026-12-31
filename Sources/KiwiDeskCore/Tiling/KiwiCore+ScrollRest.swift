@@ -29,7 +29,9 @@ extension KiwiCore {
     /// it only as far as the row stays on screen until the next
     /// tiled focus recomputes it (#1388).
     func persistScrollRest() {
-        guard let input = tiler.layoutInput(state: state),
+        // The fingers' offset is no rest (#4515).
+        guard tiler.rowPan == nil,
+            let input = tiler.layoutInput(state: state),
             input.space.mode == .scrolling,
             !input.tiled.isEmpty
         else { return }

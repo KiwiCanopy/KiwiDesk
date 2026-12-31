@@ -69,21 +69,9 @@ struct KiwiVisionLensGestureTests {
         // A row slides with the fingers, so fingers left bring the
         // next window in; elsewhere a swipe focuses where they go.
         let row = core.state.workspaces[space]?.mode.slidesAsRow == true
-        let dx: Double = input == .trackpad && !row ? 80 : -80
-        for kind in [ScrollGestureEvent.Kind.began, .changed, .ended] {
-            core.handleScrollPan(
-                ScrollGestureEvent(
-                    chord: [.control, .option],
-                    kind: kind,
-                    input: input,
-                    delta: CGVector(dx: kind == .changed ? dx : 0, dy: 0),
-                    momentum: false,
-                    location: .zero,
-                    time: 0
-                ),
-                session: session,
-                directional: true
-            )
+        let dx: Double = input == .trackpad && !row ? 40 : -40
+        for event in scrollSwipe(dx: dx, input: input) {
+            core.handleScrollPan(event, session: session, directional: true)
         }
         return core.activeSpace?.focused
     }
