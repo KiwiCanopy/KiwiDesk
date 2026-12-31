@@ -65,6 +65,8 @@ extension KiwiCore {
             return moveToSpace(command, args, follow: false)
         case "move_to_space_and_follow":
             return moveToSpace(command, args, follow: true)
+        case Self.moveFollowingLineupCommand:
+            return moveFollowingLineup(command, args)
         case "focus_desktop":
             return focusDesktop(args)
         case "move_to_desktop":
@@ -226,9 +228,7 @@ extension KiwiCore {
             return setShortcutPanelLiquidGlass(args)
         case "help", "list_commands":
             // With a name, one record; without, the whole
-            // surface grouped (#1033). The argument used to be
-            // ignored, which is why `list_commands focus`
-            // answered with all 262 names.
+            // surface grouped (#1033).
             return APIReference.helpResponse(
                 for: args.first?.stringValue
             )
@@ -275,6 +275,8 @@ extension KiwiCore {
                 self?.loadConfig()
             }
             return .ok(.string("reloading"))
+        case let sync where Self.syncCommands.contains(sync):
+            return syncCommand(command, args)
         case let app where Self.isAppCommand(app):
             return appCommand(command, args)
         case ServiceManager.prepareRestartCommand:

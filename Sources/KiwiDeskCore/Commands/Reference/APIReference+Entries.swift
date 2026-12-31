@@ -137,7 +137,9 @@ extension APIReference {
     /// `export_log` (#4364) would overwrite its file on every load,
     /// and the tour, the report and the quit (#4365) would come back
     /// with each. The app-wide switches (#4366) are Settings' own,
-    /// and a shift moves the Mac's screens.
+    /// and a shift moves the Mac's screens. The sync verbs (#4370)
+    /// copy whole configurations, `init.lua` itself among them,
+    /// and `adopt_config` (#4372) rewrites it.
     public static let cliOnly: [String] = [
         socketOnlyCommand,
         ServiceManager.prepareRestartCommand,
@@ -165,5 +167,11 @@ extension APIReference {
         KiwiCore.setOpenAtLoginCommand,
         KiwiCore.setAutoInstallCommand,
         KiwiCore.shiftScreensCommand,
+        KiwiCore.getSyncStatusCommand,
+        KiwiCore.setSyncFolderCommand,
+        KiwiCore.setSyncFollowingCommand,
+        KiwiCore.syncFromThisMacCommand,
+        KiwiCore.syncFromFolderCommand,
+        KiwiCore.adoptConfigCommand,
     ]
 }

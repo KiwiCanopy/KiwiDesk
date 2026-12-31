@@ -133,8 +133,8 @@ end
 
 **Makes `init.lua` the owner — Lua-managed.** Declaring any of
 these hands ownership to the file: the Settings app shows a raw
-Lua editor and offers **Adopt into the GUI**, and a fresh desk
-gets no `gui.json` seeded over it:
+Lua editor and offers **Adopt into Visual Editor…**, and a fresh
+desk gets no `gui.json` seeded over it:
 
 - Window-rule tables — `app_rules`, `float_rules`, `tile_rules`,
   `ignore_rules`.
@@ -876,6 +876,42 @@ then move that window rather than the focused one:
 carries is refused. A window moved into the current Space takes
 focus there; one moved between other Spaces leaves the current
 Space's focus where it is.
+
+### move_to_space_and_follow_lineup
+
+:::unreleased
+**Expects:** a space identifier, then optionally a lineup's name and
+a window id from [`get_state`](#get_state). `nil` or an empty string
+leaves the lineup out ahead of an id.
+
+**Does:** moves the focused or named window to that space and shows a
+[lineup](#define_lineup--delete_lineup) that holds it, all in one switch. The focus
+goes to the window, not to the lineup's `focus` cell.
+
+Without a name, the lineup shown now is used if it holds the space,
+else the first in the list that does. Only a lineup for the connected
+number of screens counts, and only where the space is still in its own
+area. The lineup you used last plays no part.
+
+A window already in the space stays there and the lineup shows. Where
+that space is the focused one and that lineup is the one shown, the
+call fails as [`move_to_space`](#move_to_space) does for a window
+already in its space.
+
+It has no default shortcut; Settings lists its row once you bind it.
+
+**Refuses** where no lineup fits, and wherever
+[`move_to_space`](#move_to_space) does. A refused call moves nothing
+and shows nothing.
+
+**Example:**
+
+```lua
+KiwiDesk.move_to_space_and_follow_lineup("mail")
+KiwiDesk.move_to_space_and_follow_lineup("mail", "Work")
+KiwiDesk.move_to_space_and_follow_lineup("mail", nil, 4711)
+```
+:::
 
 ### focus_desktop
 
@@ -1853,7 +1889,7 @@ The verb changes the running value only: it never reaches
 `gui.json`, so the General row's value returns the next time
 KiwiDesk loads its config. In a Lua-owned setup, `init.lua` is
 where it is kept, and the General row is greyed. **Adopt into
-the GUI** keeps the value `init.lua` set.
+Visual Editor…** keeps the value `init.lua` set.
 
 **Example:**
 
@@ -6694,8 +6730,8 @@ value still wins, nothing reaches `gui.json`, and the value lasts
 until KiwiDesk next loads its config. In a Lua-owned setup —
 which a `gesture.bind` or `gesture.unbind` line makes
 ([What coexists](#what-coexists-with-the-settings-app-and-what-doesnt))
-— `init.lua` is where it is kept, and **Adopt into the GUI** keeps
-the base it set.
+— `init.lua` is where it is kept, and **Adopt into Visual
+Editor…** keeps the base it set.
 
 ### gesture.bind
 
@@ -9129,7 +9165,8 @@ your screens there is no strip.
   and **→** step, **↓** and **↑** go back to the Spaces, and
   **Escape** returns to where you were. Typing leaves the strip and
   searches.
-- While windows ride along the strip does nothing. While a lineup is
+- While windows ride along, clicks, **⌘←**, **⌘→** and **⌘1** … **⌘9**
+  leave the strip alone. While a lineup is
   selected, **⌘Q**, **⌘H** and **⌘W** do nothing.
 :::
 
@@ -9166,6 +9203,18 @@ names the follow beside **⇧Return**'s move; where the footer runs
 short it shows as a **⌃** key, which holding **⌃** lights.
 
 :::unreleased
+**⌃⌘Return** on a Space moves your window there and shows a lineup
+that holds the Space, as
+[`move_to_space_and_follow_lineup`](#move_to_space_and_follow_lineup)
+does; while windows ride along it drops them there and shows it.
+Holding **⌃⌘** names the lineup in the footer. A Space in no lineup for
+your screens refuses, and nothing moves; where no lineup can show, the
+key does nothing.
+
+**⌃⌘1** … **⌃⌘9** do the same with the lineup of that number on the
+strip. Where two or more lineups hold the Space, holding **⌃⌘** shows
+their numbers. A lineup without the Space refuses.
+
 Past the panel's width the columns scroll sideways, and past its
 height each column scrolls down. **↑** **↓** walk one screen's
 Spaces, and **←** **→** step to the neighbouring screen. On a screen
@@ -9310,10 +9359,14 @@ The combos for `"up"` and `"down"` also walk the Pocket's list
 that [`pocket.toggle_list`](#pockettoggle_list) opens, as **↑**
 and **↓** do.
 
-Four more keys name the Desktop overview's own presses:
+More keys name the Desktop overview's own presses:
 `"open_space"` (**⌘↓**), `"leave_space"` (**⌘↑**), `"pick_up"`
 (**⌘Return**) and `"follow"` (**⌃Return**); their combos act on
 that side alone.
+
+:::unreleased
+So does `"follow_lineup"` (**⌃⌘Return**).
+:::
 
 The keys are the Mac's, not a profile's. Lua-only: no Settings
 row shows them.
@@ -12132,8 +12185,8 @@ a Settings row. A GUI-managed setup takes them once from the first
 saved profile it loads after the update, keeps them in `gui.json`'s
 `animations` group, and drops them from every profile file. A verb
 changes the running value only: it never reaches `gui.json`. In a
-Lua-owned setup, `init.lua` is where they are kept; Adopt into the
-GUI keeps the values it set.
+Lua-owned setup, `init.lua` is where they are kept; **Adopt into
+Visual Editor…** keeps the values it set.
 
 **Animation speed** in **Looks &amp; Animations ▸ Animations** sets
 them in Settings, with
@@ -12558,11 +12611,16 @@ nothing, is `dead_shortcut`, with its `layer`, `chord` and a
 `reason`: `lua_error` with the interpreter's `message`, or
 `invalid_chord`.
 
-`sync` carries the followed `folder` (`nil` when none) and a
+`sync` carries the sync `folder` (`nil` when none) and a
 `status`: `off`, `up_to_date`, `folder_unavailable`,
 `changed_on_both`, `conflict_copy` with its `path`, or
 `newer_on_another_mac` / `newer_here` with the `file` a newer
 KiwiDesk wrote.
+
+:::unreleased
+`following` says whether this Mac keeps that folder in step; `folder`
+stays named while it does not.
+:::
 
 ### get_settings
 

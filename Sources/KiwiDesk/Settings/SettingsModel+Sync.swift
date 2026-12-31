@@ -48,19 +48,12 @@ extension SettingsModel {
     /// `chooseSyncFolder` writes it.
     var syncFolder: URL? { SyncFolderLocation.stored(in: preferences) }
 
-    /// Remembers `url` and follows it from the start (#2324 ruling
-    /// 15); nil forgets the folder and leaves the switch as it was.
-    /// Both values land before following restarts, so the old folder
-    /// is never followed on the way.
+    /// Neither preference is published, and before tiling starts no
+    /// status moves either (#4010), so each write announces itself.
     func chooseSyncFolder(_ url: URL?) {
-        // Neither preference is published, and before tiling starts
-        // `applySyncFollowing` publishes nothing either (#4010).
         objectWillChange.send()
-        if url != nil {
-            SyncFolderLocation.storeFollows(true, in: preferences)
-        }
-        SyncFolderLocation.store(url, in: preferences)
-        applySyncFollowing()
+        core.chooseSyncFolder(url, applying: coreHold == .running)
+        readSyncStatus()
     }
 
     /// Whether this Mac keeps its folder in step on its own
@@ -69,17 +62,19 @@ extension SettingsModel {
         get { SyncFolderLocation.follows(in: preferences) }
         set {
             objectWillChange.send()
-            SyncFolderLocation.storeFollows(newValue, in: preferences)
-            applySyncFollowing()
+            core.setSyncFollowing(newValue, applying: coreHold == .running)
+            readSyncStatus()
         }
     }
 
-    /// Hands Core the folder to follow now. Before management
-    /// starts there is no config to keep in step: boot reads the
-    /// same preference once it is ready.
-    func applySyncFollowing() {
+    /// A verb wrote either choice (#4370).
+    func syncChoiceChanged() {
+        objectWillChange.send()
+        readSyncStatus()
+    }
+
+    private func readSyncStatus() {
         guard coreHold == .running else { return }
-        core.followSyncFolder(SyncFolderLocation.followed(in: preferences))
         sync.status = core.sync.status
     }
 

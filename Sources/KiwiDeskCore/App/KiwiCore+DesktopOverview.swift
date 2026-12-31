@@ -38,6 +38,7 @@ extension KiwiCore {
             screens: screens,
             yours: jumpFocusedWindow(),
             lineups: overviewLineups,
+            moveLineups: overviewMoveLineups,
             spaceParts: appWide.kiwiHubSpaceParts.shown
         )
     }

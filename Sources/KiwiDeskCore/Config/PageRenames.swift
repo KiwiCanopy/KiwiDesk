@@ -20,7 +20,6 @@ public struct PageRenames: Equatable, Sendable {
     public func renamed(_ lua: String) -> String {
         var result = lua
         let spaces = spaces.sorted { $0.key.raw < $1.key.raw }
-        let lineups = lineups.sorted { $0.key < $1.key }
         for (at, pair) in spaces.enumerated() {
             result = SpaceLuaArg.rename(
                 in: result,
@@ -35,12 +34,10 @@ public struct PageRenames: Equatable, Sendable {
                 to: pair.value.raw
             )
         }
-        if let name = LineupLuaArg.target(of: result),
-            let new = lineups.first(where: { $0.key == name })?.value
-        {
-            result = LineupLuaArg.focus(new)
-        }
-        return result
+        guard let name = LineupLuaArg.named(in: result),
+            let new = lineups[name]
+        else { return result }
+        return LineupLuaArg.renamed(result, from: name, to: new)
     }
 
     public func renamed(_ action: GestureAction) -> GestureAction {

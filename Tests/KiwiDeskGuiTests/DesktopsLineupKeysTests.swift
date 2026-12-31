@@ -288,6 +288,7 @@ struct DesktopsLineupKeysTests {
             onMore: { _, _ in },
             onDrop: { _, _ in },
             onLineup: { _ in },
+            onMoveToLineup: { _, _ in },
             onSettings: {},
             pointer: DesktopsPointer(input: JumpInput()),
             layer: JumpLayerKeys()
@@ -314,7 +315,8 @@ struct DesktopsLineupKeysTests {
         )
         #expect(
             try squash("JumpPanelView.swift").contains(
-                "onLineup:{model.clickLineup($0)}"
+                "onLineup:{model.clickLineup($0)},"
+                    + "onMoveToLineup:{model.moveToLineup($0,at:$1)}"
             )
         )
         let desktops = try squash("JumpPanelController+Desktops.swift")
@@ -329,9 +331,7 @@ struct DesktopsLineupKeysTests {
             )
         )
         #expect(
-            desktops.contains(
-                "returncore.overviewLandingPid(lineup:name)"
-            )
+            desktops.contains("returncore.overviewLandingPid(lineup:name)")
         )
         #expect(
             desktops.contains(

@@ -40,10 +40,7 @@ extension KiwiCore {
             })
         else { return .fail("no lineup named \(name)") }
         guard reading.offered else {
-            return .fail(
-                "A lineup shows only with the screen count it is for: "
-                    + "\(reading.lineup.count)"
-            )
+            return .fail(Self.otherScreenCount(reading.lineup))
         }
         let members = reading.liveCells.map(\.space)
         guard !members.isEmpty else {
@@ -60,6 +57,12 @@ extension KiwiCore {
             alsoShowing: members.filter { $0 != focus }
         )
         return .ok()
+    }
+
+    /// The refusal of a lineup for another screen count.
+    static func otherScreenCount(_ lineup: Lineup) -> String {
+        "A lineup shows only with the screen count it is for: "
+            + "\(lineup.count)"
     }
 
     /// The Space a shown `reading` focuses; it has a live cell.

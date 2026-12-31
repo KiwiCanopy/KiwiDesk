@@ -135,7 +135,7 @@ public struct RenameReach: Equatable, Sendable {
             spaceHolders.contains {
                 !$0.value.isEmpty && SpaceLuaArg.names(lua, [$0.key])
             }
-                || LineupLuaArg.target(of: lua).map {
+                || LineupLuaArg.named(in: lua).map {
                     lineupHolders[$0]?.isEmpty == false
                 } ?? false
         }
@@ -162,20 +162,29 @@ public struct RenameReach: Equatable, Sendable {
         let old = Set(old)
         var result: Set<String>?
         for (was, now) in texts where was != now && old.contains(was) {
-            result = (result ?? []).union(holders(of: was))
+            result = (result ?? []).union(holders(of: was, now))
         }
         return result
     }
 
-    /// The other profiles that have a renamed name `lua` calls.
-    private func holders(of lua: String) -> Set<String> {
-        if let name = LineupLuaArg.target(of: lua) {
-            return lineupHolders[name] ?? []
+    /// The other profiles that have a name the rename took out of `was`.
+    /// A body may call several, so they compare by place: a set would
+    /// miss two that traded (#4472).
+    private func holders(of was: String, _ now: String) -> Set<String> {
+        var result: Set<String> = []
+        let spaces = zip(
+            SpaceLuaArg.called(in: was),
+            SpaceLuaArg.called(in: now)
+        )
+        for (old, new) in spaces where old != new {
+            result.formUnion(spaceHolders[old] ?? [])
         }
-        let place = PageRenames.placeholder(0)
-        return spaceHolders.filter {
-            SpaceLuaArg.rename(in: lua, from: $0.key.raw, to: place) != lua
-        }.reduce(into: []) { $0.formUnion($1.value) }
+        if let lineup = LineupLuaArg.named(in: was),
+            lineup != LineupLuaArg.named(in: now)
+        {
+            result.formUnion(lineupHolders[lineup] ?? [])
+        }
+        return result
     }
 
     /// Each Lua body of `row`, in the order `unrenamed` keeps.

@@ -18,6 +18,8 @@ public enum KiwiHubKey: String, Sendable, CaseIterable, Equatable {
     case pickUp = "pick_up"
     /// ⌃↩ there: drop, or move, and follow.
     case follow
+    /// ⌃⌘↩ there: drop, or move, and show a lineup (#4472).
+    case followLineup = "follow_lineup"
 }
 
 extension KiwiHubKey: APIChoiceType {}
@@ -37,6 +39,7 @@ public struct KiwiHubKeys: Sendable, Equatable, Codable {
     public var leaveSpace: String?
     public var pickUp: String?
     public var follow: String?
+    public var followLineup: String?
 
     private enum CodingKeys: String, CodingKey {
         case up, down, left, right, follow
@@ -45,6 +48,7 @@ public struct KiwiHubKeys: Sendable, Equatable, Codable {
         case openSpace = "open_space"
         case leaveSpace = "leave_space"
         case pickUp = "pick_up"
+        case followLineup = "follow_lineup"
     }
 
     public init() {}
@@ -63,6 +67,7 @@ public struct KiwiHubKeys: Sendable, Equatable, Codable {
         case .leaveSpace: return \.leaveSpace
         case .pickUp: return \.pickUp
         case .follow: return \.follow
+        case .followLineup: return \.followLineup
         }
     }
 

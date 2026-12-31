@@ -115,6 +115,7 @@ extension KiwiCore {
         let beforeLua = keepDocument
         luaAreaSplits.beginLoad()  // settled at the tail (#3573)
         clipboard.beginConfigLoad()
+        appVerbs.ranInitLua = try? Data(contentsOf: configURL)
         let declaredOrder = recordingSpaceReferences {
             typos = recordingTypoIssues {
                 let run = fresh.runFile(configURL, as: .body)

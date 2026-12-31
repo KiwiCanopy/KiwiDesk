@@ -48,6 +48,7 @@ struct WindowExplicitCommandTests {
     func recordStatesTheArgument() {
         let verbs = [
             "move_to_space", "move_to_space_and_follow",
+            "move_to_space_and_follow_lineup",
             "make_floating", "make_tiled", "toggle_floating",
         ]
         for verb in verbs {

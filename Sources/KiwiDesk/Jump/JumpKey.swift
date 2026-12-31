@@ -55,6 +55,12 @@ enum JumpKey: Equatable {
     case newWindow
     /// ⌃↩ on Desktops: the move or the drop, and follow.
     case follow
+    /// ⌃⌘↩ on Desktops: the move or the drop, and its lineup shows
+    /// (#4472).
+    case followLineup
+    /// ⌃⌘1–9 on Desktops: the same, with the lineup of that 0-based
+    /// number.
+    case quickLineup(Int)
     /// ⌘Q, ⌘H or ⌘W on the selection (#3951, `act(letter:…)`).
     case act(JumpAct)
     /// The Clipboard side's own keys (#4167).
@@ -209,7 +215,7 @@ enum JumpKey: Equatable {
     var picks: Bool {
         switch self {
         case .pick, .swapHere, .quick, .quickSwap, .dead, .pickUp,
-            .newWindow, .follow, .clipboard:
+            .newWindow, .follow, .followLineup, .quickLineup, .clipboard:
             true
         default: false
         }
@@ -241,6 +247,8 @@ enum JumpKey: Equatable {
         case .leaveSpace: return scope == .desktops ? .leaveSpace : nil
         case .pickUp: return scope == .desktops ? .pickUp : nil
         case .follow: return scope == .desktops ? .follow : nil
+        case .followLineup:
+            return scope == .desktops ? .followLineup : nil
         }
     }
 
@@ -309,11 +317,12 @@ extension JumpKey {
     /// Whether this key reads a ⌘ still held from the opener or a
     /// step, where every other key reads it as let go (#4229): a
     /// ⌘ number on every side, since ⌘ only tells its pick from
-    /// typing (#4353), a lineup's step and its ⌘S, and the
-    /// clipboard's ⌘⌫ (#4346).
+    /// typing (#4353), a lineup's step and its ⌘S, ⌃⌘↩ and
+    /// ⌃⌘1–9 (#4472), and the clipboard's ⌘⌫ (#4346).
     func readsHeldCommand(on scope: JumpScope) -> Bool {
         switch self {
-        case .stepLineup, .quick, .quickSwap: true
+        case .stepLineup, .quick, .quickSwap, .followLineup, .quickLineup:
+            true
         case .keep: scope == .desktops
         case .clipboard(.quick), .clipboard(.delete): true
         default: false

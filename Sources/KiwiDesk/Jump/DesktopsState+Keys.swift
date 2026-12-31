@@ -4,6 +4,8 @@ import KiwiDeskCore
 struct DesktopsTarget: Equatable {
     let space: SpaceID
     let lastFocused: WindowID?
+    /// The lineup a follow shows there (#4472), nil for a plain one.
+    var lineup: String?
 }
 
 /// What a Desktops pick asks the controller to do (#1229). ⇧ means
@@ -19,13 +21,13 @@ enum DesktopsAction: Equatable {
     /// Writes a temporary lineup into the profile (#4234).
     case addLineup(String)
 
-    /// Whether it acts on a lineup of the strip, which a refusal
-    /// then re-reads.
+    /// Whether it acts on a lineup, which a refusal then re-reads.
     var namesLineup: Bool {
         switch self {
         case .showLineup, .addLineup: true
-        case .jump, .moveYours, .jumpWindow, .moveWindowHere,
-            .swapWindowHere, .drop:
+        case .moveYours(let target, _), .drop(_, let target, _):
+            target.lineup != nil
+        case .jump, .jumpWindow, .moveWindowHere, .swapWindowHere:
             false
         }
     }
@@ -42,6 +44,10 @@ enum DesktopsRefusal: Equatable {
     case nothingYours
     /// Every picked window is already in that Space.
     case alreadyThere(SpaceID)
+    /// No lineup for these screens shows the Space (#4472).
+    case noLineup
+    /// The lineup chosen by number does not show that Space.
+    case notInLineup(SpaceID, String)
 }
 
 /// A press's result.
@@ -117,6 +123,12 @@ extension DesktopsState {
             return pick(follow: false, shift: moveHere)
         case .follow:
             return pick(follow: true, shift: false)
+        case .followLineup:
+            return pickLineup()
+        case .quickLineup(let index):
+            let names = showableLineups.map(\.name)
+            guard names.indices.contains(index) else { return .dead }
+            return pickLineup(named: names[index])
         case .pickUp:
             guard let window else { return .dead }
             if let block = togglePick(window),
@@ -173,7 +185,40 @@ extension DesktopsState {
         return .act(.jump(target))
     }
 
-    /// The carried windows not already in `target`'s Space.
+    /// The lineup a move into `space` shows, as Core picked it.
+    func moveLineup(_ space: SpaceID) -> String? {
+        overview.moveLineups[space]
+    }
+
+    /// Whether ⌃⌘↩ has a line to act on: a move or a drop, where a
+    /// lineup can show at all.
+    var offersMoveLineup: Bool {
+        strip == nil && !showableLineups.isEmpty
+            && (isCarrying || !isInside)
+    }
+
+    /// ⌃⌘↩ (#4472): ⌃↩'s move or drop, onto a target naming the
+    /// lineup its Space is in, or `chosen` where that holds it.
+    func pickLineup(named chosen: String? = nil) -> DesktopsOutcome {
+        guard offersMoveLineup, let place else { return .dead }
+        guard var target = target(place) else { return .refuse(.noSpace) }
+        guard isCarrying || overview.yours != nil else {
+            return .refuse(.nothingYours)
+        }
+        if let chosen, !lineups(holding: target.space).contains(chosen) {
+            return .refuse(.notInLineup(target.space, chosen))
+        }
+        guard let lineup = chosen ?? moveLineup(target.space) else {
+            return .refuse(.noLineup)
+        }
+        target.lineup = lineup
+        return isCarrying
+            ? drop(on: target, follow: true)
+            : .act(.moveYours(target, follow: true))
+    }
+
+    /// The carried windows not already in `target`'s Space. With all
+    /// of them there a lineup still shows, on the first.
     private func drop(
         on target: DesktopsTarget,
         follow: Bool
@@ -182,6 +227,9 @@ extension DesktopsState {
         let there = Set(line?.windows.map(\.id) ?? [])
         let moving = carried.filter { !there.contains($0) }
         guard !moving.isEmpty else {
+            if target.lineup != nil, let first = carried.first {
+                return .act(.drop([first], target, follow: follow))
+            }
             return .refuse(.alreadyThere(target.space))
         }
         return .act(.drop(moving, target, follow: follow))
@@ -193,7 +241,9 @@ extension JumpKey {
     /// a query matching nothing turns into a beep (#3624).
     fileprivate var movesOrPicks: Bool {
         switch self {
-        case .step, .page, .side, .openSpace, .pick, .follow: true
+        case .step, .page, .side, .openSpace, .pick, .follow, .followLineup,
+            .quickLineup:
+            true
         default: false
         }
     }

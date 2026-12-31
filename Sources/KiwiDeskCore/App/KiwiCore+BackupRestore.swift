@@ -48,7 +48,7 @@ extension KiwiCore {
         // the agreement gone, the next pass offers Compare and
         // Copy rather than copying the backup out (#2324).
         try pausingSync { () throws(SetupBundleError) in
-            defer { forgetSyncAgreement() }
+            try forgetSyncAgreement()
             let incoming = replacingInitLua ? bundle.initLua : nil
             return try replaceSetup(
                 with: bundle,
@@ -231,7 +231,7 @@ extension KiwiCore {
         // resolution order).
         outcome.initLua = Self.initLuaRestore(
             of: bundle,
-            replaced: initLua.writesSource
+            incoming: initLua
         )
         handleMonitorChange()
         // Explicit apply, so it forces (§5): the un-forced retile

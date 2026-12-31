@@ -50,7 +50,10 @@ struct KeyboardActionParityTests {
     private let bareChannelExempt: [String: String] = [
         // VoiceOver's action on the card, present only on shipped looks;
         // the sighted face is a button, and no menu exists (#3977).
-        "LookPickerRow.swift": "a VoiceOver-only action, no context menu"
+        "LookPickerRow.swift": "a VoiceOver-only action, no context menu",
+        // One action per lineup holding the Space; the keys are ⌃⌘1–9
+        // (#4472).
+        "DesktopLineView.swift": "VoiceOver-only, no context menu",
     ]
 
     @Test("every row menu routes through the one seam")

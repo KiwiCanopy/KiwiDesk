@@ -20,6 +20,23 @@ extension KiwiCore {
         )
     }
 
+    /// Moves `window` into `space` and shows `lineup` there (#4472);
+    /// whether the verb did.
+    @discardableResult
+    public func overviewMove(
+        _ window: WindowID,
+        into space: SpaceID,
+        showing lineup: String
+    ) -> Bool {
+        overviewSend(
+            Self.moveFollowingLineupCommand,
+            [
+                .string(space.raw), .string(lineup),
+                .number(Double(window.raw)),
+            ]
+        )
+    }
+
     /// Goes to `space`: directly where its screen shows a Desktop.
     /// Behind a full-screen Space (#3486) to the Space's last-focused
     /// window, else to the Desktop its screen holds behind it.

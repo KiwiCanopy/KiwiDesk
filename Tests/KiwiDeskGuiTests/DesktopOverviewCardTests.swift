@@ -107,6 +107,7 @@ struct DesktopOverviewCardTests {
             onWindow: { _, _, _, _ in },
             onMore: { _, _ in },
             onDrop: { _, _ in },
+            onMoveToLineup: { _, _ in },
             pointer: DesktopsPointer(input: JumpInput())
         )
         .frame(width: 224)
