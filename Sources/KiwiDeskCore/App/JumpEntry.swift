@@ -69,8 +69,9 @@ public struct JumpEntry: Sendable, Equatable {
     /// Its sticky scope; `.none` where it is not sticky, and on
     /// every row but a tracked window's, as `isFloating`.
     public let sticky: StickyScope
-    /// An extra window (`ManagedWindow.isExtraWindow`), ranked after
-    /// the open ones (#4525).
+    /// An extra window (`ManagedWindow.isExtraWindow`), or a dialog,
+    /// panel or popup a titled rule names (#4539), ranked after the
+    /// open ones (#4525).
     public let isExtra: Bool
     /// Whether only a query lists the row (#4525): it is in no list
     /// without one, no strip tile and no count.

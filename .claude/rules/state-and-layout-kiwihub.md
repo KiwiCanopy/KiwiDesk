@@ -127,7 +127,13 @@ family's shared rules and its index.
   says so (`JumpExtraRowTests` ▸ `fieldsAreApart`,
   `JumpExtraWindowTests` ▸ `minimizedOne`). Admit such a window through
   `ManagedWindow.isExtraWindow` alone, never its title's words or
-  `isPopup` (`ExtraWindowCorpusTests`). Every builder of a row asks
+  `isPopup` (`ExtraWindowCorpusTests`), and any other overlay only
+  where `KiwiHubWindowRules.titledRule` names it, through
+  `jumpNeedsQuery(_:)` (#4539). `isExtra` is the row's fact and covers
+  both; the verdicts the verbs and the Spaces side share stay on
+  `isExtraWindow`, and the Windows side refuses such a row through the
+  `swapRefusal` and `moveHereRefusal` that take the `JumpEntry`
+  (`KiwiHubTitledRuleTests` ▸ `otherSidesStand`, `jumpOnly`). Every builder of a row asks
   `jumpNeedsQuery` for the flag, and one of an extra window that is not
   minimized says so through `openExtra`
   (`KiwiHubWindowRuleListTests` ▸ `minimizedExtra`).

@@ -123,7 +123,7 @@ extension JumpModel {
         onAnnounce(selectionSpoken)
     }
 
-    private var selectionSpoken: String {
+    var selectionSpoken: String {
         if let match = list.selected { return JumpRowText.spoken(match.entry) }
         if let app = list.selectedApp { return JumpAppText.spoken(app.app) }
         return emptyText

@@ -7,7 +7,8 @@ import AppKit
 /// neither a jump nor Move here does anything for the window the
 /// user is in (owner, 2026-10-12); the snapshot's `yours` names it
 /// instead (#3168, `docs/design-decisions.md`). An extra window,
-/// such as picture-in-picture, rides along for a query (#4525).
+/// such as picture-in-picture, rides along for a query (#4525), and
+/// so does a dialog, panel or popup a titled rule names (#4539).
 /// Read once when the panel opens, which keeps that snapshot until
 /// a ⌘Q, ⌘H or ⌘W reads it again (#3951).
 extension KiwiCore {
@@ -52,7 +53,13 @@ extension KiwiCore {
         guard let id = jumpFocusedWindow(), id == jumpYourWindow(in: here),
             let window = state.windows[id]
         else { return nil }
-        return trackedJumpEntry(window, here: here, hub: hub, partner: id)
+        return trackedJumpEntry(
+            window,
+            here: here,
+            hub: hub,
+            partner: id,
+            needsQuery: jumpNeedsQuery(window)
+        )
     }
 
     /// `live` is a read of the running apps the caller already made,
@@ -134,19 +141,31 @@ extension KiwiCore {
         partner: WindowID?
     ) -> [JumpEntry] {
         state.windows.all
-            .filter { !$0.isTransientOverlay || $0.isExtraWindow }
             .sorted { $0.id.raw < $1.id.raw }
-            .map {
-                trackedJumpEntry($0, here: here, hub: hub, partner: partner)
+            .compactMap { window in
+                jumpNeedsQuery(window).map {
+                    trackedJumpEntry(
+                        window,
+                        here: here,
+                        hub: hub,
+                        partner: partner,
+                        needsQuery: $0
+                    )
+                }
             }
     }
 
+    /// `needsQuery` is `jumpNeedsQuery(_:)`'s answer, nil only for the
+    /// current window.
     private func trackedJumpEntry(
         _ window: ManagedWindow,
         here: SpaceID?,
         hub: DisplayID?,
-        partner: WindowID?
+        partner: WindowID?,
+        needsQuery: Bool?
     ) -> JumpEntry {
+        // Its row allows the jump alone (#4539).
+        let jumpOnly = window.needsTitledRule && needsQuery != nil
         let space = state.workspaces.space(of: window.id)
         let status: JumpEntry.Status =
             state.isPocketed(window.id)
@@ -162,19 +181,18 @@ extension KiwiCore {
             space: space,
             spaceIcon: space.flatMap(configuredSpaceGlyph(of:)),
             status: status,
-            movesHere: jumpMovesHere(window, from: space, into: here),
-            swapBlock: jumpSwapBlock(window.id, partner: partner),
-            moveBlock: here.flatMap { jumpMoveBlock(window, into: $0) },
+            movesHere: !jumpOnly
+                && jumpMovesHere(window, from: space, into: here),
+            swapBlock: jumpOnly
+                ? .floating : jumpSwapBlock(window.id, partner: partner),
+            moveBlock: here.flatMap { jumpMoveBlock(window, into: $0) }
+                ?? (jumpOnly ? .extraWindow : nil),
             isOtherApp: jumpIsOtherApp(window.appRef),
             screen: status == .shown ? jumpScreen(shownOn, hub: hub) : nil,
             isFloating: window.isFloating,
             sticky: window.stickyScope,
-            isExtra: window.isExtraWindow,
-            needsQuery: jumpNeedsQuery(
-                window.appRef,
-                title: window.title,
-                openExtra: window.isExtraWindow
-            )
+            isExtra: window.isTransientOverlay && needsQuery != nil,
+            needsQuery: needsQuery ?? false
         )
     }
 

@@ -7,7 +7,8 @@ import KiwiDeskCore
 /// the screens change (#4229). A lineup defined or deleted unshown
 /// raises nothing: a press of it is refused, and reads again.
 /// Windows arrive several to a turn, so a turn's events owe one read
-/// together (#4347).
+/// together (#4347). The same sink hears a window leave, for the
+/// Windows side's rows (#4539).
 extension JumpPanelController {
     func watchDesktops() {
         endDesktopWatch()
@@ -17,11 +18,20 @@ extension JumpPanelController {
             self?.oweDesktopRead()
         }
         desktopSink = core.bus.addSink { [weak self] event, _ in
+            if event == .windowDestroyed { self?.dropGoneRows() }
             guard
                 Self.changesLineups(event)
                     || switched && Self.movesWindows(event)
             else { return }
             self?.oweDesktopRead()
+        }
+    }
+
+    /// Next turn, once the event's own handling is over.
+    private func dropGoneRows() {
+        after(0) { [weak self] in
+            guard let self, isUp else { return }
+            currentModel?.windowGone()
         }
     }
 

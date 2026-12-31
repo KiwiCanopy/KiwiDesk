@@ -94,6 +94,11 @@ public struct ManagedWindow: Sendable, Equatable {
         isTransientOverlay && subrole == kAXStandardWindowSubrole
             && !title.isEmpty
     }
+    /// A dialog, panel, menu or popup: Jump to window lists it only
+    /// where a KiwiHub window rule names it by title (#4539).
+    public var needsTitledRule: Bool {
+        isTransientOverlay && !isExtraWindow
+    }
     /// Native fullscreen state (`kAXFullScreenAttribute`).
     public var isFullscreen: Bool
     /// Carries KiwiDesk's own tiling mark (`OwnWindowTiling`), so

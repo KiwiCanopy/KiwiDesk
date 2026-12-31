@@ -20,6 +20,7 @@ extension JumpModel {
         }
         guard list.results.indices.contains(index) else { return }
         let entry = list.results[index].entry
+        guard holds(entry.target) else { return pickGone(entry.target) }
         guard let spoken = refusalSpoken(entry, pick) else {
             onPick(entry, pick)
             return

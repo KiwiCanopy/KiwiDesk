@@ -38,6 +38,25 @@ extension JumpSnapshot {
     }
 }
 
+extension JumpSnapshot {
+    /// The same reading without `gone`: nothing joins, and every row
+    /// that stays keeps its value (#4539).
+    func dropping(_ gone: Set<JumpEntry.Target>) -> JumpSnapshot {
+        let rows = entries.filter { !gone.contains($0.target) }
+        let pids = Set(JumpApp.listed(in: rows, first: yours).map(\.pid))
+        return JumpSnapshot(
+            entries: rows,
+            here: here,
+            hereIcon: hereIcon,
+            swapsInHere: swapsInHere,
+            apps: apps.filter { pids.contains($0.pid) },
+            lastUsed: lastUsed.flatMap { gone.contains($0) ? nil : $0 },
+            yours: yours,
+            running: running
+        )
+    }
+}
+
 /// A list row by what it is, so a selection outlives a re-read.
 enum JumpRowID: Hashable {
     case entry(JumpEntry.Target)

@@ -134,6 +134,11 @@ final class JumpModel: ObservableObject {
     /// wires Core's, a test keeps the snapshot's.
     var swapRefusal: (JumpEntry) -> JumpSwapBlock? = { $0.swapBlock }
     var moveRefusal: (JumpEntry) -> JumpMoveBlock? = { $0.moveBlock }
+    /// Whether a row's window is still there, asked live (#4539).
+    var holds: (JumpEntry.Target) -> Bool = { _ in true }
+    /// The user typed, pressed a key or clicked a tile: from then on
+    /// no row leaves by itself (#4539).
+    var touched = false
     /// Core's answer for an Applications row's ↩ (#3704).
     var openRefusal: (String) -> JumpOpenBlock? = { _ in nil }
     /// Why the refused Applications row would not open, which it
@@ -220,6 +225,7 @@ final class JumpModel: ObservableObject {
         }
         set {
             guard newValue != query else { return }
+            touched = true
             endActNotice()
             if isNaming {
                 typeName(newValue)
@@ -243,6 +249,7 @@ final class JumpModel: ObservableObject {
                 return
             }
             let stripWas = list.stripShown
+            list.drop(goneRows)
             list.setQuery(newValue)
             listChanged(stripWas: stripWas)
             onAnnounce(resultsSpoken)
@@ -269,6 +276,7 @@ final class JumpModel: ObservableObject {
         leaveClipboard()
         if scope == .clipboard { enterClipboard() }
         // Every side switch lands Windows as a fresh open (#3769).
+        list.drop(goneRows)
         list.rest()
         view?.setQuery("")
         editSheet { $0.setQuery("") }
