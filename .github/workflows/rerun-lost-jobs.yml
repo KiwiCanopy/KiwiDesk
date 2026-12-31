@@ -1,0 +1,37 @@
+# Starts a CI run's lost jobs again when GitHub had no Mac for them
+# (#4532, actions/runner-images#15616). scripts/rerun-lost-jobs decides
+# everything, up to five tries in all.
+#
+# `workflow_run` always takes this file and the checkout from the
+# default branch, so a pull request never runs code of its own with
+# this token.
+name: Rerun lost jobs
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+  pull-requests: read
+
+jobs:
+  rerun:
+    name: Rerun lost jobs
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Rerun the jobs that got no Mac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: scripts/rerun-lost-jobs "$RUN"

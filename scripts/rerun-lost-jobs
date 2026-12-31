@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Rerun a CI run that failed only because GitHub had no Mac (#4532).
+
+Usage: scripts/rerun-lost-jobs <run id>
+
+`.github/workflows/rerun-lost-jobs.yml` calls this for each ci.yml run
+that failed. A lost job waited 15 minutes, ran no step, and carries
+GitHub's own note that no runner took it. A job that failed for any
+other reason keeps the whole run as it is, so a red test stays red.
+
+  exit 0  the failed jobs were started again, or the run was left
+          alone. Prints which, and why.
+  exit 1  GitHub could not be asked, or refused the rerun.
+"""
+
+import json
+import subprocess
+import sys
+
+LOST = "The job was not acquired by Runner"
+# ci.yml's judge over the test jobs: it fails when one of them is lost
+# and runs again with it. RerunLostJobsTests holds it to ci.yml.
+JUDGE = "Build, Lint & Test"
+# Tries of one run in all, the first included.
+TRIES = 5
+
+
+def ask(path, *options):
+    """The answer's pages: a list with one entry per page."""
+    answer = subprocess.run(
+        ["gh", "api", *options, f"repos/{{owner}}/{{repo}}/{path}"],
+        capture_output=True, text=True, timeout=60,
+    )
+    if answer.returncode != 0:
+        sys.exit(f"rerun-lost-jobs: {path}: {answer.stderr.strip()}")
+    return json.loads(answer.stdout) if answer.stdout.strip() else None
+
+
+def pages(path):
+    return ask(path, "--paginate", "--slurp")
+
+
+def is_lost(job):
+    if job["conclusion"] != "cancelled" or job["steps"]:
+        return False
+    notes = pages(f"check-runs/{job['id']}/annotations?per_page=100")
+    return any(
+        note["message"].startswith(LOST) for page in notes for note in page
+    )
+
+
+def outdated(run):
+    """Why a pull request's run is no longer wanted, else None. A
+    rerun joins its branch's concurrency group, where it would cancel
+    the run of a newer push."""
+    branch = run["head_branch"]
+    owner = run["head_repository"]["owner"]["login"]
+    pulls = [
+        pull
+        for page in pages("pulls?state=open&per_page=100")
+        for pull in page
+        if pull["head"]["ref"] == branch
+        and pull["head"]["user"]["login"] == owner
+    ]
+    if not pulls:
+        return "its pull request is closed"
+    if all(pull["head"]["sha"] != run["head_sha"] for pull in pulls):
+        return "a newer push has its own run"
+    return None
+
+
+def left_alone(number):
+    """Why the run stays as it is, None when it is to be rerun."""
+    run = ask(f"actions/runs/{number}")
+    if run["status"] != "completed":
+        return "it is running again already"
+    if run["conclusion"] != "failure":
+        return f"it ended as {run['conclusion']}"
+    if run["run_attempt"] >= TRIES:
+        return f"it had {run['run_attempt']} tries"
+    failed = [
+        job
+        for page in pages(f"actions/runs/{number}/jobs?per_page=100")
+        for job in page["jobs"]
+        if job["conclusion"] not in ("success", "skipped")
+        and job["name"] != JUDGE
+    ]
+    if not failed:
+        return "no job was lost"
+    for job in failed:
+        if not is_lost(job):
+            return f"{job['name']} ended as {job['conclusion']}"
+    if run["event"] == "pull_request":
+        return outdated(run)
+    return None
+
+
+def main():
+    if len(sys.argv) != 2 or not sys.argv[1].isdigit():
+        sys.exit("usage: scripts/rerun-lost-jobs <run id>")
+    number = sys.argv[1]
+    why = left_alone(number)
+    if why is not None:
+        print(f"run {number} left alone: {why}")
+        return
+    ask(f"actions/runs/{number}/rerun-failed-jobs", "--method", "POST")
+    print(f"run {number}: started its lost jobs again")
+
+
+if __name__ == "__main__":
+    main()

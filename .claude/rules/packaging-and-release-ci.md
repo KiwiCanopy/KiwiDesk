@@ -7,6 +7,7 @@ paths:
   - ".github/workflows/**"
   - "scripts/warning-gate"
   - "scripts/test-halves"
+  - "scripts/rerun-lost-jobs"
   - ".claude/skills/verify-gate/SKILL.md"
 ---
 
@@ -53,6 +54,17 @@ release build (`CiTreeTestedWorkflowTests` ▸
 **A macOS job carries `timeout-minutes`**, since GitHub's default
 lets a hung one hold a runner for 6 h (`XcodePinParityTests` ▸
 `everyJobHasATimeout`).
+
+**Leave a lost job of ci.yml to `rerun-lost-jobs.yml`, and start no
+rerun beside it.** GitHub gives up on a job it finds no Mac for within
+15 minutes (`actions/runner-images#15616`); once the run is over,
+`scripts/rerun-lost-jobs` starts it again, up to five tries in all, and
+after the fifth it is a person's. It acts only where every failed job
+was lost: a job that failed for any other reason keeps the run red, so
+never widen it to retry a test (`RerunLostJobsTests`). release.yml is
+not covered: a tag's lost job is started again by hand. A renamed judge
+job moves the script's `JUDGE` with it. Remove the workflow, the script
+and its suite once GitHub has solved the shortage (#4532).
 
 **Each test target compiles and runs in a job of its own, and a new
 test target joins one of those jobs, in ci.yml and in release.yml,
