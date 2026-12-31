@@ -5,6 +5,7 @@ paths:
   - "Sources/KiwiDeskCore/State/SpaceHistory.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceHistory.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LineupHistory.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+DesktopOverview*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LayoutChange.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Emitters.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShownSpaceLayout.swift"
@@ -72,7 +73,9 @@ family's shared rules and its index.
   `LineupTrailGapTests` ▸ `holdNests`,
   `LineupTrailEdgeTests` ▸ `reloadKeepsTheTrail`,
   `LineupTrailEdgeTests` ▸ `deleteDrops`,
-  `LineupTrailGapTests` ▸ `nextSettlesFirst`).
+  `LineupTrailGapTests` ▸ `nextSettlesFirst`,
+  `LineupMovePickTests` ▸ `commandSettles`,
+  `LineupMovePickTests` ▸ `overviewSettles`).
   **A door that shows a Space by the user's own act records it
   through `recordingSwitch`, around the state write alone, ahead of
   its retile (#3821 ruling 24).** Every other show — a macOS Desktop

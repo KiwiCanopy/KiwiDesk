@@ -100,18 +100,6 @@ struct LineupMoveTests {
         #expect(events == [.spaceChange, .lineupChange])
     }
 
-    @Test("the current lineup wins, else the first in the list")
-    func pickOrder() throws {
-        let desk = try desk()
-        desk.define("Late", ["5", "3"])
-        #expect(pick(desk, "3") == "Mail")
-        desk.show("Late")
-        #expect(pick(desk, "3") == "Late")
-        // Shown last, yet not current: recency plays no part (#3135).
-        desk.show("Project")
-        #expect(pick(desk, "3") == "Mail")
-    }
-
     @Test("another screen count, a dead cell and no lineup pick none")
     func pickNone() throws {
         let desk = try desk()

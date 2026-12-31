@@ -9,10 +9,10 @@ extension KiwiCore {
         "move_to_space_and_follow_lineup"
 
     /// The lineup a move into `space` shows: the one named `name`,
-    /// else the current one, else the first in the list. Each only
-    /// where it is for these screens and `space` lays out in its own
-    /// cell. Recency plays no part, since a repeated key must act on
-    /// the same lineup (#3135). The command and KiwiHub both ask here.
+    /// else the current one, else the one left most recently, else
+    /// the first in the list. Each only where it is for these screens
+    /// and `space` lays out in its own cell. The command and KiwiHub
+    /// both ask here; a caller settles before it takes `readings`.
     func lineup(
         holding space: SpaceID,
         named name: String? = nil,
@@ -21,7 +21,13 @@ extension KiwiCore {
         let fitting = readings.filter { $0.shows(space) }
         if let name { return fitting.first { $0.lineup.name == name } }
         let current = currentLineup(in: readings)?.lineup.name
-        return fitting.first { $0.lineup.name == current } ?? fitting.first
+        if let shown = fitting.first(where: { $0.lineup.name == current }) {
+            return shown
+        }
+        let left = lineupHistory.last { name in
+            fitting.contains { $0.lineup.name == name }
+        }
+        return fitting.first { $0.lineup.name == left } ?? fitting.first
     }
 
     func moveFollowingLineup(
@@ -46,6 +52,7 @@ extension KiwiCore {
         case .window(let id): window = id
         }
         let space = SpaceID(raw)
+        settleLineup()
         let readings = lineupReadings
         guard let reading = lineup(holding: space, named: name, in: readings)
         else {
