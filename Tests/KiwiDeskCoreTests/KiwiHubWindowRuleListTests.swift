@@ -8,7 +8,7 @@ import Testing
 @Suite("Window rules in Jump to window (#4526)", .serialized)
 @MainActor
 struct KiwiHubWindowRuleListTests {
-    private static let bundle = "app.test.zen"
+    nonisolated private static let bundle = "app.test.zen"
 
     private func makeCore(
         _ rules: [String: String],
