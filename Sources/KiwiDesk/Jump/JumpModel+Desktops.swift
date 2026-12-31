@@ -102,6 +102,16 @@ extension JumpModel {
         answer(.act(.showLineup(name)))
     }
 
+    /// VoiceOver's action on a Space line (#4472): ⌃⌘1–9 there, by
+    /// the lineup's name.
+    func moveToLineup(_ name: String, at place: DesktopsPlace) {
+        guard scope == .desktops, var state = desktops?.state else { return }
+        endDesktopsRefusal()
+        state.select(place)
+        desktops?.state = state
+        answer(state.pickLineup(named: name))
+    }
+
     /// A "+n" count: opens the Space on the next window hidden on
     /// that side, one more per click (#1229 ▸ Mouse).
     func clickMore(_ place: DesktopsPlace, forward: Bool) {

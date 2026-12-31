@@ -82,7 +82,8 @@ struct SwapFloatTradeWiringTests {
         ).filter { !$0.isWhitespace }
         #expect(
             move.contains(
-                "followSwitch(to:target,focusing:window,stateChange:changed)"
+                "followSwitch(to:target,focusing:window,stateChange:changed,"
+                    + "showing:lineup)"
             )
         )
         #expect(move.contains("retile(animated:true,stateChange:changed)"))

@@ -16,6 +16,7 @@ public enum FocusedCommandPolicy {
         "size_floating",
         "move_to_space",
         "move_to_space_and_follow",
+        "move_to_space_and_follow_lineup",
         "move_to_display_last",
         "move_to_display_last_and_follow",
         "move_to_display",

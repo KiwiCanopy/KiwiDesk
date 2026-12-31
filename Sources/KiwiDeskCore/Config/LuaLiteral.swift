@@ -36,6 +36,9 @@ public enum LuaLiteral {
         return "\"" + escaped + "\""
     }
 
+    /// The regular expression of one quoted literal.
+    static let stringPattern = #""(?:[^"\\]|\\.)*""#
+
     /// Inverse of string(_:) recognizing canonical quoted literals (#92).
     public static func parseString(_ literal: String) -> String? {
         guard literal.count >= 2, literal.hasPrefix("\""),

@@ -68,6 +68,7 @@ enum ShortcutsRowOrder {
         .shortcuts(.screenMove),
         .shortcuts(.moveToSpace),
         .shortcuts(.moveToSpaceFollow),
+        .shortcuts(.moveToSpaceLineup),
     ]
 
     /// The macOS Desktops section (#2655), after Move windows:

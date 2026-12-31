@@ -12,6 +12,7 @@ enum ShortcutFold {
     /// The families that fold.
     enum Family: String, CaseIterable, Sendable {
         case goToSpace, moveToSpace, moveToSpaceFollow
+        case moveToSpaceLineup
         case goToDesktop, moveToDesktop, moveToDesktopFollow
         case focusDirections, swapDirections
         case spaceStep, spaceHistory, layoutCycle
@@ -31,6 +32,7 @@ enum ShortcutFold {
         var isSpace: Bool {
             self == .goToSpace || self == .moveToSpace
                 || self == .moveToSpaceFollow
+                || self == .moveToSpaceLineup
         }
     }
 

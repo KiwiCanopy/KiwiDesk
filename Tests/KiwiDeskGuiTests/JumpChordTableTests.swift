@@ -94,7 +94,10 @@ struct JumpChordTableTests {
                 case .jump, .newWindow: .quick(0, moveHere: false)
                 case .moveHere: .quick(0, moveHere: true)
                 case .swapHere: scope == .windows ? .quickSwap(0) : nil
-                case nil: nil
+                // ⌃⌘ chooses a lineup on Desktops (#4472).
+                case nil:
+                    scope == .desktops && held == [.control, .command]
+                        ? .quickLineup(0) : nil
                 }
             #expect(digit == expected, "\(scope) \(held)")
         }

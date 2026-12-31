@@ -22,18 +22,25 @@ extension KiwiCore {
 
     /// The verb's move once its window and Space are known, shared
     /// with the screen moves (#3117). `placement` is the end of a
-    /// non-Track target's order the window enters at (#3756).
+    /// non-Track target's order the window enters at (#3756), and
+    /// `lineup` the one a follow shows beside it (#4472).
     func moveToSpace(
         _ window: WindowID,
         _ target: SpaceID,
         follow: Bool,
-        at placement: SpawnPlacement? = nil
+        at placement: SpawnPlacement? = nil,
+        showing lineup: String? = nil
     ) -> CommandResponse {
         if let refusal = spaceMoveRefusal(window) { return refusal }
         if state.workspaces.space(of: window) == target,
             stickyMoveBlock(window, to: target) == nil
         {
-            return moveIntoOwnSpace(window, target, follow: follow)
+            return moveIntoOwnSpace(
+                window,
+                target,
+                follow: follow,
+                showing: lineup
+            )
         }
         // Asked here too, so the verb answers the refusal the gate
         // draws; `moveWindow` keeps its own as the other doors' net
@@ -50,7 +57,8 @@ extension KiwiCore {
             to: target,
             follow: follow,
             at: placement,
-            origin: origin
+            origin: origin,
+            showing: lineup
         )
         return .ok()
     }
@@ -66,10 +74,12 @@ extension KiwiCore {
     private func moveIntoOwnSpace(
         _ window: WindowID,
         _ target: SpaceID,
-        follow: Bool
+        follow: Bool,
+        showing lineup: String?
     ) -> CommandResponse {
-        guard ownSpaceRefuses(target, follow: follow) else {
-            followSwitch(to: target, focusing: window)
+        guard ownSpaceRefuses(target, follow: follow, showing: lineup)
+        else {
+            followSwitch(to: target, focusing: window, showing: lineup)
             return .ok()
         }
         let refusal = WindowActionRefusal.alreadyIn(
@@ -80,9 +90,17 @@ extension KiwiCore {
     }
 
     /// Whether a move into `target`, the window's own Space,
-    /// refuses: a follow into one nobody is on switches there.
-    func ownSpaceRefuses(_ target: SpaceID, follow: Bool) -> Bool {
-        !follow || target == state.workspaces.activeSpace
+    /// refuses: a follow into one nobody is on switches there, and
+    /// one showing a `lineup` that is not the current one shows it.
+    func ownSpaceRefuses(
+        _ target: SpaceID,
+        follow: Bool,
+        showing lineup: String? = nil
+    ) -> Bool {
+        guard follow else { return true }
+        guard target == state.workspaces.activeSpace else { return false }
+        return lineup == nil
+            || lineup == currentLineup(in: lineupReadings)?.lineup.name
     }
 
     /// Relocates an explicit `window` into `target`. `follow`
@@ -104,6 +122,7 @@ extension KiwiCore {
     /// `placement` rides a plain move to `addFocusedToSpace`.
     /// `origin` has no default: every move door states whether it
     /// acts or declares, and one value feeds gate and landing (#3805).
+    /// `lineup` rides a follow to `followSwitch` (#4472).
     func moveWindow(
         _ window: WindowID,
         to target: SpaceID,
@@ -111,7 +130,8 @@ extension KiwiCore {
         trading partner: WindowID? = nil,
         floatTrade: FloatTrade? = nil,
         at placement: SpawnPlacement? = nil,
-        origin: SpaceCreationOrigin
+        origin: SpaceCreationOrigin,
+        showing lineup: String? = nil
     ) {
         let from = state.workspaces.space(of: window)
         // A float trade rides only a trade (#2887), and names both
@@ -178,7 +198,8 @@ extension KiwiCore {
             followSwitch(
                 to: target,
                 focusing: window,
-                stateChange: changed
+                stateChange: changed,
+                showing: lineup
             )
         } else if movedHeldFocus
             || from == state.workspaces.activeSpace

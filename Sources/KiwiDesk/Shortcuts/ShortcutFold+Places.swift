@@ -27,6 +27,10 @@ extension ShortcutFold {
                 .moveToSpaceFollow,
                 KeybindingCatalog.moveToSpaceFollowRows(spaces)
             ),
+            (
+                .moveToSpaceLineup,
+                KeybindingCatalog.moveToSpaceLineupRows(spaces)
+            ),
         ]
         for (family, commands) in spaceLadders {
             ladder(family, Array(zip(numbers, commands)))

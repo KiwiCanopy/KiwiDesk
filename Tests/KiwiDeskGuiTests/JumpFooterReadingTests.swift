@@ -158,7 +158,7 @@ struct JumpFooterReadingTests {
                 let acts =
                     switch press {
                     case .quick(_, moveHere: false), .quickSwap,
-                        .clipboard(.quick):
+                        .quickLineup, .clipboard(.quick):
                         true
                     case .quick: scope == .windows
                     default: false

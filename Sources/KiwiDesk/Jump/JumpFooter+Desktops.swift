@@ -19,6 +19,14 @@ struct DesktopsFooterState: Equatable {
     var lineups = 0
     /// Whether ⌘S would add the selected lineup to the profile.
     var lineupTemporary = false
+    /// Whether ⌃⌘↩ has a line to act on, and the lineup it would show
+    /// for the selected one (#4472).
+    var offersMoveLineup = false
+    var moveLineup: String?
+    /// The numbers ⌃⌘1–9 offers for it.
+    var lineupChoices: [Int] = []
+    /// Whether a follow has a window to move and a line to land on.
+    var canFollow = false
 
     init(_ state: DesktopsState, refusal: String? = nil) {
         isInside = state.isInside
@@ -29,6 +37,12 @@ struct DesktopsFooterState: Equatable {
         onStrip = state.strip != nil
         lineups = state.showableLineups.count
         lineupTemporary = state.selectedLineup?.isTemporary ?? false
+        offersMoveLineup = state.offersMoveLineup
+        moveLineup = state.place.flatMap(state.target)
+            .flatMap { state.moveLineup($0.space) }
+        lineupChoices = state.lineupChoices
+        canFollow =
+            !state.matchesNothing && state.hasWindowToMove
         self.refusal = refusal
     }
 }

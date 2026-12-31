@@ -65,6 +65,8 @@ extension KiwiCore {
             return moveToSpace(command, args, follow: false)
         case "move_to_space_and_follow":
             return moveToSpace(command, args, follow: true)
+        case Self.moveFollowingLineupCommand:
+            return moveFollowingLineup(command, args)
         case "focus_desktop":
             return focusDesktop(args)
         case "move_to_desktop":
@@ -198,12 +200,9 @@ extension KiwiCore {
             return setModifierSides(args)
         case Self.setShortcutBaseCommand: return setShortcutBase(args)
         case Self.setReachCommand: return setReach(args)
-        case Self.takeOverHyperRemapCommand:
-            return takeOverHyperRemap()
-        case Self.exportSetupCommand:
-            return runExportSetup(args)
-        case Self.restoreSetupCommand:
-            return runRestoreSetup(args)
+        case Self.takeOverHyperRemapCommand: return takeOverHyperRemap()
+        case Self.exportSetupCommand: return runExportSetup(args)
+        case Self.restoreSetupCommand: return runRestoreSetup(args)
         case Self.resetAllSettingsCommand:
             return runResetAllSettings()
         case Self.discardSavedArrangementCommand:

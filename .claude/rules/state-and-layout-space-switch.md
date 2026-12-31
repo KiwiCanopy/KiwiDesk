@@ -39,10 +39,13 @@ family's shared rules and its index.
   to `switchSpace`'s `alsoShowing`, never a `show(_:on:)` loop
   beside the switch: a loop retiles and emits per Space, and a show
   on the active area takes the focus (#3821, `FocusSpacesTests` ▸
-  `onePass`, `FocusSpacesTests` ▸ `seamSkipsTargetArea`).
+  `onePass`, `FocusSpacesTests` ▸ `seamSkipsTargetArea`). A follow
+  hands them to `followSwitch`'s `showing` (#4472); both write through
+  `showSwitched`, whose callers `SpaceShowDoorCensusTests` lists.
   A switch that leaves the active Space and every area's shown
   Space as they were emits no `space_change` (#3845). Keep that
-  gate in `switchSpace`, never in `emitSpaceChange`: a config
+  gate in `announceSwitch`, which both doors end on, never in
+  `emitSpaceChange`: a config
   apply, a restore, a wake or a window drop owes its event with the
   shown Spaces unchanged (`UnchangedSwitchEventTests` ▸
   `emitterIsUngated`). It skips the event alone: the retile and the

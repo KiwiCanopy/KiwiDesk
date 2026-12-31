@@ -15562,7 +15562,9 @@ profiles have as their own follows in those that no longer have it. A
 profile that can't be read counts as having it, a profile with its own
 key for the new name gets no second one, and a tick under "Applies to"
 wins. Gestures, app rules and titled rules follow the same way, and so
-does a lineup's name. Save as new profile… gives the rename to the new
+does a lineup's name. A shortcut that names a Space and a lineup stays
+as it is in a profile that still has either old name, never renamed by
+half (#4472). Save as new profile… gives the rename to the new
 profile, and the one it was drawn from keeps its Space and its
 shortcuts. The new profile also gets the values only that one has, as
 the Save left them (#4509): it goes live at once, so leaving them out
@@ -19565,6 +19567,41 @@ before any other hint sheds, as #3249 folds the Windows line,
 rather than dropping out. Holding ⌃ lights it; folded, it stays a
 keycap under ⌃ too, so the folded line is narrower in every held
 state, as a Windows keycap stays one.
+
+:::unreleased
+*Amended (#4472): ⌃⌘↩ moves the window and shows the lineup its Space
+is in.* A follow into a Space of a lineup used to leave the other
+screens behind, and the lineup took a second switch. ⌃↩ keeps its
+plain follow, so nothing a user already presses changes; ⌘ on top of
+it reads as "and the lineup". The lineup is the current one if it
+holds the Space, else the first in the list, never the one used last:
+the same press must do the same thing (#3135). Core answers that once,
+for the command and for the panel, and the footer names the lineup
+while ⌃⌘ is held, so the user sees which one before the press.
+
+Where a lineup can show, these hints draw on a line of their own while
+⌃ or ⌃⌘ is held, as ⌘'s do, because a lineup's name on the shared line
+would shed hints at rest. On it the held keys' own hints go last: Tab,
+dead under ⌃, sheds first and ⌃↩ folds only after the plain ones have
+gone, the reverse of the line at rest. A long name is cut in its
+middle, since a language may put the verb after it.
+
+⌃⌘1–9 choose the lineup where a Space is in several, by the numbers ⌘
+shows on the strip, so a lineup has one number in every state. While
+⌃⌘ is held only the lineups holding the selected Space show theirs,
+and during a carry those stay lit on the strip, which still takes no
+click. Remembering the lineup last looked at was refused: a glance at
+one would change what ⌃⌘↩ does. So was dropping a window on a lineup,
+which names no single Space. Stepping with ⌃⌘← ⌃⌘→ was the runner-up.
+
+Custom Lua actions in the footer were refused: the footer lights,
+greys and refuses its actions, and cannot do that for a function it
+does not know. The command covers scripts.
+
+A ⌘ held on from a lineup step counts for ⌃⌘↩ and ⌃⌘1–9, so a step can
+lead straight into the move. `follow_lineup` joins the side's stored
+key names below, so ⌃⌘↩ can take a second key as ⌃↩ can.
+:::
 
 The keys the side adds are stored names, `open_space`,
 `leave_space`, `pick_up` and `follow`, so `kiwihub.set_key` can add

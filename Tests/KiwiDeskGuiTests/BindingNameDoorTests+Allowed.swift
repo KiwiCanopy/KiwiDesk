@@ -119,8 +119,9 @@ extension BindingNameDoorTests {
                 + "the stored identifier, never displayed"
         ),
         "KeybindingCatalog+Lineups.swift": (
-            1,
-            "a lineup row's stored label, which Core writes (#3821)"
+            2,
+            "a lineup row's stored label, which Core writes (#3821), "
+                + "and a Space row's, SpaceLuaArg.label (#4472)"
         ),
         "LineupLuaArg.swift": (
             1,

@@ -77,7 +77,11 @@ enum OrphanedShortcuts {
             desktops: .none,
             resizeStep: 0,
             layerNames: [],
-            currentLayer: ""
+            currentLayer: "",
+            // Asked of a binding, so its row has its key.
+            lineupMoves: Set(
+                KeybindingCatalog.moveToSpaceLineupRows([space]).map(\.lua)
+            )
         )
         return perSpaceFamilies.flatMap {
             expander.rows(for: $0) ?? []
@@ -89,5 +93,6 @@ enum OrphanedShortcuts {
         .shortcuts(.goToSpace),
         .shortcuts(.moveToSpace),
         .shortcuts(.moveToSpaceFollow),
+        .shortcuts(.moveToSpaceLineup),
     ]
 }
