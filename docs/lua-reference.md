@@ -8845,6 +8845,9 @@ A window on a macOS Desktop no screen shows, minimized or not, stays
 there. When no other window is left to move, a refusal says so, and
 the app is not opened. A hidden app's window moves only if its
 Desktop was shown when you pressed the key.
+
+Picture-in-picture and other extra windows never count, open or
+minimized: an app with nothing else is opened.
 :::
 
 **Example:**
