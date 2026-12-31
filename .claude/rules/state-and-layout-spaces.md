@@ -140,13 +140,26 @@ family's shared rules and its index.
   run touched rather than what a source declares. An unarmed seed
   is a Space nobody made that every launch brings back
   (`PlaceholderSpaceTests`).
+- **The live Space order is itself each Space's place: order Spaces
+  through `StateCoordinator.orderSpaces`, or `placeSpace` for one,
+  and store no place beside it (#4530).** Hand it the Spaces your
+  door knows. One the list does not name stays behind the Space it
+  stands behind, and a held one goes last, unless the list names it
+  because it is going home. A config load and the first arrangement
+  of a session go through `orderLoadedSpaces` and
+  `orderAppliedSpaces`, which put what only an earlier source seeded
+  behind the named ones (`SpaceOrderDoorsTests` ▸ `firstApplyLeads`). A door that pushed the unknown ones to the
+  end lost the place of every Space made next to another
+  (`SpaceOrderSeamTests`, `SpaceOrderMergeTests`,
+  `SpaceOrderDoorsTests`).
 - **A Lua-owned config's Space order is `init.lua`'s
   first-reference order, imposed on every load (#3625).** Keep
   `WorkspaceManager.referenced` an ordered ledger, and reorder
   through the one `applyLuaSpaceOrder` in `loadConfig`'s
   non-GUI-managed branch, ahead of `reapplyActiveProfileState`, so
   an active profile's order still wins; a Space the run never named
-  keeps its relative order behind. A door that places or shows a
+  stays behind the Space it stands behind (#4530; ruling 2026-12-31).
+  A door that places or shows a
   Space enters only a Space it creates in `referenced`, or the run
   reimposes the live order (`LuaSpaceOrderTests` ▸
   `displayResolveKeepsTheScript`). A second Lua-side order source,

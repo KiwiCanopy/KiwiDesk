@@ -187,7 +187,8 @@ extension KiwiCore {
         for space in config.spaces {
             state.workspaces.ensureSpace(space)
         }
-        for space in extra.subtracting(inList) {
+        let extras = extra.subtracting(inList).sorted { $0.raw < $1.raw }
+        for space in extras {
             state.workspaces.ensureSpace(space)
         }
         // `ensureSpace` early-returns for existing spaces, so
@@ -195,7 +196,7 @@ extension KiwiCore {
         // a later live save (`buildProfile`) then captures the
         // same order `overwriteProfile` would — one order
         // representation across both save paths (#75/#55).
-        state.workspaces.reorder(matching: config.spaces)
+        state.orderSpaces(config.spaces + extras)
         // A space the model no longer references anywhere (list,
         // modes, pins) was deleted in the Spaces tab — drop
         // it from live too, forwarding any windows, or the next

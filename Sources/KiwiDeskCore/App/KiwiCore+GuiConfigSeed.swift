@@ -105,7 +105,7 @@ extension KiwiCore {
         // Live state is authoritative for which spaces EXIST
         // and for their ORDER (#75/#55): every profile apply
         // and every GUI save reconciles the live order via
-        // `WorkspaceManager.reorder`, so the live list already
+        // `orderSpaces`, so the live list already
         // carries the chosen display order — while the
         // sidecar's list can be stale (e.g. right after
         // loading a profile whose order differs). A bare space
