@@ -87,6 +87,7 @@ extension APIReference {
         "kiwivision.rename_lens": .setting,
         "app_rule.remove_space": .setting,
         "app_rule.remove_float": .setting,
+        "kiwihub.remove_window_rule": .setting,
     ]
 
     /// The entry's kind: its exception row, else its name's.

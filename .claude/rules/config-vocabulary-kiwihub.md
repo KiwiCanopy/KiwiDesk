@@ -6,6 +6,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/KiwiHubKeys*.swift"
   - "Sources/KiwiDeskCore/Config/KiwiHubSides*.swift"
   - "Sources/KiwiDeskCore/Config/KiwiHubSpaceParts*.swift"
+  - "Sources/KiwiDeskCore/Config/KiwiHubWindowRules*.swift"
   - "Sources/KiwiDeskCore/Config/KeyLayer*.swift"
   - "Sources/KiwiDeskCore/Config/LayerGestures*.swift"
   - "Sources/KiwiDeskCore/Config/ShortcutGroup*.swift"
@@ -76,6 +77,9 @@ names for it.
   Settings page, titled `destination.kiwihub` as every page is (#4166).
   Retired as its name in a label, a catalog value or a user doc:
   *key panel*, which `docs/design-decisions.md` may still argue in.
+- **window rule** — an app's or a title's `search` or `always` in
+  Jump to window (Lua `kiwihub.set_window_rule`, #4526). Lua-only;
+  *app rule* stays the word for the App Rules page's own.
 - **shortcuts panel** — the key panel's Shortcuts side, the
   read-only list ⌃⌥K opens (#326, #2246); its VoiceOver name.
   Retired as names for it: *shortcuts reference*, *reference

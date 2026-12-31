@@ -117,6 +117,10 @@ extension KiwiCore {
             return setKiwiHubSideOrder(args)
         case "kiwihub.set_space_parts":
             return setKiwiHubSpaceParts(args)
+        case "kiwihub.set_window_rule":
+            return setKiwiHubWindowRule(args)
+        case "kiwihub.remove_window_rule":
+            return removeKiwiHubWindowRule(args)
         default:
             return .fail("unknown command: \(command)")
         }

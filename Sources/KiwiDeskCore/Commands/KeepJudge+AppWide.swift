@@ -15,6 +15,17 @@ extension KeepJudge {
         path.first == KeepRoot.appWide && !isShared(path)
     }
 
+    /// Whether `path` is one of KiwiHub's window rules, whose last
+    /// key is the user's own.
+    private static func isWindowRule(_ path: [String]) -> Bool {
+        path.count == 4
+            && path.starts(with: [
+                KeepRoot.appWide,
+                "kiwihub",
+                AppWideSettings.KiwiHub.CodingKeys.windowRule.rawValue,
+            ])
+    }
+
     func holdsAppWide(_ path: [String]) -> Bool {
         guard let storedAppWide else { return false }
         return KeepPointer.value(at: path, in: live)
@@ -54,10 +65,12 @@ extension KeepJudge {
     }
 
     /// Whether `path` is a leaf a group can hold, or one live or
-    /// `gui.json` does. A group is none: `tiling`'s would pass the
+    /// `gui.json` does, or a reported window rule neither side holds
+    /// any more (#4526). A group is none: `tiling`'s would pass the
     /// door its values take.
     private func namesAppWideLeaf(_ path: [String]) -> Bool {
-        AppWideSettings.everyLeaf.contains(Array(path.dropFirst()))
+        pathsAreReported && Self.isWindowRule(path)
+            || AppWideSettings.everyLeaf.contains(Array(path.dropFirst()))
             || [live, storedAppWide].contains { side in
                 side.map { KeepPointer.isLeaf(path, in: $0) } ?? false
             }

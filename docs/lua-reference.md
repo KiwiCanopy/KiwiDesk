@@ -9000,7 +9000,8 @@ moves none. An extra window that is not minimized gives its app no
 strip tile and no count, and
 [kiwihub.show_last_app](#kiwihubshow_last_app) never selects one. An
 app with no other window is still listed under **Applications**, marked
-**Reopen**.
+**Reopen**. [kiwihub.set_window_rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
+lists such a window without typing, or leaves another one out.
 :::
 
 On a screen split into areas, KiwiHub opens centred over the area
@@ -9496,6 +9497,43 @@ Settings ▸ KiwiHub ▸ Spaces in KiwiHub switches them too.
 
 ```lua
 kiwihub.set_space_parts({ "icon", "layout" })
+```
+
+### kiwihub.set_window_rule / kiwihub.remove_window_rule
+
+**Expects:** an app's bundle id, or its process name where it has
+none; for `set_window_rule` then `"search"` or `"always"`; optionally
+a text the window's title contains.
+
+**Does:** decides which windows the window switcher lists before you
+type.
+
+- `"search"` leaves the window out until typing finds it. Its app
+  loses its tile in the app strip when no other window is listed.
+- `"always"` lists it from the start, such as a picture-in-picture
+  video.
+
+Without a rule, normal windows are listed and picture-in-picture is
+found by typing. The app's case does not matter; the title's does. A
+rule with a title beats the app's rule without one, and between two
+the longer title wins. A hidden app's row follows the rule without a
+title, since KiwiDesk knows no titles there.
+
+A menu or popup is never listed, whatever a rule says, and the
+greyed current window always shows. The rules change nothing on the
+other sides.
+
+`remove_window_rule` removes the one rule that has the same app and
+title, and fails where there is none.
+[`get_settings`](#get_settings) lists the rules. They are the Mac's,
+not a profile's, and Settings has no row for them.
+
+**Example:**
+
+```lua
+kiwihub.set_window_rule("com.apple.finder", "search")
+kiwihub.set_window_rule("org.mozilla.firefox", "always", "Picture-in-Picture")
+kiwihub.remove_window_rule("com.apple.finder")
 ```
 
 :::

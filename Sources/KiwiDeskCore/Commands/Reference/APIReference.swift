@@ -316,7 +316,8 @@ public enum APIReference {
         ],
         "kiwihub": [
             "show", "show_last_app", "set_key", "set_side",
-            "set_side_order", "set_space_parts",
+            "set_side_order", "set_space_parts", "set_window_rule",
+            "remove_window_rule",
         ],
         "clipboard": [
             "switch_history", "clear_history", "set_remove_after",

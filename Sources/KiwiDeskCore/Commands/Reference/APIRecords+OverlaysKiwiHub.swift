@@ -34,5 +34,17 @@ extension APIReference {
                 + "side; none shows the ID alone.",
             .choice("parts", KiwiHubSpacePart.self, optional: true)
         ),
+        "set_window_rule": APIRecord(
+            "Lists an app's windows, or those titled with the text, in "
+                + "Jump to window always or only on search.",
+            .text("app"),
+            .choice("rule", KiwiHubWindowRule.self),
+            .text("title", optional: true)
+        ),
+        "remove_window_rule": APIRecord(
+            "Removes one of KiwiHub's window rules.",
+            .text("app"),
+            .text("title", optional: true)
+        ),
     ]
 }

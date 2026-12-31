@@ -6,7 +6,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+DesktopOverview*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+MoveHere.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Gather.swift"
-  - "Sources/KiwiDeskCore/Commands/KiwiCore+KiwiHub.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+KiwiHub*.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+DepartureRedirect.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+FocusRecency.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+Minimize.swift"
@@ -123,7 +123,10 @@ family's shared rules and its index.
   `outsideTheStrip`). A reader that asks what the window IS — its
   section, whether its app has a real window, a move or swap refusal —
   reads `isExtra` instead, and "used last" reads both; the two differ
-  on a minimized extra window (`JumpExtraRowTests` ▸ `fieldsAreApart`,
+  on a minimized extra window and wherever a window rule (#4526)
+  says so (`JumpExtraRowTests` ▸ `fieldsAreApart`,
   `JumpExtraWindowTests` ▸ `minimizedOne`). Admit such a window through
   `ManagedWindow.isExtraWindow` alone, never its title's words or
-  `isPopup` (`ExtraWindowCorpusTests`).
+  `isPopup` (`ExtraWindowCorpusTests`). Every builder of a row asks
+  `jumpNeedsQuery` for the flag, with its own default
+  (`KiwiHubWindowRuleListTests`).

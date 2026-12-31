@@ -121,8 +121,8 @@ extension KiwiCore {
     /// The first argument as a lowercased rule key — a bundle id,
     /// or a process name where the app has none (#3211); nil when
     /// empty or when it carries a title, which only a float rule
-    /// takes.
-    private func ruleApp(_ args: [JSONValue]) -> String? {
+    /// takes. The KiwiHub window rules read it too (#4526).
+    func ruleApp(_ args: [JSONValue]) -> String? {
         let app = args.first?.stringValue?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
@@ -133,7 +133,7 @@ extension KiwiCore {
     }
 
     /// The non-empty title argument at `index`, nil where absent.
-    private func ruleTitle(_ args: [JSONValue], at index: Int) -> String? {
+    func ruleTitle(_ args: [JSONValue], at index: Int) -> String? {
         guard args.count > index, let title = args[index].stringValue,
             !title.isEmpty
         else { return nil }
@@ -161,7 +161,7 @@ extension KiwiCore {
         return AppTitleRule.rule(app: app, title: title)
     }
 
-    private var noApp: CommandResponse {
+    var noApp: CommandResponse {
         .fail("expected an app's bundle id or process name")
     }
 }

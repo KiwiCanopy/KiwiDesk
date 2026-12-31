@@ -1220,6 +1220,13 @@ what a Space's row on the Spaces side shows before its ID:
 the ID alone. See
 [kiwihub.set_space_parts](lua-reference.md#kiwihubset_space_parts).
 
+`kiwihub.set_window_rule` takes an app, `search` or `always`, and
+optionally a part of a title, and sets which windows the window
+switcher lists before you type: `kiwidesk kiwihub.set_window_rule
+com.apple.finder search`. `kiwihub.remove_window_rule` takes the app
+and the title. See
+[kiwihub.set_window_rule](lua-reference.md#kiwihubset_window_rule--kiwihubremove_window_rule).
+
 `clipboard.switch_history` takes `true` or `false` and turns the
 clipboard history on or off; **off deletes it, favorites and key
 included**.

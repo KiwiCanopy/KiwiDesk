@@ -3,7 +3,7 @@
 extension ShortcutsKey {
     var text: SettingRowText {
         switch self {
-        case .kiwiHubNavigationKeys:
+        case .kiwiHubNavigationKeys, .kiwiHubWindowRules:
             return .none
         case .kiwiHubSides:
             return .text("kiwihub.sides", caption: "kiwihub.sides.caption")
