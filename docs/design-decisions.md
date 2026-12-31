@@ -29387,10 +29387,8 @@ file may land in public. A value KiwiDesk cannot tell to be
 harmless is withheld too, so a later setting leaks nothing. The log
 lines below the header can still name apps, windows, Spaces,
 profiles and folders, which **Export…**'s help says; the home
-folder is `~` in the whole file. A line above the list says that its
-names are left out for the reader's privacy, that the maintainer
-asks in the issue if one is needed, and that the log lines below need
-a look. There is no option to export with names.
+folder is `~` in the whole file. A line above the list says what is
+left out of it, and that this protects the reader's privacy. There is no option to export with names.
 
 **The update state is one component.** What the channel last
 said lands in one store (`UpdateStateStore`, written by the
