@@ -18,8 +18,6 @@ extension LayerRowWriterCensusTests {
             ),
         "KiwiDesk/Settings/Components/Keybindings/KeybindingAppGroup.swift":
             (1, "application rows, which are no navigation action"),
-        "KiwiDeskCore/Keys/KeybindingMerge.swift":
-            (1, "the import merge; its caller takes the dedupe"),
         "KiwiDesk/Settings/Sections/ShortcutsSection.swift":
             (1, "the layer's rows handed down, written back whole"),
         "KiwiDesk/Settings/Components/Simple/SimpleShortcutCards.swift":

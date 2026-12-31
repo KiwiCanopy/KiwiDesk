@@ -104,7 +104,6 @@ extension InterpolatedLabelTests {
         "space_override.slot_size.help": 4,
         "space_bar.title_cap.front_app_only": 1,
         "lua_editor.adopt_help.body": 1,
-        "shortcuts.import.help": 1,
         "kiwishelf.background_fit.boxed_only": 1,
         "kiwishelf.edge.screens_differ.help": 1,  // #3612
         "kiwishelf.edge.pocket.screens_differ.help": 1,
@@ -209,7 +208,6 @@ extension InterpolatedLabelTests {
         // desktops.clear_all.help left the register with
         // #888 — the "Clear all bindings" escape hatch retired
         // along with the separate-Spaces grey it existed for.
-        "shortcuts.imported_note": 1,
         "lua_editor.adopt.title": 1,
         "lua_editor.adopt.message_dirty": 1,
         "layout_params.master_orientation.one_master": 1,

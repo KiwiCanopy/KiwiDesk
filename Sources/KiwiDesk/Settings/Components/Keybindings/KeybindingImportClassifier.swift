@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 import KiwiDeskCore
 
@@ -10,28 +9,22 @@ enum KeybindingImportClassifier {
         /// It stays the Lua binding it is, listed with its key (#4437).
         case listed
         /// It is filed too, for a caller that then leaves one key per
-        /// action (`NavigationChords`); the rows of these ids stay Lua
-        /// bindings.
-        case filed(except: Set<UUID>)
+        /// action (`NavigationChords`).
+        case filed
     }
 
-    /// Reclassifies custom rows in config in-place. Pass
-    /// `recoverResizeStep` ONLY on an explicit import, where the
-    /// pulled-in bindings are the source of truth — on a plain
-    /// load-for-edit `resize.step` is already authoritative, and a
-    /// magnitude baked into a stray row must not overwrite it
-    /// (#58 review). `names` holds the Spaces and layers a row may
-    /// name, `config`'s own by default, and the row `open` is being
-    /// typed in and stays as it is (#4518).
+    /// Reclassifies custom rows in config in-place, never
+    /// `resize.step`: a magnitude baked into a stray row must not
+    /// overwrite the setting (#58 review). `names` holds the Spaces
+    /// and layers a row may name, `config`'s own by default, and the
+    /// row `open` is being typed in and stays as it is (#4518).
     static func classify(
         _ config: inout GuiConfig,
-        recoverResizeStep: Bool = false,
         secondKeys: SecondKeys = .listed,
         names: GuiConfig? = nil,
         open: UUID? = nil
     ) {
         let navigation = navigationLabels(for: names ?? config)
-        var recoveredStep: Int?
         // A key sequence's end keys are filed as its rows are (#1871).
         config.layers = config.layers.map { layer in
             let unfiled = unfiled(
@@ -45,13 +38,9 @@ enum KeybindingImportClassifier {
                     return original
                 }
                 var row = original
-                let step = reclassify(&row, navigation: navigation)
-                if let step { recoveredStep = step }
+                reclassify(&row, navigation: navigation)
                 return row
             }
-        }
-        if recoverResizeStep, let recoveredStep {
-            config.settings.resizeStep = CGFloat(recoveredStep)
         }
     }
 
@@ -59,7 +48,7 @@ enum KeybindingImportClassifier {
     /// `adopt_config`'s alike (#4372): it leaves one key per action,
     /// so each second key is filed for the dedupe to report.
     static func classifyForAdoption(_ config: inout GuiConfig) {
-        classify(&config, secondKeys: .filed(except: []))
+        classify(&config, secondKeys: .filed)
     }
 
     /// The Lua bindings of `layer` whose action's one row draws another
@@ -83,12 +72,11 @@ enum KeybindingImportClassifier {
             let stays =
                 switch secondKeys {
                 case .listed: !holders.isEmpty
-                case .filed(let except):
+                case .filed:
                     // The dedupe tells the spellings of a lens apart.
-                    except.contains(row.id)
-                        || holders.contains {
-                            !NavigationChords.sameAction($0, row)
-                        }
+                    holders.contains {
+                        !NavigationChords.sameAction($0, row)
+                    }
                 }
             if row.combo.isEmpty || stays {
                 unfiled.insert(row.id)
@@ -146,19 +134,16 @@ enum KeybindingImportClassifier {
         return map
     }
 
-    /// Reclassifies single binding row, returning recovered resize step (#58).
-    @discardableResult
+    /// Reclassifies a single binding row.
     private static func reclassify(
         _ binding: inout KeyBinding,
         navigation: [String: String]
-    ) -> Int? {
-        guard binding.kind == .custom else { return nil }
-        if let shape = KeybindingCatalog.resizeShape(
-            from: binding.lua
-        ) {
+    ) {
+        guard binding.kind == .custom else { return }
+        if let label = KeybindingCatalog.resizeLabel(from: binding.lua) {
             binding.kind = .navigation
-            binding.label = shape.label
-            return shape.step
+            binding.label = label
+            return
         }
         // A lens toggle is matched by shape, as a Desktop row is:
         // the config records no lens a session defined; so is an
@@ -191,6 +176,5 @@ enum KeybindingImportClassifier {
                 forBundleID: bundleID
             )
         }
-        return nil
     }
 }

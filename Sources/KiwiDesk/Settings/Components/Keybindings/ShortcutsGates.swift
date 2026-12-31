@@ -118,10 +118,9 @@ struct ShortcutsGates {
     }
 
     /// The rows the Default shortcuts container draws, so only the
-    /// `default` layer shows them (#3260): Restore, and Import from
-    /// init.lua, whose census row is Lua bindings'.
+    /// `default` layer shows them (#3260).
     static let defaultLayerRows = Set(
-        ShortcutsRowOrder.defaultShortcutsAtRest + [.shortcuts(.`import`)]
+        ShortcutsRowOrder.defaultShortcutsAtRest
     )
 
     /// Whether `anchor`, a census row's label key, is one of those
@@ -194,12 +193,6 @@ struct ShortcutsGates {
         .behaviour(.mouseHoverFocusDelay),
     ]
 
-    /// Gated keys resolved dynamically in view state: Import's
-    /// gate asks whether the running `init.lua` holds shortcuts,
-    /// which no config this resolver is handed records, so
-    /// `DefaultShortcutsRow` keeps it. Naming it keeps the gap
-    /// deliberate.
-    static let resolvedElsewhere: Set<SettingKey> = [
-        .shortcuts(.`import`)
-    ]
+    /// Gated keys resolved dynamically in view state.
+    static let resolvedElsewhere: Set<SettingKey> = []
 }

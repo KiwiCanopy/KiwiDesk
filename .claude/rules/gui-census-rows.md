@@ -11,7 +11,7 @@ family's shared rules and its index.
 ## Rows the census renders: presence, notes, Simple, drawers
 
 **Config presence expands the surface.** Anything the user has
-MADE — a layer, an imported binding, an override — is drawn on
+MADE — a layer, an adopted binding, an override — is drawn on
 arrival; a disclosure withholds only the OFFER to create, and
 opens on arrival once the first one exists. A drawer of
 *settings* opens only when asked, and its shut summary states

@@ -91,6 +91,7 @@ struct CommandDispatchReachTests {
             + "declares (#3830)",
         "unknown id: ": "a setting's id no reach is kept for (#4369)",
         "unknown profile: ": "a name no profile file has (#4458)",
+        "unknown lens: ": "a lens name the settings do not hold (#4542)",
     ]
 
     /// The one catalogued name `execute` never sees:

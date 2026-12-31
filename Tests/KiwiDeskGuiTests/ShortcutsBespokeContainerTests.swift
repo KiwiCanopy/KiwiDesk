@@ -100,10 +100,6 @@ struct ShortcutsBespokeContainerTests {
                 ShortcutsRowOrder.luaBindingsMore
             ),
             (
-                "luaBindingsAtRest", .luaBindings,
-                ShortcutsRowOrder.luaBindingsAtRest
-            ),
-            (
                 "defaultShortcutsAtRest", .defaultShortcuts,
                 ShortcutsRowOrder.defaultShortcutsAtRest
             ),

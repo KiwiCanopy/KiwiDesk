@@ -9,17 +9,16 @@ import Testing
 /// GUI can do, the CLI can do*). Three rosters, each held to its
 /// map both ways: the census rows that act, the act-word calls
 /// Settings makes on its model and on Core, and the status menu's
-/// selectors. `ActionRoutes.unscanned` lists the known gaps none of
-/// them reaches.
+/// selectors. `ActionRoutes.unscanned` lists the known actions none
+/// of them reaches.
 ///
 /// Stated limits. It cannot see an edit of `config` written inline,
 /// an action named outside `actWords`, or a method handed over
 /// without a call. `set…`, `save…` and `write…` are left out, since
 /// most are ordinary setting writes, and a row `plainRow` skips is
 /// taken to have a setter: all were compared with the verbs by name
-/// on 2026-12-27, and those without one are in `unscanned`. A gap
-/// goes red only when its verb ships under the planned name. That a
-/// verb does what its button does is the verb's own suite's: some
+/// on 2026-12-27, and those it found wanting are in `unscanned`.
+/// That a verb does what its button does is the verb's own suite's: some
 /// setters write only the value profiles share, where the switch
 /// writes the one in effect. The KiwiHub panel's and the bars' own
 /// menus are outside the rule's scope.
@@ -99,19 +98,6 @@ struct ActionVerbParityTests {
         }
     }
 
-    /// `owed` is the one list of missing verbs, so a gap added or
-    /// closed is a line in the diff. It only shrinks: a new action
-    /// needs its verb or a ruled exemption, never a line there.
-    @Test("The gaps and the verbs owed are the same")
-    func gapsAreOwed() {
-        expectSame(
-            Set(Self.routes.compactMap(\.route.owes)),
-            Set(ActionRoutes.owed.keys),
-            missing: "a gap not in owed",
-            stale: "owed, but no gap waits for it"
-        )
-    }
-
     private static var routes: [(action: String, route: ActionRoute)] {
         ActionRoutes.census.map { ($0.key.id, $0.value) }
             + ActionRoutes.calls.map { ($0.key, $0.value) }
@@ -121,13 +107,11 @@ struct ActionVerbParityTests {
 
     private func expectSame(
         _ found: Set<String>,
-        _ listed: Set<String>,
-        missing: String = "no route",
-        stale: String = "routed, but gone"
+        _ listed: Set<String>
     ) {
         let new = found.subtracting(listed).sorted()
         let old = listed.subtracting(found).sorted()
-        #expect(new.isEmpty, "\(missing): \(new)")
-        #expect(old.isEmpty, "\(stale): \(old)")
+        #expect(new.isEmpty, "no route: \(new)")
+        #expect(old.isEmpty, "routed, but gone: \(old)")
     }
 }

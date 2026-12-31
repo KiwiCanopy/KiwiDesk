@@ -248,7 +248,11 @@ Obligations:
   `RuleReachSnapshot.renameLenses` — and an "Applies to" pick
   rewrites every saved profile's marks there too, its lenses
   written after that rule half lands and before any `gui.json`
-  write of the Save, on every Save door (`LensPageSaveTests`).
+  write of the Save, on every Save door (`LensPageSaveTests`). A
+  write from outside Settings (`set_reach`, #4542) goes through
+  `RuleReachSnapshot.setLensReach` and `saveRuleReach`, for a lens
+  `gui.json` holds alone: a mark for any other name would meet a
+  later lens of that name (`LensReachCommandTests`).
 - **A step KiwiDesk's own navigation takes skips what a lens leaves
   out, through the one `lensKeySkip`; a pick skips nothing**
   (#2103 rulings 35, 44, 45). `navigate` asks it once and threads

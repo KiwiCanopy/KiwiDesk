@@ -51,7 +51,7 @@ enum SettingEffectCoverage {
         .clipboard(.removeAfter), .clipboard(.historyLimit),
         .clipboard(.skipLargerThan), .clipboard(.recordRemoteCopies),
         .clipboard(.clear),
-        .shortcuts(.restoreDefaults), .shortcuts(.`import`),
+        .shortcuts(.restoreDefaults),
         .general(.startAtLogin),
         .general(.installUpdatesAutomatically),
         .general(.refusalSound), .general(.quitGridTargetDepth),

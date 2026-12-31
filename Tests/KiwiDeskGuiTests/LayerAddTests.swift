@@ -5,10 +5,10 @@ import Testing
 @testable import KiwiDeskCore
 
 /// Every layer the page gains is a membership the layer pass places
-/// (#2022 review): Add and Import record it, a shared layer's name
+/// (#2022 review): Add records it, a shared layer's name
 /// rejoins it, another profile's own name is refused, and a row is
 /// never written where its layer is not.
-@Suite("Layer add and import (#2022)", .serialized)
+@Suite("Layer add (#2022)", .serialized)
 @MainActor
 struct LayerAddTests {
     private let up = "KiwiDesk.focus(\"up\")"
@@ -68,26 +68,6 @@ struct LayerAddTests {
 
     private func key(_ layer: String, _ lua: String) -> String {
         RuleReachTable<String>.keyID(layer: layer, lua: lua)
-    }
-
-    @Test("an imported layer lands, with its icon, where it reads")
-    func importLandsWhereItReads() throws {
-        let model = try makeModel()
-        model.importShortcuts([
-            KeyLayer(
-                name: "Imported",
-                icon: "star",
-                bindings: [
-                    KeyBinding(combo: "alt+i", lua: chat, kind: .navigation)
-                ]
-            )
-        ])
-        #expect(try #require(model.layerReach("Imported")).shared)
-        model.updateActiveProfile()
-
-        let base = model.core.guiConfigStore.load()?.layers ?? []
-        #expect(base.first { $0.name == "Imported" }?.icon == "star")
-        #expect(try layers(model, "Travel").contains { $0.name == "Imported" })
     }
 
     @Test("Add refuses the name of another profile's own layer")
@@ -167,48 +147,6 @@ struct LayerAddTests {
         #expect(model.reachEdits.reach[.key]?[row] == nil)
     }
 
-    @Test("an imported layer named like another's own is renamed")
-    func importClashIsRenamed() throws {
-        let model = try makeModel()
-        model.importShortcuts([
-            KeyLayer(
-                name: "Focus",
-                bindings: [
-                    KeyBinding(combo: "alt+f", lua: chat, kind: .navigation)
-                ]
-            )
-        ])
-        #expect(model.config.layers.contains { $0.name == "Focus 2" })
-        #expect(!model.config.layers.contains { $0.name == "Focus" })
-        #expect(
-            model.importRenames == [
-                LayerImportRename(
-                    from: "Focus",
-                    to: "Focus 2",
-                    reason: .clash("Home")
-                )
-            ]
-        )
-        model.updateActiveProfile()
-        let home = try layers(model, "Home")
-        #expect(home.first { $0.name == "Focus" }?.bindings.isEmpty == true)
-    }
-
-    @Test("an imported shared layer this profile left rejoins it")
-    func importRejoins() throws {
-        let model = try makeModel()
-        model.deleteLayer("Gaming", .here)
-        model.importShortcuts([
-            KeyLayer(
-                name: "Gaming",
-                bindings: [KeyBinding(combo: "w", lua: up, kind: .navigation)]
-            )
-        ])
-        let edit = try #require(model.reachEdits.layers["Gaming"])
-        #expect(edit.stored == "Gaming")
-        #expect(edit.members?.shared == true)
-    }
-
     /// A name the draft deleted is no stored layer any more: a layer
     /// added under it is new, never the deleted one come back.
     @Test("a layer deleted everywhere leaves its name free")
@@ -220,23 +158,6 @@ struct LayerAddTests {
         #expect(model.addLayer("Gaming"))
         #expect(model.reachEdits.layers["Gaming"]?.stored == nil)
         #expect(model.reachEdits.deletedLayers["Gaming"] == .everywhere)
-    }
-
-    @Test("a stored page imports a left-out shared name as its own")
-    func storedImportOfSharedIsRenamed() throws {
-        let model = try makeModel()
-        model.setLayerProfile("Gaming", "Home", false)
-        model.updateActiveProfile()
-        model.selectEditTarget("Home")
-        model.importShortcuts([
-            KeyLayer(
-                name: "Gaming",
-                bindings: [KeyBinding(combo: "w", lua: up, kind: .navigation)]
-            )
-        ])
-        #expect(model.config.layers.contains { $0.name == "Gaming 2" })
-        #expect(!model.config.layers.contains { $0.name == "Gaming" })
-        #expect(model.importRenames.first?.reason == .sharedElsewhere)
     }
 
     @Test("a rename never takes a shared layer's name, loaded page")

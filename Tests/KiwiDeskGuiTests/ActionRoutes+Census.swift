@@ -66,7 +66,6 @@ enum ActionRoutes {
         .screens(.orphanPinClear): .verb("unpin_space"),
         .screens(.defaultProfile): .verb("set_default_profile"),
 
-        .shortcuts(.import): .gap("import_shortcuts"),
         .shortcuts(.restoreDefaults): .verb("shortcut.restore_defaults"),
 
         .spaces(.spacesDelete): .verb("delete_space"),

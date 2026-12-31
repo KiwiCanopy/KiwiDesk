@@ -654,6 +654,15 @@ rule of its app. A shortcut is `/shortcuts/<layer>/<chord>`, as
 `shortcut.list` returns it. A layer is `/layers/<name>`, and there a
 profile you leave out loses the layer with its shortcuts.
 
+A KiwiVision lens is `/lenses/<name>`, as
+[`kiwivision.current`](lua-reference.md#kiwivisioncurrent) returns it.
+Your list is then every profile the lens applies to, and it may leave
+out the live one, where a lens that is on goes off. `shared` alone
+gives the lens to every profile, those left out before included, and
+`none` alone leaves out every profile you have now. Where a profile is
+itself named "none" or "shared", that word is refused. It needs no
+saved profile live, but the lens has to be saved.
+
 The reply names the `profiles` that now share the value, the ones that
 have another (`differing`) and the ones the call changed
 (`rule_profiles`). `removed_elsewhere` lists every
@@ -667,6 +676,7 @@ value while one of the three has. CLI only — Lua cannot call it.
 ```bash
 kiwidesk set_reach /focus_wrap Work Home
 kiwidesk set_reach /shortcuts/default/control+option+h shared
+kiwidesk set_reach /lenses/Writing Work Home
 ```
 :::
 
@@ -845,10 +855,10 @@ five commands, CLI only as well:
   its `init_lua` is `replaced`, or `removed` where the folder holds
   none.
 
-`adopt_config` does what **Adopt into the GUI** does, with no
+`adopt_config` does what **Adopt into Visual Editor…** does, with no
 confirmation: Settings takes over the settings, rules and shortcuts of
 your `init.lua`, which stay in the file as comments
-([Import & Adopt](user-guide.md#import--adopt)). The reply's `left_out`
+([Adopt](user-guide.md#adopt)). The reply's `left_out`
 lists each shortcut it left out because the action already has one:
 its `chord`, its `lua` and the `kept_chord`. A shortcut whose Lua
 cannot be read back stays in the comments only. It refuses where Settings
