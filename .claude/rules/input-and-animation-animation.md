@@ -7,6 +7,9 @@ paths:
   - "Sources/KiwiDeskCore/OS/DisplayLink*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppWideLive*.swift"
   - "Sources/KiwiDeskCore/Tiling/AnimationSettings*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+RowPan.swift"
+  - "Sources/KiwiDeskCore/Tiling/RowPan.swift"
+  - "Sources/KiwiDeskCore/Layouts/ScrollPan*.swift"
 ---
 
 # Animation: the engine, springs and settling
@@ -195,6 +198,19 @@ family's shared rules and its index.
   `awayClearsTheOrigin`). Every frame reaches the applier and the
   overlays through the one `animation.apply`, so a second engine
   output is the bug.
+- **A hand moves windows through `AnimationEngine.hold`, and every
+  hold is let go by its owner** (#4515, `AnimationHoldTests`). A held
+  frame is an ordinary engine entry that neither steps nor ages, so
+  the watchdog never frees it, and while one lives no
+  `onAllAnimationsEnded` fires on any screen: deferred raises and
+  z-order restores wait for the lift. An owner that can lose its
+  lift therefore ends the hold on every other way out
+  (`RowPanEndingTests` ▸ `interruptions`,
+  `RowPanDoorSeamTests`). A held frame moves and never
+  resizes. Its release bounds each window's speed by its remaining
+  distance times the spring's rate, and by zero where it has none, or
+  one an edge holds overshoots onto the next screen
+  (`ScrollPanEdgeTests` ▸ `pinnedKeepsNoSpeed`).
 - `AnimationEngine.cancelAll(snapToTargets:)` is a **test drain
   primitive**; production has no global cancel by design (`stop()`
   tears down differently on purpose, `displaysChanged()` covers

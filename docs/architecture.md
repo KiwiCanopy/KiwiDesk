@@ -196,8 +196,9 @@ flowchart TD
    (`MacOSChords`), a modifier tap or a key sequence, one keyboard
    tap; `input-and-animation-keyboard.md`) and gestures run the
    bound **`Lua`**, whose command verbs call `KiwiCore.execute`; a
-   focus or walk pan and a Space swipe instead step without `execute`
-   (`input-and-animation-gestures.md`). **`IPC`** (CLI and MCP,
+   focus or walk pan and a Space swipe instead step without `execute`,
+   and a swipe on a Scrolling row holds its windows in `Animation`
+   until the lift (`input-and-animation-gestures.md`). **`IPC`** (CLI and MCP,
    over one socket) reaches `KiwiCore.socketAnswer` and
    through it `KiwiCore.answer`, which calls
    `execute` and adds a change report where the request asks

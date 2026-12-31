@@ -186,7 +186,7 @@ public final class AnimationEngine {
         return nil
     }
 
-    private func startDriver(
+    func startDriver(
         for display: DisplayID,
         screen: NSScreen
     ) {

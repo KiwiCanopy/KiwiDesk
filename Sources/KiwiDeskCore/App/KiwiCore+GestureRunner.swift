@@ -88,6 +88,10 @@ extension KiwiCore {
             if let action = session.action {
                 runScroll(action, event, session)
             }
+        case .lifted:
+            if let action = session.action {
+                runScroll(action, event, session)
+            }
         case .ended:
             if let action = session.action {
                 runScroll(action, event, session)

@@ -24,6 +24,7 @@ public struct GestureMotionLatch: Sendable {
     public mutating func feed(
         _ event: ScrollGestureEvent
     ) -> GestureDirection? {
+        guard event.kind != .lifted else { return nil }
         guard event.kind == .changed else {
             travel = .zero
             fired = nil

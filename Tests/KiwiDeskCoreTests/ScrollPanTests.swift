@@ -7,9 +7,9 @@ import Testing
 
 /// ⌃⌥ + scroll (#1656, rulings 2026-09-29): focus moves one
 /// window per swipe (more with long swipes) or per wheel notch, the
-/// glide never counted — along a Scrolling row, through a Monocle
-/// stack, and in array order on every other layout
-/// (`ScrollPanLayoutTests`).
+/// glide never counted — a wheel along a Scrolling row, which a swipe
+/// moves itself (`RowPanTests`), through a Monocle stack, and in array
+/// order on every other layout (`ScrollPanLayoutTests`).
 @Suite("Scroll pan gesture", .serialized)
 @MainActor
 struct ScrollPanTests {
@@ -80,8 +80,8 @@ struct ScrollPanTests {
 
     @Test("a swipe moves one window, against the fingers")
     func oneWindowPerSwipe() {
-        let (core, _, session) = makeCore("scrolling")
-        // Long swipes off: the default steps on, and wraps the row.
+        let (core, _, session) = makeCore("monocle")
+        // Long swipes off: the default steps on, and wraps the stack.
         var base = ScrollGestureBase.defaults
         base.longSwipes = false
         core.applyScrollGestures(base: base, profile: nil)
@@ -90,7 +90,7 @@ struct ScrollPanTests {
             session: session,
             directional: true
         )
-        // Fingers left: content left, the NEXT window comes in.
+        // Fingers left: the NEXT window comes in.
         for _ in 0..<5 {
             core.handleScrollPan(
                 event(.changed, dx: -80),
@@ -119,7 +119,7 @@ struct ScrollPanTests {
 
     @Test("long swipes: first window early, then one per distance")
     func longSwipesStep() {
-        let (core, _, session) = makeCore("scrolling")
+        let (core, _, session) = makeCore("monocle")
         byLength(core)
         core.handleScrollPan(
             event(.began),
@@ -148,7 +148,7 @@ struct ScrollPanTests {
 
     @Test("long swipes: several windows in one event")
     func longSwipe() {
-        let (core, _, session) = makeCore("scrolling", focus: WindowID(1))
+        let (core, _, session) = makeCore("monocle", focus: WindowID(1))
         byLength(core)
         core.handleScrollPan(
             event(.began),
@@ -170,7 +170,7 @@ struct ScrollPanTests {
 
     @Test("the glide after a lift never moves focus")
     func momentumIgnored() {
-        let (core, _, session) = makeCore("scrolling")
+        let (core, _, session) = makeCore("monocle")
         byLength(core)
         core.handleScrollPan(
             event(.began),
@@ -288,7 +288,7 @@ struct ScrollPanTests {
 
     @Test("an ended gesture stops acting")
     func endedStops() {
-        let (core, _, session) = makeCore("scrolling")
+        let (core, _, session) = makeCore("monocle")
         core.handleScrollPan(
             event(.began),
             session: session,

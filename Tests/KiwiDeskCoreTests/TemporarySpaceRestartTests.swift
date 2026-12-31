@@ -97,6 +97,20 @@ struct TemporarySpaceRestartTests {
         #expect(b.state.workspaces.display(of: scratch) == desk.dell.id)
     }
 
+    @Test("it comes back behind the Space it stood behind (#4530)")
+    func restartKeepsItsPlace() throws {
+        let a = try withScratch()
+        a.state.placeSpace(scratch, after: SpaceID(1))
+        let order = a.state.workspaces.allSpaces.map(\.id)
+        try #require(order == [1, 9, 2, 3, 4].map { SpaceID($0) })
+        let b = boot(
+            from: a,
+            profile: "desk",
+            session: try crossed(a.sessionSnapshot())
+        )
+        #expect(b.state.workspaces.allSpaces.map(\.id) == order)
+    }
+
     /// No pin: nothing in the replay names a screen, so the boot
     /// resolve is the only thing that can give it one (#1994).
     @Test("an unpinned one comes back on a screen, with its chip")

@@ -28,9 +28,10 @@ extension GestureListCard {
                     + "between windows, three between Spaces and four "
                     + "between screens; three fingers up show your "
                     + "Spaces in KiwiHub. A two-finger swipe that moves "
-                    + "between windows can step as far as you swipe; "
-                    + "every other swipe takes one step. Give one "
-                    + "direction its own action and it acts once per "
+                    + "between windows can step as far as you swipe, "
+                    + "and on a Scrolling Space the row follows your "
+                    + "fingers; every other swipe takes one step. Give "
+                    + "one direction its own action and it acts once per "
                     + "swipe."
             )
         }

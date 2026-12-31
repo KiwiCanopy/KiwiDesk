@@ -506,6 +506,14 @@ since raising every buried window took longer than the time a restack
 is given. A float you focus while the row settles has the other floats
 raised once it comes to rest.
 
+:::unreleased
+During a two-finger swipe on a Scrolling row, a window arriving at an
+edge it cannot slide past takes the keyboard before you lift your
+fingers: macOS cannot bring another app's window to the front without
+it. If the focus goes to another screen during that swipe, the window
+can stay in front of the row's own until the row next takes the focus.
+:::
+
 When a new window opens with the focus and moves the row, KiwiDesk
 restacks the row once it comes to rest, as after a focus step, so the
 right pile window shows

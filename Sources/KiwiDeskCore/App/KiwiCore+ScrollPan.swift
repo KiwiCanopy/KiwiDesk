@@ -10,7 +10,11 @@ final class ScrollPanSession {
     /// live (`KiwiCore.shownSpace(atAX:)`); a suite states its own.
     var spaceAt: (@MainActor (CGPoint, StateCoordinator) -> SpaceID?)?
 
-    fileprivate var space: SpaceID?
+    var space: SpaceID?
+    /// This touch moves the row itself (#4515), and its fingers.
+    var movesRow = false
+    var begunRow = false
+    var travel = ScrollFingerTravel()
     fileprivate var meter = ScrollStepMeter(longSwipes: false, length: 1)
 
     init() {}
@@ -18,8 +22,10 @@ final class ScrollPanSession {
 
 /// ⌃⌥ + scroll (#1656): on the Space under the pointer, focus
 /// moves window to window — one per swipe or notch by default
-/// (`ScrollStepMeter`). A Scrolling row pans with the ordinary
-/// focus animation and a Monocle stack flips. On every other
+/// (`ScrollStepMeter`). A swipe moves a Scrolling row itself
+/// (`handleRowPan`, #4515); a wheel, and a row with nowhere to go,
+/// step it with the ordinary focus animation, and a Monocle stack
+/// flips. On every other
 /// layout a swipe — a scroll with a finger phase — steps focus
 /// the way the fingers go, on the axis its first step locks, and
 /// a wheel notch walks the windows in array order (#3200; Natural
@@ -43,6 +49,7 @@ extension KiwiCore {
         if event.kind == .began {
             beginScrollPan(at: event.location, session: session)
         }
+        if handleRowPan(event, session: session) { return }
         // The finger travel the meter counts from the begin, read
         // through the one door; nil while no reader runs (#1873).
         let reading =
