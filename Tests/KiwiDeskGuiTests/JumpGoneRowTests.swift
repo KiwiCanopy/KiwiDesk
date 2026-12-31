@@ -83,6 +83,14 @@ struct JumpGoneRowTests {
         let doors: [(JumpModel) -> Void] = [
             { $0.handle(.step(1), repeated: false) },
             { $0.clickTile(3) },
+            {
+                $0.moveRefusal = { _ in .sticky }
+                $0.clickRow(3, pick: .moveHere)
+            },
+            {
+                $0.newWindowRefusal = { _ in .noNewWindow }
+                $0.newWindow(tile: 1)
+            },
         ]
         for door in doors {
             let model = model()
@@ -113,8 +121,11 @@ struct JumpGoneRowTests {
         #expect(ids(model) == windows(1, 2, 4))
     }
 
-    @Test("Return on a gone row picks nothing, and the row leaves")
-    func returnOnGone() {
+    @Test(
+        "a pick on a gone row does nothing, and the row leaves",
+        arguments: [JumpPick.jump, .moveHere, .swapHere]
+    )
+    func pickOnGone(_ pick: JumpPick) {
         let model = model()
         var picked: [JumpEntry.Target] = []
         var beeps = 0
@@ -123,11 +134,7 @@ struct JumpGoneRowTests {
         model.handle(.step(1), repeated: false)
         // A normal window's row too: the read is live.
         model.holds = { $0 != .window(WindowID(2)) }
-        for pick in [JumpPick.jump, .moveHere, .swapHere] {
-            guard let at = ids(model).firstIndex(of: .window(WindowID(2)))
-            else { break }
-            model.pick(at, pick)
-        }
+        model.pick(1, pick)
         #expect(picked.isEmpty)
         #expect(beeps == 1)
         #expect(ids(model) == windows(1, 3, 4))
@@ -135,6 +142,21 @@ struct JumpGoneRowTests {
         #expect(model.list.selected?.entry.target == .window(WindowID(3)))
         model.handle(.pick(moveHere: false), repeated: false)
         #expect(picked == windows(3))
+    }
+
+    @Test("a modifier latched from the opener is no act, a fresh one is")
+    func heldOpener() {
+        for (latched, stays) in [(true, false), (false, true)] {
+            let model = model()
+            if latched {
+                model.latchOpener(.command)
+            } else {
+                model.noteModifiers(.command)
+            }
+            model.holds = { $0 != .window(WindowID(3)) }
+            model.windowGone()
+            #expect(ids(model).contains(.window(WindowID(3))) == stays)
+        }
     }
 
     @Test("an open panel hears a window leave, and wires Core's answer")

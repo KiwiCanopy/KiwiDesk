@@ -117,11 +117,19 @@ extension KiwiCore {
     }
 
     /// Whether `target` still leads somewhere: false once its window
-    /// left every store the list is read from (#4539).
+    /// left every store the list is read from (#4539). A pocketed one
+    /// of a hidden app is in its slot alone, and a minimize record is
+    /// checked as the list checks it. A native tab re-keyed since the
+    /// list was read answers false.
     public func jumpHolds(_ target: JumpEntry.Target) -> Bool {
         guard case .window(let id) = target else { return true }
-        return state.windows[id] != nil || minimizedRecord(id) != nil
-            || state.awayWindows[id] != nil
+        if state.windows[id] != nil || state.awayWindows[id] != nil
+            || state.isPocketed(id)
+        {
+            return true
+        }
+        guard minimizedRecord(id) != nil else { return false }
+        return jump.knownWindows()?.contains(id) ?? true
     }
 
     /// Whether a row of `pid` would still be drawn: each store the

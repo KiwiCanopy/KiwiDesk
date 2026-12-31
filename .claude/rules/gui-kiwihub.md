@@ -132,8 +132,8 @@ through `deliverBackChord` (#3136, `KiwiHubFollowWiringTests`,
 through `JumpModel.windowGone` alone, never through `reread`**, which
 lets rows join: only an `isExtra` row, and only while `touched` is
 false, so a new door the user acts through sets `touched`. "Gone" is
-`KiwiCore.jumpHolds`, never the event's id, since a minimize and a
-Desktop switch raise the same event for a window still in reach. A pick
+`KiwiCore.jumpHolds`, never the event's id, since a minimize raises the
+same event for a window still in reach. A pick
 asks `holds` before any refusal (`JumpGoneRowTests`).
 
 ## A KiwiHub pick asks Core at the press (#2885)

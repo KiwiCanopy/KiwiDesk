@@ -179,6 +179,14 @@ struct KiwiHubTitledRuleTests {
         #expect(core.jumpHolds(dialog))
         core.state.windows.remove(WindowID(1))
         #expect(!core.jumpHolds(dialog))
+        // A minimize record outlives a close, so the list's check holds.
+        core.state.rememberMinimized(WindowID(1))
+        track(core, 1, title: "Sharing now")
+        core.state.rememberMinimized(WindowID(1))
+        core.state.windows.remove(WindowID(1))
+        #expect(core.jumpHolds(dialog))
+        core.jump.knownWindows = { [] }
+        #expect(!core.jumpHolds(dialog))
         core.state.awayWindows[WindowID(1)] = AwayWindow(
             id: WindowID(1),
             pid: Self.pid,
@@ -187,6 +195,13 @@ struct KiwiHubTitledRuleTests {
             title: "Page",
             nativeSpace: 11
         )
+        #expect(core.jumpHolds(dialog))
+        // A pocketed window whose app hides stays in its slot alone.
+        core.state.awayWindows[WindowID(1)] = nil
+        track(core, 1, title: "Page", subrole: kAXStandardWindowSubrole)
+        core.state.markPocketWindow(WindowID(1))
+        core.state.pocketWindow(WindowID(1))
+        core.state.windows.remove(WindowID(1))
         #expect(core.jumpHolds(dialog))
     }
 }
