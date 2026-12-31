@@ -18,8 +18,9 @@ struct DesktopOverviewTests {
     init() { savedMainID = PositionalDisplays.mainIDOverride }
 
     private func makeCore() -> KiwiCore {
-        PositionalDisplays.mainIDOverride = { DisplayID(1) }
         let core = makeAuthorityCore()
+        // After the build, which installs the machine's own main.
+        PositionalDisplays.mainIDOverride = { DisplayID(1) }
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20

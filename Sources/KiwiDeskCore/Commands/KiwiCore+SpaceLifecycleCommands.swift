@@ -37,7 +37,7 @@ extension KiwiCore {
         if scope == .profile, let refusal = profileScopeRefusal(of: space) {
             return .fail(refusal.description)
         }
-        state.workspaces.ensureSpace(space)
+        ensureCommandSpace(space, layout: mode)
         if let mode { setSpaceMode(space, mode, keepingSizes: false) }
         // A new Space is pinned where it was made, ahead of the
         // profile write that reads the pin (#3805), and placed

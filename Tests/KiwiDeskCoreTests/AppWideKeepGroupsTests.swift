@@ -41,6 +41,7 @@ struct AppWideKeepGroupsTests {
         // Text and lists off their default, or a lost one reads as set.
         settings.spaceTransition = other(settings.spaceTransition)
         settings.spaceScrollTransition = other(settings.spaceScrollTransition)
+        settings.newSpaceMode = other(settings.newSpaceMode)
         settings.visionAppearance = other(settings.visionAppearance)
         settings.visionFadeCurve = other(settings.visionFadeCurve)
         settings.visionNeverDimmed = ["com.x"]

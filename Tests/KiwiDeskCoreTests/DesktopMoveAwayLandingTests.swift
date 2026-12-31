@@ -102,6 +102,18 @@ struct DesktopMoveAwayLandingTests {
         #expect(core.state.workspaces.space(of: away) == mail)
     }
 
+    @Test("a Space it makes takes the new Space layout (#4530)")
+    func madeInTheNewSpaceLayout() {
+        let core = makeCore()
+        defer { teardown() }
+        core.execute("set_new_space_mode", args: [.string("grid")])
+        core.execute(
+            "move_to_desktop",
+            args: [.number(1), .string("mail"), id]
+        )
+        #expect(core.state.workspaces[mail]?.mode == .grid)
+    }
+
     /// A move ends the restored provenance, or the #1010 net would
     /// not answer the arrival and an owed frame would be paid over it.
     @Test("a restored filing becomes a watched departure")

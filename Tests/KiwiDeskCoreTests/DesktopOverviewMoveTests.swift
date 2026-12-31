@@ -39,9 +39,10 @@ struct DesktopOverviewMoveTests {
     /// Desktop switches press macOS's shortcut, whose id counts from
     /// 118 for Desktop 1.
     private func makeCore() -> (KiwiCore, Presses) {
-        PositionalDisplays.mainIDOverride = { DisplayID(1) }
         WMBridge.classResolverOverride = { _ in nil }
         let core = makeAuthorityCore()
+        // After the build, which installs the machine's own main.
+        PositionalDisplays.mainIDOverride = { DisplayID(1) }
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20

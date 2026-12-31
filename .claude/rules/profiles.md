@@ -4,6 +4,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/**"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppWide*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+PocketVisibilityCrossing.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LookDrawing.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LookWallpaper*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfPaint.swift"

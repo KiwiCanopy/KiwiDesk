@@ -54,7 +54,7 @@ extension KiwiCore {
             // the redirect took: the arrival's
             // `livingRememberedSpace` needs it to exist, and an
             // expired name or a minimize must leave nothing.
-            state.workspaces.ensureSpace(space)
+            ensureCommandSpace(space, layout: nil)
             onLog(
                 "move_to_desktop: w\(id.raw) departed — filed "
                     + "under space \(space.raw)"

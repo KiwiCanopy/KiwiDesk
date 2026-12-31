@@ -5,6 +5,8 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileResolution.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+SpaceShortcutDrop.swift"
   - "Sources/KiwiDeskCore/Profiles/ProfileCapture.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveAway.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveSpace.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+NewLineup.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+NewSpace.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SetMode.swift"
@@ -15,6 +17,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSwitch.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+TemporarySpaceStep.swift"
   # Doors these clauses bind past the family's old paths (#3983).
+  - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Restore.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceMint.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+WakeFocus.swift"
@@ -100,6 +103,12 @@ in the profile*. The obligations:
   `keepHeldLast` (`SpaceOrderDoorsTests` ▸ `madeByAnyVerb`,
   `NewSpacePlaceTests`,
   `TemporarySpaceTests` ▸ `numberedOnesStandLast`).
+- **A command makes its Space through `ensureCommandSpace`**, which
+  gives it `set_new_space_mode`'s layout, or the one the command says
+  (#4530); never through `ensureSpace` (`CommandSpaceSeamTests`). A
+  door that files a window by the user's act calls it ahead of the
+  filing, whose add would make the Space in BSP
+  (`NewSpaceModeTests`).
 - **The `T` in a name never says the Space is temporary (#4530).**
   A kept one keeps its name and a temporary one may be a number, so
   ask `isTemporary`. `temporarySeriesNumber` picks a series alone: a

@@ -55,6 +55,8 @@ extension KiwiCore {
             appWideLedger.live.adoptSpaceOverview(nil)
             // And the window rules (#4526).
             appWideLedger.live.kiwiHubWindowRules = KiwiHubWindowRules()
+            // A new Space's layout too (#4530).
+            appWideLedger.live.newSpaceMode = AppWideSettings().newSpaceMode
             // The sides too (#2601), applied at once: a line removed
             // reads off, and init.lua setting it again re-arms.
             appWideLedger.live.modifierSides = false

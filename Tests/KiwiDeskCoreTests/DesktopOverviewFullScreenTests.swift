@@ -60,8 +60,9 @@ struct DesktopOverviewFullScreenTests {
     private func makeCore(frontA: UInt64 = 10, frontB: UInt64 = 20)
         -> KiwiCore
     {
-        PositionalDisplays.mainIDOverride = { DisplayID(1) }
         let core = makeAuthorityCore()
+        // After the build, which installs the machine's own main.
+        PositionalDisplays.mainIDOverride = { DisplayID(1) }
         core.desktopMemory.topology.pinnedSpaces = topology()
         pinTwoDisplays(core)
         connectAuthority(

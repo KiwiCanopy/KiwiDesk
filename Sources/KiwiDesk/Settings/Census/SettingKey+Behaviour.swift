@@ -52,6 +52,8 @@ enum BehaviourKey: String, CaseIterable, Hashable {
     case tilingStartGlobal = "appWide.tilingStartGlobal"
     case tilingOffHidesBordersGlobal = "appWide.tilingOffHidesBorders"
     case tilingOffHidesBarsGlobal = "appWide.tilingOffHidesBars"
+    /// The layout a Space made on the fly starts with (#4530).
+    case newSpaceMode = "appWide.newSpaceMode"
 }
 
 extension BehaviourKey {
@@ -98,7 +100,7 @@ extension BehaviourKey {
             .floatSize, .floatScaleOnDisplayChange, .placementOverride,
             .tilingStartOverride, .tilingStartGlobal,
             .tilingOffHidesBordersGlobal, .tilingOffHidesBarsGlobal,
-            .mouseResize:
+            .newSpaceMode, .mouseResize:
             return .luaOnly
         case .tilingStart:
             // Never greyed: the menu row and Lua pause tiling too.
@@ -183,7 +185,7 @@ extension BehaviourKey {
             .floatSize, .floatScaleOnDisplayChange, .placementOverride,
             .tilingStartOverride, .tilingStartGlobal,
             .tilingOffHidesBordersGlobal, .tilingOffHidesBarsGlobal,
-            .mouseResize:
+            .newSpaceMode, .mouseResize:
             return .none
         case .maximizeFollowFocus:
             return .text(

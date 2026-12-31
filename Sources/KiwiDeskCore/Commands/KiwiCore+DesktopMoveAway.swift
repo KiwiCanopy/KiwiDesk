@@ -86,7 +86,7 @@ extension KiwiCore {
     ) -> CommandResponse {
         guard sendToDesktop(away.id, pid: away.pid, to: target.space)
         else { return .fail(Self.noDesktopRoute) }
-        if let explicit { state.workspaces.ensureSpace(explicit) }
+        if let explicit { ensureCommandSpace(explicit, layout: nil) }
         noteSizesLeft(
             by: away.id,
             from: state.rememberedSpace(of: away.id),
