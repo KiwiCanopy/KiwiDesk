@@ -36,7 +36,7 @@ struct DesktopsMoveLineupKeyTests {
         #expect(model.input.pickModifiers == .control)
         if let state = model.desktops?.state {
             let line = JumpFooter(
-                scope: .desktops,
+                scope: .spaces,
                 modifiers: model.input.pickModifiers,
                 heldNow: model.input.pressedModifiers,
                 desktops: DesktopsFooterState(state)

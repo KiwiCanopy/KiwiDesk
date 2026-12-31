@@ -13,7 +13,7 @@ public final class KeybindingManager {
     /// `layer_change` event (#1168); everything else — the menu
     /// bar's icon included — listens on the bus.
     var onLayerChange: @MainActor (String, String) -> Void = { _, _ in }
-    /// The tap took ⌃↩ for the Desktop overview's follow (#3761).
+    /// The tap took ⌃↩ for the Spaces side's follow (#3761).
     public var onKiwiHubFollow: @MainActor () -> Void = {}
     /// The tap took the app strip's back key from macOS (#3136).
     public var onKiwiHubBack: @MainActor (_ repeated: Bool) -> Void = { _ in }

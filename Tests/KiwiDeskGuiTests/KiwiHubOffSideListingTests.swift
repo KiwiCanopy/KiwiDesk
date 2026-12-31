@@ -110,7 +110,7 @@ struct KiwiHubOffSideListingTests {
     @Test(
         "its gestures go, the others stay",
         arguments: [
-            KiwiHubSide.windows, .desktops,
+            KiwiHubSide.windows, .spaces,
         ]
     )
     func gestures(_ side: KiwiHubSide) throws {

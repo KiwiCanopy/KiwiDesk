@@ -1,6 +1,6 @@
 import KiwiDeskCore
 
-/// What VoiceOver hears on the Desktops side (#1229): counts
+/// What VoiceOver hears on the Spaces side (#1229): counts
 /// without plurals, a Space behind a full-screen one "last shown", a
 /// window in macOS full screen named so (#3486).
 extension DesktopsText {

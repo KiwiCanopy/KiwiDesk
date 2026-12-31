@@ -29,13 +29,13 @@ extension KeybindingCatalog {
         }
     )
 
-    /// The Desktop overview, KiwiHub's Desktops side (#1229),
-    /// seeded on ⌃⌥O (#3167).
+    /// KiwiHub's Spaces side (#1229),
+    /// seeded on ⌃⌥O (#3167). The label is the seed's stored one.
     static let showDesktopOverview = NavCommand(
         label: "Show Desktop overview",
-        lua: KiwiHubSide.desktops.lua,
+        lua: KiwiHubSide.spaces.lua,
         displayLabel: {
-            L("keybinding.show_desktop_overview", "Show Desktop overview")
+            L("keybinding.show_desktop_overview", "Show Spaces in KiwiHub")
         }
     )
 

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Windows in macOS full screen on KiwiHub's Desktops side (#3486,
+/// Windows in macOS full screen on KiwiHub's Spaces side (#3486,
 /// the #1229 / #3171 ruling): each lists as an icon on its Space's
 /// line, its pick-up refused (`.fullScreen`). A tracked one is a
 /// live member already; one the switch away from it filed as away

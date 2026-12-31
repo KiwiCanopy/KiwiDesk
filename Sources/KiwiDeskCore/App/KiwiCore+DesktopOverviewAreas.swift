@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Desktops side on a split screen (#3572 ruling 2): the
+/// The Spaces side on a split screen (#3572 ruling 2): the
 /// screen's Space lines grouped by area, in the areas' reading
 /// order, each area's Spaces in creation order.
 extension KiwiCore {

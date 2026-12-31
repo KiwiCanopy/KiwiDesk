@@ -63,7 +63,7 @@ symbol name (`ConceptSymbolTests`).
 | [windows](config-vocabulary-windows.md) | mark, overflow mark, cell plate, pocket, pill, chip, sizing, zone |
 | [spaces](config-vocabulary-spaces.md) | held Space, temporary Space, pin, area, lineup, setup, the Standard Spaces, Screen N, the Starter |
 | [looks](config-vocabulary-looks.md) | look, shared look, animation vs motion, lens, look picker |
-| [kiwihub](config-vocabulary-kiwihub.md) | shortcut group, layer, KiwiHub, shortcuts panel, window switcher, view picker, Desktops, View |
+| [kiwihub](config-vocabulary-kiwihub.md) | shortcut group, layer, KiwiHub, shortcuts panel, window switcher, view picker, Spaces (KiwiHub's side), Clipboard, View |
 
 ## Deriving a key
 

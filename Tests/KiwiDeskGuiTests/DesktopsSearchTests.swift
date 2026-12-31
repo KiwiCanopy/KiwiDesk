@@ -4,11 +4,11 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Desktops side's search (#3624 ▸ Ruling): match-only keys, a
+/// The Spaces side's search (#3624 ▸ Ruling): match-only keys, a
 /// carry reaching every line, a query change settling the
 /// selection. KiwiHub's screen has Spaces 1 to 6, Terminal in 3 and
 /// Xcode in 5; the other screen holds Mail in its one Space.
-@Suite("Desktops side search")
+@Suite("Spaces side search")
 struct DesktopsSearchTests {
     typealias Fixture = DesktopsStateTests
 

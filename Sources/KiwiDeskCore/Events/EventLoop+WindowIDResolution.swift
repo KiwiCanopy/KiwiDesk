@@ -54,8 +54,9 @@ extension EventLoop {
     ///
     /// `AXHelper.windowID(of:)` is `_AXUIElementGetWindow`, a
     /// synchronous MIG round-trip into the other process. It
-    /// costs 1–20 ms when that app is idle and unboundedly more
-    /// when it is busy, and it runs on the main thread — which
+    /// costs under 0.1 ms when that app is idle (macOS 27.3) and
+    /// up to the messaging timeout when it does not answer, and
+    /// it runs on the main thread — which
     /// is the thread the `CADisplayLink` callback is delivered
     /// on. So paying it per notification starved our own frame
     /// clock: device capture 2026-08-28 measured 42 stalls in

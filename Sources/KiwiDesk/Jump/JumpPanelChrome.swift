@@ -39,7 +39,7 @@ struct JumpFooter: View {
     /// Whether the field names a profile: ↩ saves, Esc goes back,
     /// and no digit picks (#2359).
     var naming = false
-    /// The Desktops side's layer, which picks its hints (#1229).
+    /// The Spaces side's layer, which picks its hints (#1229).
     var desktops: DesktopsFooterState?
     /// The Clipboard side's state, which words its hints (#4167).
     var clipboard: ClipboardFooterState?
@@ -58,7 +58,7 @@ struct JumpFooter: View {
     /// The keys whose letting go picks, which the first hint then
     /// names in ↩'s place (#3964).
     var release: JumpRelease?
-    /// Whether the Desktops overview draws ⌃↩'s hint as its keycap
+    /// Whether the Spaces side draws ⌃↩'s hint as its keycap
     /// where the line runs short (#3769).
     var followFolded = false
     /// What ⌘Q, ⌘H and ⌘W would do, where they act (#3951).
@@ -126,7 +126,7 @@ struct JumpFooter: View {
     /// One candidate line of `shown`; a line that is not `fixed`
     /// truncates to the room it is given.
     func row(_ shown: [String], fixed: Bool = true) -> some View {
-        let entries = scope == .desktops ? desktopsEntries : []
+        let entries = scope == .spaces ? desktopsEntries : []
         let keycaps = Set(entries.indices.filter { entries[$0].keycap })
         return HStack(spacing: 8) {
             ForEach(Array(shown.enumerated()), id: \.offset) { index, hint in
@@ -145,12 +145,12 @@ struct JumpFooter: View {
         .fixedSize(horizontal: fixed, vertical: false)
     }
 
-    /// How many leading hints never shed: the Desktops side's ↩
+    /// How many leading hints never shed: the Spaces side's ↩
     /// chords, or its three carry keys (#1229), and Clipboard's ↩ and
     /// ⇧↩; every other side sheds them all.
     var keeps: Int {
         switch scope {
-        case .desktops:
+        case .spaces:
             let three = desktops?.isCarrying == true || showsFollow
             let floor = three ? 3 : 2
             return min(floor, hints.count)
@@ -171,7 +171,7 @@ extension JumpFooter {
         var lit: Set<Int> = []
         if hasSelection {
             switch scope {
-            case .desktops: lit = desktopsLit
+            case .spaces: lit = desktopsLit
             case .windows: lit = Set([windowsLeading].compactMap { $0 })
             case .view: lit = Set([viewPick].compactMap { $0 })
             case .clipboard: lit = clipboardLit
@@ -249,7 +249,7 @@ extension JumpFooter {
     var hints: [String] {
         let other = [sideHint(now)].compactMap { $0 }
         switch scope {
-        case .desktops:
+        case .spaces:
             return desktopsHints
         case .clipboard:
             return clipboardEntries.map(\.text)

@@ -66,7 +66,7 @@ extension InterpolatedLabelTests {
         "simple.kiwihub.change_help": 1,
         // The state-change toggle names the reflow toggle (#2676).
         "behavior.animations.state_change.help": 1,
-        // A full-screen window's spoken status on the Desktops side
+        // A full-screen window's spoken status on the Spaces side
         // reuses the Windows side's Full Screen label (#3486).
         "desktop_overview.ax.full_screen": 1,
         // The key panel's Layout Defaults… button (#2229).

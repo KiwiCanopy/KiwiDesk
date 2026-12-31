@@ -61,7 +61,7 @@ struct KiwiHubShowVerbTests {
             DefaultKeybindings.showShortcutsRow(),
             DefaultKeybindings.layoutPickerRow(),
         ].map(\.lua)
-        // J K L; the Desktops side is seeded on no chord yet (#1229).
+        // J K L; the Spaces side is seeded on no chord yet (#1229).
         #expect(seed == [KiwiHubSide.windows, .shortcuts, .view].map(\.lua))
     }
 }

@@ -4,7 +4,7 @@ import Testing
 @testable import KiwiDesk
 
 /// In KiwiHub, rows fill and tiles ring (#3210, gui-kiwihub.md): a tile —
-/// the app strip's, a layout tile, a Desktops icon — marks its
+/// the app strip's, a layout tile, a Spaces-side icon — marks its
 /// selection with a 2 pt `paint.selection` ring and draws in its
 /// unselected inks, while a row keeps the solid selection fill.
 /// Source scans, since a fill and a ring render alike to no test.
@@ -55,7 +55,7 @@ struct KiwiHubTileSelectionTests {
                 body.occurrences(of: "paint.selectionInk") == lifts,
                 "\(name)"
             )
-            // Only a Desktops icon sits on a filled row.
+            // Only a Spaces-side icon sits on a filled row.
             #expect(
                 lifts == (name == "DesktopIconView" ? 1 : 0),
                 "\(name)"
@@ -101,7 +101,7 @@ struct KiwiHubTileSelectionTests {
         #expect(line.occurrences(of: "onFill:") == 1)
     }
 
-    @Test("a Desktops line keeps the row's selection fill")
+    @Test("a Spaces-side line keeps the row's selection fill")
     func rowsFill() throws {
         let line = try Self.squashed("DesktopLineView.swift")
         #expect(

@@ -1,7 +1,7 @@
 import CoreGraphics
 import KiwiDeskCore
 
-/// The Desktops side's arrows (#1229, #3570 ruling 4). Each screen
+/// The Spaces side's arrows (#1229, #3570 ruling 4). Each screen
 /// is a column: among places ↑↓ walk its lines top to bottom,
 /// across area groups (#3572), and ←→ step to the neighbouring
 /// screen, keeping the line where they can. Inside a Space ←→ walk

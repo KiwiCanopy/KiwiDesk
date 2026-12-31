@@ -2,7 +2,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The KiwiHub page (#4166): which sides it has and their order,
-/// what the Desktop overview shows (#4460), then the clipboard
+/// what the Spaces side shows (#4460), then the clipboard
 /// history's settings (#4167).
 struct KiwiHubSection: View {
     @ObservedObject var model: SettingsModel

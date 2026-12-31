@@ -235,7 +235,7 @@ struct JumpExtraWindowTests {
         }
     }
 
-    @Test("the Desktops side moves none, as its Move here")
+    @Test("the Spaces side moves none, as its Move here")
     func overviewRefuses() {
         let core = makeCore()
         track(core, 1, title: "Video", overlay: true)

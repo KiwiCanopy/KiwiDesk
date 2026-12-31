@@ -86,7 +86,7 @@ struct SettingsSearchCatalogSynonymTests {
             ),
             SettingsCatalog.kiwiHub.overview.id: (
                 "desktop-overview",
-                "the side's own title, not the card's (#4460)"
+                "the side's retired names (#4527)"
             ),
             SettingsCatalog.kiwiHub.clipboardHistory.id: (
                 "clipboard-history",
@@ -212,6 +212,26 @@ struct SettingsSearchCatalogSynonymTests {
             )
         ).settings
         #expect(hits.contains { $0.anchor.anchor == anchor })
+    }
+
+    /// The side was called "Desktops" until #4527: its card answers
+    /// to the names a user learned.
+    @Test(
+        "desktops and Desktop overview find the Spaces side",
+        arguments: ["desktops", "desktop overview"]
+    )
+    func retiredNamesFindTheSpacesSide(word: String) {
+        pinEnglish()
+        defer { reset() }
+        let hits = SettingsSearch.results(
+            query: word,
+            context: SettingsSearchContext(
+                reach: .noDesktops,
+                desktopMovesDrawn: false
+            )
+        ).settings
+        let card = SettingsCatalog.kiwiHub.overview.id
+        #expect(hits.contains { $0.anchor.anchor == card })
     }
 
     /// The support strip sits at General's foot now that Home is

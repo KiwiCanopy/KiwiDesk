@@ -138,9 +138,9 @@ family's shared rules and its index.
     chord leader names**, the either-side row on such a chord
     included, and only while
     `modifierSides` is on, save the `MacOSChords` below and the
-    Desktop overview's ⌃↩, armed
-    by `followRows` while `ModifierTapHold` reads the overview key
-    and no layer row or leader binds ⌃↩ either-side, or sided while
+    Spaces side's ⌃↩, armed by `followRows` while
+    `ModifierTapHold` reads the overview key and no layer row or
+    leader binds ⌃↩ either-side, or sided while
     `modifierSides` is off, and fired to the panel, since macOS
     answers ⌃↩ first (#3761, `KiwiHubFollowChordTests`,
     `KiwiHubFollowWiringTests`); its id and the back key's

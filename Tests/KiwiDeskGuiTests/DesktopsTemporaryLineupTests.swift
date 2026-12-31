@@ -6,7 +6,7 @@ import Testing
 
 /// A temporary lineup on the overview's strip (#4234): its words and
 /// ⌘S, which adds it to the profile.
-@Suite("Desktop overview temporary lineup (#4234)")
+@Suite("Spaces side temporary lineup (#4234)")
 @MainActor
 struct DesktopsTemporaryLineupTests {
     private let keys = DesktopsLineupKeysTests()

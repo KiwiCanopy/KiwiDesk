@@ -1183,9 +1183,10 @@ KiwiHub on that side, so a launcher reaches it without a shortcut;
 any other side is refused, naming the sides it takes. See
 [kiwihub.show](lua-reference.md#kiwihubshow).
 
-It also takes `desktops`, the Desktop overview.
-
 :::unreleased
+It also takes `spaces`, the Spaces side; the old name `desktops` is
+refused.
+
 It takes `clipboard` too, while the clipboard history is on.
 :::
 
@@ -1199,7 +1200,7 @@ combo a second key for it while KiwiHub is open; no combo clears it.
 See [kiwihub.set_key](lua-reference.md#kiwihubset_key).
 
 It also takes `open_space`, `leave_space`, `pick_up` and
-`follow`, the Desktop overview's own keys.
+`follow`, the Spaces side's own keys.
 
 :::unreleased
 `follow_lineup` is one more of them.
@@ -1209,12 +1210,12 @@ that side of KiwiHub on or off. See
 [kiwihub.set_side](lua-reference.md#kiwihubset_side).
 
 `kiwihub.set_side_order` takes KiwiHub's sides in the order **Tab**
-steps through them: `kiwidesk kiwihub.set_side_order desktops
+steps through them: `kiwidesk kiwihub.set_side_order spaces
 windows`. See
 [kiwihub.set_side_order](lua-reference.md#kiwihubset_side_order).
 
 `kiwihub.set_space_parts` takes `icon`, `layout` or both, and sets
-what a Space's row in the Desktop overview shows before its ID:
+what a Space's row on the Spaces side shows before its ID:
 `kiwidesk kiwihub.set_space_parts icon layout`. With none it shows
 the ID alone. See
 [kiwihub.set_space_parts](lua-reference.md#kiwihubset_space_parts).

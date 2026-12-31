@@ -6,7 +6,7 @@ import Testing
 
 /// A vertical KiwiHub list fades its top or bottom edge only while
 /// items lie past it, and a keyboard reveal lands clear of the
-/// fade (#3164, owner 2026-11-11): the Desktops side's screen
+/// fade (#3164, owner 2026-11-11): the Spaces side's screen
 /// columns (#3570).
 @Suite("KiwiHub column fade (#3164)")
 struct FadingColumnTests {

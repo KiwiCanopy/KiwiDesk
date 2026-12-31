@@ -1,14 +1,14 @@
 import Foundation
 import KiwiDeskCore
 
-/// A Space line on the Desktops side, by its indices into the
+/// A Space line on the Spaces side, by its indices into the
 /// overview: screen column, line (#1229).
 struct DesktopsPlace: Hashable {
     var screen: Int
     var line: Int
 }
 
-/// What KiwiHub's Desktops side shows and where its selection is
+/// What KiwiHub's Spaces side shows and where its selection is
 /// (#1229): pure, so every key and click is testable without a
 /// panel. Places are Space lines; inside one, a window is selected;
 /// carried windows ride along until a drop or a cancel.

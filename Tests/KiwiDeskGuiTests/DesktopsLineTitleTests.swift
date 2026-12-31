@@ -5,7 +5,7 @@ import Testing
 
 @testable import KiwiDesk
 
-/// A Desktop overview icon hands its title up after the pointer
+/// A Spaces side icon hands its title up after the pointer
 /// rests on it, and the side draws the hint above its scroll: a
 /// tooltip never shows while KiwiDesk is not the active app.
 @MainActor

@@ -60,9 +60,9 @@ extension KiwiCore {
 
     /// `kiwihub.set_side(side, enabled)`.
     func setKiwiHubSide(_ args: [JSONValue]) -> CommandResponse {
-        guard let raw = args.first?.stringValue,
-            let side = KiwiHubSide(named: raw)
-        else { return .expected(KiwiHubSide.self) }
+        let raw = args.first?.stringValue
+        guard let side = raw.flatMap(KiwiHubSide.init(named:))
+        else { return KiwiHubSide.refusal(of: raw) }
         guard let on = args.dropFirst().first?.boolValue else {
             return .fail("expected boolean")
         }
@@ -88,7 +88,10 @@ extension KiwiCore {
         let named = items.compactMap(\.stringValue)
             .compactMap(KiwiHubSide.init(named:))
         guard named.count == items.count else {
-            return .expected(KiwiHubSide.self)
+            let unread = items.first {
+                $0.stringValue.flatMap(KiwiHubSide.init(named:)) == nil
+            }
+            return KiwiHubSide.refusal(of: unread?.stringValue)
         }
         guard Set(named.map(\.rawValue)).count == named.count else {
             return .fail("expected each side once")

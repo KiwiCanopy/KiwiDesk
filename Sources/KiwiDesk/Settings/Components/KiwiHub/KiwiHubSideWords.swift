@@ -21,7 +21,7 @@ enum KiwiHubSideWords {
     static func turnOn(_ side: KiwiHubSide) -> String {
         L(
             "kiwihub.sides.off_reason",
-            "Turn on %1$@ to use these settings.",
+            "Turn on the %1$@ side to use these settings.",
             side.title
         )
     }

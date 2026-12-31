@@ -30,8 +30,8 @@ extension APIReference {
             .choice("sides", KiwiHubSide.self, optional: true)
         ),
         "set_space_parts": APIRecord(
-            "Sets which parts show before a Space's ID in the Desktop "
-                + "overview; none shows the ID alone.",
+            "Sets which parts show before a Space's ID on KiwiHub's Spaces "
+                + "side; none shows the ID alone.",
             .choice("parts", KiwiHubSpacePart.self, optional: true)
         ),
     ]

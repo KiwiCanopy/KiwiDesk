@@ -53,7 +53,7 @@ struct ScrollSlotReleaseSeamTests {
         "Models/Space+TrackState.swift": 4,
         // A local copy of a quit-grid group, not a Space.
         "App/KiwiCore+Teardown.swift": 2,
-        // KiwiHub's Desktops reading, a snapshot, not a Space (#1229).
+        // The Spaces side's reading, a snapshot, not a Space (#1229).
         "App/DesktopOverview.swift": 1,
         // The look picker card's snapshot value, not a Space (#3719).
         "App/KiwiCore+LookCardDesk.swift": 1,

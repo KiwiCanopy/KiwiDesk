@@ -1,6 +1,6 @@
 import Foundation
 
-/// Why a move on KiwiHub's Desktops side refuses a window, read at
+/// Why a move on KiwiHub's Spaces side refuses a window, read at
 /// the press so the panel names the verb's own reason (#3171). Core
 /// names it; the GUI narrates it.
 public enum OverviewMoveRefusal: Sendable, Equatable {

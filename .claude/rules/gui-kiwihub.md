@@ -25,9 +25,9 @@ family's shared rules and its index.
 ## In KiwiHub, rows fill and tiles ring (#3210)
 
 - **In KiwiHub, rows fill and tiles ring (#3210).** A list row — a
-  Windows row, a Desktops line — takes the solid `paint.selection`
+  Windows row, a Spaces-side line — takes the solid `paint.selection`
   fill for its selection, as native lists do. A tile — the app strip,
-  a layout tile, a Desktops icon — takes a 2 pt `paint.selection`
+  a layout tile, a Spaces-side icon — takes a 2 pt `paint.selection`
   ring with no fill over its unselected inks, and the ring alone
   while it is also under the pointer
   (`KiwiHubTileSelectionTests` ▸ `tilesRing`, `rowsFill`). The one
@@ -79,7 +79,7 @@ Settings shares — and a query that `JumpSearch.isBlank` calls blank
 filters nothing, though Esc still clears it (#4344,
 `DesktopsSearchTests` ▸ `foldsAccents`, `blankDuringACarry`). Each side rules its
 own click: the strip and the View side refuse a dimmed item, and
-the Desktops side takes one, a click there being an act on a place
+the Spaces side takes one, a click there being an act on a place
 (`DesktopsSearchSettleTests` ▸ `clickSkipsTheBeep`).
 
 ## KiwiHub sizes in the rect it fits (#3570)

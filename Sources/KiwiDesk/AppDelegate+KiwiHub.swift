@@ -16,10 +16,10 @@ extension AppDelegate {
             self?.openSettingsFromTour(at: .shortcuts)
         }
         statusItem.onOpenDesktopOverview = { [weak core] in
-            core?.showKiwiHub(.desktops)
+            core?.showKiwiHub(.spaces)
         }
         statusItem.showsOverviewProvider = { [weak core] in
-            core?.kiwiHubSides.contains(.desktops) ?? true
+            core?.kiwiHubSides.contains(.spaces) ?? true
         }
         // One slot, two readers: KiwiHub's side and its page.
         core.onClipboardChange = { [weak self, weak jumpPanel] in

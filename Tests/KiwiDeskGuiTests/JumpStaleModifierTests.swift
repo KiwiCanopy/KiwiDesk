@@ -165,16 +165,16 @@ struct JumpStaleModifierTests {
         #expect(panel.key(for: shift) == .pick(moveHere: true))
     }
 
-    /// Desktops answers a ↩ chord it does not list as dead; the
+    /// Spaces answers a ↩ chord it does not list as dead; the
     /// stale read reaches its follow and pick-up first.
-    @Test("on Desktops a stale modifier leaves ⌃↩ and ⌘↩ alive")
+    @Test("on Spaces a stale modifier leaves ⌃↩ and ⌘↩ alive")
     func desktopsChordsSurvive() {
         let option = panel(stale: [.option])
-        option.scope = { .desktops }
+        option.scope = { .spaces }
         let follow = keyDown(36, "\r", [.control, .option])
         #expect(option.key(for: follow) == .follow)
         let control = panel(stale: [.control])
-        control.scope = { .desktops }
+        control.scope = { .spaces }
         let pickUp = keyDown(36, "\r", [.control, .command])
         #expect(control.key(for: pickUp) == .pickUp)
     }
@@ -225,7 +225,7 @@ struct JumpStaleModifierTests {
     @Test("the back chord latches on Windows only")
     func backChordIsWindowsOnly() {
         let panel = panel(stale: [])
-        panel.scope = { .desktops }
+        panel.scope = { .spaces }
         panel.back = { KeyCombo(keyCode: 48, modifiers: [.shift, .option]) }
         var latched = 0
         panel.onStepChord = { _ in latched += 1 }
@@ -264,7 +264,7 @@ struct JumpStaleModifierTests {
                     + "model?.pickModifiers($0)??$0}"
             )
         )
-        // Desktops clicks read the same set as its ↩.
+        // Spaces clicks read the same set as its ↩.
         #expect(
             try squash("JumpModel+Desktops.swift").components(
                 separatedBy: "letmodifiers=pickModifiers(modifiers)"

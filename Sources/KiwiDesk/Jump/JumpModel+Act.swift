@@ -6,7 +6,7 @@ import KiwiDeskCore
 extension JumpModel {
     /// What the keys act on now, with its app's name: the selected
     /// row, the strip's app on a tile with no row, or the window
-    /// selected inside a Space on Desktops — nothing while carrying.
+    /// selected inside a Space on the Spaces side — nothing while carrying.
     var actTarget: (target: JumpActTarget, app: String)? {
         switch scope {
         case .windows:
@@ -17,7 +17,7 @@ extension JumpModel {
                 return (.app(app.bundleID), app.name)
             }
             return list.stripApp.map { (.process($0.pid), $0.name) }
-        case .desktops:
+        case .spaces:
             guard let state = desktops?.state, !state.isCarrying,
                 let window = state.window.flatMap(state.overview.window)
             else { return nil }
@@ -33,7 +33,7 @@ extension JumpModel {
     }
 
     func act(_ act: JumpAct) {
-        if scope == .desktops { endDesktopsRefusal() }
+        if scope == .spaces { endDesktopsRefusal() }
         guard let (target, app) = actTarget else { return onDeadKey() }
         if let block = actDoors.refusal(act, target) {
             return refuseAct(block, on: target, app: app)
@@ -60,7 +60,7 @@ extension JumpModel {
         app: String
     ) {
         let spoken = JumpActText.refusedSpoken(app, block)
-        if scope == .desktops {
+        if scope == .spaces {
             guard case .window(let id, _) = target else { return }
             return refuseDesktops(
                 JumpActText.refused(block),
@@ -96,7 +96,7 @@ extension JumpModel {
     }
 
     /// Reads the desk again: the Windows list whatever side is up,
-    /// since ⇥ back to it draws what it holds, and the open Desktops
+    /// since ⇥ back to it draws what it holds, and the open Spaces
     /// side, once a carry has ended. The selection moves only where
     /// its own row is gone.
     func reread() {
@@ -132,7 +132,7 @@ extension JumpModel {
     /// What the footer says of the three keys; nil where the side
     /// has no window they could act on.
     var footerActs: JumpFooterActs? {
-        guard scope == .windows || (scope == .desktops && actTarget != nil)
+        guard scope == .windows || (scope == .spaces && actTarget != nil)
         else { return nil }
         return JumpFooterActs(
             live: Set(JumpAct.allCases.filter(acts(_:))),

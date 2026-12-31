@@ -25,12 +25,13 @@ extension GestureListCard {
                 "shortcuts.gestures.list.trackpad_help_steps",
                 "Bind a tap, a swipe, a pinch or a rotation to an "
                     + "action; a tap may take no keys. Two fingers move "
-                    + "between windows, three between Spaces and the "
-                    + "Desktop overview, four between screens. A "
-                    + "two-finger swipe that moves between windows can "
-                    + "step as far as you swipe; every other swipe takes "
-                    + "one step. Give one direction its own action and "
-                    + "it acts once per swipe."
+                    + "between windows, three between Spaces and four "
+                    + "between screens; three fingers up show your "
+                    + "Spaces in KiwiHub. A two-finger swipe that moves "
+                    + "between windows can step as far as you swipe; "
+                    + "every other swipe takes one step. Give one "
+                    + "direction its own action and it acts once per "
+                    + "swipe."
             )
         }
     }

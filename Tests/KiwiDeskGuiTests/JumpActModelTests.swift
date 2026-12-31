@@ -129,7 +129,7 @@ struct JumpActModelTests {
         #expect(model.acts.isIdle)
     }
 
-    @Test("Desktops acts on a window inside a Space, never a line")
+    @Test("Spaces acts on a window inside a Space, never a line")
     func desktops() throws {
         let log = Log()
         let model = model(
@@ -137,7 +137,7 @@ struct JumpActModelTests {
             log
         )
         model.desktopsDoors.load = { DesktopsStateTests.overview() }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         model.handle(.act(.close), repeated: false)
         #expect(log.acts.isEmpty && log.dead == 1)
         model.handle(.openSpace, repeated: false)
