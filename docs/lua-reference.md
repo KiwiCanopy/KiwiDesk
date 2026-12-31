@@ -2375,9 +2375,13 @@ way.
 When `init.lua`
 [owns the config](#what-coexists-with-the-settings-app-and-what-doesnt),
 the order in which its run first refers to each Space through a
-KiwiDesk call is the Space order, on every load. Spaces it never
-refers to follow in their own order, and an active profile's
+KiwiDesk call is the Space order, on every load. An active profile's
 order still wins.
+
+:::unreleased
+A Space `init.lua` never refers to keeps its place behind the Space it
+stands behind.
+:::
 
 ### How inactive spaces hide their windows
 

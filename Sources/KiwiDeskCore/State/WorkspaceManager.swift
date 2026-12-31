@@ -3,8 +3,8 @@ import Foundation
 /// Manages Spaces and their display assignment. Flat window arrays per space.
 public struct WorkspaceManager: Sendable {
     private var spaces: [SpaceID: Space] = [:]
-    /// Creation order; `WorkspaceMapSealTests` pins cross-file internal
-    /// access.
+    /// The live order, a new Space last; `WorkspaceMapSealTests` pins
+    /// cross-file internal access.
     var order: [SpaceID] = []
     /// The physical screens: the one list every physical read —
     /// NSScreen, WindowServer, parking, numbering — takes (#3517
@@ -105,17 +105,6 @@ public struct WorkspaceManager: Sendable {
             ? (trackSeed ?? Set(spaces[id]?.windows ?? []))
             : []
         spaces[id]?.trackBreaks = seed
-    }
-
-    /// Reorders iteration order to match desired order (#75, #55).
-    public mutating func reorder(matching desired: [SpaceID]) {
-        let current = Set(order)
-        var seen: Set<SpaceID> = []
-        let front = desired.filter {
-            current.contains($0) && seen.insert($0).inserted
-        }
-        let rest = order.filter { !seen.contains($0) }
-        order = front + rest
     }
 
     /// Activates space on its placement and shifts focus there.

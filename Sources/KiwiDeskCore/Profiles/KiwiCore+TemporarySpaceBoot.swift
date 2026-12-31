@@ -8,19 +8,25 @@ extension KiwiCore {
     /// ahead of the replay that files its windows — only when
     /// KiwiDesk boots into the arrangement the snapshot was taken
     /// under, since booting into another is a switch made while it
-    /// was down. A number the booting arrangement declares, or a
+    /// was down. Each goes behind the Space it stood behind (#4530).
+    /// A number the booting arrangement declares, or a
     /// Space that already exists, is that arrangement's, so the
     /// replay files into it as it is.
     func restoreTemporarySpaces(from snapshot: StateSnapshot) {
         guard snapshot.arrangement == liveArrangement else { return }
         let declared = liveHome?.declared ?? []
-        for record in snapshot.spaces {
-            guard let temporary = record.temporary, record.held == nil
-            else { continue }
+        var neighbor: SpaceID?
+        for record in snapshot.spaces where record.held == nil {
+            defer {
+                let id = SpaceID(record.id)
+                if state.workspaces[id] != nil { neighbor = id }
+            }
+            guard let temporary = record.temporary else { continue }
             let id = SpaceID(record.id)
             guard !declared.contains(id), state.workspaces[id] == nil
             else { continue }
             state.workspaces.ensureSpace(id, mode: record.mode)
+            state.placeSpace(id, after: neighbor)
             if temporary.armed { state.temporaryArmed.insert(id) }
             if let pin = temporary.pin { spacePins[id] = pin }
             onLog("restart: temporary space \(id.raw)")

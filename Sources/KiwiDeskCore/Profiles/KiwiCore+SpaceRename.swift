@@ -34,7 +34,7 @@ extension KiwiCore {
         }
         for (aside, name) in parked { renameLiveSpace(aside, to: name) }
         state.owedShortcutDrops = owed
-        state.workspaces.reorder(matching: order)
+        state.orderSpaces(order)
     }
 
     private func renameLiveSpace(_ old: SpaceID, to new: SpaceID) {
