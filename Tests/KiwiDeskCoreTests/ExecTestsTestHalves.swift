@@ -28,7 +28,7 @@ struct ExecTestsTestHalves {
         "a fault fails the run and names its process",
         arguments: [
             ("fail", ["M-Z failed (1): 2 tests"]),
-            ("crash", ["M-Z crashed (SIGSEGV): 1 tests", unfinished]),
+            ("crash", ["M-Z crashed (SIGKILL): 1 tests", unfinished]),
             ("early", ["M-Z ended early (0): 1 tests", unfinished]),
             (
                 "hang",
@@ -159,7 +159,8 @@ struct ExecTestsTestHalves {
             if second and "Zed" in test:
                 if fault == "crash":
                     print('{"ki', end="", file=out, flush=True)
-                    os.kill(os.getpid(), signal.SIGSEGV)
+                    # A signal macOS writes no crash report for (#4549).
+                    os.kill(os.getpid(), signal.SIGKILL)
                 if fault == "stop":
                     print("last words", flush=True)
                     print(os.getpid(), file=open("calls", "a"), flush=True)
