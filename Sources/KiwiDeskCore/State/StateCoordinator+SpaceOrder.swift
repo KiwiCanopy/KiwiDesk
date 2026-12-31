@@ -12,9 +12,24 @@ extension StateCoordinator {
         workspaces.arrange(naming: desired, last: Set(heldSpaces.keys))
     }
 
+    /// Moves the held Spaces back behind one made after them.
+    mutating func keepHeldLast() {
+        orderSpaces(
+            workspaces.allSpaces.map(\.id).filter { heldSpaces[$0] == nil }
+        )
+    }
+
     /// Moves `id` right behind `neighbor`, or first without one.
+    /// Held Spaces stay last, so behind one of them it goes behind
+    /// the last other Space.
     mutating func placeSpace(_ id: SpaceID, after neighbor: SpaceID?) {
         var ids = workspaces.allSpaces.map(\.id).filter { $0 != id }
+        var neighbor = neighbor
+        if let held = neighbor, heldSpaces[held] != nil,
+            heldSpaces[id] == nil
+        {
+            neighbor = ids.last { heldSpaces[$0] == nil }
+        }
         let at = neighbor.flatMap { ids.firstIndex(of: $0) }
         ids.insert(id, at: at.map { $0 + 1 } ?? 0)
         orderSpaces(ids)

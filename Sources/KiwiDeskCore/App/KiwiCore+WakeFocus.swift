@@ -20,7 +20,8 @@ extension KiwiCore {
     /// lay out for the focus that stays; a tracked one is paid
     /// as a real focus after it.
     func restoreAndSettleAfterWake(_ snapshot: StateSnapshot) {
-        restore(snapshot.droppingPending())
+        // The arrangement may have changed while locked (#4530).
+        restore(partingChanceMatches(in: snapshot.droppingPending()))
         let remembered = focusedWindowID.flatMap {
             state.windows[$0] != nil ? $0 : nil
         }

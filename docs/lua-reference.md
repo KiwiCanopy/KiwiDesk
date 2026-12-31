@@ -527,8 +527,9 @@ KiwiDesk.delete_lineup("Work")
 
 **Does:** makes one new Space in each area — a screen that is not
 split is one area — and shows them all in one switch. The focus stays
-in the area it is in. The Spaces take the next free numbers and are
-[temporary](spaces-and-desktops.md), and together they are a temporary
+in the area it is in. The Spaces are called `T1`, `T2` and on, by
+the lowest free names, each stands next to the Space its area showed,
+and they are [temporary](spaces-and-desktops.md). Together they are a temporary
 lineup, `Temp`, then `Temp 2`, in your language. Every lineup command
 works on it by that name.
 
@@ -544,8 +545,7 @@ It returns a table with the lineup's `name` and `cells`, each slot
 mapped to its Space. It refuses where there is only one area, where
 the only screens are identical ones KiwiDesk cannot tell apart, where
 neither a profile nor a built-in Standard is live, and while `init.lua`
-loads. **New Lineup** on a Space's right-click menu does the same and
-also gives the new Spaces their `⌃⌥` number shortcuts.
+loads. **New Lineup** on a Space's right-click menu does the same.
 
 **Example:**
 

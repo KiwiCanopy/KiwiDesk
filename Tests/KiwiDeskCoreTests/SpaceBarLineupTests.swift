@@ -28,6 +28,8 @@ struct SpaceBarLineupTests {
         arguments: [
             ("1", nil, SpaceGlyph.text("1", tinted: true)),
             ("0012", nil, .text("001", tinted: true)),
+            ("T12", nil, .text("T12", tinted: true)),
+            ("Tab", nil, .text("TA", tinted: true)),
             ("1", "star", .symbol("star")),
         ]
     )

@@ -169,7 +169,33 @@ extension KiwiCore {
     /// (`forgetDroppedSessionRatios`).
     func forgetSizeChecks(of space: SpaceID) {
         guard desktopMemory.installing?.switching != true else { return }
-        let owner = sizingOwner(of: space)
+        forgetSizeChecks(of: space, under: sizingOwner(of: space))
+    }
+
+    /// Ends every size and place left in `space` under `owner`, for a
+    /// Space that does not come back with it (#4530).
+    func forgetSizes(
+        of space: SpaceID,
+        under owner: HeldOrigin.Arrangement?
+    ) {
+        forgetSessionRatios(of: space, under: owner)
+        forgetSizeChecks(of: space, under: owner)
+    }
+
+    /// Forgets `space`'s sizes on every Desktop under `owner` alone.
+    func forgetSessionRatios(
+        of space: SpaceID,
+        under owner: HeldOrigin.Arrangement?
+    ) {
+        mapSessionRatios { arrangement, id, ratios in
+            if id == space, arrangement == owner { ratios = SessionRatios() }
+        }
+    }
+
+    private func forgetSizeChecks(
+        of space: SpaceID,
+        under owner: HeldOrigin.Arrangement?
+    ) {
         desktopMemory.mapSizeChecks {
             $0.space == space && $0.owner == owner ? nil : $0
         }

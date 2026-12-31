@@ -101,8 +101,16 @@ away on the switch.
 
 An empty temporary Space also goes away once you have switched to
 it and then left it with nothing in it, so a Space shortcut that
-made one by mistake leaves nothing behind. Temporary Spaces sit
-in the Space Bar in number order.
+made one by mistake leaves nothing behind.
+
+:::unreleased
+**New Space** calls its Space `T1`, `T2` and on, by the lowest free
+name, and puts it next to the Space you clicked. A Space you make by
+naming a number goes last. A `T` Space gets no digit shortcut by itself
+and does not count as a place for one. Adding a Space to the
+profile keeps its name. A held `T1` stays `T1`, or takes the next free
+`T` name where the new profile has a Space of that name.
+:::
 
 :::unreleased
 **New Lineup** on the same menu, or

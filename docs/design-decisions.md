@@ -28091,6 +28091,22 @@ the resident keeping the name with the held Space reachable by a
 bar click alone is refused because it leaves a Space with no
 shortcut of its own.
 
+:::unreleased
+*Amended (#4530, 2026-12-31):* a colliding `T1` becomes the lowest free
+`T` name instead, kept or temporary, since a number would give a
+scratch Space one of the profile's names after all. A temporary `T1`
+meeting a profile with a `T1` of its own is held and moves too, though
+a temporary 5 becomes the profile's 5: the user typed the 5, while
+KiwiDesk picked the T1, so there the match is chance. A boot into
+such a profile re-creates no temporary Space, as before, and files none
+of its windows into the namesake. A shared profile that arrives from
+another Mac with a `T1` of its own is no switch: a temporary `T1` here
+becomes that `T1`, with its windows, as a temporary 5 would. Since the
+name is used again, a temporary `T1` that a switch drops, with only a
+hidden app's window left to come back to it, takes no window back: the
+window opens as a new one. A 5 waits for its window.
+:::
+
 **The held Spaces keep their order**
 ([#1664](https://github.com/KiwiCanopy/KiwiDesk/issues/1664)).
 Where only some names collide, a numbered held Space keeps its own
@@ -28523,6 +28539,25 @@ draft, the save pill or the saved list — because the draft is the
 profile and these are not its Spaces. A temporary row carries the
 button that adds it to the profile. A Space's number and
 shortcut follow its name, never its row.
+
+:::unreleased
+**A new temporary Space is called T1, T2, and stands next to the
+current one ([#4530](https://github.com/KiwiCanopy/KiwiDesk/issues/4530),
+owner, 2026-12-31).** The numbers stay for the profile's Spaces, so a
+scratch Space never takes the `⌃⌥5` a fifth Space would want. A `T`
+name gets no number shortcut by itself, kept or not: by its place it
+would take the key of the Space behind it. It stands behind the Space it was made
+from, because that is the work it belongs to, and nothing sorts it
+afterwards: a sort would undo the one place the user can predict. A
+Space made by naming a number, as `⌃⌥8` does, keeps that number and
+goes last. That amends #1994, which lined them up by number.
+
+The T is a name and not a mark. A Space that is kept stays T1 until
+its user calls it something else, and a temporary Space can be an 8,
+so only the hourglass says which Spaces are temporary. The Space
+KiwiDesk makes for a screen that has none takes a number: it stands
+in for one of the profile's.
+:::
 
 **A marker, never a name change.** The same argument as the held
 Space's: identity stays the bare name, so `focus_space 6` and the
@@ -29466,7 +29501,8 @@ name of the thing filed.
 (#4538, owner ruling 2026-12-31). App lists, lenses, rules,
 gestures, lineups and Screen pins appear as a number, other text as
 "not shown", and a Space with a name as "named Space 1", since the
-file may land in public. A value KiwiDesk cannot tell to be
+file may land in public. A Space's number says nothing of the user,
+nor does the `T1` KiwiDesk gives a new one, so both stay as they are. A value KiwiDesk cannot tell to be
 harmless is withheld too, so a later setting leaks nothing. The log
 lines below the header can still name apps, windows, Spaces,
 profiles and folders, which **Export…**'s help says; the home

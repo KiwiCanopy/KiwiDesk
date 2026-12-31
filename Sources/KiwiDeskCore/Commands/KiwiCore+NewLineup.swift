@@ -58,9 +58,11 @@ extension KiwiCore {
         }
         var cells: [ScreenSlotKey: SpaceID] = [:]
         for area in newLineupAreas {
-            let space = mintedSpaceNumber()
-            state.workspaces.ensureSpace(space)
-            placeNewSpace(space, origin: .act(in: area))
+            // Each next to the Space its area shows (#4530).
+            let space = makeSpace(
+                in: area,
+                beside: state.workspaces.activeSpace(on: area)
+            )
             if let slot = liveSlot(of: space) { cells[slot] = space }
         }
         let name = lineups.freeTemporaryName {

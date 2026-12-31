@@ -11,13 +11,13 @@ extension KiwiCore {
     /// longer connected — its pin, else the screen
     /// `settlingScreens` recorded at the report, which reaches a
     /// Main-role or auto-placed Space — or that `holdsUnnamed`
-    /// takes though its screen stayed, is held under its own name,
-    /// or under the next number past every live one where the
-    /// incoming profile declares that name or the held order
-    /// needs it (#1664). Runs before the prune and any pin
-    /// adoption, while `spacePins`, `icons` and `liveArrangement`
-    /// are still the departing arrangement's. `goneOnly` limits it
-    /// to `temporaries` whose screen is no longer connected.
+    /// takes though its screen stayed, is held under its own
+    /// name, or under `SpaceID.renamed` where the incoming
+    /// profile declares that name or the held order needs it
+    /// (#1664). Runs before the prune and any pin adoption, while
+    /// `spacePins`, `icons` and `liveArrangement` are still the
+    /// departing arrangement's. `goneOnly` limits it to
+    /// `temporaries` whose screen is no longer connected.
     func holdDepartingSpaces(
         declared: Set<SpaceID>,
         icons: [SpaceID: String],
@@ -94,8 +94,8 @@ extension KiwiCore {
 
     /// A held id is never a declared one: every apply door calls
     /// this FIRST with the set it makes authoritative, and a held
-    /// Space whose number that set claims moves to the next free
-    /// number — unless it is about to go home under that very name.
+    /// Space whose name that set claims moves to `SpaceID.renamed`
+    /// — unless it is about to go home under that very name.
     /// The walk and the batch follow the bar, never the dictionary
     /// (#1664); a Space the set does not claim keeps its number.
     func reclaimHeldNames(
@@ -117,7 +117,7 @@ extension KiwiCore {
             .union(state.owedShortcutDrops)
         let names = held.map { id -> SpaceID in
             guard declared.contains(id) else { return id }
-            let fresh = SpaceID.nextNumber(past: taken)
+            let fresh = SpaceID.renamed(id, past: taken)
             taken.insert(fresh)
             return fresh
         }

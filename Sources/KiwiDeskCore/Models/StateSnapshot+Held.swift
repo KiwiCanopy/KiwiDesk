@@ -57,7 +57,10 @@ extension StateSnapshot {
                 let new = renames[place.space],
                 let record = spaces.first(where: {
                     $0.id == place.space.raw
-                }), record.held?.origin.arrangement == place.arrangement
+                }),
+                place.arrangement
+                    == (record.held == nil
+                        ? arrangement : record.held?.origin.arrangement)
             else { continue }
             copy.pocket[index].place?.space = new
         }

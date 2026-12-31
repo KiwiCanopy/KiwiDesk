@@ -11,7 +11,7 @@ import Testing
 struct NewLineupSwitchTests {
     private let desk = HeldSpaceDesk()
 
-    /// `desk` docked with Temp up on 5 and 6, a window in each while
+    /// `desk` docked with Temp up on T1 and T2, a window in each while
     /// `used`.
     private func core(used: Bool = true) throws -> KiwiCore {
         LocalizationManager.shared.select("en")
@@ -20,7 +20,7 @@ struct NewLineupSwitchTests {
         core.execute("focus_space", args: [.string("1")])
         #expect(core.execute("new_lineup").isSuccess)
         guard used else { return core }
-        for (window, space) in [(30, "5"), (31, "6")] {
+        for (window, space) in [(30, "T1"), (31, "T2")] {
             core.state.windows.upsert(desk.window(window))
             core.state.workspaces.add(
                 WindowID(UInt32(window)),
@@ -34,19 +34,19 @@ struct NewLineupSwitchTests {
         Set(core.lineups.temporary.flatMap { $0.cells.values.map(\.raw) })
     }
 
-    /// A two-screen profile whose own Spaces are 5 and 6.
+    /// A two-screen profile whose own Spaces are T1 and T2.
     private func writeFive(_ core: KiwiCore) throws {
         try core.profiles.write(
             desk.profile(
                 "five",
                 screens: [desk.builtIn.fingerprint, desk.dell.fingerprint],
-                spaces: ["5", "6"],
-                pins: ["6": desk.dell.fingerprint]
+                spaces: ["T1", "T2"],
+                pins: ["T2": desk.dell.fingerprint]
             )
         )
     }
 
-    /// A profile of these screens that names neither 5 nor 6.
+    /// A profile of these screens that names neither T1 nor T2.
     private func writeOther(
         _ core: KiwiCore,
         lineups: [Lineup]? = nil
@@ -67,27 +67,31 @@ struct NewLineupSwitchTests {
         try writeOther(core)
         try writeFive(core)
         core.execute("load_profile", args: [.string("other")])
-        #expect(spaces(core) == ["5", "6"])
+        #expect(spaces(core) == ["T1", "T2"])
         core.execute("load_profile", args: [.string("five")])
         let held = Set(
             core.state.heldSpaces.filter {
-                ["5", "6"].contains($0.value.name)
+                ["T1", "T2"].contains($0.value.name)
             }
             .keys.map(\.raw)
         )
         #expect(held.count == 2)
-        #expect(held.isDisjoint(with: ["5", "6"]))
+        #expect(held.isDisjoint(with: ["T1", "T2"]))
         #expect(spaces(core) == held)
     }
 
-    @Test("Spaces the next profile names itself leave the lineup")
+    /// A `T` name matches by chance, so both Spaces move off it with
+    /// their windows (#4530) and the lineup follows.
+    @Test("Spaces whose names the next profile has move, in the lineup")
     func namedByTheNextProfile() throws {
         let core = try core()
         try writeFive(core)
         core.execute("load_profile", args: [.string("five")])
-        #expect(!core.isTemporary("5"))
-        #expect(core.state.workspaces["5"]?.windows == [WindowID(30)])
-        #expect(core.lineups.temporary.isEmpty)
+        #expect(!core.isTemporary("T1"))
+        #expect(core.state.workspaces["T1"]?.windows.isEmpty == true)
+        #expect(core.state.workspaces["T3"]?.windows == [WindowID(30)])
+        #expect(core.state.workspaces["T4"]?.windows == [WindowID(31)])
+        #expect(spaces(core) == ["T3", "T4"])
     }
 
     @Test("empty Spaces the next profile names are its own")
@@ -95,7 +99,7 @@ struct NewLineupSwitchTests {
         let core = try core(used: false)
         try writeFive(core)
         core.execute("load_profile", args: [.string("five")])
-        #expect(core.state.workspaces["5"] != nil)
+        #expect(core.state.workspaces["T1"] != nil)
         #expect(core.lineups.temporary.isEmpty)
     }
 
@@ -145,7 +149,7 @@ struct NewLineupSwitchTests {
         #expect(session.temporaryLineups?.map(\.name) == ["Temp"])
         let b = boot(from: a, profile: "desk", session: session)
         #expect(b.lineups.temporary.map(\.name) == ["Temp"])
-        #expect(spaces(b) == ["5", "6"])
+        #expect(spaces(b) == ["T1", "T2"])
         try writeFive(a)
         let c = boot(from: a, profile: "five", session: session)
         #expect(c.lineups.temporary.isEmpty)
@@ -184,13 +188,13 @@ struct NewLineupSwitchTests {
         #expect(told == 1)
         #expect(storedAtTheAnnouncement == ["1"])
         #expect(core.lineups.temporary.isEmpty)
-        #expect(!core.isTemporary("5") && !core.isTemporary("6"))
+        #expect(!core.isTemporary("T1") && !core.isTemporary("T2"))
         let file = try core.profiles.read(name: "desk")
-        #expect(file.orderedSpaces == ["1", "2", "3", "4", "5", "6"])
-        #expect(core.runtimePins(of: file)["6"] == desk.dell.fingerprint)
+        #expect(file.orderedSpaces == ["1", "T1", "2", "3", "T2", "4"])
+        #expect(core.runtimePins(of: file)["T2"] == desk.dell.fingerprint)
         let kept = try #require(file.lineups?.first)
         #expect(kept.name == "1")
-        #expect(Set(kept.cells.values) == ["5", "6"])
+        #expect(Set(kept.cells.values) == ["T1", "T2"])
         // Its cells are live, so it still shows.
         core.execute(
             "focus_spaces",
@@ -198,7 +202,7 @@ struct NewLineupSwitchTests {
         )
         let show = core.execute("focus_lineup", args: [.string("1")])
         #expect(show.isSuccess)
-        #expect(core.state.workspaces.activeSpace == "5")
+        #expect(core.state.workspaces.activeSpace == "T1")
     }
 
     @Test("the kept name is free in the draft and in Lua")
@@ -221,11 +225,11 @@ struct NewLineupSwitchTests {
     @Test("a Space the profile already took is not added twice")
     func partlyAdded() throws {
         let core = try core()
-        #expect(core.addSpaceToProfile("5"))
+        #expect(core.addSpaceToProfile("T1"))
         _ = try core.addLineupToProfile("Temp").get()
         let file = try core.profiles.read(name: "desk")
-        #expect(file.orderedSpaces.filter { $0 == "5" }.count == 1)
-        #expect(file.orderedSpaces.contains("6"))
+        #expect(file.orderedSpaces.filter { $0 == "T1" }.count == 1)
+        #expect(file.orderedSpaces.contains("T2"))
         #expect(file.lineups?.first?.cells.count == 2)
     }
 
@@ -235,7 +239,7 @@ struct NewLineupSwitchTests {
         let before = try core.profiles.read(name: "desk")
         #expect(core.lineupScopeRefusal(of: "Nope") == .notATemporaryLineup)
         #expect((try? core.addLineupToProfile("Nope").get()) == nil)
-        core.initDeclaredSpaces = ["6"]
+        core.initDeclaredSpaces = ["T2"]
         #expect(
             core.lineupScopeRefusal(of: "Temp")
                 == .declaredElsewhere("init.lua")
@@ -256,14 +260,14 @@ struct NewLineupSwitchTests {
             Lineup(
                 name: "1",
                 count: 1,
-                cells: [ScreenSlotKey(count: 1, number: 1)!: "5"]
+                cells: [ScreenSlotKey(count: 1, number: 1)!: "T1"]
             )
         )
         let edit = LiveProfileEdit.addLineup(
             lineup,
             spaces: [
                 .init(
-                    "5",
+                    "T1",
                     AddedSpace(after: "1", mode: .stack, pin: nil, icon: nil)
                 )
             ]
@@ -272,8 +276,8 @@ struct NewLineupSwitchTests {
         var config = GuiConfig()
         config.spaces = ["1", "2"]
         config.apply(edit)
-        #expect(config.spaces == ["1", "5", "2"])
-        #expect(config.spaceModes["5"] == .stack)
+        #expect(config.spaces == ["1", "T1", "2"])
+        #expect(config.spaceModes["T1"] == .stack)
         #expect(config.lineups == [lineup])
         let own = try #require(
             Lineup(name: "1", count: 3, cells: [:])

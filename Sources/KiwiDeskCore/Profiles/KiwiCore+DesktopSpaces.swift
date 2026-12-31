@@ -81,12 +81,21 @@ extension KiwiCore {
     }
 
     /// Every Desktop's memory, its areas' included, names a renamed
-    /// Space by its new id (#4362).
-    func renameDesktopSpaces(_ old: SpaceID, to new: SpaceID) {
-        desktopMemory.virtualSpaces = desktopMemory.virtualSpaces
-            .mapValues { $0 == old ? new : $0 }
-        desktopMemory.areaSpaces = desktopMemory.areaSpaces.mapValues {
-            $0.mapValues { $0 == old ? new : $0 }
+    /// Space by its new id (#4362), save on the Desktops in `sparing`.
+    func renameDesktopSpaces(
+        _ old: SpaceID,
+        to new: SpaceID,
+        sparing desktops: Set<DesktopKey>
+    ) {
+        for (key, space) in desktopMemory.virtualSpaces
+        where space == old && !desktops.contains(key) {
+            desktopMemory.virtualSpaces[key] = new
+        }
+        for (key, shown) in desktopMemory.areaSpaces
+        where !desktops.contains(key) {
+            desktopMemory.areaSpaces[key] = shown.mapValues {
+                $0 == old ? new : $0
+            }
         }
     }
 

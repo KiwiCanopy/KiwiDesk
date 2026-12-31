@@ -1,18 +1,17 @@
 import Foundation
 
 /// A Space chip's New Space and Delete Space rows (#1790), through
-/// the public `create_space`, `pin_space_to_display` and
-/// `delete_space`. A New Space is temporary; the ruling is on the
-/// issue and in `docs/design-decisions.md`.
+/// `makeSpace(beside:)` and the public `delete_space`. A New Space is
+/// temporary; the ruling is on the issue and in
+/// `docs/design-decisions.md`.
 extension KiwiCore {
     func spaceLifecycleRows(_ id: SpaceID) -> [BarMenuRow] {
         [newSpaceRow(beside: id), newLineupRow(), deleteSpaceRow(id)]
     }
 
-    /// The next minted number, pinned to the chip's screen so it
-    /// lands where the user clicked, and given its ⌃⌥N as a held
-    /// Space is. Number and screen are read at the click; a screen
-    /// gone since the menu opened mints nothing.
+    /// The next free `T` name, behind the clicked chip and on its
+    /// screen. Name and screen are read at the click; a screen gone
+    /// since the menu opened mints nothing.
     private func newSpaceRow(beside id: SpaceID) -> BarMenuRow {
         .action(
             L("bar.menu.new_space", "New Space"),
@@ -23,17 +22,14 @@ extension KiwiCore {
             subtitle: temporarySubtitle
         ) { [weak self] in
             guard let self, chipScreen(of: id) != nil else { return }
-            // Made in the clicked chip's area, pinned there (#3805).
-            _ = createSpace(
-                [.string(mintedSpaceNumber().raw)],
-                in: state.workspaces.placement(of: id)
-            )
-            topUpDigitShortcuts()
+            // Behind the clicked chip, in its area (#3805, #4530).
+            guard makeSpace(beside: id) != nil else { return }
+            retile(pass: .apply)
+            emitSpaceChange()
         }
     }
 
-    /// `new_lineup` from the bar (#4234), its Spaces given their
-    /// ⌃⌥N as New Space's is.
+    /// `new_lineup` from the bar (#4234).
     func newLineupRow() -> BarMenuRow {
         let refusal = newLineupRefusal
         return .action(
@@ -44,10 +40,7 @@ extension KiwiCore {
             subtitle: refusal.map(newLineupSubtitle)
                 ?? L("bar.menu.new_lineup.temporary", "temporary")
         ) { [weak self] in
-            guard let self,
-                execute(Self.newLineupCommand).isSuccess
-            else { return }
-            topUpDigitShortcuts()
+            self?.execute(Self.newLineupCommand)
         }
     }
 

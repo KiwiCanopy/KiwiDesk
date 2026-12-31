@@ -6,7 +6,7 @@ import Testing
 
 /// A Space chip's New Space and Delete Space rows (#1790, the
 /// owner's ruling of 2026-09-29): New Space mints the next free
-/// number pinned to the chip's screen; Delete Space is offered
+/// `T` name (#4530) pinned to the chip's screen; Delete Space is offered
 /// only for an empty Space and names a declared one's return; and
 /// Keep keeps layouts alone, so a changed Space set never arms it
 /// (the 2026-09-30 ruling).
@@ -82,36 +82,36 @@ struct SpaceChipLifecycleRowsTests {
         )
     }
 
-    /// The SMALLEST number nothing names — a remembered window's
+    /// The LOWEST T name nothing holds — a remembered window's
     /// Space, a declared one — pinned to the chip's own screen.
-    /// The gap at 6 tells the smallest free from one past the
-    /// highest (8).
-    @Test("New Space mints the smallest free number on the chip's screen")
+    /// The gap at T3 tells the lowest free from one past the
+    /// highest (T5).
+    @Test("New Space mints the lowest free T name on the chip's screen")
     func newSpace() {
         let core = seededCore()
-        for (raw, space) in [(UInt32(9), "4"), (10, "7")] {
+        for (raw, space) in [(UInt32(9), "T1"), (10, "T4")] {
             core.state.rememberedSpaces[WindowID(raw)] =
                 .departed(SpaceID(space))
         }
-        core.initDeclaredSpaces = [SpaceID("5")]
+        core.initDeclaredSpaces = [SpaceID("T2")]
         perform(row(core, three, "New Space"))
-        let minted = SpaceID("6")
+        let minted = SpaceID("T3")
         #expect(core.state.workspaces[minted] != nil)
-        for untouched in ["4", "5", "7"] {
+        for untouched in ["T1", "T2", "T4"] {
             #expect(core.state.workspaces[SpaceID(untouched)] == nil)
         }
         #expect(core.spacePins[minted] == side.fingerprint)
     }
 
-    /// The number is read at the click, not when the menu opened.
-    @Test("New Space takes the number free at the click")
-    func numberAtClick() throws {
+    /// The name is read at the click, not when the menu opened.
+    @Test("New Space takes the name free at the click")
+    func nameAtClick() throws {
         let core = seededCore()
         let new = try #require(row(core, three, "New Space"))
-        core.execute("create_space", args: [.string("4")])
+        core.execute("create_space", args: [.string("T1")])
         perform(new)
-        #expect(core.state.workspaces[SpaceID("5")] != nil)
-        #expect(core.spacePins[SpaceID("5")] == side.fingerprint)
+        #expect(core.state.workspaces[SpaceID("T2")] != nil)
+        #expect(core.spacePins[SpaceID("T2")] == side.fingerprint)
     }
 
     /// This desk has two screens and no arrangement live; the docked
@@ -132,15 +132,16 @@ struct SpaceChipLifecycleRowsTests {
         }
         perform(rows[1])
         #expect(core.lineups.temporary.map(\.name) == ["Temp"])
-        #expect(core.isTemporary("5") && core.isTemporary("6"))
+        #expect(core.isTemporary("T1") && core.isTemporary("T2"))
         core.handle(.displaysChanged([desk.builtIn]))
         let alone = row(core, one, "New Lineup")
         #expect(alone?.enabled == false)
         #expect(alone?.subtitle == "Needs at least two areas")
     }
 
-    @Test("New Lineup gives its Spaces their number shortcuts")
-    func newLineupShortcuts() throws {
+    /// A `T` name owns no digit, and takes none by its place (#4530).
+    @Test("New Space and New Lineup add no number shortcut")
+    func noNumberShortcuts() throws {
         LocalizationManager.shared.select("en")
         let core = try HeldSpaceDesk().docked()
         var config = GuiConfig()
@@ -155,14 +156,16 @@ struct SpaceChipLifecycleRowsTests {
             )
         ]
         try core.guiConfigStore.save(config)
-        perform(row(core, one, "New Lineup"))
-        try #require(core.isTemporary("5") && core.isTemporary("6"))
-        let bound =
+        let rows = {
             core.persistedGuiConfig()?.layers
-            .first { $0.isDefault }?.bindings.map(\.lua) ?? []
-        for space in ["1", "5", "6"] {
-            #expect(bound.contains("KiwiDesk.focus_space(\"\(space)\")"))
+                .first { $0.isDefault }?.bindings.map(\.lua) ?? []
         }
+        let before = rows()
+        perform(row(core, one, "New Lineup"))
+        perform(row(core, one, "New Space"))
+        core.topUpDigitShortcuts()
+        try #require(core.isTemporary("T1") && core.isTemporary("T2"))
+        #expect(!before.isEmpty && rows() == before)
     }
 
     @Test("Delete Space deletes an empty Space")
