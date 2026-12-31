@@ -56,6 +56,127 @@ struct LensEditsTests {
         #expect(applied.first?.apps == ["test.kiwi.notes"])
     }
 
+    /// A keep of Mail under renames it does not touch.
+    @Test(
+        "a rebase keeps the draft's renames",
+        arguments: [
+            ["Writing": "Reading", "Reading": "Writing"],
+            ["Writing": "Reading", "Reading": "Notes"],
+        ]
+    )
+    func rebaseKeepsRenames(names: [String: String]) {
+        let seed = [named("Writing"), named("Reading")]
+        var edits = LensEdits(stored: seed)
+        for at in edits.lenses.indices {
+            edits.lenses[at].lens.name = names[seed[at].name] ?? ""
+        }
+        edits.reach = ["Reading": ["Work"]]
+        let (next, moved, dropped) = edits.rebased(
+            onto: seed + [named("Mail")]
+        )
+        #expect(next.renames == names)
+        #expect(next.reach == ["Reading": ["Work"]])
+        #expect(moved.isEmpty)
+        #expect(dropped.isEmpty)
+    }
+
+    @Test("a rebase keeps a rename onto a deleted lens's name")
+    func rebaseKeepsReusedName() {
+        let seed = [named("Writing"), named("Reading")]
+        var edits = LensEdits(stored: seed)
+        edits.deleted = ["Reading"]
+        edits.lenses.remove(at: 1)
+        edits.lenses[0].lens.name = "Reading"
+        let (next, moved, dropped) = edits.rebased(
+            onto: seed + [named("Mail")]
+        )
+        #expect(next.current.map(\.name) == ["Reading", "Mail"])
+        #expect(next.deleted == ["Reading"])
+        #expect(moved.isEmpty)
+        #expect(dropped.isEmpty)
+    }
+
+    @Test("a delete of a lens the store lost too is done")
+    func rebaseDropsDoneDelete() {
+        var edits = LensEdits(stored: [named("Writing"), named("Mail")])
+        edits.deleted = ["Mail"]
+        edits.lenses.remove(at: 1)
+        let stored = [named("Writing")]
+        let (next, _, _) = edits.rebased(onto: stored)
+        #expect(next.deleted.isEmpty)
+        #expect(next.isInert(over: stored))
+    }
+
+    /// Reading goes to the stored lens, so Writing has its name back,
+    /// which a chain had given to Mail.
+    @Test("a name the store took gives the draft's renames back")
+    func rebaseGivesNamesBack() {
+        let seed = [named("Writing"), named("Mail")]
+        var edits = LensEdits(stored: seed)
+        edits.lenses[0].lens.name = "Reading"
+        edits.lenses[1].lens.name = "Writing"
+        edits.reach = ["Reading": ["Work"], "Writing": ["Home"]]
+        let (next, moved, dropped) = edits.rebased(
+            onto: seed + [named("Reading")]
+        )
+        #expect(next.current.map(\.name) == ["Writing", "Mail", "Reading"])
+        #expect(moved == ["Reading": "Writing", "Writing": "Mail"])
+        #expect(dropped.isEmpty)
+        #expect(next.reach == ["Writing": ["Work"], "Mail": ["Home"]])
+    }
+
+    @Test("a lens the store lost, or made too, names its chords' lens")
+    func rebaseNamesDropped() {
+        var edits = LensEdits(stored: [named("Writing")])
+        edits.lenses[0].lens.name = "Notes"
+        edits.lenses.append(DraftLens(lens: named("mail"), stored: nil))
+        edits.reach = ["Notes": [], "mail": ["Work"]]
+        let (next, moved, dropped) = edits.rebased(onto: [named("Mail")])
+        #expect(next.current.map(\.name) == ["Mail"])
+        #expect(moved == ["Notes": "Writing", "mail": "Mail"])
+        #expect(dropped.isEmpty)
+        #expect(next.reach == ["Mail": ["Work"]])
+    }
+
+    /// The store has a lens of the lost one's page name, or none.
+    @Test(
+        "a lost lens's chords never go to another lens",
+        arguments: [["Mail"], ["Mail", "Notes"]]
+    )
+    func rebaseLostNameInUse(store: [String]) {
+        let seed = [named("Writing"), named("Mail")]
+        var edits = LensEdits(stored: seed)
+        edits.lenses[0].lens.name = "Notes"
+        edits.lenses[1].lens.name = "Writing"
+        edits.reach = ["Notes": ["Work"], "Writing": ["Home"]]
+        let (next, moved, dropped) = edits.rebased(onto: store.map(named))
+        #expect(next.current.first?.name == "Writing")
+        #expect(moved.isEmpty)
+        #expect(dropped == ["Notes"])
+        #expect(next.reach == ["Writing": ["Home"]])
+    }
+
+    /// The new Writing gives way to the stored one, whose rename the
+    /// store took; its picks and chords go with it.
+    @Test(
+        "a lens given its name back takes nothing of the new one",
+        arguments: [nil, ["Work"]] as [Set<String>?]
+    )
+    func rebaseDropsTheNewLens(picks: Set<String>?) {
+        var edits = LensEdits(stored: [named("Writing")])
+        edits.lenses[0].lens.name = "Notes"
+        edits.lenses.append(DraftLens(lens: named("Writing"), stored: nil))
+        edits.reach = ["Writing": ["Home"]]
+        edits.reach["Notes"] = picks
+        let (next, moved, dropped) = edits.rebased(
+            onto: [named("Writing"), named("Notes")]
+        )
+        #expect(next.current.map(\.name) == ["Writing", "Notes"])
+        #expect(next.reach["Writing"] == picks)
+        #expect(moved == ["Notes": "Writing"])
+        #expect(dropped == ["Writing"])
+    }
+
     @Test("a draft that changes nothing is inert")
     func inertDraft() {
         let stored = [named("Writing")]

@@ -80,6 +80,53 @@ struct LineupBaselineTests {
         #expect(model.config.lineups == [work])
     }
 
+    /// #4480: a keep from outside brings a lineup under the name the
+    /// draft gave another one.
+    @Test("a kept lineup never replaces one the draft renamed")
+    func keptUnderARenamedName() {
+        let model = Fix.model([work])
+        model.renameLineup(from: "Work", to: "Post")
+        let post = Fix.lineup("Post", [Fix.left: "2"])
+        model.adoptLiveWrite(
+            .kept(KeptLeaves(lineups: [.init("Post", post)])),
+            persisted: true
+        )
+        #expect(model.config.lineups == [work, post])
+        #expect(model.cleanConfig.lineups == [work, post])
+    }
+
+    @Test("nor where a new lineup took the stored name")
+    func keptWhereTheStoredNameIsTaken() {
+        let model = Fix.model([work])
+        model.renameLineup(from: "Work", to: "Post")
+        let new = Fix.lineup("Work", [Fix.left: "3"])
+        model.config.lineups.append(new)
+        let post = Fix.lineup("Post", [Fix.left: "2"])
+        model.adoptLiveWrite(
+            .kept(KeptLeaves(lineups: [.init("Post", post)])),
+            persisted: true
+        )
+        var renamed = work
+        renamed.name = "Work 2"
+        #expect(model.config.lineups == [renamed, new, post])
+        #expect(model.draftLog.lineups.names == ["Work": "Work 2"])
+    }
+
+    @Test("a kept lineup names no area the draft merged")
+    func keptAfterAMerge() throws {
+        let model = Fix.model([work])
+        let survivor = try #require(model.mergeArea(0, with: 1, on: Fix.wide))
+        let kept = survivor == 0 ? Fix.left : Fix.right
+        let post = Fix.lineup("Post", [Fix.left: "1", Fix.right: "3"])
+        model.adoptLiveWrite(
+            .kept(KeptLeaves(lineups: [.init("Post", post)])),
+            persisted: true
+        )
+        let drafted = try #require(model.config.lineups.named("Post"))
+        #expect(Array(drafted.cells.keys) == [kept])
+        #expect(model.cleanConfig.lineups.named("Post") == post)
+    }
+
     @Test("a rename, an edit and a move together revert as one")
     func renamedEditedMoved() {
         let mail = Fix.lineup("Mail", [Fix.left: "2"])

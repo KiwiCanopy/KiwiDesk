@@ -181,7 +181,9 @@ rules and its index.
     nothing was stored yet (`AppWideCrossingEndTests` ▸
     `rowBeforeStoreSkipsTheVerb`). `setAppWide` takes no
     default for `persisting:`: a new verb passes `false`,
-    save `kiwivision.rename_lens` (profiles-writes.md), a General row
+    save `kiwivision.rename_lens` (profiles-writes.md) and
+    `keep_settings`, which stores only the leaves it names
+    (`KeepAppWideTests` ▸ `keepsTheNamedValueAlone`), a General row
     `true`. The one stamp of `live` is the Lua-to-GUI
     adoption, where the verbs `init.lua` executed ARE the stored
     config (`AppWideCrossingEndTests` ▸ `luaAdoptionCarries`).

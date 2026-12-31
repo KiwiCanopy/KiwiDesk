@@ -48,7 +48,7 @@ extension KiwiCore {
     /// reverted sizing leaf, an explicit retile, the sticky carry.
     @discardableResult
     public func revertUnsavedLive(_ ids: [String]) -> LiveRevertOutcome {
-        let judge = keepJudge(judgingRules: false)
+        let judge = keepJudge(judging: [])
         let leaves = unsavedLiveLeaves(in: judge) ?? [:]
         var chosen: [[String]: JSONValue?] = [:]
         var reverted: [String] = []
@@ -80,7 +80,7 @@ extension KiwiCore {
             retile(pass: .apply)
             refreshStickyReach()
         }
-        let after = keepJudge(judgingRules: false)
+        let after = keepJudge(judging: [])
         for id in pending {
             // `holds`: a leaf that went counts as put back (#4481).
             if KeepPointer.path(id).map(after.holds) == true {

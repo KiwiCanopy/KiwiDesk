@@ -1,11 +1,12 @@
 import Foundation
 
 /// The live lineups (#3821 ruling 15): the live profile's, laid
-/// under the session's `define_lineup` / `delete_lineup`, which each
-/// config load declares anew. A profile apply replaces `stored`
-/// alone, so a declaration outlives the load's re-apply; nothing
-/// here reaches a file. Beside both stand the temporary lineups
-/// `new_lineup` made (#4234), which no config load forgets.
+/// under the session's `define_lineup` / `delete_lineup`, which
+/// each config load declares anew. A profile apply replaces
+/// `stored` alone, so a declaration outlives the load's re-apply;
+/// only a keep that names one puts it in a file (`settle`, #4480).
+/// Beside both stand the temporary lineups `new_lineup` made
+/// (#4234), which no config load forgets.
 public struct LineupStore: Equatable, Sendable {
     /// The live profile's lineups, as a Save captures them.
     public internal(set) var stored: [Lineup] = []
@@ -57,6 +58,15 @@ public struct LineupStore: Equatable, Sendable {
         temporary.removeAll { $0.name == name }
         if stored.named(name) != nil { deleted.insert(name) }
         return true
+    }
+
+    /// A keep stored `lineup` under `name`, or its deletion (#4480):
+    /// the session's word on it is the profile's now, or the next Save
+    /// would undo it.
+    mutating func settle(_ name: String, as lineup: Lineup?) {
+        stored = stored.keeping(name, as: lineup)
+        defined.removeAll { $0.name == name }
+        deleted.remove(name)
     }
 
     /// Forgets the session's declarations: a config load's start.

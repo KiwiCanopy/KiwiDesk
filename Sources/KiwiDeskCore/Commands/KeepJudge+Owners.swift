@@ -6,7 +6,7 @@ extension KeepJudge {
         let latched: Bool
         switch owner {
         case .profile: latched = profileIsNewer
-        case .sharedLook: latched = sidecarIsNewer
+        case .sharedLook, .appWide: latched = sidecarIsNewer
         case .sharedRules: latched = sidecarIsNewer || profileIsNewer
         case .initLua, .none: latched = false
         }
@@ -49,7 +49,9 @@ extension KeepJudge {
         } else if let storedShared {
             // A path neither side holds names no setting.
             let stored = KeepPointer.value(at: path, in: storedShared)
-            refusal = value == nil && stored == nil ? .unknown : nil
+            let isNamed =
+                value != nil || stored != nil || pathsAreReported
+            refusal = isNamed ? nil : .unknown
         } else {
             refusal = .notWritten
         }

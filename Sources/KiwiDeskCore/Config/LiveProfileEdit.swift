@@ -22,8 +22,9 @@ public enum LiveProfileEdit {
     /// A lineup added with the Spaces it lacks: a temporary one kept
     /// in the profile (#4234), or Add Lineup's in the draft (#4152).
     case addLineup(Lineup, spaces: [SpaceAddition])
-    /// What `keep_settings` writes (#1685): live leaves and the
-    /// layouts of Spaces the profile already declares.
+    /// What `keep_settings` writes (#1685): live leaves, the
+    /// layouts of Spaces the profile already declares, its fallback
+    /// Space and its lineups.
     case kept(KeptLeaves)
     /// The tour's replay of a preset over a changed desk (#3294):
     /// the Spaces, their layouts, the fallback and
@@ -68,32 +69,6 @@ public enum LiveProfileEdit {
             self.id = id
             self.space = space
         }
-    }
-}
-
-/// The live values a keep writes (#1685): settings leaves by path
-/// inside `settings` — nil removes the leaf, so the decoder's
-/// default answers — and each kept Space's layout.
-public struct KeptLeaves: Equatable {
-    public var settings: [[String]: JSONValue?]
-    public var spaceModes: [SpaceID: LayoutMode]
-
-    public init(
-        settings: [[String]: JSONValue?] = [:],
-        spaceModes: [SpaceID: LayoutMode] = [:]
-    ) {
-        self.settings = settings
-        self.spaceModes = spaceModes
-    }
-
-    /// Whether the edit writes nothing.
-    var isEmpty: Bool { settings.isEmpty && spaceModes.isEmpty }
-
-    /// `settings` with the kept leaves laid over; unchanged where
-    /// the decoder refuses the result.
-    func applied(to settings: TilingSettings) -> TilingSettings {
-        self.settings.isEmpty
-            ? settings : settings.patched(self.settings) ?? settings
     }
 }
 
@@ -162,6 +137,11 @@ extension Profile {
         case .kept(let leaves):
             settings = leaves.applied(to: settings)
             spaceModes.merge(leaves.spaceModes) { $1 }
+            if let kept = leaves.fallback { fallbackSpace = kept.space }
+            if !leaves.lineups.isEmpty {
+                let list = leaves.applied(to: lineups ?? [])
+                lineups = list.isEmpty ? nil : list
+            }
         case .replaceSpaces(let set):
             replaceSpaces(
                 with: set,
@@ -206,6 +186,14 @@ extension GuiConfig {
             for (id, mode) in leaves.spaceModes {
                 spaceModes[id] = mode == .bsp ? nil : mode
             }
+            // A Space the draft deleted names nothing in it.
+            if let kept = leaves.fallback {
+                fallbackSpace = kept.space.flatMap {
+                    spaces.contains($0) ? $0 : nil
+                }
+            }
+            lineups = leaves.keepingCells(in: Set(spaces))
+                .applied(to: lineups)
         case .replaceSpaces(let set):
             spaces = set.spaces
             spaceModes = set.spaceModes.filter { $0.value != .bsp }
