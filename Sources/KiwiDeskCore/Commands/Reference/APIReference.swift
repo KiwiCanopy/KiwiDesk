@@ -49,6 +49,7 @@ public enum APIReference {
             ("set_display_areas", "set_display_areas"),
             ("set_display_area_name", "set_display_area_name"),
             ("create_space", "create_space"),
+            ("new_space", "new_space"),
             ("delete_space", "delete_space"),
             ("reset_space_overrides", "reset_space_overrides"),
             ("define_lineup", "define_lineup"),

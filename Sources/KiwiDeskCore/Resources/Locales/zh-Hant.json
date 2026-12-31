@@ -1241,6 +1241,8 @@
   "keybinding.new_lineup": "新增陣容",
   "keybinding.new_lineup.help": "在每個分區中新增一個暫時空間，並一起顯示。陣容會隨其空間一起移除。",
   "keybinding.new_lineup.no_profile": "新增陣容需要描述檔。",
+  "keybinding.new_space": "新增空間",
+  "keybinding.new_space.help": "在目前空間旁邊新增一個暫時空間，並前往該空間。",
   "keybinding.next_layout": "切換至下一個佈局",
   "keybinding.open_settings": "打開設定",
   "keybinding.pocket": "放入或取出 Pocket",

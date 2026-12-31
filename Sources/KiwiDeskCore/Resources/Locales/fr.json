@@ -1241,6 +1241,8 @@
   "keybinding.new_lineup": "Créer une composition",
   "keybinding.new_lineup.help": "Crée un nouvel espace temporaire dans chaque secteur et les affiche ensemble. La composition disparaît avec ses espaces.",
   "keybinding.new_lineup.no_profile": "Une nouvelle composition nécessite un profil.",
+  "keybinding.new_space": "Créer un nouvel espace",
+  "keybinding.new_space.help": "Crée un espace temporaire à côté de l'espace actuel et vous y amène.",
   "keybinding.next_layout": "Passer à la disposition suivante",
   "keybinding.open_settings": "Ouvrir les Réglages",
   "keybinding.pocket": "Mettre dans la Pocket ou en sortir",

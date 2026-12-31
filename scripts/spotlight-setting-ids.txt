@@ -118,6 +118,7 @@ keybinding.maximize
 keybinding.maximize_height
 keybinding.maximize_width
 keybinding.new_lineup
+keybinding.new_space
 keybinding.open_settings
 keybinding.pocket
 keybinding.pocket_list

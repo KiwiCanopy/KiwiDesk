@@ -1,7 +1,7 @@
 import Foundation
 
-/// Lineup command records (#3821): the session declarations and the
-/// verbs that show one.
+/// Lineup command records (#3821): the session declarations, the
+/// verbs that show one, and `new_space` beside `new_lineup` (#4530).
 extension APIReference {
     static let lineupRecords: [String: APIRecord] = [
         "define_lineup": APIRecord(
@@ -14,6 +14,10 @@ extension APIReference {
         "delete_lineup": APIRecord(
             "Removes a lineup for this session.",
             .text("name")
+        ),
+        "new_space": APIRecord(
+            "Makes a temporary Space next to the current one and "
+                + "goes there."
         ),
         "new_lineup": APIRecord(
             "Makes a new temporary Space in each area and shows them "

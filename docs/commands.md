@@ -36,6 +36,7 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 | [`move_to_desktop_and_follow`](lua-reference.md#move_to_desktop_and_follow) | Moves the focused or named window to a macOS Desktop, into a Space if named, and follows it. |
 | [`move_space_to_display`](lua-reference.md#move_space_to_display) | Moves a Space to another screen, named by number, fingerprint or name, and shows it there. |
 | [`create_space`](lua-reference.md#create_space) | Makes a Space; temporary unless scope is profile, which may take the optional mode's place. |
+| [`new_space`](lua-reference.md#new_space) | Makes a temporary Space next to the current one and goes there. |
 | [`delete_space`](lua-reference.md#delete_space) | Removes a Space after rehoming its windows; scope profile removes it from the profile too. |
 | [`new_lineup`](lua-reference.md#new_lineup) | Makes a new temporary Space in each area and shows them together as a temporary lineup. |
 | [`focus_lineup`](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last) | Shows a lineup, one Space per area, in one switch; the focus goes to its focus area or stays. |
