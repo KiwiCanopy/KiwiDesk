@@ -13,6 +13,9 @@ public struct SettingsLink {
     /// renames and cannot take one from outside.
     public var isDraftDirty: @MainActor () -> Bool = { false }
 
+    /// A verb changed the saved palettes (#4361).
+    public var onPalettesChanged: @MainActor () -> Void = {}
+
     /// A verb changed whether KiwiDesk opens at login (#4366).
     public var onAutoStartChanged: @MainActor () -> Void = {}
 

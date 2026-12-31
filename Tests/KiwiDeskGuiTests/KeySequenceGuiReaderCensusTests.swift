@@ -71,8 +71,6 @@ struct KeySequenceGuiReaderCensusTests {
             (6, "an import's rows by id: a sequence whole (#4421)"),
         "Settings/SettingsModel+KeyReach.swift":
             (2, "the row a checklist asks about, by its id"),
-        "Settings/SettingsModel+LayerPass.swift":
-            (1, "the base pass keeps rows by chord: a sequence whole"),
         "Settings/SettingsModel+LayerReach.swift":
             (
                 2,
@@ -99,12 +97,6 @@ struct KeySequenceGuiReaderCensusTests {
             (1, "bound Desktop moves by exact Lua; a leader is none"),
         "Settings/SettingsModel+Reset.swift":
             (5, "reset keeps a sequence unless the seed takes its leader"),
-        "Settings/SettingsModel+ShortcutRestoreReach.swift":
-            (
-                2,
-                "restore keying (#3248): local copies of the default"
-                    + " layer; a sequence keys by its leader like any row"
-            ),
         "Settings/SettingsModel+RevealLanding.swift":
             (1, "a reveal finds a sequence by id: its card"),
         "Settings/SettingsModel+Root.swift":

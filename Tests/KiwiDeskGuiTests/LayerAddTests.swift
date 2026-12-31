@@ -93,7 +93,7 @@ struct LayerAddTests {
     @Test("Add refuses the name of another profile's own layer")
     func addRefusesAnOwnName() throws {
         let model = try makeModel()
-        #expect(model.layerAddClash("Focus") == "Home")
+        #expect(model.layerAdmission("Focus") == .clash("Home"))
         #expect(!model.addLayer("Focus"))
         #expect(!model.config.layers.contains { $0.name == "Focus" })
         #expect(model.addLayer("Fresh"))
@@ -103,7 +103,7 @@ struct LayerAddTests {
     func addRejoinsAfterDeleteHere() throws {
         let model = try makeModel()
         model.deleteLayer("Gaming", .here)
-        #expect(model.layerAddClash("Gaming") == nil)
+        #expect(model.layerAdmission("Gaming") == .rejoin)
         #expect(model.addLayer("Gaming"))
         model.updateActiveProfile()
 

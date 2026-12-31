@@ -198,12 +198,11 @@ extension KiwiCore {
             return setHyperKey(args)
         case "set_modifier_sides":
             return setModifierSides(args)
-        case Self.takeOverHyperRemapCommand:
-            return takeOverHyperRemap()
-        case Self.exportSetupCommand:
-            return runExportSetup(args)
-        case Self.restoreSetupCommand:
-            return runRestoreSetup(args)
+        case Self.setShortcutBaseCommand: return setShortcutBase(args)
+        case Self.setReachCommand: return setReach(args)
+        case Self.takeOverHyperRemapCommand: return takeOverHyperRemap()
+        case Self.exportSetupCommand: return runExportSetup(args)
+        case Self.restoreSetupCommand: return runRestoreSetup(args)
         case Self.resetAllSettingsCommand:
             return runResetAllSettings()
         case Self.discardSavedArrangementCommand:
@@ -227,8 +226,7 @@ extension KiwiCore {
         case "set_shortcut_panel_liquid_glass":
             return setShortcutPanelLiquidGlass(args)
         case "help", "list_commands":
-            // With a name, one record; without, the whole
-            // surface grouped (#1033).
+            // Without a name, the whole surface (#1033).
             return APIReference.helpResponse(
                 for: args.first?.stringValue
             )
@@ -317,8 +315,11 @@ extension KiwiCore {
             // No window moves: the plates re-draw, nothing else.
             return visionCommand(command, args)
         case let key where key.hasPrefix("shortcut."):
-            // The hotkeys re-register; no window moves.
             return shortcutCommand(command, args)
+        case "switch_layer":
+            return switchLayerCommand(args)
+        case let layer where layer.hasPrefix("layer."):
+            return layerCommand(command, args)
         case let rule where rule.hasPrefix("app_rule."):
             // A rule changes where the NEXT window goes; a float
             // rule re-checks open windows, whose events retile.
@@ -327,6 +328,8 @@ extension KiwiCore {
             // Its own retile where a look is worn; the rest move
             // nothing (#1685).
             return lookCommand(command, args)
+        case let palette where palette.hasPrefix("palette."):
+            return paletteCommand(command, args)
         case let gesture where gesture.hasPrefix("scroll_gesture."):
             // No window moves: the tap's settings change, nothing
             // else, so no retile trailer (#1656).

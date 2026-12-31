@@ -24,7 +24,7 @@ extension SettingsModel {
     /// switching to it, its edit and its picks.
     func dropDraftLayer(_ name: String, in edits: inout RuleReachEdits) {
         edits.layers[name] = nil
-        config.layers = KeybindingCatalog.deleteLayer(
+        config.layers = KeyLayerEdits.deleteLayer(
             in: config.layers,
             named: name
         )
@@ -42,7 +42,7 @@ extension SettingsModel {
             edits.layers.removeValue(forKey: old)
             ?? LayerEdit(stored: storedLayer(old))
         if !edit.isInert(at: new) { edits.layers[new] = edit }
-        config.layers = KeybindingCatalog.renameLayer(
+        config.layers = KeyLayerEdits.renameLayer(
             in: config.layers,
             from: old,
             to: new
@@ -55,27 +55,6 @@ extension SettingsModel {
             return .init(.gesture, key, arm: $0.arm)
         }
         reachEdits = edits
-    }
-
-    /// The first other profile the rename of `old` reaches that
-    /// already has a layer named `new`; the page's own name is
-    /// `layerOnPageRefusal`'s.
-    func layerRenameClash(_ old: String, _ new: String) -> String? {
-        guard new != old else { return nil }
-        let editing = reachProfile ?? editingProfile ?? activeProfile
-        guard let editing, let row = layerReach(old),
-            let reach = layeredReach
-        else { return nil }
-        // A profile left out of a shared layer is reached too: its
-        // mark follows the rename, which would merge the layer into
-        // a layer of its own by that name.
-        let shared = reach.layerTable.base[old] != nil
-        return row.profiles.first { profile in
-            profile != editing && (shared || row.users.contains(profile))
-                && reach.storedKeyLayers(for: profile).contains {
-                    $0.name == new
-                }
-        }
     }
 
     /// How many shortcuts a delete of `name` takes from THIS page:

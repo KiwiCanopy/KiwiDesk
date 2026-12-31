@@ -80,6 +80,8 @@ struct CommandDispatchReachTests {
         "unknown window: ": "a window id no tracked window carries",
         "unknown look: ": "a look name no bundled or saved look "
             + "carries (#1685)",
+        "unknown palette: ": "a palette name no bundled or saved "
+            + "palette carries (#4361)",
         "unknown shortcut: ": "a name the Shortcuts app's list does "
             + "not carry (#3526)",
         "unknown screen: ": "a screen no number, fingerprint or name "
@@ -87,6 +89,7 @@ struct CommandDispatchReachTests {
         "unknown area: ": "an area key no split carries (#3517)",
         "unknown layer: ": "a layer name no define_layer or sequence "
             + "declares (#3830)",
+        "unknown id: ": "a setting's id no reach is kept for (#4369)",
         "unknown profile: ": "a name no profile file has (#4458)",
     ]
 

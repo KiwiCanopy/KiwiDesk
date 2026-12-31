@@ -49,7 +49,20 @@ enum KeepSetterSamples {
         KiwiCore.moveLineupCommand: saves,
         "kiwivision.rename_lens": saves,
         "look.save": saves,
+        "look.rename": saves,
         "look.delete": saves,
+        KiwiCore.setLookWallpaperCommand: saves,
+        KiwiCore.setLookSharedCommand: saves,
+        "palette.save": saves,
+        "palette.rename": saves,
+        "palette.delete": saves,
+        KiwiCore.addLayerCommand: saves,
+        KiwiCore.renameLayerCommand: saves,
+        KiwiCore.setLayerIconCommand: saves,
+        KiwiCore.deleteLayerCommand: saves,
+        KiwiCore.restoreShortcutsCommand: saves,
+        KiwiCore.setShortcutBaseCommand: saves,
+        KiwiCore.setReachCommand: saves,
         "shortcut.set": saves,
         "shortcut.set_sequence_key": saves,
         "shortcut.name_sequence_key": saves,
@@ -137,6 +150,9 @@ enum KeepSetterSamples {
         "app_rule.remove_space": [app],
         "app_rule.set_float": [app],
         "app_rule.remove_float": [app],
+        "app_rule.set_tile": [app],
+        "app_rule.remove_tile": [app],
+        KiwiCore.restoreGesturesCommand: [.string("trackpad")],
         "gesture.bind": [
             .string("tap5"), .string(""),
             .string("KiwiDesk.cycle_mode()"),
@@ -160,6 +176,10 @@ enum KeepSetterSamples {
         "delete_lineup": [Call("define_lineup", lineup)],
         "app_rule.remove_space": [Call("app_rule.set_space", [app, one])],
         "app_rule.remove_float": [Call("app_rule.set_float", [app])],
+        "app_rule.remove_tile": [Call("app_rule.set_tile", [app])],
+        KiwiCore.restoreGesturesCommand: [
+            Call("gesture.unbind", [.string("tap3"), .string("")])
+        ],
         "kiwivision.delete_lens": [Call("kiwivision.define_lens", [lens])],
     ]
 
@@ -173,6 +193,9 @@ enum KeepSetterSamples {
         if let call = calls[verb] { return [call] }
         if verb == "look.apply" {
             return core.bundledLooks.map { [.string($0.name)] }
+        }
+        if verb == "palette.apply" {
+            return core.bundledPalettes.map { [.string($0.name)] }
         }
         let record = APIReference.entry(named: verb)?.record
         let required = (record?.arguments ?? []).filter { !$0.isOptional }

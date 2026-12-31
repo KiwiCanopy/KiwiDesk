@@ -98,7 +98,7 @@ extension SettingsModel {
         over snapshot: RuleReachSnapshot,
         editing: String
     ) -> [String: RuleReach] {
-        LayerGesturePicks.scoped(
+        snapshot.gestures.scoped(
             picks,
             page: gestureEncodeCurrent(
                 config.gesture,
@@ -106,7 +106,6 @@ extension SettingsModel {
                 editing
             ),
             layers: snapshot.layerTable,
-            gestures: snapshot.gestures,
             editing: editing,
             isLoaded: reachIsLoaded
         )

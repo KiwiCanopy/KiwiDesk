@@ -39,7 +39,9 @@ public enum GestureInput: String, CaseIterable, Codable, Sendable {
     case pinchTogether4 = "pinch_together4"
     case forceClick = "force_click"
 
-    public enum Device: Sendable { case mouse, trackpad }
+    public enum Device: String, APIChoiceType, Sendable {
+        case mouse, trackpad
+    }
 
     public var device: Device {
         switch self {

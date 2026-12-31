@@ -250,6 +250,38 @@ enum KeepTilingBase: String, CaseIterable, Sendable {
         snapshot[keyPath: table].setShared(key, value)
     }
 
+    func standing(_ snapshot: RuleReachSnapshot, _ page: String)
+        -> ReachStanding?
+    {
+        snapshot[keyPath: table].standing(key, editing: page)
+    }
+
+    func pick(
+        _ reach: RuleReach,
+        in snapshot: inout RuleReachSnapshot,
+        editing page: String
+    ) {
+        snapshot[keyPath: table].pick(key, reach, editing: page)
+    }
+
+    /// `page`'s own value as its file holds it.
+    func own(_ snapshot: RuleReachSnapshot, _ page: String) -> Bool? {
+        snapshot[keyPath: table].tilingOwn(key, for: page)
+    }
+
+    /// The running shared value, and the live profile's own.
+    @MainActor
+    func live(_ core: KiwiCore) -> (shared: Bool, own: Bool?) {
+        let own = core.tiler.settings.tiling
+        switch self {
+        case .start: return (core.appWide.tilingStartGlobal, own.start)
+        case .offHidesBorders:
+            return (core.appWide.tilingOffHidesBorders, own.offHidesBorders)
+        case .offHidesBars:
+            return (core.appWide.tilingOffHidesBars, own.offHidesBars)
+        }
+    }
+
     /// The profiles the write from `before` to `after` changed.
     func reached(
         from before: RuleReachSnapshot,

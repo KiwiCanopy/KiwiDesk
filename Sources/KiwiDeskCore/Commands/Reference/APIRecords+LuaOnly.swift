@@ -42,9 +42,5 @@ extension APIReference {
             .table("keys"),
             .table("options", optional: true)
         ),
-        "switch_layer": APIRecord(
-            "Makes a defined keybinding layer the active one.",
-            .text("name")
-        ),
     ]
 }

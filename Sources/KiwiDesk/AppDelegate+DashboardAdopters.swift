@@ -45,6 +45,9 @@ extension AppDelegate {
             dashboard.commitFocusedField()
             return dashboard.model.isDirty
         }
+        core.settingsLink.onPalettesChanged = { [weak self] in
+            self?.dashboardIfCreated?.model.refreshPalettes()
+        }
         core.settingsLink.onAutoStartChanged = { [weak self] in
             self?.dashboardIfCreated?.model.refreshAutoStart()
         }

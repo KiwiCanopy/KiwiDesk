@@ -1,0 +1,31 @@
+import Foundation
+
+extension APIReference {
+    /// The `layer.*` verbs (#4367).
+    static let layerRecords: [String: APIRecord] = [
+        "add": APIRecord(
+            "Adds a keybinding layer to every profile, or joins the "
+                + "shared one by that name; saved at once.",
+            .text("name"),
+            .text("icon", optional: true)
+        ),
+        "rename": APIRecord(
+            "Renames a layer in every profile sharing it, and the "
+                + "shortcuts that switch to it; saved at once.",
+            .text("name"),
+            .text("new_name")
+        ),
+        "set_icon": APIRecord(
+            "Sets a layer's icon (SF Symbol or short text) in every "
+                + "profile sharing it; saved at once.",
+            .text("name"),
+            .text("icon")
+        ),
+        "delete": APIRecord(
+            "Deletes a layer with its shortcuts, from the live profile "
+                + "or every one; saved at once.",
+            .text("name"),
+            .choice("reach", EditReach.self, optional: true)
+        ),
+    ]
+}

@@ -21,12 +21,7 @@ extension KiwiCore {
         guard let name = args.dropFirst(2).first?.stringValue else {
             return .fail("expected a command")
         }
-        let given: [JSONValue]
-        if args.count == 4, let list = args[3].arrayValue {
-            given = list
-        } else {
-            given = Array(args.dropFirst(3))
-        }
+        let (given, layer) = Self.boundArguments(args.dropFirst(3))
         let lua: String
         switch ShortcutCall.lua(name, given) {
         case .failure(let refusal): return .fail(refusal.reason)
@@ -34,7 +29,7 @@ extension KiwiCore {
         }
         // Stored as `shortcut.set` stores a row; Settings files its
         // kind and label on load (`KeybindingImportClassifier`).
-        return editSequence(leader, creating: true) { root in
+        return editSequence(leader, in: layer, creating: true) { root in
             SequenceKeyEdit.adding(
                 KeyBinding(lua: lua),
                 at: path,
@@ -52,11 +47,17 @@ extension KiwiCore {
         guard let name = args.dropFirst(2).first?.stringValue else {
             return .fail("expected a name")
         }
+        // The CLI sends text only: its null leaves the icon alone.
         let symbol = args.dropFirst(3).first?.stringValue
+            .flatMap { $0 == "null" ? nil : $0 }
         if let symbol, !symbol.isEmpty, !Self.iconIsSymbol(symbol) {
             return .fail("\(symbol) is not an SF Symbol name")
         }
-        return editSequence(leader, creating: false) { root in
+        return editSequence(
+            leader,
+            in: args.dropFirst(4).first,
+            creating: false
+        ) { root in
             SequenceKeyEdit.updating(at: path, in: root) { node in
                 guard node.isSequence else {
                     return SequenceKeyEdit.Refusal(
@@ -85,27 +86,31 @@ extension KiwiCore {
                     + "removes a whole sequence"
             )
         }
-        return editSequence(leader, creating: false) { root in
+        return editSequence(
+            leader,
+            in: args.dropFirst(2).first,
+            creating: false
+        ) { root in
             SequenceKeyEdit.removing(at: path, from: root)
         }
     }
 
-    /// Edits the sequence `leader` opens in the default layer and
+    /// Edits the sequence `leader` opens in the layer `named` names and
     /// saves it at its reach. With `creating`, a leader no sequence
     /// holds starts an empty one, once `setShortcut`'s checks find
     /// its chord free.
     private func editSequence(
         _ leader: String,
+        in named: JSONValue?,
         creating: Bool,
         _ edit: (KeyBinding) -> Result<KeyBinding, SequenceKeyEdit.Refusal>
     ) -> CommandResponse {
-        guard let found = shortcutPage() else {
-            return Self.noShortcutPage
-        }
-        var snapshot = found.0
-        let page = found.1
-        guard let layer = Self.defaultLayer(snapshot, page) else {
-            return .fail("no default layer")
+        var snapshot: RuleReachSnapshot
+        let page: String
+        let layer: String
+        switch shortcutLayer(named) {
+        case .failure(let refusal): return .fail(refusal.reason)
+        case .success(let found): (snapshot, page, layer) = found
         }
         let table = snapshot.keyLayers
         let root: KeyBinding
