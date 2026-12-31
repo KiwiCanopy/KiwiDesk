@@ -76,10 +76,7 @@ struct ActiveProfile {
     }
 
     private static func leftOut(_ profile: Profile) -> Set<String> {
-        Set(
-            (profile.lensReach ?? [:]).filter { !$0.value }.keys
-                .map(VisionLens.reachKey)
-        )
+        Set(VisionLens.marks(profile.lensReach).keys)
     }
 
     /// A rename moves the name; the Spaces are unchanged by it.

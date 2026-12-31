@@ -5861,6 +5861,12 @@ or `{reason = "out_of_reach", profile = "Studio"}` for the live
 profile that leaves it out. `kiwivision.toggle` returns the same
 `on` and `lens`.
 
+:::unreleased
+A lens that `gui.json` holds, edited since or not, also carries the
+`id` that [`set_reach`](cli.md#commands) takes and `profiles`, the
+saved profiles it applies to.
+:::
+
 ### kiwivision.define_lens
 
 **Expects:** a table: `name` (at most 40 characters, unique

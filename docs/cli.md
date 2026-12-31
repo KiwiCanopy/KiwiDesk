@@ -654,6 +654,14 @@ rule of its app. A shortcut is `/shortcuts/<layer>/<chord>`, as
 `shortcut.list` returns it. A layer is `/layers/<name>`, and there a
 profile you leave out loses the layer with its shortcuts.
 
+A KiwiVision lens is `/lenses/<name>`, as
+[`kiwivision.current`](lua-reference.md#kiwivisioncurrent) returns it.
+Your list is then every profile the lens applies to, and it may leave
+out the live one, where a lens that is on goes off. `shared` alone
+gives the lens to every profile, those left out before included, and
+`none` alone leaves out every profile you have now. It needs no saved
+profile live, but the lens has to be saved.
+
 The reply names the `profiles` that now share the value, the ones that
 have another (`differing`) and the ones the call changed
 (`rule_profiles`). `removed_elsewhere` lists every
@@ -667,6 +675,7 @@ value while one of the three has. CLI only — Lua cannot call it.
 ```bash
 kiwidesk set_reach /focus_wrap Work Home
 kiwidesk set_reach /shortcuts/default/control+option+h shared
+kiwidesk set_reach /lenses/Writing Work Home
 ```
 :::
 

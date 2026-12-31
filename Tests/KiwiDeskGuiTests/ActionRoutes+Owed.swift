@@ -17,6 +17,7 @@ extension ActionRoutes {
         "switch to a layer": .verb("switch_layer"),
         "a shortcut in any layer": .verb("shortcut.set"),
         "the profiles a row applies to": .verb("set_reach"),
+        "the profiles a lens applies to": .verb("set_reach"),
         "Shortcuts use": .verb("set_shortcut_base"),
         "the setup tour": .verb("open_tour"),
         "the sync status": .verb("get_sync_status"),
