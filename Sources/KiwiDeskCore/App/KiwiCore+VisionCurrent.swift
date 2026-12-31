@@ -8,9 +8,11 @@ extension KiwiCore {
     /// under `gui.json`'s `kiwivision` keys, and every live lens:
     /// its `define_lens` table, its refusal, and whether `gui.json`
     /// holds it as it is — absent for a Lua-owned setup, whose
-    /// store is `init.lua` (ruling 40).
+    /// store is `init.lua` (ruling 40). A stored one adds its
+    /// `set_reach` id and the profiles it applies to (#4542).
     func visionCurrent() -> JSONValue {
         let stored = kiwiVisionLensesInGuiJSON
+        let reach = stored?.isEmpty == false ? ruleReachSnapshot() : nil
         let lenses: [JSONValue] = appWide.visionLenses.map { lens in
             var row: [String: JSONValue] = [
                 "lens": JSONValue(encoding: lens) ?? .null
@@ -19,6 +21,18 @@ extension KiwiCore {
                 row["refusal"] = Self.json(refusal)
             }
             if let stored { row["saved"] = .bool(stored.contains(lens)) }
+            // By name: an edited lens is still the stored one.
+            let held = stored?.first {
+                AppWideSettings.sameLens($0.name, lens.name)
+            }
+            if let held, let reach {
+                let users = reach.profilesReaching(held.name)
+                row["id"] = .string(ReachTarget.lensID(held.name))
+                row["profiles"] = .array(
+                    reach.lensProfiles.filter(users.contains)
+                        .map(JSONValue.string)
+                )
+            }
             return .object(row)
         }
         var answer = visionState

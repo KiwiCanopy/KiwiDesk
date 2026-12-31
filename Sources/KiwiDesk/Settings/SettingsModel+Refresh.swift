@@ -139,11 +139,6 @@ extension SettingsModel {
         cleanConfig.profileBindings = saved.profileBindings
         savedSidecar?.profileBindings = saved.profileBindings
     }
-
-    /// Imports live Lua shortcuts into current config (`KeybindingMerge`, #4).
-    func importCurrentShortcuts() {
-        importShortcuts(core.recoverKeybindings())
-    }
 }
 
 /// The binding rows the user touched in the draft — per ENTRY,

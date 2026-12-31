@@ -56,8 +56,6 @@ enum SettingRuntimeGate: Hashable {
     /// A look click replaced colours no saved palette brings back,
     /// so the row offers them (#1752).
     case lookReplacedUnsavedColors
-    /// Unadopted shortcuts present in init.lua.
-    case luaImportAvailable
     /// Restore Defaults greys while the default layer matches the
     /// shipped set (#3074); off `default` its container is not drawn
     /// (#3260).

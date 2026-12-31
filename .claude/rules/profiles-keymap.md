@@ -343,11 +343,7 @@ asking which chords an action holds takes `values(_:for:)` or
 removal are filed under the row's id, so a rename or a new action
 carries them; a view asks `keyReach` by that id, and a trash goes
 through `recordKeyRemoval` (`SecondKeyRowTests`,
-`KeyExtraRowReachTests`, `KeyRemovalDoorTests`). An
-import asks no question, so it replaces a row on its own page alone:
-the old row leaves here, the new one is another row, and one another
-profile's key stands against stays this page's (`ImportReachTests`,
-#4421). A row that gives up
+`KeyExtraRowReachTests`, `KeyRemovalDoorTests`). A row that gives up
 its key and stays, or that Replace takes off the page, says so by id
 before it is written: Replace through `releaseKey`, a × through
 `recordKeyClear` once it has asked (`KeyRemovalDoorTests`). Core never
@@ -390,5 +386,4 @@ key inside a profile's override (#3174,
 goes through `KeyBinding.meta` (#2544)**, never `desc`, `group`
 and `symbol` one by one, so a field added to `KeyBindingMeta`
 reaches it (`ShortcutMetaCarryTests` ▸ `metaIsTheOneHome`,
-`metaRoundTrips`, `eachFieldCounts`, `profileKeepsMetaOnlyRow`,
-`reimportCarriesMeta`).
+`metaRoundTrips`, `eachFieldCounts`, `profileKeepsMetaOnlyRow`).

@@ -215,11 +215,6 @@ enum ShortcutsRowOrder {
         .shortcuts(.advanced)
     ]
 
-    /// The Default shortcuts row's import action (#3074).
-    static let luaBindingsAtRest: [SettingKey] = [
-        .shortcuts(.import)
-    ]
-
     /// The Default shortcuts row's restore action (#3074).
     static let defaultShortcutsAtRest: [SettingKey] = [
         .shortcuts(.restoreDefaults)

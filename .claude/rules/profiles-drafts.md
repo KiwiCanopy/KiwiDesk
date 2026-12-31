@@ -95,12 +95,10 @@ door wrote it (`SettingsShortcutRevertTests`,
 The layer pass is the ONE decider of which layers exist where. The
 loaded page's base takes its layer SET and order from the layered
 stored base and never drops or adds a layer from the page
-(`LayerReachSnapshotTests` ▸ `pageBaseSetIsStored`,
-`pageNeverJoinsLayer`). Every page-side layer creator — Add and
-Import — goes through the one `SettingsModel.layerAdmission` and
-records where the layer starts as a membership the pass places
-(`LayerReachLifecycleTests` ▸ `newLayerIsPlaced`, `LayerAddTests` ▸
-`importLandsWhereItReads`), and a new creator joins
+(`LayerReachSnapshotTests` ▸ `pageBaseKeepsLeftOut`). Every page-side layer creator goes through the
+one `SettingsModel.layerAdmission` and records where the layer starts
+as a membership the pass places (`LayerReachLifecycleTests` ▸
+`newLayerIsPlaced`), and a new creator joins
 `LayerCreatorCensusTests`' register. A row write never makes its
 layer (`RuleReachTable.setRows`). A row in a layer the base does
 not share starts on that layer's holders on the loaded page, never

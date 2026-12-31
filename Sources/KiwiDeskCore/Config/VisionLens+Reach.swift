@@ -28,6 +28,17 @@ extension VisionLens {
         reach[reachKey(name)] = nil
         return reach.isEmpty ? nil : reach
     }
+
+    /// The lenses a file's marks leave out, by `reachKey`, as every
+    /// lookup spells them; one written by hand may not be, and its
+    /// `true` marks nothing.
+    static func marks(_ reach: [String: Bool]?) -> [String: Bool] {
+        Dictionary(
+            (reach ?? [:]).filter { !$0.value }
+                .map { (reachKey($0.key), false) },
+            uniquingKeysWith: { mark, _ in mark }
+        )
+    }
 }
 
 extension AppWideSettings {

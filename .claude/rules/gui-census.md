@@ -306,7 +306,4 @@ exempts nothing: the verb ships, and
 A new
 action joins the `ActionRoutes` maps with its verb, or with its
 exemption and reason (`ActionVerbParityTests`, whose doc says what
-it cannot see). `.gap` is only for what #4188's audit found: never
-add a line to `ActionRoutes.owed` to land an action, which no test
-can refuse. A change that ships an owed verb deletes its line and
-makes the gap a `.verb`, under whatever name it ships.
+it cannot see); there is no third answer.

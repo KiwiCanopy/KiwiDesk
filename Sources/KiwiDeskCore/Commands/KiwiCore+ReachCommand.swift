@@ -5,7 +5,7 @@ import Foundation
 extension KiwiCore {
     nonisolated static let setReachCommand = "set_reach"
     /// The word ahead of the names for a value every profile gets.
-    private static let sharedReach = "shared"
+    static let sharedReach = "shared"
 
     func setReach(_ args: [JSONValue]) -> CommandResponse {
         let words = args.compactMap(\.stringValue)
@@ -20,6 +20,9 @@ extension KiwiCore {
             return .fail("unknown id: \(id)")
         }
         if let reason = Self.withoutReach(path) { return .fail(reason) }
+        if let lens = ReachTarget.lens(at: path) {
+            return setLensReach(id, lens: lens, Array(words.dropFirst()))
+        }
         guard let target = ReachTarget(path) else {
             return .fail("unknown id: \(id)")
         }
@@ -208,26 +211,38 @@ extension KiwiCore {
         // An outside write leaves the running rules alone. Their shared
         // and own values moved here, so both are read again.
         if case .value = target { refreshStructuredOverrides(keys: false) }
+        return Self.reached(
+            ask.id,
+            picked.standing,
+            changed: picked.reached,
+            lost: Self.rowsLost(
+                from: stored,
+                to: picked.snapshot,
+                but: ask.page
+            )
+        )
+    }
+
+    /// The answer of every kind of id.
+    static func reached(
+        _ id: String,
+        _ standing: ReachStanding,
+        changed: [String],
+        lost: [JSONValue] = []
+    ) -> CommandResponse {
         func list(_ names: [String]) -> JSONValue {
             .array(names.map(JSONValue.string))
         }
-        let standing = picked.standing
         return .ok(
             .object([
-                "id": .string(ask.id),
+                "id": .string(id),
                 "reach": .string(
-                    standing.isShared ? Self.sharedReach : "profiles"
+                    standing.isShared ? sharedReach : "profiles"
                 ),
                 "profiles": list(standing.users),
                 "differing": list(standing.differing),
-                "rule_profiles": list(picked.reached),
-                "removed_elsewhere": .array(
-                    Self.rowsLost(
-                        from: stored,
-                        to: picked.snapshot,
-                        but: ask.page
-                    )
-                ),
+                "rule_profiles": list(changed),
+                "removed_elsewhere": .array(lost),
             ])
         )
     }

@@ -1378,19 +1378,17 @@ borderless-fullscreen game or player — is not held clear of the
 bars: it stays where its app put it, and both bars hide while it
 is in front ([limitations](accepted-limitations.md)).
 
-### Import & Adopt
+### Adopt
 
-If `init.lua` holds custom keybindings, **Import from
-init.lua…** (Shortcuts ▸ Built-in ▸ Default shortcuts) reads them for
-review before you Save; each binding must be an inline
-`function() … end` on one line. **Adopt into Visual Editor…**
-imports the whole file's managed settings and keeps your custom
-Lua live.
+**Adopt into Visual Editor…** brings the settings, rules and
+shortcuts of your `init.lua` into Settings and keeps your custom Lua
+live. A shortcut comes across where its action is written inline, as
+`function() … end`, one binding to a line.
 
-Import and Adopt bring in one key per action: a key is left out
-when its action already has one, on the Shortcuts page or earlier
-in `init.lua` — a Space keeps its own digit where it has one — and
-that row names each key left out.
+Adopt brings in one key per action. Where `init.lua` gives an action
+more than one, only one comes across — a Space keeps its own digit
+where it has one — and Shortcuts ▸ Built-in ▸ Default shortcuts names
+each key left out.
 
 ### Shortcut Layers
 

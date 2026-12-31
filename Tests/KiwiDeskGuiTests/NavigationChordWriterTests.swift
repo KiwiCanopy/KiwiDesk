@@ -157,27 +157,6 @@ struct NavigationChordWriterTests {
         #expect(model.droppedChords.isEmpty)
     }
 
-    @Test("an import from init.lua")
-    func importWriter() throws {
-        let core = try luaCore()
-        let model = makeTestModel(core: core)
-        model.config.spaces = [SpaceID("1")]
-        // A key the page lists stays (#4437), and it opened on these.
-        for at in model.config.layers.indices {
-            model.config.layers[at].bindings = []
-        }
-        model.importCurrentShortcuts()
-        #expect(duplicated(model.config).isEmpty)
-        // Vacuity and the report: both extras were named.
-        #expect(model.droppedChords.count == 2)
-        #expect(
-            model.droppedChords.contains {
-                KeyCombo.parse($0.kept.combo)
-                    == KeyCombo.parse("ctrl+alt+1")
-            }
-        )
-    }
-
     /// `adopt_config` beside an open Settings (#4372): the button's
     /// outcome and its list, on whichever page is open.
     @Test("an adoption of init.lua by command")
