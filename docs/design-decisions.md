@@ -29472,7 +29472,8 @@ name of the thing filed.
 (#4538, owner ruling 2026-12-31). App lists, lenses, rules,
 gestures, lineups and Screen pins appear as a number, other text as
 "not shown", and a Space with a name as "named Space 1", since the
-file may land in public. A value KiwiDesk cannot tell to be
+file may land in public. A Space's number says nothing of the user,
+nor does the `T1` KiwiDesk gives a new one, so both stay as they are. A value KiwiDesk cannot tell to be
 harmless is withheld too, so a later setting leaks nothing. The log
 lines below the header can still name apps, windows, Spaces,
 profiles and folders, which **Export…**'s help says; the home

@@ -177,9 +177,9 @@ struct ChangedSettings {
     }
 }
 
-/// How the exported log's header names a Space: a number as it is,
-/// any other name as `named Space 1`, since the user chose it. One
-/// reading of the Spaces' order serves the layout lines and the
+/// How the exported log's header names a Space: a number or a `T3` as it
+/// is, any other name as `named Space 1`, since the user chose it.
+/// One reading of the Spaces' order serves the layout lines and the
 /// settings, so a label means one Space in both.
 struct SpaceLabels {
     private var named: [String: String] = [:]
