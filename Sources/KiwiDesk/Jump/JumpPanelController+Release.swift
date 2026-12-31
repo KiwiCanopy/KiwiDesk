@@ -19,7 +19,11 @@ extension JumpPanelController {
             model?.noteModifiers($0)
             self?.checkRelease($0)
         }
-        panel.onMouseDown = { [weak model] in model?.stayOpen() }
+        panel.onMouseDown = { [weak model] in
+            // No row slides between the press and its release (#4539).
+            model?.touched = true
+            model?.stayOpen()
+        }
         panel.isLate = { [weak model] in
             model?.release?.isLate($0, isKey: $1) == true
         }

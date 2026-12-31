@@ -33,10 +33,12 @@ extension KiwiCore {
         }
     }
 
-    /// Whether an app whose Applications row stays has an extra
-    /// window, so nothing says it has none (#4525).
+    /// Whether an app whose Applications row stays has an extra row
+    /// (`JumpEntry.isExtra`), so nothing says it has none (#4525).
     private func hasExtraWindow(_ pid: pid_t) -> Bool {
-        state.windows.windows(pid: pid).contains(where: \.isExtraWindow)
+        state.windows.windows(pid: pid).contains {
+            $0.isTransientOverlay && jumpNeedsQuery($0) != nil
+        }
             || state.minimizeOrder.contains { $0.pid == pid && $0.isExtra }
     }
 
@@ -97,8 +99,7 @@ extension KiwiCore {
         case .close:
             guard case .window(let id, _) = target else { return true }
             oweAwayCheck(id)
-            return state.windows[id] == nil && minimizedRecord(id) == nil
-                && state.awayWindows[id] == nil
+            return !jumpHolds(.window(id))
         case .quit:
             guard let pid = target.pid else {
                 return jumpActPID(target) == nil
@@ -113,6 +114,22 @@ extension KiwiCore {
             let hidden = eventLoop.appIsHidden(pid)
             return target.isHiddenApp ? !hidden && up : hidden && !up
         }
+    }
+
+    /// Whether `target` still leads somewhere: false once its window
+    /// left every store the list is read from (#4539). A pocketed one
+    /// of a hidden app is in its slot alone, and a minimize record is
+    /// checked as the list checks it. A native tab re-keyed since the
+    /// list was read answers false.
+    public func jumpHolds(_ target: JumpEntry.Target) -> Bool {
+        guard case .window(let id) = target else { return true }
+        if state.windows[id] != nil || state.awayWindows[id] != nil
+            || state.isPocketed(id)
+        {
+            return true
+        }
+        guard minimizedRecord(id) != nil else { return false }
+        return jump.knownWindows()?.contains(id) ?? true
     }
 
     /// Whether a row of `pid` would still be drawn: each store the

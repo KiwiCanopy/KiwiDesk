@@ -38,8 +38,22 @@ public struct KiwiHubWindowRules: Equatable, Sendable {
     /// `title`, or for a hidden app's row, which has no title. A
     /// titled rule beats the app's bare one, the longer text first.
     func rule(app: String?, title: String?) -> KiwiHubWindowRule? {
+        let match = match(app: app, title: title)
+        return match.titled ?? match.bare
+    }
+
+    /// The titled rule alone, which reaches a dialog, panel or popup
+    /// too (#4539); the app's bare one never does.
+    func titledRule(app: String?, title: String) -> KiwiHubWindowRule? {
+        match(app: app, title: title).titled
+    }
+
+    private func match(
+        app: String?,
+        title: String?
+    ) -> (titled: KiwiHubWindowRule?, bare: KiwiHubWindowRule?) {
         guard !stored.isEmpty, let app = app.map(AppTitleRule.appKey)
-        else { return nil }
+        else { return (nil, nil) }
         var bare: KiwiHubWindowRule?
         var titled: (text: String, rule: KiwiHubWindowRule)?
         for (key, value) in stored {
@@ -57,7 +71,7 @@ public struct KiwiHubWindowRules: Equatable, Sendable {
             else { continue }
             titled = (text, rule)
         }
-        return titled?.rule ?? bare
+        return (titled?.rule, bare)
     }
 
     /// Whether only a query lists a window: a titled rule decides,

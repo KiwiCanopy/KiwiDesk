@@ -35,6 +35,11 @@ extension JumpModel {
     func act(_ act: JumpAct) {
         if scope == .spaces { endDesktopsRefusal() }
         guard let (target, app) = actTarget else { return onDeadKey() }
+        if act == .close, scope == .windows,
+            let row = list.selected?.entry.target, !holds(row)
+        {
+            return pickGone()
+        }
         if let block = actDoors.refusal(act, target) {
             return refuseAct(block, on: target, app: app)
         }
@@ -123,7 +128,7 @@ extension JumpModel {
         onAnnounce(selectionSpoken)
     }
 
-    private var selectionSpoken: String {
+    var selectionSpoken: String {
         if let match = list.selected { return JumpRowText.spoken(match.entry) }
         if let app = list.selectedApp { return JumpAppText.spoken(app.app) }
         return emptyText

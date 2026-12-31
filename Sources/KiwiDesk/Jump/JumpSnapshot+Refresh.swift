@@ -31,9 +31,30 @@ extension JumpSnapshot {
             hereIcon: fresh.hereIcon,
             swapsInHere: fresh.swapsInHere,
             apps: stayed + new,
-            lastUsed: lastUsed,
+            lastUsed: lastUsed.flatMap { target in
+                rows.contains { $0.target == target } ? target : nil
+            },
             yours: mine,
             running: fresh.running
+        )
+    }
+}
+
+extension JumpSnapshot {
+    /// The same reading without `gone`: nothing joins, and every row
+    /// that stays keeps its value (#4539).
+    func dropping(_ gone: Set<JumpEntry.Target>) -> JumpSnapshot {
+        let rows = entries.filter { !gone.contains($0.target) }
+        let pids = Set(JumpApp.listed(in: rows, first: yours).map(\.pid))
+        return JumpSnapshot(
+            entries: rows,
+            here: here,
+            hereIcon: hereIcon,
+            swapsInHere: swapsInHere,
+            apps: apps.filter { pids.contains($0.pid) },
+            lastUsed: lastUsed.flatMap { gone.contains($0) ? nil : $0 },
+            yours: yours,
+            running: running
         )
     }
 }
