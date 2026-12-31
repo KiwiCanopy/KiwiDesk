@@ -26,7 +26,7 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 | [`focus_display`](lua-reference.md#focus_display_last--focus_display) | Goes to the nearest screen in a direction, stopping at the last. |
 | [`move_to_space`](lua-reference.md#move_to_space) | Moves the focused window, or the one a window id names, to a Space without following it. |
 | [`move_to_space_and_follow`](lua-reference.md#move_to_space_and_follow) | Moves the focused window, or the one a window id names, to a Space and switches to it. |
-| [`move_to_space_and_follow_lineup`](lua-reference.md#move_to_space_and_follow_lineup) | Moves the focused or named window to a Space and shows a lineup that holds it: the named one, else the current one, else the one last left, else the first in the list. |
+| [`move_to_space_and_follow_lineup`](lua-reference.md#move_to_space_and_follow_lineup) | Moves the focused or named window to a Space and shows a lineup that holds it. |
 | [`move_to_display_last`](lua-reference.md#move_to_display_last--move_to_display) | Moves the focused window to the screen you were on before, without following it. |
 | [`move_to_display_last_and_follow`](lua-reference.md#move_to_display_last_and_follow--move_to_display_and_follow) | Moves the focused window to the screen you were on before and follows it. |
 | [`move_to_display`](lua-reference.md#move_to_display_last--move_to_display) | Moves the focused window to the nearest screen in a direction, without following it. |
