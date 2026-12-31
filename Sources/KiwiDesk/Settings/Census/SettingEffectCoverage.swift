@@ -48,6 +48,7 @@ enum SettingEffectCoverage {
         .shortcuts(.modifierSides), .shortcuts(.shortcutBase),
         .shortcuts(.kiwiHubSides),
         .desktopOverview(.spaceIcons), .desktopOverview(.layoutSymbols),
+        .spaceOverview(.screens), .spaceOverview(.showNames),
         .clipboard(.removeAfter), .clipboard(.historyLimit),
         .clipboard(.skipLargerThan), .clipboard(.recordRemoteCopies),
         .clipboard(.clear),

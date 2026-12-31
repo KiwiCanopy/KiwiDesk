@@ -2,7 +2,8 @@ import KiwiDeskCore
 
 /// KiwiHub page declarations: the Sides card (#4166), whose title is
 /// the census row's label key (#1250), the Spaces side's card
-/// (#4460) and the clipboard history's (#4167), with their rows.
+/// (#4460), the Space overview's (#4528) and the clipboard history's
+/// (#4167), with their rows.
 struct KiwiHubControls: Sendable {
     let sides = SettingsControl("kiwihub.sides", "Sides")
     let overview = SettingsControl(
@@ -16,6 +17,18 @@ struct KiwiHubControls: Sendable {
     let layoutSymbols = SettingsControl(
         "kiwihub.overview.layout_symbols",
         "Layout symbols"
+    )
+    let spaceOverview = SettingsControl(
+        "space_overview.title",
+        "Space overview"
+    )
+    let spaceOverviewScreens = SettingsControl(
+        "space_overview.settings.screens",
+        "Open on"
+    )
+    let spaceOverviewNames = SettingsControl(
+        "space_overview.settings.names",
+        "Space names"
     )
     let clipboardHistory = SettingsControl(
         "clipboard.settings.title",

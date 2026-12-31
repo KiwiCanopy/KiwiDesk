@@ -9795,6 +9795,87 @@ kiwihub.set_extra_window_rule("list")
 
 :::
 
+:::unreleased
+### space_overview.show
+
+**Expects:** nothing.
+
+**Does:** opens the **Space overview**, a picture of every Space with
+its windows as they look now, or closes it when it is open. Every
+screen shows its own Spaces, one below the other in the Space Bar's
+order.
+
+- The arrows go from window to window. Past a Space's top or bottom,
+  **↑** **↓** go to the next Space; past its left or right end, **←**
+  **→** go to the next screen. **Return**, or a click on a window or a
+  Space, goes there.
+- Typing finds windows by app and title and shows how many match. The
+  arrows, **Tab** and **⇧Tab** then go through the matches.
+- Dragging a window onto another Space moves it there.
+- **⌘N** makes a temporary Space below the selected one and stays in the
+  overview, where [`new_space`](#new_space) goes there.
+- **⌃⌘Return** goes to the selected Space and shows a
+  [lineup](#define_lineup--delete_lineup) that holds it, as
+  [`focus_space_and_show_lineup`](#focus_space_and_show_lineup) does.
+  Where several hold it, holding **⌃⌘** shows their KiwiHub numbers,
+  and **⌃⌘1**–**⌃⌘9** pick one.
+- **Escape** clears the typing, then closes the overview, as the same
+  shortcut or a click beside the Spaces does.
+
+It needs macOS's **Screen & System Audio Recording** permission, and
+asks for it when you open it without that permission. The pictures last only while
+the overview is open: KiwiDesk never stores or sends them.
+
+**Example:**
+
+```lua
+space_overview.show()
+```
+
+### space_overview.set_space_size
+
+**Expects:** a number above 0 (macOS points) or `"NN%"`.
+
+**Does:** sets how high a Space is in the Space overview. A percentage
+is a share of the screen's height and clamps to 30–80%. Points clamp
+to 100 and above and stop at the screen's height. The default is
+`"50%"`. The next opening shows it. Settings has no row for it.
+
+**Example:**
+
+```lua
+space_overview.set_space_size("60%")
+```
+
+### space_overview.set_show_names
+
+**Expects:** `true` or `false`.
+
+**Does:** shows or hides each Space's name in the Space overview.
+Without names the Spaces stand closer together. The default is `true`.
+The next opening shows it.
+
+**Example:**
+
+```lua
+space_overview.set_show_names(false)
+```
+
+### space_overview.set_screens
+
+**Expects:** `"all"` or `"pointer"`.
+
+**Does:** sets which screens the Space overview covers: every one, the
+default, or only the one under the pointer, with that screen's Spaces.
+The next opening shows it.
+
+**Example:**
+
+```lua
+space_overview.set_screens("pointer")
+```
+:::
+
 ### Retired panel verbs
 
 `show_shortcuts`, `show_jump_to_window` and `show_layout_picker`

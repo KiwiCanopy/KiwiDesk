@@ -7,6 +7,9 @@ extension AppDelegate {
     func wireSpaceOverview() {
         let overview = SpaceOverviewController(core: core)
         spaceOverview = overview
+        core.uiBridge.onSpaceOverviewShow = { [weak overview] in
+            overview?.toggle()
+        }
         core.onRetile = { [weak overview] in overview?.oweRead() }
         core.sleepWake.onScreensRest = { [weak overview] in
             overview?.closeAtOnce()

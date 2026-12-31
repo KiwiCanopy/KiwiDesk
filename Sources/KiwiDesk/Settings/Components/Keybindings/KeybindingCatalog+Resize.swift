@@ -14,15 +14,14 @@ extension KeybindingCatalog {
     static let offResizePage = Set(
         [
             makeFloating, toggleDisplaySticky, makeSticky,
-            makeDisplaySticky, makeUnsticky, openSettings, showLookPicker,
+            makeDisplaySticky, makeUnsticky,
+            openSettings, showLookPicker, showSpaceOverview,
         ].map(\.lua)
     )
 
-    /// Step-independent floating and sticky commands — THE one
-    /// copy: the import classifier's label map
-    /// and the banner's roster both consume this list; as two
-    /// hand-mirrors, a drifted command classified with an English
-    /// label the banner interpolated untranslated.
+    /// The step-free commands, the one copy: the import classifier's
+    /// label map and the banner's roster both read this list, or a
+    /// drifted command shows an English label untranslated.
     static let stepFreeCommands: [NavCommand] = [
         resetSizes,
         undoLayout,
@@ -43,6 +42,7 @@ extension KeybindingCatalog {
         makeUnsticky,
         openSettings,
         showLookPicker,
+        showSpaceOverview,
     ]
 
     /// Resize row family identifiers (#678 Phase 3). Named, not

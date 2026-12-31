@@ -236,8 +236,8 @@ struct SettingsCatalogArgumentTests {
         // #3062 (Maximize card and rows), 162 its drawer, 164 #2447,
         // 165 #3088, 166 #1871, 167 #3064, 170 #3184, 166 #3199, 163 #3294,
         // 191 #4152 lane 4, 189, 190 #4166, 191 lane 6, 190 8c, 193 #4167,
-        // 194 #4460.
-        #expect(direct.values.reduce(0, +) == 194)
+        // 194 #4460, 198 #4528.
+        #expect(direct.values.reduce(0, +) == 198)
         // One parameterized layout-mode mount, not six literal
         // ones: turn 10's strip mounts the SELECTED layout's card
         // and nothing else, so the six anchor ids come from

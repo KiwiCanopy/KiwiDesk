@@ -70,12 +70,17 @@ enum KiwiHubSideWords {
 
     /// Each segment as this locale renders it (localization-labels.md).
     static var footLink: String {
+        shortcutsPath(SettingsCatalog.shortcuts.kiwiHubKeys.text)
+    }
+
+    /// Shortcuts ▸ Show & hide ▸ `heading`.
+    static func shortcutsPath(_ heading: String) -> String {
         L(
             "kiwihub.sides.shortcuts_link",
             "%1$@ ▸ %2$@ ▸ %3$@",
             SettingsDestination.shortcuts.title,
             SettingsCatalog.shortcuts.showHideKeys.text,
-            SettingsCatalog.shortcuts.kiwiHubKeys.text
+            heading
         )
     }
 

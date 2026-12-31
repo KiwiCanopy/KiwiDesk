@@ -56,6 +56,10 @@ enum SettingsSearchSynonyms {
         if id == SettingsCatalog.kiwiHub.overview.id {
             return ["desktops", "desktop overview"]
         }
+        // What other systems call the feature (#4528).
+        if id == SettingsCatalog.kiwiHub.spaceOverview.id {
+            return ["expose", "exposé", "window pictures", "thumbnails"]
+        }
         // What other apps call the feature (#4167).
         if id == SettingsCatalog.kiwiHub.clipboardHistory.id {
             return [

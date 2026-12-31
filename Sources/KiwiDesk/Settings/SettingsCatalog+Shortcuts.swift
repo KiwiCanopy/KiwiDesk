@@ -132,6 +132,11 @@ struct ShortcutsControls: Sendable {
         "keybinding.open_settings",
         "Open Settings"
     )
+    /// The Space overview's row (#4528), first under KiwiDesk.
+    let spaceOverviewBinding = SettingsControl(
+        "keybinding.show_space_overview",
+        "Show Space overview"
+    )
     /// The look picker's row (#3038), beside Open Settings.
     let lookPickerBinding = SettingsControl(
         "keybinding.show_look_picker",

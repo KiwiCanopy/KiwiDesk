@@ -46,6 +46,10 @@ extension GuiConfig {
             try container.encode(appWide.hyper, forKey: .hyper)
             try container.encode(appWide.kiwihub, forKey: .kiwihub)
             try container.encode(appWide.modifier, forKey: .modifier)
+            try container.encode(
+                appWide.spaceOverview,
+                forKey: .spaceOverview
+            )
             // Left out while its crossing is owed (#3237).
             if appWide.animationPaceStored {
                 try container.encode(

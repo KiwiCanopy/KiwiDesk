@@ -5,8 +5,8 @@ import Testing
 
 /// The KiwiHub page against the census: the Sides card (#4166), one
 /// setting with a row per side, the Spaces side card (#4460), a
-/// row per part, and the Clipboard history card (#4167), a row per
-/// setting.
+/// row per part, the Space overview's (#4528) and the Clipboard
+/// history card (#4167), a row per setting.
 @Suite("KiwiHub render ↔ census parity")
 struct KiwiHubCensusRenderTests {
     @Test("the card lists exactly its census rows")
@@ -58,6 +58,24 @@ struct KiwiHubCensusRenderTests {
             #expect(
                 Set(key.placement.gate?.runtimeConditions ?? [])
                     == [.luaOwnsConfig, .desktopsSideOff]
+            )
+        }
+    }
+
+    @Test("each Space overview row draws its own label, greyed by Lua")
+    @MainActor func spaceOverviewRows() {
+        let controls = SettingsCatalog.kiwiHub
+        let drawn: [SettingKey: SettingsControl] = [
+            .spaceOverview(.screens): controls.spaceOverviewScreens,
+            .spaceOverview(.showNames): controls.spaceOverviewNames,
+        ]
+        #expect(Set(drawn.keys) == Set(KiwiHubRowOrder.spaceOverview))
+        for (key, control) in drawn {
+            #expect(key.text.label == control.key.map(SettingLabel.key))
+            #expect(!SpaceOverviewGates(guiManaged: true).isInert(key))
+            #expect(SpaceOverviewGates(guiManaged: false).isInert(key))
+            #expect(
+                key.placement.gate?.runtimeConditions == [.luaOwnsConfig]
             )
         }
     }

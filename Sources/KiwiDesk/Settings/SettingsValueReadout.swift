@@ -49,8 +49,8 @@ enum SettingsValueReadout {
         case .clipboard:
             // This Mac's own file, written at once (#4167).
             return []
-        case .desktopOverview:
-            // App-wide, written at once (#4460).
+        case .desktopOverview, .spaceOverview:
+            // App-wide, written at once (#4460, #4528).
             return []
         case .kiwiVision:
             // App-wide rows write at once; the lens page's draft

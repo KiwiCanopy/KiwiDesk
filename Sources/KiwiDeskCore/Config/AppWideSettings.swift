@@ -88,6 +88,16 @@ public struct AppWideSettings: Equatable, Sendable {
     /// What a Space's row on the Spaces side shows beside its
     /// ID (`kiwihub.space_parts`, #4460). The icon by default.
     public var kiwiHubSpaceParts = KiwiHubSpaceParts()
+    /// How high the Space overview draws a Space
+    /// (`space_overview.space_size`, #4528). Half the screen by
+    /// default.
+    public var spaceOverviewSize = SpaceOverviewSize.byDefault
+    /// Whether the Space overview names its Spaces
+    /// (`space_overview.show_names`, #4528). ON by default.
+    public var spaceOverviewShowNames = true
+    /// Which screens the Space overview covers
+    /// (`space_overview.screens`, #4528). Every one by default.
+    public var spaceOverviewScreens = SpaceOverviewScreens.all
     /// Which windows Jump to window lists (`kiwihub.window_rule`,
     /// #4526). None by default.
     public var kiwiHubWindowRules = KiwiHubWindowRules()

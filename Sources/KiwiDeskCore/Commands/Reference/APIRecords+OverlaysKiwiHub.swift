@@ -2,6 +2,12 @@ import Foundation
 
 /// The KiwiHub command records (#1033).
 extension APIReference {
+    static let kiwihubActions = [
+        "show", "show_last_app", "set_key", "set_side",
+        "set_side_order", "set_space_parts", "set_window_rule",
+        "remove_window_rule", "set_extra_window_rule",
+    ]
+
     static let kiwihubRecords: [String: APIRecord] = [
         "show": APIRecord(
             "Opens KiwiHub on a side, switches it there, or closes "

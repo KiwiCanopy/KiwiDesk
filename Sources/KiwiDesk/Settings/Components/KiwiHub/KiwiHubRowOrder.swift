@@ -8,6 +8,12 @@ enum KiwiHubRowOrder {
         .desktopOverview(.layoutSymbols),
     ]
 
+    /// Where it opens, then what it shows (#4528).
+    static let spaceOverview: [SettingKey] = [
+        .spaceOverview(.screens),
+        .spaceOverview(.showNames),
+    ]
+
     /// What keeps items, then what gets in, then the clear.
     static let clipboard: [SettingKey] = [
         .clipboard(.removeAfter),
@@ -20,6 +26,7 @@ enum KiwiHubRowOrder {
     static let byContainer: [SettingsContainer: [SettingKey]] = [
         .kiwiHubSides: sides,
         .desktopOverview: overview,
+        .spaceOverview: spaceOverview,
         .clipboardHistory: clipboard,
     ]
 

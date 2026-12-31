@@ -1359,6 +1359,15 @@ what a Space's row on the Spaces side shows before its ID:
 the ID alone. See
 [kiwihub.set_space_parts](lua-reference.md#kiwihubset_space_parts).
 
+`space_overview.show` opens the Space overview, or closes it when it
+is open. See [space_overview.show](lua-reference.md#space_overviewshow).
+
+`space_overview.set_space_size` takes points or a percentage:
+`kiwidesk space_overview.set_space_size 60%`.
+`space_overview.set_show_names` takes `true` or `false`, and
+`space_overview.set_screens` takes `all` or `pointer`. See
+[space_overview.set_space_size](lua-reference.md#space_overviewset_space_size).
+
 `kiwihub.set_window_rule` takes an app, `search` or `list`, and
 optionally a part of a title, and sets which windows the window
 switcher lists before you type: `kiwidesk kiwihub.set_window_rule

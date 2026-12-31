@@ -30,6 +30,7 @@ struct SettingEffectCoverageTests {
         KiwiVisionGates.resolved,
         ClipboardHistoryGates.resolved,
         DesktopOverviewGates.resolved,
+        SpaceOverviewGates.resolved,
         ProfilesGates.resolved.union(ProfilesGates.resolvedElsewhere),
         AnimationsGates.resolved.union(
             AnimationsGates.resolvedElsewhere

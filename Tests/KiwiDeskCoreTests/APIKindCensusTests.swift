@@ -51,6 +51,7 @@ struct APIKindCensusTests {
         "kiwihub.show": "opens a panel",
         "kiwihub.show_last_app": "opens a panel",
         "look.show_picker": "opens a panel",
+        "space_overview.show": "opens a panel",
         "restore_setup": "replaces the setup from a backup, as "
             + "load_profile replaces the arrangement (architect, #2610)",
         "reset_all_settings": "replaces the setup with the defaults, "

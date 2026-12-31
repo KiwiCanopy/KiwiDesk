@@ -199,8 +199,10 @@ enum ShortcutsRowOrder {
         .shortcuts(.openApplications)
     ]
 
-    /// Show & hide ▸ KiwiDesk, below KiwiVision (#1520, #3184).
+    /// Show & hide ▸ KiwiDesk, below KiwiVision (#1520, #3184): the
+    /// Space overview first, the one used all day (#4528).
     static let showHideKiwiDesk: [SettingKey] = [
+        .shortcuts(.spaceOverview),
         .shortcuts(.openSettings),
         .shortcuts(.lookPicker),
     ]

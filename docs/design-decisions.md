@@ -19703,6 +19703,41 @@ hidden syntax the panel never shows, whose `a:` and `w:` the plain
 query already answers. `DesktopsSearchTests` and
 `DesktopsSearchSettleTests` hold it.
 
+:::unreleased
+**[Principle] The Space overview shows the desk as it would look, and
+nothing real moves before a pick (#4528, owner 2026-12-31).** KiwiHub's
+Spaces side answers where a window is by name. The overview answers it
+by sight: every Space of every screen, its windows where the layout
+puts them, in live pictures. A Space is drawn as you would find it on
+going there, so a Scrolling row runs past its Space, a plate stays a
+plate and a "+n" stands where the desk has one. Stepping onto a hidden
+window redraws its Space around it and leaves the desk alone.
+
+- **It is no side of KiwiHub.** A side is a list in one panel over the
+  desk; the overview covers every screen, as Mission Control does. Its
+  Settings card stands on the KiwiHub page, and the card's caption
+  says that the two are apart.
+- **Windows carry no name.** Their pictures are the answer, and a label
+  on each would cover it. A Space is named, in the look of the Space
+  Bar, and one switch hides the names.
+- **The search finds windows, never Spaces.** The Spaces are all in
+  sight or one step away. A window that does not match is covered, not
+  see-through, or two of them would mix.
+- **The pictures need Screen Recording, so the overview asks in its own
+  words first.** macOS's prompt cannot say that nothing is stored or
+  sent. The question comes on opening and nowhere in Settings, where it
+  would reach someone who never opens the overview. Icons without the
+  permission would be a second overview to design and keep right, and
+  KiwiHub's Spaces side is that already.
+- **A click on a "+n" reaches the window beneath.** On the desk it opens
+  a list; a step here would be a second meaning for one mark.
+- **The size has no row in Settings.** Half the screen suits nearly
+  everyone, and `space_overview.set_space_size` is there for the rest.
+
+`space_overview` in `gui.json` is app-wide and additive: no profile ever
+held one of its values, so it crosses nothing.
+:::
+
 **KiwiHub on a split screen reads "here" per area (#3572, owner
 ruling with the ui-designer 2026-11-23).** [Rationale] An area is where a
 user's Spaces live once a screen is split (#3517), so "here" read

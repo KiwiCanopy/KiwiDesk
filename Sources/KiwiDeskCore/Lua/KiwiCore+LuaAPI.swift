@@ -250,6 +250,10 @@ public struct UIBridgeHooks {
     /// focused screen, or closes it while it is up.
     public var onLookShowPicker: @MainActor () -> Void = {}
 
+    /// `space_overview.show()` (#4528): opens the Space overview, or
+    /// closes it while it is up.
+    public var onSpaceOverviewShow: @MainActor () -> Void = {}
+
     /// `open_whats_new [version]` (#4185): opens What's New on the
     /// release named, or the running one. Unwired, it refuses.
     public var onOpenWhatsNew: @MainActor (String?) -> WhatsNewAnswer = {

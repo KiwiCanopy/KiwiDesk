@@ -111,6 +111,12 @@ struct ShortcutsPanelNounTests {
             opener: "keybinding.show_look_picker",
             translated: true
         ),
+        // The Space overview, likewise (#4528).
+        Pair(
+            panelName: "space_overview.title",
+            opener: "keybinding.show_space_overview",
+            translated: true
+        ),
         // The quick menu's row opens the same side (#3545).
         Pair(
             panelName: "desktop_overview.panel.ax_label",

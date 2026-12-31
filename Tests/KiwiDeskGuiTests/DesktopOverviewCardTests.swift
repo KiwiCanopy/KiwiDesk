@@ -51,6 +51,7 @@ struct DesktopOverviewCardTests {
             try squashed("Sections/KiwiHubSection.swift").contains(
                 "KiwiHubSidesCard(model:model)"
                     + "DesktopOverviewCard(model:model)"
+                    + "SpaceOverviewCard(model:model)"
                     + "ClipboardHistoryCard(model:model)"
             )
         )

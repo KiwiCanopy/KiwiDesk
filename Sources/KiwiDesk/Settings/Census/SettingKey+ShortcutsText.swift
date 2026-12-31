@@ -108,6 +108,8 @@ extension ShortcutsKey {
             return .text("keybinding.open_settings")
         case .lookPicker:
             return .text("keybinding.show_look_picker")
+        case .spaceOverview:
+            return .text("keybinding.show_space_overview")
         case .restoreDefaults:
             return .text(
                 "shortcuts.restore_defaults",

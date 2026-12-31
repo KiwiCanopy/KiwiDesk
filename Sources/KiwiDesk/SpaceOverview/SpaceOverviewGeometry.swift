@@ -15,8 +15,6 @@ struct SpaceOverviewGeometry: Equatable {
     /// The room between two Spaces, with their names and without.
     static let namedGap: CGFloat = 38
     static let plainGap: CGFloat = 24
-    /// A Space's height, as a share of the screen's.
-    static let defaultShare: CGFloat = 0.5
 
     let screen: CGSize
     let slots: [Slot]

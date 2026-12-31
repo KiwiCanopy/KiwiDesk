@@ -190,6 +190,7 @@ struct ShortcutsGateTests {
             }
         ).subtracting(ClipboardHistoryGates.resolved)
             .subtracting(DesktopOverviewGates.resolved)
+            .subtracting(SpaceOverviewGates.resolved)
         #expect(!gated.isEmpty)
         #expect(
             gated

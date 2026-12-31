@@ -159,6 +159,8 @@ extension ShortcutsReferenceBuilder {
         // The look picker wears the Looks palette (#3038).
         case KeybindingCatalog.showLookPicker.lua:
             return "paintpalette"
+        case KeybindingCatalog.showSpaceOverview.lua:
+            return "rectangle.grid.1x2"
         // Back to the screen before (#2512), and a window sent there,
         // staying or following (#3117) — each its own glyph, the
         // next-screen step keeping `display.2` (#3284).

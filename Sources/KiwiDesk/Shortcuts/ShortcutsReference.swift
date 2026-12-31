@@ -191,11 +191,13 @@ enum ShortcutsReferenceBuilder {
         // applications ▸ KiwiDesk does (#1520, #2246); without it a
         // bound Open Settings fell through to Custom as raw Lua
         // (#678 item 18). The look picker, KiwiDesk's other own
-        // surface, sits beside it (#3038).
+        // surface, sits beside it (#3038), and the Space overview
+        // (#4528).
         let apps =
             rows(
                 [
                     KeybindingCatalog.openSettings,
+                    KeybindingCatalog.showSpaceOverview,
                     KeybindingCatalog.showLookPicker,
                 ],
                 band: .apps,

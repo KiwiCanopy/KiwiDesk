@@ -308,6 +308,9 @@ extension KiwiCore {
         case let hub where hub.hasPrefix("kiwihub."):
             // No window moves: the GUI shows a panel (#2265).
             return kiwiHubCommand(command, args)
+        case let overview where overview.hasPrefix("space_overview."):
+            // No window moves: the GUI shows its panels (#4528).
+            return spaceOverviewCommand(command, args)
         case let clip where clip.hasPrefix("clipboard."):
             // No window moves: a history of copies (#4167).
             return clipboardCommand(command, args)

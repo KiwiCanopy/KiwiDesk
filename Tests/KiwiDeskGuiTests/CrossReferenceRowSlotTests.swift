@@ -126,6 +126,7 @@ struct CrossReferenceRowSlotTests {
         "KiwiVisionSection.swift:Self.prose(chord:chord)",
         "KiwiHubSidesCard.swift:KiwiHubSideWords.foot",
         "KiwiHubSidesCard.swift:KiwiHubSideWords.offLink",  // `linksSit`
+        "SpaceOverviewCard.swift:SpaceOverviewCardWords.foot",
         "SimpleLookCard.swift:Self.hintProse",  // SimpleSectionsTests
         "SimpleSpacesCard.swift:Self.hintProse",  // SimpleSectionsTests
         "MaximizeCard.swift:prose",  // MaximizeCaptionSlotTests (#3062)

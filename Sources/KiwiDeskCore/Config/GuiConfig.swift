@@ -158,6 +158,7 @@ public struct GuiConfig: Codable, Equatable, Sendable {
         case hyper
         case kiwihub
         case modifier
+        case spaceOverview = "space_overview"
         case look
         case shortcutOffer = "shortcut_offer"
     }
@@ -301,6 +302,10 @@ public struct GuiConfig: Codable, Equatable, Sendable {
             modifier: try container.decodeIfPresent(
                 AppWideSettings.Modifier.self,
                 forKey: .modifier
+            ),
+            spaceOverview: try container.decodeIfPresent(
+                AppWideSettings.SpaceOverview.self,
+                forKey: .spaceOverview
             ),
             animations: try container.decodeIfPresent(
                 AppWideSettings.Animations.self,
