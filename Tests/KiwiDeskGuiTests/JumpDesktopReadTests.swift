@@ -51,7 +51,7 @@ struct JumpDesktopReadTests {
         let rig = Rig()
         defer { rig.end() }
         let count = try open(rig)
-        rig.controller.core.onDesktopsRead()
+        rig.controller.desktopsRead()
         arrive(rig, 3)
         #expect(count.reads == 0)
         nextTurn(rig)
@@ -84,7 +84,7 @@ struct JumpDesktopReadTests {
         let rig = Rig()
         defer { rig.end() }
         let count = try open(rig)
-        rig.controller.core.onDesktopsRead()
+        rig.controller.desktopsRead()
         #expect(rig.controller.owesDesktopRead)
         rig.controller.close()
         #expect(!rig.controller.owesDesktopRead)

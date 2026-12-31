@@ -252,6 +252,7 @@ struct SettingsThemeTokenTests {
 
     private var allPins: [Pin] {
         pins + Self.chipPins + Self.lightPlatePins + Self.hoverPins
+            + Self.overviewPins
     }
 
     @Test("every token resolves to its pinned light/dark pair")

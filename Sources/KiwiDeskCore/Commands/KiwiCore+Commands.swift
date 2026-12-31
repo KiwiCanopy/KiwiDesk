@@ -101,6 +101,8 @@ extension KiwiCore {
         case Self.focusLineupCommand, Self.focusLineupNextCommand,
             Self.focusLineupPreviousCommand, Self.focusLineupLastCommand:
             return lineupFocusCommand(command, args)
+        case Self.focusSpaceShowingLineupCommand:
+            return focusSpaceShowingLineup(args)
         case Self.focusSpaceOrLineupLastCommand:
             return focusSpaceOrLineupLast()
         case "make_floating":
@@ -300,11 +302,8 @@ extension KiwiCore {
         case "unbind_profile_from_desktop":
             return unbindProfileFromDesktop(args)
         case let quit where quit.hasPrefix("quit."):
-            // A teardown-only setting: dispatched here (not
-            // via layoutCommand's forced-retile trailer)
-            // because it is read only when the app stops — a
-            // live retile would be a pure no-op. Same policy
-            // as `track.swap` above.
+            // Read only when the app stops, so not through
+            // `layoutCommand`, which retiles; `track.swap` likewise.
             return quitCommand(command, args)
         case let hub where hub.hasPrefix("kiwihub."):
             // No window moves: the GUI shows a panel (#2265).
@@ -345,6 +344,4 @@ extension KiwiCore {
             return layoutCommand(command, args)
         }
     }
-
-    // `resize` lives in `KiwiCore+Resize.swift` (#56/#67).
 }

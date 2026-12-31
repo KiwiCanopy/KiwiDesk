@@ -72,6 +72,10 @@ struct SymbolClassifierSeamTests {
             "asserts every row symbol RESOLVES; classifies nothing",
         "Sources/KiwiDeskCore/Bar/BarMenu.swift":
             "builds a bar menu row's image through the door",
+        "Sources/KiwiDeskCore/Bar/ShelfChipWords.swift":
+            "builds a chip's symbols from its host's fixed names",
+        "Sources/KiwiDesk/SpaceOverview/SpaceOverviewField.swift":
+            "builds the search field's glass from a fixed name",
         "Sources/KiwiDeskCore/Bar/ShelfCountView.swift":
             "builds the overflow count's chevron from a fixed name",
         "Sources/KiwiDeskCore/Bar/FloatBreakMark.swift":

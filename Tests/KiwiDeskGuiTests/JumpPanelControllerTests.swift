@@ -65,8 +65,8 @@ struct JumpPanelControllerTests {
 
     @Test("a pick distrusts the dismiss blip unless it is our own")
     func pickHandoff() {
-        #expect(JumpPanelController.distrustsHandoff(pick: 42, own: 7))
-        #expect(!JumpPanelController.distrustsHandoff(pick: 7, own: 7))
+        #expect(PanelHandBack.distrustsHandoff(pick: 42, own: 7))
+        #expect(!PanelHandBack.distrustsHandoff(pick: 7, own: 7))
     }
 
     private func controller() -> (JumpPanelController, KiwiCore) {

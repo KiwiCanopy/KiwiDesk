@@ -8,6 +8,7 @@ paths:
   - "Sources/KiwiDesk/CuePlate/**"
   - "Sources/KiwiDesk/Jump/**"
   - "Sources/KiwiDesk/LookPicker/**"
+  - "Sources/KiwiDesk/SpaceOverview/**"
   - "Sources/KiwiDesk/NewScreenSetup/**"
   - "Sources/KiwiDesk/AppDelegate+Look*.swift"
   - "Sources/KiwiDesk/AppDelegate+OnboardingLooks*.swift"

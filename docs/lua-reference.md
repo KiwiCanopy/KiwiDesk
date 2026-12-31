@@ -905,6 +905,33 @@ carries is refused. A window moved into the current Space takes
 focus there; one moved between other Spaces leaves the current
 Space's focus where it is.
 
+### focus_space_and_show_lineup
+
+:::unreleased
+**Expects:** a space identifier, then optionally a lineup's name. `nil`
+or an empty string leaves the lineup out.
+
+**Does:** goes to that space and shows a
+[lineup](#define_lineup--delete_lineup) that holds it, all in one switch.
+The focus goes to the space, not to the lineup's `focus` cell. No window
+moves to another space.
+
+Without a name, it takes the same lineup
+[`move_to_space_and_follow_lineup`](#move_to_space_and_follow_lineup)
+would.
+
+It has no default shortcut and no row in Settings.
+
+**Refuses** where no lineup fits. A refused call shows nothing.
+
+**Example:**
+
+```lua
+KiwiDesk.focus_space_and_show_lineup("mail")
+KiwiDesk.focus_space_and_show_lineup("mail", "Work")
+```
+:::
+
 ### move_to_space_and_follow_lineup
 
 :::unreleased

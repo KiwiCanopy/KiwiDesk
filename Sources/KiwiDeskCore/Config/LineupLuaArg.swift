@@ -58,16 +58,22 @@ public enum LineupLuaArg {
     }
 
     /// The lineup `lua` names: the one it shows, or the second argument
-    /// of `move_to_space_and_follow_lineup` (#4472). Whom a rename
-    /// reaches asks this, never `target(of:)`.
+    /// of a call that names a Space first (#4472, #4528). Whom a
+    /// rename reaches asks this, never `target(of:)`.
     static func named(in lua: String) -> String? {
         if let shown = target(of: lua) { return shown }
-        return moveName(in: lua).flatMap {
+        return secondName(in: lua).flatMap {
             LuaLiteral.parseString(String(lua[$0]))
         }
     }
 
-    /// `lua` naming `new` where it names `old`, either verb: what a
+    /// The verbs that take a Space, then a lineup.
+    private static let spaceFirst = [
+        KiwiCore.moveFollowingLineupCommand,
+        KiwiCore.focusSpaceShowingLineupCommand,
+    ]
+
+    /// `lua` naming `new` where it names `old`, any verb: what a
     /// rename asks.
     static func renamed(
         _ lua: String,
@@ -75,16 +81,16 @@ public enum LineupLuaArg {
         to new: String
     ) -> String {
         target(of: lua) == old
-            ? focus(new) : moveRenamed(lua, from: old, to: new)
+            ? focus(new) : secondRenamed(lua, from: old, to: new)
     }
 
-    /// The same for a move call alone.
-    static func moveRenamed(
+    /// The same for a call that names a Space first, alone.
+    static func secondRenamed(
         _ lua: String,
         from old: String,
         to new: String
     ) -> String {
-        guard let range = moveName(in: lua),
+        guard let range = secondName(in: lua),
             LuaLiteral.parseString(String(lua[range])) == old
         else { return lua }
         return lua.replacingCharacters(
@@ -93,12 +99,12 @@ public enum LineupLuaArg {
         )
     }
 
-    /// Where a move call has its lineup's literal: after the Space's,
+    /// Where such a call has its lineup's literal: after the Space's,
     /// so a name inside that one never matches. None where Lua goes on
     /// with the literal, as `"a" .. b` does.
-    private static func moveName(in lua: String) -> Range<String.Index>? {
+    private static func secondName(in lua: String) -> Range<String.Index>? {
         let start =
-            #"\AKiwiDesk\.\#(KiwiCore.moveFollowingLineupCommand)\("#
+            #"\AKiwiDesk\.(?:\#(spaceFirst.joined(separator: "|")))\("#
             + #"\#(SpaceLuaArg.argumentPattern)\s*,\s*"#
         guard
             let head = lua.range(of: start, options: .regularExpression)

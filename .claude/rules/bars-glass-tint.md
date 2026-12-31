@@ -23,6 +23,8 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/DragOverlay.swift"
   - "Sources/KiwiDeskCore/Tiling/DragMarkerView.swift"
   - "Sources/KiwiDeskCore/Borders/StickyMarkPlate+Glass.swift"
+  - "Sources/KiwiDeskCore/Bar/ShelfPlateView.swift"
+  - "Sources/KiwiDeskCore/Bar/ShelfChipView.swift"
   - "Sources/KiwiDeskCore/Borders/OverflowMarkView.swift"
   - "Sources/KiwiDeskCore/Animation/SpaceSlideOverlay+Plates.swift"
   - "Sources/KiwiDeskCore/Bar/SpaceBarLineup*.swift"

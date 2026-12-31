@@ -47,6 +47,16 @@ struct ScreenCaptureSeamTests {
         )
     }
 
+    /// The overview shows a wallpaper by its window: opening the file
+    /// can make macOS ask for a folder.
+    @Test("One file reads where a wallpaper's file is")
+    func oneWallpaperFile() throws {
+        #expect(
+            try files(spelling: "desktopImageURL")
+                == ["WallpaperDesk.swift"]
+        )
+    }
+
     @Test("One file asks macOS for the permission")
     func oneAsker() throws {
         #expect(

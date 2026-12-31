@@ -42,6 +42,12 @@ extension KiwiCore {
         tiler.settings.onScreen(screenSlot(of: display))
     }
 
+    /// The Space Bar's look on `display`, whether or not the bar shows
+    /// there: what the overview's chips wear (#4528).
+    public func spaceBarLook(on display: DisplayID) -> SpaceBarLook {
+        settings(on: display).spaceBarLook
+    }
+
     /// The settings as one area has them (#3517): `settings(on:)`
     /// keyed by the area's `ScreenAreaKey`.
     func settings(on placement: PlacementID) -> TilingSettings {

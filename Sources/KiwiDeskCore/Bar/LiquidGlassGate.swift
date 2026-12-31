@@ -5,7 +5,7 @@ import AppKit
 /// off (#1374, bars-glass-gate.md). The one Core
 /// reader of that setting; the stored `liquid_glass` never moves.
 @MainActor
-enum LiquidGlassGate {
+public enum LiquidGlassGate {
     #if DEBUG
         /// Test seam over the OS read; nil reads the machine. A
         /// fixture only ever pins it off: every parallel suite reads
@@ -52,7 +52,7 @@ enum LiquidGlassGate {
         }
     #endif
 
-    static var reducesTransparency: Bool {
+    public static var reducesTransparency: Bool {
         #if DEBUG
             if let reducePin { return reducePin }
             if let override { return override() }
@@ -63,7 +63,7 @@ enum LiquidGlassGate {
 
     /// macOS's Increase Contrast: a reading surface's fade then
     /// holds the bars' own ink floor (#2569 ▸ Ruling).
-    static var increasesContrast: Bool {
+    public static var increasesContrast: Bool {
         #if DEBUG
             if let contrastPin { return contrastPin }
         #endif

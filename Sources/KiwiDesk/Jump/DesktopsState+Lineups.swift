@@ -1,5 +1,17 @@
 import KiwiDeskCore
 
+extension DesktopOverview {
+    /// The lineups that can show, in definition order.
+    var showableLineups: [Lineup] { lineups.filter { $0.block == nil } }
+
+    /// `lineup`'s number in KiwiHub and the Space overview alike: nil
+    /// past nine or where it cannot show.
+    func number(of lineup: Lineup) -> Int? {
+        showableLineups.prefix(9).firstIndex { $0.name == lineup.name }
+            .map { $0 + 1 }
+    }
+}
+
 /// The strip of lineups above the screens (#4229): ⌘← and ⌘→ step
 /// it from anywhere, ⌘1–9 shows one at once, and nothing on the
 /// screens changes until ↩. While windows ride along it takes no
@@ -8,7 +20,7 @@ extension DesktopsState {
     /// The lineups that can show, which the keys and the ⌘ numbers
     /// count, in definition order.
     var showableLineups: [DesktopOverview.Lineup] {
-        overview.lineups.filter { $0.block == nil }
+        overview.showableLineups
     }
 
     /// The strip as drawn: the ones that cannot show come last.
@@ -29,8 +41,7 @@ extension DesktopsState {
     /// The ⌘ number that shows `lineup`, nil past nine or where it
     /// cannot show.
     func number(of lineup: DesktopOverview.Lineup) -> Int? {
-        showableLineups.prefix(9).firstIndex { $0.name == lineup.name }
-            .map { $0 + 1 }
+        overview.number(of: lineup)
     }
 
     /// Whether `place`'s Space belongs to the selected lineup.

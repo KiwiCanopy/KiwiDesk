@@ -64,6 +64,8 @@ struct PanelHandBackTests {
         #expect(jump.styleMask.contains(.nonactivatingPanel))
         let picker = LookPickerController(core: core).makePanel()
         #expect(picker.styleMask.contains(.nonactivatingPanel))
+        let overview = SpaceOverviewKeyPanel(.zero)
+        #expect(overview.styleMask.contains(.nonactivatingPanel))
     }
 
     /// Core tells KiwiHub from a grown peek by this stamp, letting
@@ -84,6 +86,7 @@ struct PanelHandBackTests {
         for path in [
             "Sources/KiwiDesk/Jump/JumpPanel.swift",
             "Sources/KiwiDesk/LookPicker/LookPickerPanel.swift",
+            "Sources/KiwiDesk/SpaceOverview/SpaceOverviewPanel.swift",
             "Sources/KiwiDesk/Updates/UpdatePopupPanel.swift",
         ] {
             let source = SourceScan.stripComments(
@@ -113,6 +116,7 @@ struct PanelHandBackTests {
         for path in [
             "Sources/KiwiDesk/Jump/JumpPanelController+Release.swift",
             "Sources/KiwiDesk/LookPicker/LookPickerController.swift",
+            "Sources/KiwiDesk/SpaceOverview/SpaceOverviewController.swift",
         ] {
             let raw = try String(
                 contentsOf: root.appendingPathComponent(path),

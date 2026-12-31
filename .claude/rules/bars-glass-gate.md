@@ -18,6 +18,8 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+OverflowMarks.swift"
   - "Sources/KiwiDeskCore/Borders/StickyMarkPlate+Glass.swift"
   - "Sources/KiwiDeskCore/Borders/OverflowMark*.swift"
+  - "Sources/KiwiDeskCore/Bar/ShelfPlateView.swift"
+  - "Sources/KiwiDeskCore/Bar/ShelfChipView.swift"
   - "Sources/KiwiDeskCore/Animation/SpaceSlideOverlay.swift"
   - "Sources/KiwiDeskCore/Animation/SpaceSlideOverlay+Plates.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSlide.swift"

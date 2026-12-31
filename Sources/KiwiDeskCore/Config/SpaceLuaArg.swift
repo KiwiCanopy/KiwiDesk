@@ -19,6 +19,7 @@ public enum SpaceLuaArg {
     /// its catalogue label around the Space's name.
     public enum Call: String, CaseIterable, Sendable {
         case focus = "focus_space"
+        case focusAndShowLineup = "focus_space_and_show_lineup"
         case move = "move_to_space"
         case moveAndFollow = "move_to_space_and_follow"
         case moveAndFollowLineup = "move_to_space_and_follow_lineup"
@@ -136,6 +137,8 @@ public enum SpaceLuaArg {
     public static func label(_ call: Call, _ space: SpaceID) -> String {
         switch call {
         case .focus: "Go to Space \(space.raw)"
+        case .focusAndShowLineup:
+            "Go to Space \(space.raw) & show lineup"
         case .move: "Move to Space \(space.raw)"
         case .moveAndFollow: "Move to Space \(space.raw) & follow"
         case .moveAndFollowLineup:

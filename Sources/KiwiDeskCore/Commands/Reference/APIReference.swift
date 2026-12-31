@@ -18,6 +18,10 @@ public enum APIReference {
             // Space and `desktop` for macOS desktops.
             ("focus_space", "focus_space"),
             ("focus_spaces", "focus_spaces"),
+            (
+                "focus_space_and_show_lineup",
+                "focus_space_and_show_lineup"
+            ),
             ("focus_space_back", "focus_space_back"),
             ("focus_space_forward", "focus_space_forward"),
             ("focus_space_last", "focus_space_last"),
@@ -309,13 +313,7 @@ public enum APIReference {
         "tiling": [
             "set_start", "set_off_hides_borders", "set_off_hides_bars",
         ],
-        "kiwivision": [
-            "toggle", "current", "set_dim", "set_blur", "set_fade_duration",
-            "set_fade_curve", "set_appearance",
-            "set_clear_wallpaper", "set_clear_app", "set_never_dimmed",
-            "set_maximize", "define_lens", "delete_lens",
-            "rename_lens",
-        ],
+        "kiwivision": kiwivisionActions,
         "kiwihub": [
             "show", "show_last_app", "set_key", "set_side",
             "set_side_order", "set_space_parts", "set_window_rule",
