@@ -264,6 +264,8 @@ jobs:
     # is built by the toolchain the tree is developed and vetted
     # on (#1500).
     runs-on: xcode-27
+    # Holds the signing keys: only a v* tag or main gets in.
+    environment: release
     timeout-minutes: 120
     permissions:
       # The draft and its assets — the one write this workflow
@@ -353,9 +355,11 @@ jobs:
       # `secrets` is not available in a step-level `if` (checked
       # against GitHub's context-availability table, 2026-07), so
       # their presence is lifted into an output the later steps
-      # branch on. Absent secrets are not an error: build-app.sh
-      # falls back to an ad-hoc signature, so the pipeline is
-      # provable before any credential exists.
+      # branch on. Absent secrets stop the run here in this
+      # repository, whose keys wait in the `release` environment. In a
+      # fork they are not an error: build-app.sh falls back to an
+      # ad-hoc signature, so the pipeline is provable before any
+      # credential exists.
       #
       # Every secret the notarize branch goes on to use is checked
       # here, not just the key: setting all but one takes that
@@ -373,6 +377,7 @@ jobs:
           NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
           NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
           SPARKLE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          FORK: ${{ github.event.repository.fork }}
         run: |
           if [ -n "$CERT" ] && [ -n "$CERT_PASSWORD" ]; then
             echo "sign=true" >> "$GITHUB_OUTPUT"
@@ -400,6 +405,13 @@ jobs:
             echo "::warning::no SPARKLE_PRIVATE_KEY — the" \
                  "archive gets no update signature, so this" \
                  "release cannot enter the appcast"
+          fi
+          if [ "$FORK" != true ] \
+            && grep -q '=false$' "$GITHUB_OUTPUT"; then
+            echo "::error::a signing value is missing from the" \
+                 "release environment — run the Check release" \
+                 "keys workflow"
+            exit 1
           fi
 
       # A throwaway keychain, unlocked for this run only. Its
@@ -765,14 +777,14 @@ jobs:
           SIDECAR: ${{ steps.edsig.outputs.path }}
         run: |
           # The archive, plus its Sparkle signature when the key
-          # was present. An empty SIDECAR is the no-key build and
-          # is not an error here — appcast-sync is what refuses
+          # was present. An empty SIDECAR is a fork's no-key build
+          # and is not an error here — appcast-sync is what refuses
           # to offer a release that reaches it without one.
           # An `if`, not `[ -n … ] && …`. The default shell here
           # is `bash -e`, where an AND-list whose left side fails
           # is exempt from the exit — true, load-bearing, and
           # exactly the kind of rule this file has been bitten by
-          # before. Nothing about this step can be exercised
+          # before. GitHub's real answers cannot be exercised
           # locally, so it is written to be obvious.
           # Archive and image are both built on every run, so
           # both are unconditional — the signature is the one
@@ -784,16 +796,24 @@ jobs:
             UPLOADS+=("$SIDECAR")
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
+            # A published release's files are what the update feed
+            # and the Nix flake have signed and hashed.
+            if [ "$(gh release view "$TAG" --json isDraft \
+              --jq .isDraft)" != true ]; then
+              echo "::error::$TAG is published — its files stay as" \
+                   "they are; cut a patch release instead"
+              exit 1
+            fi
             # Drop every archive that is not the one being written,
-            # because `--clobber` only replaces an asset of the
-            # SAME name. The prescribed sequence — prove the
-            # pipeline with no secrets, add credentials, re-run —
-            # changes the archive's name (`-unnotarized.zip` to
-            # `.zip`), so without this the draft ends up carrying
-            # the un-notarized archive alongside the good one. The
-            # naming convention stops a SCRIPT reaching for the
-            # wrong file; it does nothing about a human publishing
-            # a draft with both hanging off it.
+            # because `--clobber` only replaces an asset of the SAME
+            # name. A fork's sequence — prove the pipeline with no
+            # secrets, add credentials, re-run — changes the archive's
+            # name (`-unnotarized.zip` to `.zip`), so without this the
+            # draft ends up carrying the un-notarized archive
+            # alongside the good one. The naming convention stops a
+            # SCRIPT reaching for the wrong file; it does nothing
+            # about a human publishing a draft with both hanging off
+            # it.
             #
             # Read from the release rather than rebuilding the two
             # names from $VERSION: "Locate the archive" above takes
@@ -819,7 +839,7 @@ jobs:
             # Delete the SIBLING name only, derived from the name
             # that came off disk — never a blanket "every other
             # zip". Both rules fail; they fail in opposite
-            # directions, and this step cannot be exercised before
+            # directions, and GitHub's answers are first met when
             # it runs for real, so take the one whose failure is
             # additive and visible on an unpublished draft over
             # the one that silently deletes a legitimate second

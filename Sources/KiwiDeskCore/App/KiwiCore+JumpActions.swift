@@ -68,6 +68,16 @@ extension KiwiCore {
                 return moveTracked(window, into: active)
             }
             if let parked = minimizedRecord(id) {
+                guard !parked.isExtra else {  // #4525
+                    cueOnFocusedWindow(
+                        .cannotMoveHere(
+                            window: parked.title.isEmpty
+                                ? parked.app : parked.title
+                        ),
+                        verb: "move here"
+                    )
+                    return false
+                }
                 // Filed here at its arrival, wherever it lands.
                 enterMoveHereSpace(active)
                 jump.owe(id, in: active, at: wallClock(), relocates: true)
@@ -166,6 +176,9 @@ extension KiwiCore {
         switch moveHereVerdict(window, into: active) {
         case .fullScreen:
             cueWindowAction(.cannotMoveHereFullScreen, on: window.id)
+            return false
+        case .extraWindow:
+            cueWindowAction(.cannotMoveHere(window: name), on: window.id)
             return false
         case .sticky(let scope):
             // The sticky gate's own refusal, cued.

@@ -7,7 +7,8 @@ import Foundation
 /// (#1875). Each press takes the next, so repeats walk the app's
 /// windows. `text` narrows to titles containing it. A window on a
 /// Desktop no screen shows stays there, and the app is not opened
-/// for it (#4233). `gather` is the all-windows verb (#1510).
+/// for it (#4233). An extra window, open or minimized, never counts
+/// (#4525). `gather` is the all-windows verb (#1510).
 extension KiwiCore {
     /// What `move_here` resolved to.
     enum MoveHerePick: Equatable {
@@ -22,7 +23,7 @@ extension KiwiCore {
         case allHere
         /// The app has windows, and none matches the text.
         case noMatch(text: String)
-        /// The app has no window KiwiDesk knows.
+        /// The app has no window KiwiDesk knows, or extra ones alone.
         case noWindow
     }
 
@@ -85,6 +86,7 @@ extension KiwiCore {
         let minimized = state.minimizeOrder.reversed()
             .filter { record in
                 record.bundleID?.lowercased() == bundleID
+                    && !record.isExtra  // as the ring's (#4525)
                     && (known.map { $0.contains(record.id) } ?? true)
             }.map(\.id)
         let elsewhere =

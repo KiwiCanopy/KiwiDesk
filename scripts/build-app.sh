@@ -460,7 +460,7 @@ cat > "$PLIST" <<PLISTEOF
          already updated. The public key is public by
          construction — it ships here — and its private half
          lives only in the maintainer's keychain and in the
-         SPARKLE_PRIVATE_KEY actions secret. -->
+         release environment's SPARKLE_PRIVATE_KEY. -->
     <key>SUFeedURL</key>
     <string>https://kiwidesk.kiwicanopy.com/appcast.xml</string>
     <!-- Answer the automatic-check question HERE, because the

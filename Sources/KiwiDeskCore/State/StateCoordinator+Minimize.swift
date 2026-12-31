@@ -11,6 +11,8 @@ extension StateCoordinator {
         /// What Jump to window lists it by (#1875).
         let app: String
         let title: String
+        /// `ManagedWindow.isExtraWindow` as it left (#4525).
+        let isExtra: Bool
     }
 
     /// Records window minimization, newest last. Call while the
@@ -28,7 +30,8 @@ extension StateCoordinator {
                 pid: window.pid,
                 bundleID: window.appBundleID?.lowercased(),
                 app: window.appName,
-                title: window.title
+                title: window.title,
+                isExtra: window.isExtraWindow
             )
         )
     }
