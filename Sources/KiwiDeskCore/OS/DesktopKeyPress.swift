@@ -38,15 +38,13 @@ final class DesktopKeyPress {
 
     /// How long a press stays in flight. A switch arrived 267–376 ms
     /// after its press, and a press before the arrival was dropped
-    /// (2026-12-15, macOS 27.3).
+    /// (2026-12-15, macOS 27.3); posted at the session, 267–310 ms
+    /// (2026-12-31, macOS 27.3).
     static let flight: TimeInterval = 0.5
 
     /// When anything timed on the switch may read it: a held press's
     /// wait, the arrival above, its slide and a margin.
     static let settle: Duration = .milliseconds(1700)
-
-    /// Marks a posted event as KiwiDesk's, for the keyboard tap.
-    nonisolated static let eventTag: Int64 = 0x4B69_7769_4465_736B
 
     var isAvailable: () -> Bool = { SkyLight.drivesSymbolicHotkeys }
     var read: (Int32) -> Shortcut? = { id in
@@ -58,11 +56,7 @@ final class DesktopKeyPress {
     var setOn: (Int32, Bool) -> Bool = {
         SkyLight.setSymbolicHotkey($0, enabled: $1)
     }
-    var post: (Shortcut) -> Bool = { shortcut in
-        let events = DesktopKeyPress.events(for: shortcut)
-        events.forEach { $0.post(tap: .cghidEventTap) }
-        return !events.isEmpty
-    }
+    var post: (Shortcut) -> Bool = { KeyPoster().press($0) }
     var after: (TimeInterval, @escaping @MainActor () -> Void) -> Void =
         { delay, work in
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
@@ -199,32 +193,5 @@ final class DesktopKeyPress {
     /// "Switch to Desktop 1" is symbolic hotkey 118.
     nonisolated static func hotkeyID(_ number: Int) -> Int32 {
         Int32(117 + number)
-    }
-
-    /// Whether `event` is a press this type posted.
-    nonisolated static func posted(_ event: CGEvent) -> Bool {
-        event.getIntegerValueField(.eventSourceUserData) == eventTag
-    }
-
-    /// The key down and up of one press, empty where macOS makes no
-    /// event. A private source, so modifiers the user still holds
-    /// from their own shortcut do not join the press.
-    static func events(for shortcut: Shortcut) -> [CGEvent] {
-        let source = CGEventSource(stateID: .privateState)
-        let events = [true, false].compactMap {
-            CGEvent(
-                keyboardEventSource: source,
-                virtualKey: shortcut.key,
-                keyDown: $0
-            )
-        }
-        guard events.count == 2 else { return [] }
-        for event in events {
-            event.flags = CGEventFlags(
-                rawValue: UInt64(shortcut.flags & 0xFF_0000)
-            )
-            event.setIntegerValueField(.eventSourceUserData, value: eventTag)
-        }
-        return events
     }
 }

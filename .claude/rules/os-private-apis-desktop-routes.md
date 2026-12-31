@@ -1,6 +1,8 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/OS/DesktopKeyPress*.swift"
+  - "Sources/KiwiDeskCore/OS/KeyPoster.swift"
+  - "Sources/KiwiDeskCore/OS/PasteKeyPress.swift"
   - "Sources/KiwiDeskCore/OS/AppDesktopMove*.swift"
   - "Sources/KiwiDeskCore/OS/SkyLight+SymbolicHotkey*.swift"
   - "Sources/KiwiDeskCore/OS/SkyLight+ProcessAssign*.swift"
@@ -40,13 +42,27 @@ family's shared rules and its index.
   the process that turned it on (measured 2026-12-15, macOS 27.3;
   `DesktopKeyPressTests` ▸ `paysAKilledRun`,
   `DesktopKeyPressSeamTests` ▸ `startPays`). Mark a
-  posted event with `DesktopKeyPress.eventTag`, which the keyboard
+  posted event with `KeyPoster.eventTag`, which the keyboard
   tap passes untouched (`DesktopKeyPressTests` ▸
   `tapLetsThePressThrough`). Construct the press in `DesktopMemory`
   alone and set a symbolic hotkey nowhere else
   (`DesktopKeyPressSeamTests` ▸ `onePressOneSetter`). Keep the press
   pinned unavailable in both `makeTestCore` twins: a live one
   switches the developer's Desktop.
+- **Post a key only through `KeyPoster`, at the session, from the
+  Desktop press and the paste alone (#4522;
+  `DesktopKeyPressSeamTests` ▸ `twoPressAKey`).**
+  Every key event replaces the modifier state with its own flags, so
+  a key-up that still carries ⌃ leaves ⌃ down, and one with no flags
+  drops a ⌥ the user holds. Give the key-up the hardware state's flags
+  (`KeyPosterTests` ▸ `releasesToTheHand`), and compare again later
+  for a key let go while the press was on its way (`lateRelease`).
+  Never post at the HID level: that changes the hardware state too,
+  and nothing is left that says what the user holds
+  (`DesktopKeyPressSeamTests` ▸ `postsOnlyAKey`). It also resets the
+  key-down age `secondsSinceUserPress` reads, so the press counts as
+  the user's; a session press leaves both alone (measured 2026-12-31,
+  macOS 27.3).
 - **Where the bridge refuses a move, assign the app through the one
   `AppDesktopMove`, and only for an app's one window (#3943, owner
   2026-12-16).** `SLSProcessAssignToSpace` takes every window of the
