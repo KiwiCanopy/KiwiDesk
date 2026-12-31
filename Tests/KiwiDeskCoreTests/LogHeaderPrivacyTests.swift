@@ -213,6 +213,7 @@ struct LogHeaderPrivacyTests {
             ("app_rule.set_float", [.string("com.example.notes")]),
             ("set_gap_override", [.string("client"), .number(33)]),
             ("set_gap_override", [.string("24/7"), .number(34)]),
+            ("set_fallback_space", [.string("client")]),
         ]
         for (verb, args) in calls {
             let done = core.execute(verb, args: args)
@@ -226,6 +227,9 @@ struct LogHeaderPrivacyTests {
         #expect(header.contains("/float_rules = 1 entry"))
         #expect(header.contains("  named Space 1 = "))
         #expect(header.contains("/gap/override/named Space 1/"))
+        #expect(
+            header.contains("/arrangement/fallback_space = named Space 1\n")
+        )
     }
 
     // MARK: Usefulness
@@ -237,6 +241,7 @@ struct LogHeaderPrivacyTests {
         let core = try KeepFixture.wideCore()
         var withheld: Set<String> = []
         var refused: Set<String> = []
+        var byScreen: Set<String> = []
         // Pins and screen numbers, which the header only counts.
         let counted = Set(KeepSetterSamples.savedWithProfile.map(\.verb))
         for verb in APIReference.dispatchable
@@ -249,31 +254,54 @@ struct LogHeaderPrivacyTests {
             }
             var calls = KeepSetterSamples.candidates(for: verb, in: core)
             if takesScreen(verb) {
-                calls += calls.map { $0 + [.string("1")] }
+                // Every connected screen's one edge is the bar's own,
+                // so an override stays only for a screen not here.
+                calls += ["1", "2"].flatMap { screen in
+                    calls.map { $0 + [.string(screen)] }
+                }
             }
             var ran = false
             for args in calls {
                 ran = core.execute(verb, args: args).isSuccess || ran
-                for line in core.changedSettingsLines
-                where line.hasSuffix("not shown") || line.contains("entr") {
-                    withheld.insert(
-                        line.components(separatedBy: " = ")[0]
-                    )
+                for line in core.changedSettingsLines {
+                    let name = line.components(separatedBy: " = ")[0]
+                    if let slot = name.range(
+                        of: "/[12]~1[12]",
+                        options: .regularExpression
+                    ) {
+                        byScreen.insert(String(name[..<slot.lowerBound]))
+                    }
+                    if line.hasSuffix("not shown") || line.contains("entr") {
+                        withheld.insert(name)
+                    }
                 }
             }
             if !ran { refused.insert(verb) }
         }
         #expect(refused == [], "a setter that never ran proves nothing")
         #expect(withheld == Self.withheld)
+        #expect(byScreen == Self.byScreen)
     }
 
+    /// Each map keyed by screen; one missing was never checked.
+    private static let byScreen: Set<String> = [
+        "/settings/display_areas",
+        "/settings/app_bar/edge_override",
+        "/settings/space_bar/edge_override",
+        "/settings/space_bar/visibility_override",
+        "/settings/kiwishelf/pocket_edge_override",
+        "/settings/layout/monocle/app_bar/visibility_override",
+        "/settings/layout/scroll/app_bar/visibility_override",
+    ]
+
     private func takesScreen(_ verb: String) -> Bool {
-        let arguments = APIReference.entry(named: verb)?.record?.arguments
+        let arguments = APIReference.entry(named: verb)?.record.arguments
         return arguments?.contains { $0.name == "screen" } ?? false
     }
 
     private static let withheld: Set<String> = [
-        "/app_rules", "/float_rules", "/gesture", "/arrangement/lineups",
+        "/app_rules", "/float_rules", "/tile_rules", "/gesture",
+        "/arrangement/lineups",
         "/app_wide/kiwivision/never_dimmed", "/app_wide/kiwivision/lenses",
         "/app_wide/kiwihub/window_rule",
         "/settings/kiwishelf/font_family", "/settings/space/icon/1",

@@ -524,8 +524,8 @@ failures. 1 still means the command itself did not get through.
 
 ## Commands
 
-A `set_*` command other than `set_default_profile` writes no file:
-it changes the running value only.
+A `set_*` command writes no file, unless its entry says that it
+saves: it changes the running value only.
 [`save_profile`](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile)
 keeps what it captures, and so does a Settings Save for a setting
 the live profile stores; any other value lasts until a profile
@@ -628,6 +628,48 @@ and the peek; `1` leaves the full fade
 makes a shortcut written with a side, such as `rcmd+h`, keep it
 ([`set_modifier_sides`](lua-reference.md#set_modifier_sides)).
 
+:::unreleased
+`set_shortcut_base control+option|hyper` does what **Shortcuts use**
+in Settings does and saves at once: the shortcuts and gestures on one
+base move to the other, in every profile that shares them. The reply's
+`left` lists each one that stayed, `taken` where another has its keys
+and `profile` where another profile has its own. It is refused while
+Settings holds unsaved changes or a gesture has an unsaved change. CLI
+only — Lua cannot call it.
+:::
+
+:::unreleased
+`set_reach <id> <profile>…` does what **Applies to** in Settings does
+and saves at once: it gives the live profile's value of one setting to
+the profiles you name, the live one among them. `set_reach <id> shared
+[profile…]` makes it every profile's, except where a profile has its
+own; a profile named after `shared` gives its own up. A profile you
+leave out keeps what it has. Where a profile is itself named "shared",
+`shared` is refused as the first name.
+
+The `id` is one that [`get_settings`](lua-reference.md#get_settings)
+takes, for a value a profile may own: an app rule, a gesture or a
+setting such as `/focus_wrap`. A float or tile rule goes with every
+rule of its app. A shortcut is `/shortcuts/<layer>/<chord>`, as
+`shortcut.list` returns it. A layer is `/layers/<name>`, and there a
+profile you leave out loses the layer with its shortcuts.
+
+The reply names the `profiles` that now share the value, the ones that
+have another (`differing`) and the ones the call changed
+(`rule_profiles`). `removed_elsewhere` lists every
+shortcut another profile no longer has after the call. A shortcut never
+replaces a key sequence, nor a sequence a shortcut: the call is refused
+instead. A sequence does replace another one on the same leader. It is also refused while
+Settings holds unsaved changes. A rule, a gesture or a setting is
+refused while any of them has a change nothing kept, and a `tiling`
+value while one of the three has. CLI only — Lua cannot call it.
+
+```bash
+kiwidesk set_reach /focus_wrap Work Home
+kiwidesk set_reach /shortcuts/default/control+option+h shared
+```
+:::
+
 `take_over_hyper_remap` takes over a Hyper remap another tool
 left in place when it is exactly the one KiwiDesk would write for
 the chosen key ([`set_hyper_key`](lua-reference.md#set_hyper_key)).
@@ -657,6 +699,38 @@ another `export_log` runs. Paths resolve as above. The file can
 name your apps, windows, Spaces, profiles and folders, and show
 other personal details; your home folder appears as `~`. CLI only —
 Lua cannot call it.
+
+`look.export <name> <path>` and `palette.export <name> <path>` write
+the file their **Export…** in Settings writes, replacing a file
+already at that path. `look.import <path>` and `palette.import
+<path>` save such a file under a free name, which the reply gives as
+`look` or `palette`; an import wears nothing. Paths resolve as above.
+A look's wallpaper stays out of the file, and out of an import,
+unless you add `--include-wallpaper`; `wallpaper` in the reply is
+`included`, `left_out`, `none`, or `incomplete` where a picture could
+not be read. CLI only — Lua cannot call them.
+
+`look.set_wallpaper <look> <source>` sets a look's wallpaper as its
+menu in Settings does. `source` is `file` with a path, `current` for
+what each screen shows, `own` for the background a bundled look
+draws, or `none` to remove it from a saved look. A bundled look keeps
+its own: a copy takes the picture, and the reply gives its name in
+`look` with `copied` as `true`. The reply comes once the picture is
+stored. After `file` it has the picture's size in `bytes`, and
+`large` as `true` past 32 MB; after `current`, what became of each
+screen in `wallpaper_screens`. A look you wear changes the screen at
+once, and `kept` says whether the profile stored the picture: `false`
+while the look itself is not kept. Keep the look, then set the
+wallpaper again.
+
+`look.set_shared <profile> <true|false> [shared|profile]` sets
+whether a profile wears the shared look. `false` keeps the look it
+wears as its own. `true` gives it the shared look and drops its own;
+with `profile` as the third argument its look becomes the shared one,
+and every profile that wears the shared look changes. It refuses
+while Settings holds unsaved edits, while live settings are not kept,
+and where `init.lua` owns the settings. CLI only — Lua cannot call
+either.
 
 `reset_all_settings` does what **General ▸ Files & Reset ▸ All
 settings ▸ Reset…** does, with no confirmation: the removed files
@@ -808,9 +882,45 @@ kiwidesk shortcut.remove_sequence_key ctrl+alt+space w,h
 ```
 
 :::unreleased
+`null` as the symbol leaves the icon as it is, for a call that names
+only the layer after it.
+
 A JSON list in place of the arguments, in either verb, is the bound
 command's argument list:
 `kiwidesk shortcut.set ctrl+alt+h focus '["left"]'`.
+
+After such a list, and at the end of the other shortcut verbs, a
+layer's name edits that layer instead of the default one:
+`kiwidesk shortcut.set h resize '["x", -50]' resize`.
+
+`shortcut.restore_defaults [profile|every_profile]` puts the default
+layer's shortcuts back
+([`shortcut.restore_defaults`](lua-reference.md#shortcutrestore_defaults)).
+
+These edit the live profile's keybinding layers and save at once. They
+are CLI only — a hand-written config has
+[`define_layer`](lua-reference.md#shortcut-layers) — and refuse while
+Settings holds unsaved changes:
+
+- `layer.add <name> [icon]` adds a layer to every profile, with the
+  shortcuts every layer starts with. Where the live profile leaves out
+  a shared layer by that name, it joins that one again, which keeps
+  its own icon, and `rejoined` in the reply is `true`.
+- `layer.rename <name> <new-name>` renames it wherever it is shared,
+  with the shortcuts that switch to it. `profiles` in the reply names
+  the profiles that have it.
+- `layer.set_icon <name> <icon>` takes an SF Symbol name or a short
+  text; `""` removes the icon. A shared layer's icon changes for every
+  profile that shares it; `profiles` in the reply names them.
+- `layer.delete <name> [profile|every_profile]` deletes it with its
+  shortcuts, its gestures and the shortcuts that switch to it, from
+  the live profile (default) or every one. `still_in` in the reply
+  names the profiles that keep it. Deleted from the last profile that
+  has it, a shared layer is gone for good.
+
+The default layer can be neither renamed nor deleted.
+[`switch_layer <name>`](lua-reference.md#switch_layer) makes a layer
+the active one.
 :::
 
 `shortcut.list_groups` lists the shortcut groups a binding's `group`
@@ -821,6 +931,11 @@ can name: the built-in tokens and the groups your shortcuts make
 `app_rule.remove_space <app>`, `app_rule.set_float <app> [title]`
 and `app_rule.remove_float <app> [title]` change the app rules live
 ([App rule verbs](lua-reference.md#app-rule-verbs)).
+
+:::unreleased
+`app_rule.set_tile <app>` and `app_rule.remove_tile <app>` do the
+same for the apps KiwiDesk never floats on its own.
+:::
 
 `app_rule.set_space` and `app_rule.remove_space` take an optional
 `[title]` last
@@ -1123,6 +1238,12 @@ on, `default` when it is left out:
 `gesture.bind <input> <keys> <action> [layer]` and
 `gesture.unbind <input> <keys> [layer]`.
 
+:::unreleased
+`gesture.restore_defaults <mouse|trackpad>` puts that device's default
+gestures back
+([`gesture.restore_defaults`](lua-reference.md#gesturerestore_defaults)).
+:::
+
 `get_state`'s window objects carry `pocket`: `"pocketed"` or
 `"out"` for the [pocket](lua-reference.md#pocket)'s window, `null`
 for every other.
@@ -1334,6 +1455,7 @@ see [Opening and Closing Windows](lua-reference.md#opening-and-closing-windows).
 :::unreleased
 `set_mode_cycle`, `set_space_history`, `set_focus_wrap`,
 `set_float_automatically`, `gesture.bind`, `gesture.unbind`,
+`gesture.restore_defaults`,
 `scroll_gesture.set_natural_scrolling`,
 `scroll_gesture.set_long_swipes`, `tiling.set_off_hides_borders` and
 `tiling.set_off_hides_bars` take `profile` or `shared` last: the loaded

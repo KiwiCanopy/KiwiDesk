@@ -173,6 +173,7 @@ struct EmptySizeSeamTests {
                 // The reload that follows drops every size.
                 "KiwiCore+Reset.swift": 1,
                 // Screen areas, and a look, carry no master count.
+                "KiwiCore+LookCommands.swift": 1,
                 "KiwiCore+ScreenAreas.swift": 1,
                 "KiwiCore+SharedLookWrite.swift": 1,
             ]

@@ -122,7 +122,7 @@ extension SettingsModel {
         if let stored = sides.stored {
             edits.deletedLayers[stored] = nil
             if let saved = baseline.first(where: { $0.name == stored }) {
-                config.layers = KeybindingCatalog.insertLayer(
+                config.layers = KeyLayerEdits.insertLayer(
                     saved,
                     into: config.layers,
                     order: baseline.map(\.name)
@@ -166,7 +166,7 @@ extension SettingsModel {
     /// longer has.
     func ownedRevert(_ revert: SettingsRowRevert) -> SettingsRowRevert {
         guard case .binding(_, let lua) = revert else { return revert }
-        if let layer = KeybindingCatalog.switchTarget(of: lua),
+        if let layer = KeyLayerEdits.switchTarget(of: lua),
             let owned = layerEditRevert(layer)
         {
             return owned

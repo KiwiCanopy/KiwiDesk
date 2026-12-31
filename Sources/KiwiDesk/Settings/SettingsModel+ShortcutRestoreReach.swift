@@ -12,11 +12,11 @@ extension SettingsModel {
     /// every profile's seed agrees on are shared or asked about.
     var shortcutRestore: [String: String]? {
         guard
-            let layer = config.layers.first(where: {
+            config.layers.contains(where: {
                 $0.name == KeyLayer.defaultName
             })
         else { return nil }
-        return sharedShortcutSeeds(layer)
+        return sharedShortcutSeeds()
     }
 
     /// Records the reach of a restore the page already shows, whose
@@ -33,26 +33,18 @@ extension SettingsModel {
         else { return }
         var edits = reachEdits
         edits.pruneRows(to: config.layers)
-        let was = Set(before.map(\.id))
-        let sharing = reach == .everyProfile ? seeds : [:]
-        let change = stored.keyPageChange(keyPageDraft(of: editing))
-        for (id, left) in change.gone {
-            let isReplaced = left.row.key.map { sharing[$0] != nil } ?? false
-            guard isReplaced || left.isShared && was.contains(id)
-            else { continue }
-            edits.removal[.key, default: [:]][id.uuidString] =
-                isReplaced ? .everywhere : .here
+        let restored = ShortcutRestore.reach(
+            of: keyPageDraft(of: editing),
+            over: stored,
+            before: before,
+            sharing: reach == .everyProfile ? seeds : [:]
+        )
+        for (id, removal) in restored.removals {
+            edits.removal[.key, default: [:]][id.uuidString] = removal
         }
-        for row in change.added where !was.contains(row.id) {
-            edits.reach[.key, default: [:]][row.id.uuidString] =
-                .listed([editing])
-        }
-        for row in KeyRowTable.rows(config.layers) {
-            guard let key = row.key, sharing[key] == row.value else {
-                continue
-            }
-            edits.reach[.key, default: [:]][row.id.uuidString] =
-                ReachPick(reach: .everyProfile(stored.keyLayers.profiles))
+        for (id, pick) in restored.picks {
+            edits.reach[.key, default: [:]][id.uuidString] =
+                ReachPick(reach: pick)
         }
         reachEdits = edits
     }
@@ -84,25 +76,22 @@ extension SettingsModel {
     /// The page's seed, keyed, less every row another profile's own
     /// seed spells differently; a profile whose file will not read
     /// narrows nothing, its write being refused at the Save.
-    private func sharedShortcutSeeds(_ layer: KeyLayer) -> [String: String] {
-        var page = layer
-        page.bindings = shippedDefaults(on: config.shortcutBase)
-        var shared = RuleReachTable<String>.combos([page])
+    private func sharedShortcutSeeds() -> [String: String] {
         let others = Set(layeredReach?.keyLayers.profiles ?? [])
             .subtracting([reachProfile].compactMap { $0 })
         // One pass over the files, the read the reach snapshot takes.
-        for profile in core.profiles.allProfiles()
-        where others.contains(profile.name) {
-            var own = layer
-            own.bindings = shippedDefaults(
-                on: config.shortcutBase,
-                spaces: profile.spaces,
-                resizeStep: profile.settings.resizeStep,
-                switcher: restoredSwitcherChord
-            )
-            let theirs = RuleReachTable<String>.combos([own])
-            shared = shared.filter { theirs[$0.key] == $0.value }
-        }
-        return shared
+        return ShortcutRestore.sharedSeeds(
+            shippedDefaults(on: config.shortcutBase),
+            others: core.profiles.allProfiles().filter {
+                others.contains($0.name)
+            }.map {
+                shippedDefaults(
+                    on: config.shortcutBase,
+                    spaces: $0.spaces,
+                    resizeStep: $0.settings.resizeStep,
+                    switcher: restoredSwitcherChord
+                )
+            }
+        )
     }
 }

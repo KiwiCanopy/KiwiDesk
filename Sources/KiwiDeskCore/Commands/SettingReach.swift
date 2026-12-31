@@ -30,6 +30,7 @@ extension SettingReach {
         "scroll_gesture.set_long_swipes": ReachSlot(first: 1, others: 1),
         "gesture.bind": ReachSlot(first: 4, others: 4),
         "gesture.unbind": ReachSlot(first: 3, others: 3),
+        KiwiCore.restoreGesturesCommand: ReachSlot(first: 1, others: 1),
         "tiling.set_off_hides_borders": ReachSlot(first: 1, others: 1),
         "tiling.set_off_hides_bars": ReachSlot(first: 1, others: 1),
     ]
@@ -59,7 +60,7 @@ enum ReachWrite {
     case refused(CommandResponse)
 }
 
-/// The one parser and the one answer of the ten commands (#4424).
+/// The one parser and the one answer of the commands in `slots` (#4424).
 extension KiwiCore {
     /// Runs `write` with the reach taken off `args`. Left out, it is
     /// the live profile; without one, or while `init.lua` loads, the

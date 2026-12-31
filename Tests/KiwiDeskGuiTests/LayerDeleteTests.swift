@@ -29,7 +29,7 @@ struct LayerDeleteTests {
         focus.bindings = [switchRow(KeyLayer.defaultName)]
         var other = KeyLayer(name: "other")
         other.bindings = [switchRow("focus")]
-        let out = KeybindingCatalog.deleteLayer(
+        let out = KeyLayerEdits.deleteLayer(
             in: [base, focus, other],
             named: "focus"
         )
@@ -44,7 +44,7 @@ struct LayerDeleteTests {
     @Test("the base layer is never deleted")
     func baseLayerStays() {
         let base = KeyLayer(name: KeyLayer.defaultName)
-        let out = KeybindingCatalog.deleteLayer(
+        let out = KeyLayerEdits.deleteLayer(
             in: [base],
             named: KeyLayer.defaultName
         )
@@ -73,7 +73,7 @@ struct LayerDeleteTests {
         #expect(
             try count(
                 settings + "SettingsModel+LayerReachEdit.swift",
-                "KeybindingCatalog.deleteLayer("
+                "KeyLayerEdits.deleteLayer("
             ) == 1
         )
     }
@@ -81,21 +81,21 @@ struct LayerDeleteTests {
     @Test("a switch row names its layer, any other Lua names none")
     func switchTargetParses() {
         let lua = KeybindingCatalog.switchLayerCommand("deep \"work\"").lua
-        #expect(KeybindingCatalog.switchTarget(of: lua) == "deep \"work\"")
+        #expect(KeyLayerEdits.switchTarget(of: lua) == "deep \"work\"")
         #expect(
-            KeybindingCatalog.switchTarget(
+            KeyLayerEdits.switchTarget(
                 of: "KiwiDesk.focus_space(\"1\")"
             ) == nil
         )
         #expect(
-            KeybindingCatalog.switchTarget(
+            KeyLayerEdits.switchTarget(
                 of: "KiwiDesk.switch_layer(name)"
             ) == nil
         )
         // A raw control character parses but is not what the
         // catalog writes, so the drawn row would not address it.
         #expect(
-            KeybindingCatalog.switchTarget(
+            KeyLayerEdits.switchTarget(
                 of: "KiwiDesk.switch_layer(\"a\tb\")"
             ) == nil
         )
@@ -156,7 +156,7 @@ struct LayerDeleteTests {
                 if args.contains("layers:") { withLayers += 1 }
             }
         }
-        #expect(calls == 4)
+        #expect(calls == 3)
         #expect(withLayers == calls)
         // And each hands over the layers it shows, never a stand-in.
         let values = [

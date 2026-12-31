@@ -55,7 +55,9 @@ extension APIReference {
         "kiwihub": kiwihubRecords,
         "clipboard": clipboardRecords,
         "look": lookRecords,
+        "palette": paletteRecords,
         "app_rule": appRuleRecords,
+        "layer": layerRecords,
         "shortcut": shortcutRecords,
     ]
 }

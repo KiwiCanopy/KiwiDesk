@@ -54,6 +54,8 @@ extension APIReference {
         // A gesture's binding, stored as a shortcut is (#3199).
         "gesture.bind": .setting,
         "gesture.unbind": .setting,
+        KiwiCore.restoreGesturesCommand: .setting,
+        KiwiCore.restoreShortcutsCommand: .setting,
         // The Screen pin, stored as the Desktop binding is.
         "pin_space_to_display": .setting,
         "unpin_space": .setting,
@@ -76,18 +78,27 @@ extension APIReference {
         "border.fit_gaps": .setting,
         // Wears a look's values live, as its setters would.
         "look.apply": .setting,
+        KiwiCore.addLayerCommand: .setting,
+        KiwiCore.renameLayerCommand: .setting,
+        KiwiCore.deleteLayerCommand: .setting,
         "shortcut.remove": .setting,
         "shortcut.remove_sequence": .setting,
         "shortcut.name_sequence_key": .setting,
         "shortcut.remove_sequence_key": .setting,
         "look.save": .setting,
+        "look.rename": .setting,
         "look.delete": .setting,
+        "palette.apply": .setting,
+        "palette.save": .setting,
+        "palette.rename": .setting,
+        "palette.delete": .setting,
         "kiwivision.define_lens": .setting,
         "kiwivision.delete_lens": .setting,
         "kiwivision.rename_lens": .setting,
         "app_rule.remove_space": .setting,
         "app_rule.remove_float": .setting,
         "kiwihub.remove_window_rule": .setting,
+        "app_rule.remove_tile": .setting,
     ]
 
     /// The entry's kind: its exception row, else its name's.

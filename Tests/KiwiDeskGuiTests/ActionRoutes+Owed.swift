@@ -5,31 +5,7 @@ extension ActionRoutes {
     /// audit of 2026-12-27 filled it and it only shrinks: the change
     /// that ships a verb deletes its line.
     static let owed: [String: Int] = [
-        "app_rule.remove_tile": 4363,
-        "app_rule.set_tile": 4363,
-        "gesture.restore_defaults": 4363,
-        "import_shortcuts": 4367,
-        "layer.add": 4367,
-        "layer.delete": 4367,
-        "layer.rename": 4367,
-        "layer.set_icon": 4367,
-        "look.apply keep_colors": 4368,
-        "look.export": 4361,
-        "look.import": 4361,
-        "look.rename": 4361,
-        "look.set_shared": 4368,
-        "look.set_wallpaper": 4368,
-        "palette.apply": 4361,
-        "palette.delete": 4361,
-        "palette.export": 4361,
-        "palette.import": 4361,
-        "palette.rename": 4361,
-        "palette.save": 4361,
-        "set_reach": 4369,
-        "set_shortcut_base": 4363,
-        "shortcut.restore_defaults": 4363,
-        "shortcut.set layer": 4363,
-        "switch_layer": 4367,
+        "import_shortcuts": 4367
     ]
 
     /// Known gaps outside the three scans: a stored row or a call
@@ -37,11 +13,11 @@ extension ActionRoutes {
     /// than one control.
     static let unscanned: [String: ActionRoute] = [
         "unbind a Desktop's profile": .verb("unbind_profile_from_desktop"),
-        "a layer's icon": .gap("layer.set_icon"),
-        "switch to a layer": .gap("switch_layer"),
-        "a shortcut in any layer": .gap("shortcut.set", argument: "layer"),
-        "the profiles a row applies to": .gap("set_reach"),
-        "Shortcuts use": .gap("set_shortcut_base"),
+        "a layer's icon": .verb("layer.set_icon"),
+        "switch to a layer": .verb("switch_layer"),
+        "a shortcut in any layer": .verb("shortcut.set"),
+        "the profiles a row applies to": .verb("set_reach"),
+        "Shortcuts use": .verb("set_shortcut_base"),
         "the setup tour": .verb("open_tour"),
         "the sync status": .verb("get_sync_status"),
         "keep the sync folder in step": .verb("set_sync_following"),

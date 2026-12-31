@@ -78,6 +78,7 @@ other profile follows the shared one:
 [`set_focus_wrap`](#set_focus_wrap),
 [`set_float_automatically`](#set_float_automatically),
 [`gesture.bind`](#gesturebind), [`gesture.unbind`](#gestureunbind),
+[`gesture.restore_defaults`](#gesturerestore_defaults),
 [`scroll_gesture.set_natural_scrolling`](#scroll_gestureset_natural_scrolling),
 [`scroll_gesture.set_long_swipes`](#scroll_gestureset_long_swipes),
 [`tiling.set_off_hides_borders`](#tilingset_off_hides_borders) and
@@ -6155,6 +6156,11 @@ stores it, in the shared look where the profile wears it; over the
 CLI or an AI app, [`keep_settings`](cli.md#raw-ipc-protocol) keeps
 it instead.
 
+:::unreleased
+A second argument, `true`, keeps the colors on screen and takes the
+rest of the look: `look.apply("Glass", true)`.
+:::
+
 ### look.save
 
 **Expects:** a new name.
@@ -6168,6 +6174,15 @@ look, delete it first.
 **Expects:** a saved look's name.
 
 **Does:** deletes it. A bundled look cannot be deleted.
+
+:::unreleased
+### look.rename
+
+**Expects:** a saved look's name and a new one.
+
+**Does:** renames it. A bundled look cannot be renamed, and a name a
+bundled or saved look already has is refused.
+:::
 
 ### look.show_picker
 
@@ -6214,6 +6229,50 @@ look.apply("Glass")
 border.set_width(4)
 look.save("Glass, thin border")
 ```
+
+:::unreleased
+## Palettes
+
+A palette is the colors alone, as on Settings ▸ Looks & Animations ▸
+Colors. The global `palette` table holds these verbs, under the same
+terms as `look`.
+
+### palette.list
+
+**Expects:** nothing.
+
+**Does:** returns `palettes`, every palette by `name`, the bundled
+ones first, each with `bundled` and, where the screen shows every
+color it sets, `worn` as `"applied"`. Several can be worn at once.
+
+### palette.apply
+
+**Expects:** a palette's name.
+
+**Does:** paints its colors on screen and writes no file, as
+[`look.apply`](#lookapply) does; the look's shape and its wallpaper
+stay.
+
+### palette.save
+
+**Expects:** a new name.
+
+**Does:** saves the colors on screen to your palettes. A name a
+bundled or saved palette already has is refused.
+
+### palette.rename
+
+**Expects:** a saved palette's name and a new one.
+
+**Does:** renames it. A bundled palette cannot be renamed, and a
+taken name is refused.
+
+### palette.delete
+
+**Expects:** a saved palette's name.
+
+**Does:** deletes it. A bundled palette cannot be deleted.
+:::
 
 ## Mouse Resizing
 
@@ -6837,6 +6896,24 @@ A fourth says who gets it:
 [`profile` or `shared`](#profile-or-shared).
 :::
 
+:::unreleased
+### gesture.restore_defaults
+
+**Expects:** `"mouse"` or `"trackpad"`, then optionally `"profile"` or
+`"shared"` ([profile or shared](#profile-or-shared)).
+
+**Does:** puts that device's default gestures on the `default` layer
+back, live until you save. Gestures you added stay. A profile with
+its own gesture on one of those keys keeps its own, set to the
+default; one that uses the shared default goes on following it. The
+answer's `kept_elsewhere` lists the other profiles that keep a
+gesture of their own on one of those keys.
+
+```lua
+gesture.restore_defaults("trackpad")
+```
+:::
+
 ### scroll_gesture.set_pan
 
 `scroll_gesture.set_pan` is retired and fails, naming
@@ -7434,6 +7511,18 @@ refuses a rule that is not there.
 app_rule.set_space("com.spotify.client", "music")
 app_rule.set_float("com.apple.finder", "Get Info")
 ```
+
+:::unreleased
+
+#### app_rule.set_tile / app_rule.remove_tile
+
+**Expects:** a bundle identifier. A title fragment is refused.
+
+**Does:** adds or removes the app's [`tile_rules`](#tile_rules)
+entry. Open windows are checked again at once. `remove_tile` refuses
+an app with no Tile rule.
+
+:::
 
 ### Finding a bundle identifier
 
@@ -10049,6 +10138,10 @@ is logged.
 
 An unknown name returns `nil` plus the message.
 
+:::unreleased
+The CLI and an AI app can call it too: `kiwidesk switch_layer resize`.
+:::
+
 #### resize
 
 **Expects:**
@@ -10607,7 +10700,7 @@ layer.
 ### Shortcut verbs
 
 The `shortcut` table reads and writes the saved shortcuts of the
-live profile from Lua, the CLI and an AI app, in the default layer. Shortcuts
+live profile from Lua, the CLI and an AI app. Shortcuts
 load only from the saved files, so a write saves at once and the
 key works straight away — the shortcut rows alone, never the rest
 of the profile. A new shortcut goes into the shared base on the
@@ -10616,6 +10709,22 @@ loaded profile, as Settings ▸ Shortcuts starts one. With
 or no saved profile live, the verbs
 refuse, save `shortcut.list_groups`, which reads the shortcuts in
 effect.
+
+They edit the default layer.
+
+:::unreleased
+A layer's name as the last argument edits that layer instead. The
+layer must exist in the live profile; `layer.add` in the
+[CLI](cli.md) makes one. `shortcut.set` and
+`shortcut.set_sequence_key` read it only after the command's
+arguments given as a list, `{}` for none. While Settings holds unsaved
+changes, naming another layer than the default one is refused.
+
+```lua
+shortcut.set("h", "resize", { "x", -50 }, "resize")
+shortcut.remove("h", "resize")
+```
+:::
 
 #### shortcut.list
 
@@ -10630,6 +10739,11 @@ A shortcut that describes itself carries its `desc`, `group` and
 reads the saved files, where
 [`shortcut.list_groups`](#shortcutlist_groups) reads the shortcuts
 in effect.
+
+:::unreleased
+Each shortcut carries the `id` that
+[`set_reach`](cli.md#commands) takes.
+:::
 
 A [key sequence](#define_sequence) is listed by its leader's
 `chord`, with an empty `lua`, its `label` and its `steps`: each
@@ -10680,7 +10794,7 @@ shortcut.remove("ctrl+alt+h")
 
 **Expects:** the chord that opens a key sequence.
 
-**Does:** removes that sequence from the default layer, with every
+**Does:** removes that sequence from its layer, with every
 key under it, from every profile holding it when it is shared, and
 saves at once. A chord that opens no sequence is refused.
 
@@ -10730,6 +10844,23 @@ shortcut.set_sequence_key("ctrl+alt+space", "w,h", "focus", "left")
 shortcut.name_sequence_key("ctrl+alt+space", "w", "Windows", "macwindow")
 shortcut.remove_sequence_key("ctrl+alt+space", "w,h")
 ```
+
+:::unreleased
+#### shortcut.restore_defaults
+
+**Expects:** optionally `"profile"` (default) or `"every_profile"`.
+
+**Does:** puts the default layer's shortcuts back to the ones a new
+setup starts with and saves at once, on the live profile alone or on
+every one. A shortcut of your own stays unless a default takes its
+chord. The answer counts the `restored` shortcuts, lists the
+`removed` ones and names in `changed_elsewhere` the other profiles
+that had changed a default. With `"every_profile"`,
+`removed_elsewhere` lists the shortcuts other profiles lost, and
+`not_restored` the defaults one of them did not get because a key
+sequence of its own has the keys. While Settings holds unsaved changes
+it is refused.
+:::
 
 #### shortcut.list_groups
 
@@ -12672,8 +12803,7 @@ drawn on), `cause` (`detection`, `user`, `space_mode` or `nil`) and
 `detection` (`reason` — `rule`, `panel`, `accessory_app` or
 `fixed_size` — `is_guess`, and `escapes`, what would let it tile:
 `make_tiled` or `app_rule.remove_float` for a rule,
-`set_float_automatically` or `tile_rule`,
-a Tile rule only Settings, Lua or a profile writes). A window
+`set_float_automatically` or `app_rule.set_tile` for a guess). A window
 `make_tiled` tiled over its rule still reports the rule as
 `detection`, with `cause` taken from its flag and Space. `app_rule`
 holds the app's Space rule (`space`), its float rules

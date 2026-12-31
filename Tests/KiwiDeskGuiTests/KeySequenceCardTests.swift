@@ -281,7 +281,7 @@ struct KeySequenceCardTests {
             KeyLayer(name: "default", bindings: [sequence(endLua: to)]),
             KeyLayer(name: "Gaming"),
         ]
-        let renamed = KeybindingCatalog.renameLayer(
+        let renamed = KeyLayerEdits.renameLayer(
             in: layers,
             from: "Gaming",
             to: "Play"
@@ -289,7 +289,7 @@ struct KeySequenceCardTests {
         let ends = renamed[0].sequences.flatMap(\.endKeys)
             .map(\.binding.lua).filter { !$0.isEmpty }
         #expect(ends == [KeybindingCatalog.switchLayerCommand("Play").lua])
-        let deleted = KeybindingCatalog.deleteLayer(
+        let deleted = KeyLayerEdits.deleteLayer(
             in: layers,
             named: "Gaming"
         )

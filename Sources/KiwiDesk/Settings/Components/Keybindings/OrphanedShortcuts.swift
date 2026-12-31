@@ -4,8 +4,8 @@ import KiwiDeskCore
 /// (#92) and, where the caller names its layers, deleted layers
 /// (#2016) and lineups (#3821) — listed and never pruned, since one
 /// `init.lua` defines is absent from the config.
-/// A surface asking "is this binding inactive?" asks HERE rather
-/// than re-deriving — two surfaces disagreeing about what is
+/// Which row is one is `ShortcutRestore.orphans`'s answer, for every
+/// surface and the restore commands: two surfaces disagreeing about what is
 /// inactive is the whole defect #820 was.
 enum OrphanedShortcuts {
     /// Reconstructs navigation commands for bindings targeting inactive spaces
@@ -18,49 +18,25 @@ enum OrphanedShortcuts {
         lineups: [String]? = nil,
         icons: [SpaceID: String] = [:]
     ) -> [NavCommand] {
-        let live = Set(spaces)
+        let gone = ShortcutRestore.orphans(
+            in: bindings,
+            spaces: spaces,
+            layers: layers,
+            lineups: lineups
+        )
         var seen: Set<String> = []
         var commands: [NavCommand] = []
         for binding in bindings
-        where binding.kind == .navigation {
-            if let layers,
-                let layer = KeybindingCatalog.switchTarget(
-                    of: binding.lua
-                ),
-                !layers.contains(layer),
-                seen.insert(binding.lua).inserted
-            {
-                commands.append(
-                    KeybindingCatalog.switchLayerCommand(layer)
-                )
-                continue
-            }
-            if let lineups,
-                let lineup = LineupLuaArg.target(of: binding.lua),
-                !lineups.contains(lineup),
-                seen.insert(binding.lua).inserted
-            {
+        where binding.kind == .navigation && gone.contains(binding.lua) {
+            guard seen.insert(binding.lua).inserted else { continue }
+            if let layer = KeyLayerEdits.switchTarget(of: binding.lua) {
+                commands.append(KeybindingCatalog.switchLayerCommand(layer))
+            } else if let lineup = LineupLuaArg.target(of: binding.lua) {
                 commands.append(KeybindingCatalog.showLineup(lineup))
-                continue
+            } else if let space = SpaceLuaArg.targetSpace(of: binding.lua) {
+                commands += perSpaceCommands(for: space, icons: icons)
+                    .filter { $0.lua == binding.lua }.prefix(1)
             }
-            guard
-                let space = SpaceLuaArg.targetSpace(
-                    of: binding.lua
-                ),
-                !live.contains(space),
-                !seen.contains(binding.lua)
-            else { continue }
-            let candidates = perSpaceCommands(
-                for: space,
-                icons: icons
-            )
-            guard
-                let command = candidates.first(where: {
-                    $0.lua == binding.lua
-                })
-            else { continue }
-            seen.insert(binding.lua)
-            commands.append(command)
         }
         return commands
     }
@@ -72,7 +48,7 @@ enum OrphanedShortcuts {
         for commands: [NavCommand]
     ) -> (spaces: Bool, layers: Bool, lineups: Bool) {
         let switches = commands.filter {
-            KeybindingCatalog.switchTarget(of: $0.lua) != nil
+            KeyLayerEdits.switchTarget(of: $0.lua) != nil
         }
         let shows = commands.filter {
             LineupLuaArg.target(of: $0.lua) != nil

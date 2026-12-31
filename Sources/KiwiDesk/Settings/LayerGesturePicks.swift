@@ -83,41 +83,4 @@ enum LayerGesturePicks {
         }
         edits.reach[.gesture] = picks
     }
-
-    /// The gesture picks the encode takes, as Core's `KeyPageEdit`
-    /// for keys: in a layer the base does not share, a new row
-    /// starts on the layer's holders and a shared pick is theirs, so
-    /// no row writes the layer's map into the shared base.
-    static func scoped(
-        _ picks: [String: RuleReach],
-        page: [String: GestureAction],
-        layers: RuleReachTable<Bool>,
-        gestures: RuleReachTable<GestureAction>,
-        editing: String,
-        isLoaded: Bool
-    ) -> [String: RuleReach] {
-        var result = picks
-        for spelling in Set(page.keys).union(picks.keys) {
-            guard let layer = LayerGestureKey(spelling: spelling)?.layer,
-                layer != KeyLayer.defaultName,
-                layers.base[layer] == nil
-            else { continue }
-            let holders = Set(
-                layers.profiles.filter {
-                    layers.resolved(layer, for: $0) != nil
-                }
-            ).union([editing])
-            switch picks[spelling] {
-            case .shared?:
-                result[spelling] = .listed(holders)
-            case nil
-            where isLoaded
-                && gestures.resolved(spelling, for: editing) == nil:
-                result[spelling] = .listed(holders)
-            default:
-                break
-            }
-        }
-        return result
-    }
 }

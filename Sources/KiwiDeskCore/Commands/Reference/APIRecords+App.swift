@@ -1,8 +1,13 @@
 import Foundation
 
-/// The records of the verbs that act on KiwiDesk the app (#4364).
+/// The records of the verbs that act on KiwiDesk the app (#4364),
+/// and of `switch_layer`, the top-level layer verb (#4367).
 extension APIReference {
     static let appRecords: [String: APIRecord] = [
+        "switch_layer": APIRecord(
+            "Makes a defined keybinding layer the active one.",
+            .text("name")
+        ),
         "open_config_issues": APIRecord(
             "Opens the Config Issues window, as the menu bar does."
         ),

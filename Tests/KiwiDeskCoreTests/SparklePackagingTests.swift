@@ -180,6 +180,15 @@ struct SparklePackagingTests {
         #expect(text.contains("<key>SUEnableAutomaticChecks</key>"))
     }
 
+    /// The heredoc is unquoted, so bash would run a backtick pair in
+    /// one of its comments as a command.
+    @Test("the plist template holds no backtick")
+    func plistTemplateRunsNothing() throws {
+        let parts = try script().components(separatedBy: "PLISTEOF")
+        try #require(parts.count == 3)
+        #expect(!parts[1].contains("`"))
+    }
+
     /// The unsigned feed may not offer a package (#3614). The value
     /// is the guard: `<true/>` is what Sparkle assumes anyway.
     @Test("a package update is refused by every bundle")

@@ -27,6 +27,8 @@ extension KiwiCore {
             return nameSequenceKey(args)
         case "shortcut.remove_sequence_key":
             return removeSequenceKey(args)
+        case Self.restoreShortcutsCommand:
+            return restoreShortcutDefaults(args)
         case "shortcut.list_groups":
             return .ok(shortcutGroupList())
         default:
@@ -54,9 +56,9 @@ extension KiwiCore {
                         "name": .string(layer.name),
                         "default": .bool(layer.isDefault),
                         "shortcuts": .array(
-                            layer.bindings.filter { !$0.combo.isEmpty }.map(
-                                Self.shortcutEntry
-                            )
+                            layer.bindings.filter { !$0.combo.isEmpty }.map {
+                                Self.shortcutEntry($0, in: layer.name)
+                            }
                         ),
                     ])
                 }
@@ -69,24 +71,18 @@ extension KiwiCore {
         guard let name = args.dropFirst().first?.stringValue else {
             return .fail("expected a command")
         }
-        let given: [JSONValue]
-        if args.count == 3, let list = args[2].arrayValue {
-            given = list
-        } else {
-            given = Array(args.dropFirst(2))
-        }
+        let (given, named) = Self.boundArguments(args.dropFirst(2))
         let lua: String
         switch ShortcutCall.lua(name, given) {
         case .failure(let refusal): return .fail(refusal.reason)
         case .success(let call): lua = call
         }
-        guard let found = shortcutPage() else {
-            return Self.noShortcutPage
-        }
-        var snapshot = found.0
-        let page = found.1
-        guard let layer = Self.defaultLayer(snapshot, page) else {
-            return .fail("no default layer")
+        var snapshot: RuleReachSnapshot
+        let page: String
+        let layer: String
+        switch shortcutLayer(named) {
+        case .failure(let refusal): return .fail(refusal.reason)
+        case .success(let found): (snapshot, page, layer) = found
         }
         let table = snapshot.keyLayers
         let wanted = KeyRow(
@@ -120,13 +116,12 @@ extension KiwiCore {
 
     private func removeShortcut(_ args: [JSONValue]) -> CommandResponse {
         guard let chord = Self.chord(args.first) else { return Self.noChord }
-        guard let found = shortcutPage() else {
-            return Self.noShortcutPage
-        }
-        var snapshot = found.0
-        let page = found.1
-        guard let layer = Self.defaultLayer(snapshot, page) else {
-            return .fail("no default layer")
+        var snapshot: RuleReachSnapshot
+        let page: String
+        let layer: String
+        switch shortcutLayer(args.dropFirst().first) {
+        case .failure(let refusal): return .fail(refusal.reason)
+        case .success(let found): (snapshot, page, layer) = found
         }
         // By the chord it names, since an action can have more than one
         // (#4312).
@@ -145,12 +140,14 @@ extension KiwiCore {
     /// key's default reach.
     private func removeSequence(_ args: [JSONValue]) -> CommandResponse {
         guard let chord = Self.chord(args.first) else { return Self.noChord }
-        guard let found = shortcutPage() else {
-            return Self.noShortcutPage
+        var snapshot: RuleReachSnapshot
+        let page: String
+        let layer: String
+        switch shortcutLayer(args.dropFirst().first) {
+        case .failure(let refusal): return .fail(refusal.reason)
+        case .success(let found): (snapshot, page, layer) = found
         }
-        var snapshot = found.0
-        let page = found.1
-        guard let layer = Self.defaultLayer(snapshot, page),
+        guard
             let row = Self.row(on: chord, layer: layer, snapshot, page),
             row.isSequence
         else { return .fail("no key sequence on \(chord)") }
@@ -224,13 +221,6 @@ extension KiwiCore {
             .filter { $0.layer == layer && $0.key != nil }.map(\.binding)
     }
 
-    static func defaultLayer(
-        _ snapshot: RuleReachSnapshot,
-        _ page: String
-    ) -> String? {
-        snapshot.storedKeyLayers(for: page).first(where: \.isDefault)?.name
-    }
-
     /// A chord `KeyCombo` can register, as given.
     static func chord(_ value: JSONValue?) -> String? {
         guard
@@ -252,9 +242,6 @@ extension KiwiCore {
     }
 
     static var noShortcutPage: CommandResponse {
-        .fail(
-            "The shortcut verbs need a saved profile live and a "
-                + "config that init.lua does not own"
-        )
+        .fail(noShortcutPageReason("shortcut"))
     }
 }

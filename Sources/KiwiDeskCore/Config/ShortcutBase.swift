@@ -9,7 +9,7 @@ import Foundation
 /// renamed case owes a `ConfigMigration` step (AGENTS.md §5).
 /// The ruling is `docs/design-decisions.md` ▸ *One switch puts
 /// KiwiDesk's shortcuts on `⌃⌥` or on `✦`*.
-public enum ShortcutBase: String, Codable, Sendable, CaseIterable {
+public enum ShortcutBase: String, Codable, Sendable, APIChoiceType {
     /// `⌃⌥`, the seed's own base.
     case standard = "control+option"
     /// `✦`, the Hyper key.

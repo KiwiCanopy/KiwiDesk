@@ -66,13 +66,12 @@ extension AutoFloatReason {
 
     /// What would let the window tile, as the verb that does it:
     /// a guess yields to Float automatically off or to a Tile rule
-    /// (#2173), which no verb writes, so it is named `tile_rule`;
-    /// a rule yields to a Tile of the window (#2975) or its
+    /// (#2173); a rule yields to a Tile of the window (#2975) or its
     /// removal, and a panel to nothing.
     var escapes: [String] {
         switch self {
         case .accessoryApp, .fixedSize:
-            ["set_float_automatically", "tile_rule"]
+            ["set_float_automatically", "app_rule.set_tile"]
         case .rule: ["make_tiled", "app_rule.remove_float"]
         case .panel, .raisedLayer, .pocket: []
         }
