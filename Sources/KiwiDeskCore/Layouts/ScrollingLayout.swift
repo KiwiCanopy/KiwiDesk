@@ -206,21 +206,36 @@ public struct ScrollingLayout: LayoutSystem {
                 lead,
                 leadingBlocked ? 0 : peek - span
             )
-            result[window] =
-                horizontal
-                ? CGRect(
-                    x: area.minX + lead,
-                    y: area.minY,
-                    width: span,
-                    height: area.height
-                )
-                : CGRect(
-                    x: area.minX,
-                    y: area.minY + lead,
-                    width: area.width,
-                    height: span
-                )
+            result[window] = Self.slot(
+                lead: lead,
+                span: span,
+                area: area,
+                horizontal: horizontal
+            )
         }
         return result
+    }
+
+    /// The slot `lead` points into the row, across the whole other
+    /// axis.
+    static func slot(
+        lead: CGFloat,
+        span: CGFloat,
+        area: CGRect,
+        horizontal: Bool
+    ) -> CGRect {
+        horizontal
+            ? CGRect(
+                x: area.minX + lead,
+                y: area.minY,
+                width: span,
+                height: area.height
+            )
+            : CGRect(
+                x: area.minX,
+                y: area.minY + lead,
+                width: area.width,
+                height: span
+            )
     }
 }

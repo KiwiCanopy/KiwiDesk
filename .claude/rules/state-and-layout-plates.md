@@ -8,6 +8,7 @@ paths:
   - "Sources/KiwiDeskCore/Layouts/RunCover.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Plate*.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+PlacedFrames.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+SpaceDesk.swift"
   - "Sources/KiwiDeskCore/App/PlateFitLedger.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+CellPlates.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+PlateFit*.swift"

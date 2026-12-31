@@ -88,7 +88,7 @@ extension TilingEngine {
         return frames
     }
 
-    private static func cover(
+    static func cover(
         of input: LayoutInput
     ) -> RunCover? {
         RunCover.of(
@@ -104,7 +104,7 @@ extension TilingEngine {
     /// their too-small cells plated (#3808). `cover` is that
     /// input's `RunCover.of`, read on a placed split-layout pass;
     /// `plates` receives the plated cells.
-    private func laidOut(
+    func laidOut(
         _ input: LayoutInput,
         placed: Bool,
         cover: RunCover?,
@@ -148,10 +148,10 @@ extension TilingEngine {
     }
 
     /// The issued set's post-passes over a placed layout, the one
-    /// copy both `placedFrames` doors take: a bottom-left park at
+    /// copy every reader of a placed layout takes: a bottom-left park at
     /// its drawn width (#2759), then a maximized window filling its
     /// screen (#2448).
-    private func issued(
+    func issued(
         _ laid: [WindowID: CGRect],
         input: LayoutInput,
         on screen: NSScreen,

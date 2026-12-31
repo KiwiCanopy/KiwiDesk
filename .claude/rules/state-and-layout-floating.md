@@ -1,5 +1,6 @@
 ---
 paths:
+  - "Sources/KiwiDeskCore/App/KiwiCore+SpaceDesk.swift"
   - "Sources/KiwiDeskCore/Tiling/EffectiveFloat.swift"
   - "Sources/KiwiDeskCore/Tiling/Float*.swift"
   - "Sources/KiwiDeskCore/Tiling/TravelerRehome.swift"
