@@ -19548,14 +19548,14 @@ screens behind, and the lineup took a second switch. ⌃↩ keeps its
 plain follow, so nothing a user already presses changes; ⌘ on top of
 it reads as "and the lineup". The lineup is the current one if it
 holds the Space, else the one left most recently that does, else the
-first in the list, as after a restart (#4529, owner ruling 2026-12-31). List
-order alone was the first rule, so that the same press always did the
-same thing, but it showed a lineup the user had not worked in while the
-one just left held the Space too. A press repeated still acts on one
-lineup, since the first press makes it the current one. Core answers
-the pick once, for the command and for the panel, and the footer names
-the lineup while ⌃⌘ is held, so the user sees which one before the
-press.
+first in the list, as after a restart (#4529, owner ruling
+2026-12-31). List order alone was rejected: it shows a lineup the user
+was not working in while the one just left holds the Space too. This
+stays inside #3135's line on recency (▸ *KiwiHub's app strip orders by
+recency*): a press repeated does not walk the history, since the first
+one makes its lineup the current one. Core answers the pick once, for
+the command and for the panel, and the footer names the lineup while
+⌃⌘ is held, so the user sees which one before the press.
 
 Where a lineup can show, these hints draw on a line of their own while
 ⌃ or ⌃⌘ is held, as ⌘'s do, because a lineup's name on the shared line

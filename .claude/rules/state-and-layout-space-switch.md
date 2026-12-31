@@ -5,6 +5,7 @@ paths:
   - "Sources/KiwiDeskCore/State/SpaceHistory.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceHistory.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LineupHistory.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+DesktopOverview*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LayoutChange.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Emitters.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShownSpaceLayout.swift"
