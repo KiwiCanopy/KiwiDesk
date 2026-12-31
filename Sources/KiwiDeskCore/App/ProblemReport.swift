@@ -70,9 +70,9 @@ public struct ProblemReport: Sendable, Equatable {
     }
 
     /// The exported log's header: the facts, each Space's
-    /// layout, then every value that differs from what an install
-    /// starts from, ended by a blank line so the log's own column
-    /// header follows apart.
+    /// layout, then `changedSettings` as the caller admits them,
+    /// ended by a blank line so the log's own column header
+    /// follows apart.
     public func logHeader(
         spaceLayouts: [String],
         changedSettings: [String]

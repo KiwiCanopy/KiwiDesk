@@ -5,16 +5,19 @@ import Foundation
 ///
 /// A value prints in full only where the schema, a filled sample of
 /// the root, declares every key on its path and the value is a
-/// number, a switch, a colour, a chord or one of KiwiDesk's own
-/// words. Anything else is a count, so a setting added later shows
-/// no user text until its sample says what it holds. Which strings
-/// are the user's own is asked of the position, never of the word:
-/// an app may be named `stack`.
+/// number, a length, a switch, a colour, a chord or one of
+/// KiwiDesk's own words. Anything else is counted or reads `not
+/// shown`, so a setting added later shows no user text until its
+/// sample says what it holds. Which strings are the user's own is
+/// asked of the position, never of the word: an app may be named
+/// `stack`.
 struct ChangedSettings {
     /// In a schema: a string the user may have written.
     static let userText = "\u{0}"
-    /// In a schema, the one key of a map keyed by Space or screen.
-    static let anyKey = "1"
+    /// In a schema, the one key of a map keyed by Space, and of one
+    /// keyed by screen. Apart, since a Space may be named `24/7`.
+    static let anySpace = "1"
+    static let anyScreen = "1/1"
 
     let spaces: SpaceLabels
 
@@ -60,11 +63,13 @@ struct ChangedSettings {
         _ key: String,
         of known: [String: JSONValue]
     ) -> (String, JSONValue)? {
-        guard known.count == 1, let inner = known[Self.anyKey] else {
-            return known[key].map { (key, $0) }
+        if known.count == 1, let inner = known[Self.anySpace] {
+            return spaces[key].map { ($0, inner) }
         }
-        let screen = ScreenSlotKey(parsing: key).map { _ in key }
-        return (screen ?? spaces[key]).map { ($0, inner) }
+        if known.count == 1, let inner = known[Self.anyScreen] {
+            return ScreenSlotKey(parsing: key).map { _ in (key, inner) }
+        }
+        return known[key].map { (key, $0) }
     }
 
     /// An absent group has no members; a value that is none is nil.

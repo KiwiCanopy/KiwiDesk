@@ -24,11 +24,15 @@ extension AppWideSettings {
 extension TilingSettings {
     fileprivate static let headerSchema: JSONValue = {
         var root = filled.keepJSON ?? .object([:])
-        // Text a user or another author wrote, and a picture's name.
-        for key in ["look_origin", "look_wallpaper"] {
+        // Text a user or another author wrote, a picture's name and a
+        // font's.
+        for path in [
+            ["look_origin"], ["look_wallpaper"],
+            ["kiwishelf", "font_family"],
+        ] {
             root = KeepPointer.setting(
                 .string(ChangedSettings.userText),
-                at: [key],
+                at: path,
                 in: root
             )
         }
@@ -36,8 +40,8 @@ extension TilingSettings {
     }()
 
     private static let filled: TilingSettings = {
-        let space = SpaceID(ChangedSettings.anyKey)
-        let screen = ChangedSettings.anyKey
+        let space = SpaceID(ChangedSettings.anySpace)
+        let screen = ChangedSettings.anyScreen
         var settings = TilingSettings()
         settings.gapsOverride[space] = Gaps()
         settings.minWindowSizeOverride[space] = .square(100)

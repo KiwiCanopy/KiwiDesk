@@ -50,8 +50,11 @@ extension KiwiCore {
         KeepArrangement.lineups, KeepArrangement.pins,
     ]
     /// The shared values are in effect above, or hidden by the
-    /// profile's own.
-    static let headerLeftOut: Set<String> = [KeepRoot.shared]
+    /// profile's own. The screen order is always there, and the facts
+    /// give its length.
+    static let headerLeftOut: [[String]] = [
+        [KeepRoot.shared], KeepArrangement.screenOrder,
+    ]
 
     private var spaceLabels: SpaceLabels {
         SpaceLabels(state.workspaces.allSpaces.map(\.id))
@@ -78,7 +81,16 @@ extension KiwiCore {
                 live: KeepPointer.value(at: [root], in: live),
                 schema: Self.headerSchemas[root]
             )
-        } + Self.countLines(live)
+        } + fallbackSpaceLine(live) + Self.countLines(live)
+    }
+
+    private func fallbackSpaceLine(_ live: JSONValue) -> [String] {
+        let path = KeepArrangement.fallbackSpace
+        guard
+            let space = KeepPointer.value(at: path, in: live)?.stringValue
+        else { return [] }
+        let label = spaceLabels[space] ?? "text, not shown"
+        return ["\(KeepPointer.string(path)) = \(label)"]
     }
 
     private static func countLines(_ live: JSONValue) -> [String] {

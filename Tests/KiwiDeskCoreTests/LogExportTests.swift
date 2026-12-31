@@ -121,6 +121,38 @@ struct LogExportTests {
         )
     }
 
+    @Test("the home folder is hidden in a URL and with either accent")
+    func homeFolderSpellings() {
+        let line =
+            "/Users/j\u{f6} x/a /Users/jo\u{308} x/b "
+            + "file:///Users/j%C3%B6%20x/c file:///Users/jo%CC%88%20x/d"
+        #expect(
+            LogExport.hiding(home: "/Users/j\u{f6} x", in: line)
+                == "~/a ~/b file://~/c file://~/d"
+        )
+    }
+
+    @Test("a home folder that is a link is hidden as what it links to")
+    func homeFolderLink() throws {
+        let folder = scratch()
+        let link = scratch().appendingPathExtension("link")
+        let files = FileManager.default
+        try files.createDirectory(
+            at: folder,
+            withIntermediateDirectories: true
+        )
+        try files.createSymbolicLink(at: link, withDestinationURL: folder)
+        defer {
+            try? files.removeItem(at: link)
+            try? files.removeItem(at: folder)
+        }
+        let real = link.resolvingSymlinksInPath().path
+        #expect(
+            LogExport.hiding(home: link.path, in: "\(real)/a \(link.path)/b")
+                == "~/a ~/b"
+        )
+    }
+
     /// The real export hides this Mac's own account.
     @Test("the home folder defaults to the account's")
     func homeFolderDefault() {
