@@ -113,18 +113,21 @@ struct PanelHandBackTests {
     @Test("the key panel presents through the hand-back")
     func panelsPresentThroughTheDoor() throws {
         let root = SourceScan.repoRoot(from: #filePath)
-        for path in [
-            "Sources/KiwiDesk/Jump/JumpPanelController+Release.swift",
-            "Sources/KiwiDesk/LookPicker/LookPickerController.swift",
-            "Sources/KiwiDesk/SpaceOverview/SpaceOverviewController.swift",
+        for (path, panel) in [
+            ("Jump/JumpPanelController+Release.swift", "panel"),
+            ("LookPicker/LookPickerController.swift", "panel"),
+            ("SpaceOverview/SpaceOverviewController.swift", "opening.keys"),
         ] {
             let raw = try String(
-                contentsOf: root.appendingPathComponent(path),
+                contentsOf: root.appendingPathComponent(
+                    "Sources/KiwiDesk/\(path)"
+                ),
                 encoding: .utf8
             )
             let source = SourceScan.stripComments(raw)
             #expect(!source.isEmpty)
-            #expect(source.contains("handBack.present(panel)"), "\(path)")
+            #expect(source.contains("handBack.present(\(panel))"), "\(path)")
+            #expect(!source.contains("\(panel).orderFront"), "\(path)")
             #expect(!source.contains(".activate("), "\(path)")
             #expect(!source.contains("makeKeyAndOrderFront"), "\(path)")
         }
