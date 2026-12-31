@@ -1,0 +1,71 @@
+# Tries the signing keys in the `release` environment without cutting
+# anything: run it by hand on main after a key changed, and before the
+# first tag that relies on it. The owner approves the run as they
+# approve a release. packaging-and-release-release-cut.md has the rule.
+name: Check release keys
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  XCODE: /Applications/Xcode_27.2.app
+
+jobs:
+  check:
+    name: Check release keys
+    # The image release.yml imports the keys on.
+    runs-on: xcode-27
+    environment: release
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Resolve packages
+        run: scripts/resolve-packages
+
+      # GitHub creates a missing environment on the spot, with no
+      # approval, and the run would then prove nothing about it.
+      - name: Require the environment's approval and its two refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RULES="$(gh api \
+            "repos/$GITHUB_REPOSITORY/environments/release" \
+            --jq '[.protection_rules[].type] | join(" ")')"
+          case " $RULES " in
+            *" required_reviewers "*) ;;
+            *) echo "::error::the release environment waits for" \
+                 "nobody: set it up before this check"
+               exit 1 ;;
+          esac
+          # This run comes from main; the release comes from a tag.
+          ADMITTED="$(gh api \
+            "repos/$GITHUB_REPOSITORY/environments/release/deployment-branch-policies" \
+            --jq '[.branch_policies[] | "\(.type):\(.name)"]
+              | sort | join(" ")')"
+          if [ "$ADMITTED" != "branch:main tag:v*" ]; then
+            echo "::error::the release environment admits" \
+                 "'$ADMITTED', not main and v* tags alone"
+            exit 1
+          fi
+
+      - name: Try every key
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: scripts/check-release-keys
