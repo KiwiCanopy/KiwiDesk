@@ -166,27 +166,25 @@ struct ProfileSpaceOrderTests {
         manager.ensureSpace(SpaceID("c"))
         manager.ensureSpace(SpaceID("d"))
 
-        manager.reorder(matching: [
-            SpaceID("c"), SpaceID("ghost"), SpaceID("a"),
-        ])
+        let first = [SpaceID("c"), SpaceID("ghost"), SpaceID("a")]
+        manager.arrange(naming: first, last: [])
 
         let order = manager.allSpaces.map(\.id)
         #expect(
             order == [
-                SpaceID("c"), SpaceID("a"),
-                SpaceID("b"), SpaceID("d"),
+                SpaceID("c"), SpaceID("d"),
+                SpaceID("a"), SpaceID("b"),
             ]
         )
 
         // A duplicated id in `desired` must not duplicate the
         // space — first occurrence wins.
-        manager.reorder(matching: [
-            SpaceID("d"), SpaceID("d"), SpaceID("b"),
-        ])
+        let second = [SpaceID("d"), SpaceID("d"), SpaceID("b")]
+        manager.arrange(naming: second, last: [])
         #expect(
             manager.allSpaces.map(\.id) == [
-                SpaceID("d"), SpaceID("b"),
-                SpaceID("c"), SpaceID("a"),
+                SpaceID("c"), SpaceID("d"),
+                SpaceID("a"), SpaceID("b"),
             ]
         )
     }
@@ -212,9 +210,7 @@ struct ProfileSpaceOrderTests {
         core.state.workspaces.ensureSpace(SpaceID("a"))
         core.state.workspaces.ensureSpace(SpaceID("m"))
         core.state.workspaces.ensureSpace(SpaceID("z"))
-        core.state.workspaces.reorder(matching: [
-            SpaceID("z"), SpaceID("m"),
-        ])
+        core.state.orderSpaces(["z", "m", "a"].map { SpaceID($0) })
 
         let cfg = core.loadGuiConfig()
 

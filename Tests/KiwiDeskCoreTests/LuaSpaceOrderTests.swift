@@ -6,7 +6,7 @@ import Testing
 
 /// A Lua-owned config's Space order is the order its `init.lua`
 /// first references each Space, on every load (#3625): undeclared
-/// Spaces keep their relative order behind, an active profile's
+/// Spaces stay behind the one they stand behind, an active profile's
 /// order still wins, and a GUI-managed config keeps the sidecar's.
 /// A held or temporary Space needs a live arrangement, whose own
 /// order then wins, so the trailing case is a command-made Space.
@@ -52,7 +52,7 @@ struct LuaSpaceOrderTests {
 
     private func live(_ ids: [String], on core: KiwiCore) {
         for id in ids { core.state.workspaces.ensureSpace(SpaceID(id)) }
-        core.state.workspaces.reorder(matching: ids.map { SpaceID($0) })
+        core.state.orderSpaces(ids.map { SpaceID($0) })
     }
 
     @Test("a load puts live C, A, B in declared A, B, C order")
@@ -118,8 +118,8 @@ struct LuaSpaceOrderTests {
         #expect(order(core) == ["A", "B", "C"])
     }
 
-    @Test("an undeclared Space keeps its place behind the declared")
-    func undeclaredStaysAtTheEnd() throws {
+    @Test("an undeclared Space stays behind the Space it stands behind")
+    func undeclaredKeepsItsPlace() throws {
         let core = makeCore()
         try writeInitLua(declaring(["A", "B"]), core: core)
         core.loadConfig()
@@ -128,11 +128,14 @@ struct LuaSpaceOrderTests {
             core.execute("create_space", args: [.string("T")])
                 .isSuccess
         )
-        core.state.workspaces.reorder(matching: [SpaceID("T")])
-        #expect(order(core) == ["T", "A", "B"])
+        core.state.placeSpace(SpaceID("T"), after: SpaceID("A"))
+        #expect(order(core) == ["A", "T", "B"])
         try writeInitLua(declaring(["B", "A"]), core: core)
         core.loadConfig()
         #expect(order(core) == ["B", "A", "T"])
+        core.state.placeSpace(SpaceID("T"), after: nil)
+        core.loadConfig()
+        #expect(order(core) == ["T", "B", "A"])
     }
 
     @Test("an active profile's order still wins")
@@ -140,9 +143,7 @@ struct LuaSpaceOrderTests {
         let core = makeCore()
         try writeInitLua(declaring(["A", "B", "C"]), core: core)
         core.loadConfig()
-        core.state.workspaces.reorder(
-            matching: ["C", "B", "A"].map { SpaceID($0) }
-        )
+        core.state.orderSpaces(["C", "B", "A"].map { SpaceID($0) })
         #expect(
             core.execute("save_profile", args: [.string("Work")])
                 .isSuccess

@@ -27,7 +27,7 @@ extension KiwiCore {
         for space in config.spaces {
             state.workspaces.ensureSpace(space)
         }
-        state.workspaces.reorder(matching: config.spaces)
+        orderLoadedSpaces(config.spaces)
     }
 
     /// Mirrors the live space set back into `gui.json` after an

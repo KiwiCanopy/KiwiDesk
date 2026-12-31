@@ -31,6 +31,7 @@ extension KiwiCore {
         // answer whether this apply is a profile CHANGE — which
         // gates the prune below and the restore after it.
         let heldBefore = Set(state.heldSpaces.keys)
+        let isFirst = liveHome == nil
         // A held number this profile claims moves off it first.
         reclaimHeldNames(
             declared: profile.declaredSpaces,
@@ -77,9 +78,7 @@ extension KiwiCore {
         for id in profile.orderedSpaces {
             state.workspaces.ensureSpace(id)
         }
-        state.workspaces.reorder(
-            matching: profile.orderedSpaces
-        )
+        orderAppliedSpaces(profile.orderedSpaces, first: isFirst)
         // A profile CHANGE always replaces the space set (#1230):
         // name-matching into the outgoing profile's Spaces is what
         // made two profiles' `1` the same Space, and merged an
@@ -198,6 +197,7 @@ extension KiwiCore {
         defer { desktopMemory.installing = nil }
         let temporaries = Set(liveTemporarySpaces)
         let heldBefore = Set(state.heldSpaces.keys)
+        let isFirst = liveHome == nil
         let outgoingIcons = tiler.settings.spaceIcons
         reclaimHeldNames(
             declared: Set(composed.spaces),
@@ -231,6 +231,7 @@ extension KiwiCore {
                 keepingSizes: switching
             )
         }
+        orderAppliedSpaces(composed.spaces, first: isFirst)
         // Held while the outgoing pins still stand (#1507, #1790).
         if switching {
             holdAndPrune(

@@ -86,6 +86,39 @@ struct SpaceOrderDoorsTests {
         #expect(order(core) == ["1", "2", "3", "4", "5", "7", "6"])
     }
 
+    /// `gui.json`'s list can be another profile's.
+    @Test("The first profile of a session leads what gui.json seeded")
+    func firstApplyLeads() throws {
+        let core = try desk.docked()
+        let fresh = makeTestCore(configDirectory: core.configDirectory)
+        var config = GuiConfig()
+        config.spaces = ["old", "2", "x"].map { SpaceID($0) }
+        fresh.seedGuiSpaces(config)
+        try #require(fresh.liveHome == nil)
+        fresh.handle(.displaysChanged([desk.builtIn, desk.dell]))
+        try #require(fresh.profiles.currentName == "desk")
+        #expect(Array(order(fresh).prefix(4)) == ["1", "2", "3", "4"])
+        #expect(order(fresh).contains("old"))
+    }
+
+    @Test("A Standard takes its own order, held Spaces last")
+    func standardTakesItsOrder() throws {
+        let core = try undocked()
+        try save([3, 1, 2].map { SpaceID($0) }, on: core)
+        let composed = try #require(
+            ProfileComposition.compose(
+                displays: core.state.workspaces.allDisplays,
+                mainID: nil
+            )
+        )
+        core.apply(composed: composed, forceRetile: true)
+        let own = composed.spaces.map(\.raw)
+        #expect(Array(order(core).prefix(own.count)) == own)
+        let rest = order(core).dropFirst(own.count)
+        #expect(!rest.isEmpty)
+        #expect(rest.allSatisfy { core.state.heldSpaces[SpaceID($0)] != nil })
+    }
+
     // MARK: - Settings and gui.json
 
     @Test("A Save takes the draft's order, held Spaces last")
@@ -158,6 +191,17 @@ struct SpaceOrderDoorsTests {
         #expect(order(core) == expected + ["5", "6"])
     }
 
+    @Test("move_space leaves an unstored Space behind its neighbour")
+    func moveSpaceKeepsNeighbours() throws {
+        let core = try managed()
+        core.execute("create_space", args: [.string("temp")])
+        core.state.placeSpace("temp", after: "1")
+        try #require(order(core) == ["1", "temp", "2", "3", "5", "6"])
+        let args: [JSONValue] = [.string("3"), .number(2)]
+        #expect(core.execute("move_space", args: args).isSuccess)
+        #expect(order(core) == ["1", "temp", "3", "2", "5", "6"])
+    }
+
     @Test("rename_space keeps the place")
     func renameKeepsThePlace() throws {
         let core = try managed()
@@ -184,6 +228,21 @@ struct SpaceOrderDoorsTests {
         #expect(order(core) == ["1", "2", "3", "4"])
         core.handle(.displaysChanged([desk.builtIn]))
         #expect(order(core) == ["1", "2", "3", "5", "6"])
+    }
+
+    /// Its hold ends only after the list is applied, so the list has
+    /// to outrank "held Spaces last".
+    @Test("A held Space going home under its name takes its place")
+    func ownNameGoesHomeInPlace() throws {
+        let core = try desk.docked(dellSpaces: [SpaceID(4), SpaceID(5)])
+        var wide = try core.profiles.read(name: "wide")
+        wide.spaces = [4, 1, 5, 2].map { SpaceID($0) }
+        try core.profiles.write(wide)
+        core.handle(.displaysChanged([desk.builtIn]))
+        try #require(core.state.heldSpaces.keys.contains(SpaceID(4)))
+        core.handle(.displaysChanged([desk.builtIn, desk.dell]))
+        #expect(core.profiles.currentName == "wide")
+        #expect(order(core) == ["4", "1", "5", "2"])
     }
 
     @Test("A restart puts held Spaces back last, in their order")
