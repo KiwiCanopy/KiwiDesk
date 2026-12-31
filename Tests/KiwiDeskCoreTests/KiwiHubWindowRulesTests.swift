@@ -55,8 +55,10 @@ struct KiwiHubWindowRulesTests {
         #expect(rules.rule(app: "com.x", title: "Video") == .search)
         rules.set(.always, at: "com.x:Video")
         #expect(rules.stored == ["com.x:Video": "always"])
-        #expect(!rules.set(nil, at: "com.x:video"))
-        #expect(rules.set(nil, at: "COM.X:Video"))
+        let otherTitle = rules.set(nil, at: "com.x:video")
+        #expect(!otherTitle)
+        let removed = rules.set(nil, at: "COM.X:Video")
+        #expect(removed)
         #expect(rules == KiwiHubWindowRules())
     }
 
