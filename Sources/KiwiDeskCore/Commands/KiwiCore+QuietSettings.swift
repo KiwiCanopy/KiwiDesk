@@ -9,7 +9,7 @@ extension KiwiCore {
 
     private static let quietSettings: Set<String> = [
         "enable_wake_restore", "set_wake_restore_delay",
-        "set_fallback_space", "set_mouse_resize",
+        "set_fallback_space", "set_mouse_resize", "set_new_space_mode",
         "set_new_window_placement_override",
         "maximize.set_follow_focus",
         // Which way a focus or a swap steps; Monocle draws one window.
@@ -85,6 +85,8 @@ extension KiwiCore {
                 return .expected(MouseResizeMode.self)
             }
             tiler.settings.mouseResize = mode
+        case "set_new_space_mode":
+            return setNewSpaceMode(args)
         case "set_new_window_placement_override":
             // Read as the next window arrives (`stageArrival`).
             guard let space = args.first?.stringValue else {

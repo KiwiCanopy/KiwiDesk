@@ -175,6 +175,24 @@ struct DesktopMoveSpaceTargetTests {
         #expect(core.pendingSpace.isEmpty)
     }
 
+    /// Both routes make the Space the user named (#4530): the shown
+    /// one at the filing, the hidden one at the departure.
+    @Test("A Space it makes takes the new Space layout", arguments: [1, 2])
+    func madeInTheNewSpaceLayout(desktop: Int) {
+        let core = makeCore()
+        defer { teardown() }
+        core.execute("set_new_space_mode", args: [.string("grid")])
+        core.execute(
+            "move_to_desktop",
+            args: [.number(Double(desktop)), .string("mail")]
+        )
+        if desktop == 2 {
+            #expect(core.state.workspaces[mail] == nil)
+            core.handle(.windowDestroyed(window, wasMinimized: false))
+        }
+        #expect(core.state.workspaces[mail]?.mode == .grid)
+    }
+
     /// Control: the one-argument form still files the departure
     /// under the Space the window left.
     @Test("Without a Space the departure keeps its origin")

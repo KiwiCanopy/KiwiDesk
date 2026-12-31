@@ -2349,6 +2349,33 @@ the running value only.
 KiwiDesk.set_mode_cue(false)
 ```
 
+### set_new_space_mode
+
+:::unreleased
+**Expects:** a layout mode: `"bsp"` (default), `"stack"`,
+`"scrolling"`, `"grid"`, `"monocle"`, `"track"` or `"floating"`.
+
+**Does:** sets the layout a Space made on the fly starts with. That is
+one from **New Space**, [`new_space`](#new_space) or
+[`new_lineup`](#new_lineup), and one a command makes by naming a Space
+that does not exist, such as [`focus_space`](#focus_space). A Space that
+exists keeps its layout, and so does one made with a layout of its own,
+as [`create_space`](#create_space) can.
+
+Three kinds of Space do not follow it: one `init.lua` makes while it
+loads and one an app rule makes start in BSP, and one KiwiDesk makes
+for a screen that has none takes the layout that suits the screen.
+
+The setting is app-wide, stored in `gui.json` as `space.new_mode`; the
+verb changes the running value only. Settings has no row for it.
+
+**Example:**
+
+```lua
+KiwiDesk.set_new_space_mode("stack")
+```
+:::
+
 ### set_shortcut_panel_liquid_glass
 
 **Expects:** `true` or `false` (default `true`).

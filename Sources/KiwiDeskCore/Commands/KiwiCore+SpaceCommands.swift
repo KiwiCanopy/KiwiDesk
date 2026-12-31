@@ -128,6 +128,8 @@ extension KiwiCore {
         let reshaped: Set<SpaceID> =
             restoring ? [] : Set([target, from].compactMap { $0 })
         fittingPlates(in: reshaped) {
+            // Ahead of the add, which would make it in BSP (#4530).
+            if case .act = origin { ensureCommandSpace(target, layout: nil) }
             addFocusedToSpace(
                 window,
                 to: target,

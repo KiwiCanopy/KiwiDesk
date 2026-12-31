@@ -1150,6 +1150,11 @@ nothing either and prints the Space it went to the same way; see
 
 `new_lineup` takes nothing and prints the new lineup's `name` and
 `cells`; see [new_lineup](lua-reference.md#new_lineup).
+
+`set_new_space_mode` takes `bsp` (default), `stack`, `scrolling`,
+`grid`, `monocle`, `track` or `floating`, the layout a Space made on
+the fly starts with; see
+[set_new_space_mode](lua-reference.md#set_new_space_mode).
 :::
 
 `focus_lineup` takes the name; `focus_lineup_next`,

@@ -53,7 +53,7 @@ extension KiwiCore {
         }
         let space = SpaceID(raw)
         recordingSwitch {
-            state.workspaces.ensureSpace(space)
+            ensureCommandSpace(space, layout: nil)
             state.keepHeldLast()
             state.workspaces.assign(space, to: area)
             // The one relocation that bypasses the resolve, so it
@@ -111,7 +111,7 @@ extension KiwiCore {
         let space = SpaceID(raw)
         let arg = args.count > 1 ? args[1] : nil
         if state.workspaces.allDisplays.isEmpty, let arg {
-            state.workspaces.ensureSpace(space)
+            ensureCommandSpace(space, layout: nil)
             heldScreenCalls.removeAll { $0.pinnedSpace == space }
             heldScreenCalls.append(.pin(space, arg))
             return .held
@@ -122,7 +122,7 @@ extension KiwiCore {
         else {
             return .refused(.fail("expected display index or name"))
         }
-        state.workspaces.ensureSpace(space)
+        ensureCommandSpace(space, layout: nil)
         state.keepHeldLast()
         spacePins[space] = key.description
         return .stored(space)

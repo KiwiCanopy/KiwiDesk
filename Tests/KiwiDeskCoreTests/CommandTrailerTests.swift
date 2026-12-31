@@ -14,6 +14,7 @@ struct CommandTrailerTests {
         ("set_wake_restore_delay", [.number(500)]),
         ("set_fallback_space", [.string("")]),
         ("set_mouse_resize", [.string("snap_back")]),
+        ("set_new_space_mode", [.string("stack")]),
         (
             "set_new_window_placement_override",
             [.string("1"), .string("last")]
