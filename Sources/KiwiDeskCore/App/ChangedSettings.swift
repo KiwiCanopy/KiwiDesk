@@ -103,6 +103,7 @@ struct ChangedSettings {
         _ value: JSONValue,
         _ sample: JSONValue
     ) -> Bool {
+        if isLength(value), isLength(sample) { return true }
         switch (value, sample) {
         case (_, .string(userText)):
             return false
@@ -113,12 +114,6 @@ struct ChangedSettings {
             return map.allSatisfy { key, value in
                 known[key].map { admits(value, $0) } ?? false
             }
-        // A `MaximizeLength` in points; its sample is a share.
-        case (.object(let map), .number):
-            guard map.count == 1, case .number? = map["points"] else {
-                return false
-            }
-            return true
         case (.array, _), (.object, _), (_, .array), (_, .object):
             return false
         case (.string(let text), .string("")):
@@ -130,6 +125,16 @@ struct ChangedSettings {
         default:
             return true
         }
+    }
+
+    /// A number, or a `MaximizeLength` in points: the two spell one
+    /// setting.
+    private static func isLength(_ value: JSONValue) -> Bool {
+        if case .number = value { return true }
+        guard let map = value.objectValue, map.count == 1,
+            case .number? = map["points"]
+        else { return false }
+        return true
     }
 
     /// Whether a string is no text of the user's own, where the

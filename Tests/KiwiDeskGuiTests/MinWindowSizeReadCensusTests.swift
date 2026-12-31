@@ -47,6 +47,8 @@ struct MinWindowSizeReadCensusTests {
             "counts it among the Space's overrides",
         "KiwiCore+GapCommands.swift": "the Lua setter writes it",
         "KiwiCore+Config.swift": "a reload resets it",
+        "ChangedSettings+Schema.swift":
+            "the exported log header's sample sets it (#4538)",
         "SettingKey+Behaviour.swift":
             "the census id spells its stored path",
         "SpaceOverrideRows+MinSize.swift": "the Space's row edits it",

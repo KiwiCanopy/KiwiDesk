@@ -36,6 +36,9 @@ struct BarEdgeWriteCensusTests {
         "AppBarStyle+Coding.swift": (3, "its coding key and decoder"),
         "SpaceBarStyle+Coding.swift": (3, "its coding key and decoder"),
         "SettingsRevertRegister.swift": (4, revertCopy),
+        "ChangedSettings+Schema.swift": (
+            2, "the exported log header's sample sets it (#4538)"
+        ),
     ]
 
     /// A row's ↺ puts the baseline's own value back into the draft,
