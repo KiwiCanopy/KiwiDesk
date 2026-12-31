@@ -31,7 +31,9 @@ extension JumpSnapshot {
             hereIcon: fresh.hereIcon,
             swapsInHere: fresh.swapsInHere,
             apps: stayed + new,
-            lastUsed: lastUsed,
+            lastUsed: lastUsed.flatMap { target in
+                rows.contains { $0.target == target } ? target : nil
+            },
             yours: mine,
             running: fresh.running
         )

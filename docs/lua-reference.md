@@ -9664,8 +9664,8 @@ A rule with a title also reaches a dialog, a floating panel or a popup
 whose title contains the text, such as a browser's screen sharing bar.
 Its row comes after the open windows. You can jump to it, but Move here
 and Swap here are refused, and
-[kiwihub.show_last_app](#kiwihubshow_last_app) never selects it. A rule
-without a title does not add one. A window with no title cannot be
+[kiwihub.show_last_app](#kiwihubshow_last_app) never takes it for the
+window you used last. A rule without a title does not add one. A window with no title cannot be
 listed this way, nor can one of an app KiwiDesk ignores, and one on a
 macOS Desktop no screen shows is not found.
 

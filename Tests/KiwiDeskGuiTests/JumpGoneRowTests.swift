@@ -30,7 +30,8 @@ struct JumpGoneRowTests {
                 row(1), row(2), row(3, extra: true), row(4, extra: true),
             ].filter { $0.target != gone.map { .window(WindowID($0)) } },
             here: "1",
-            hereIcon: nil
+            hereIcon: nil,
+            lastUsed: .window(WindowID(2))
         )
     }
 
@@ -144,6 +145,8 @@ struct JumpGoneRowTests {
         #expect(picked.isEmpty)
         #expect(beeps == 1)
         #expect(ids(model) == windows(1, 3, 4))
+        // Or the last-app shortcut would look for it in vain.
+        #expect(model.list.snapshot.lastUsed == nil)
         // The neighbour is selected, and picked only by a new press.
         #expect(model.list.selected?.entry.target == .window(WindowID(3)))
         model.handle(.pick(moveHere: false), repeated: false)

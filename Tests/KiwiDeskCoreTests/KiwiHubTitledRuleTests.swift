@@ -180,7 +180,6 @@ struct KiwiHubTitledRuleTests {
         core.state.windows.remove(WindowID(1))
         #expect(!core.jumpHolds(dialog))
         // A minimize record outlives a close, so the list's check holds.
-        core.state.rememberMinimized(WindowID(1))
         track(core, 1, title: "Sharing now")
         core.state.rememberMinimized(WindowID(1))
         core.state.windows.remove(WindowID(1))
