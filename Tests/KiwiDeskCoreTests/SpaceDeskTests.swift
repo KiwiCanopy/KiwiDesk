@@ -14,17 +14,17 @@ import Testing
 )
 @MainActor
 struct SpaceDeskTests {
-    private static let bounds = CGRect(
+    static let bounds = CGRect(
         x: 0,
         y: 25,
         width: 1440,
         height: 800
     )
-    private let space = SpaceID("1")
+    let space = SpaceID("1")
 
     /// `count` windows on Space 1 in `mode`, the last focused, and
     /// an empty Space 2.
-    private func makeCore(
+    func makeCore(
         _ mode: String,
         count: Int
     ) -> KiwiCore {
@@ -54,7 +54,7 @@ struct SpaceDeskTests {
         return core
     }
 
-    private func desk(
+    func desk(
         _ core: KiwiCore,
         focusing focus: UInt32? = nil
     ) throws -> SpaceDesk {
@@ -63,18 +63,18 @@ struct SpaceDeskTests {
         )
     }
 
-    private func place(_ desk: SpaceDesk, _ id: UInt32) -> SpaceDesk.Place? {
+    func place(_ desk: SpaceDesk, _ id: UInt32) -> SpaceDesk.Place? {
         desk.windows.first { $0.id == WindowID(id) }?.place
     }
 
-    private func shown(_ desk: SpaceDesk, _ id: UInt32) throws -> CGRect {
+    func shown(_ desk: SpaceDesk, _ id: UInt32) throws -> CGRect {
         guard case .shown(let frame) = place(desk, id) else {
             throw Missing()
         }
         return frame
     }
 
-    private struct Missing: Error {}
+    struct Missing: Error {}
 
     /// Scrolling aside, whose row runs on past the edges, and
     /// Floating, which places nothing.
@@ -261,34 +261,6 @@ struct SpaceDeskTests {
         #expect(Self.bounds.contains(frame))
     }
 
-    @Test("A maximized window fills, and ends for another's focus")
-    func maximized() throws {
-        let core = makeCore("scrolling", count: 4)
-        core.execute("toggle_maximized")
-        #expect(try shown(desk(core), 4) == Self.bounds)
-        core.tiler.settings.maximize.followFocus = false
-        core.state.workspaces.withSpace(space) {
-            $0.maximized?.follows = false
-        }
-        let probed = try desk(core, focusing: 3)
-        #expect(try shown(probed, 4) != Self.bounds)
-        #expect(core.state.workspaces[space]?.maximized != nil)
-    }
-
-    /// The desk raises it over the tiles, and a float keeps the focus.
-    @Test("A maximized tile lies over the tiles, under a float")
-    func maximizedOrder() throws {
-        let core = makeCore("bsp", count: 4)
-        core.state.workspaces.focus(WindowID(1), in: space)
-        core.execute("toggle_maximized")
-        core.state.setFloating(WindowID(4), true)
-        core.state.workspaces.focus(WindowID(4), in: space)
-        #expect(core.state.workspaces[space]?.maximized != nil)
-        let desk = try desk(core)
-        #expect(try shown(desk, 1) == Self.bounds)
-        #expect(desk.windows.map(\.id.raw) == [2, 3, 1, 4])
-    }
-
     /// Only a real float is centred when the corner is all it has.
     @Test("With tiling off a parked tile stays hidden")
     func tilingOff() throws {
@@ -309,34 +281,6 @@ struct SpaceDeskTests {
             #expect(place(off, window.id.raw) == .behind)
         }
         _ = try shown(off, 6)
-    }
-
-    @Test("A maximized float is drawn where another's focus puts it")
-    func maximizedFloat() throws {
-        let core = makeCore("bsp", count: 3)
-        let id = WindowID(3)
-        core.state.setFloating(id, true)
-        core.retile(animated: false)
-        let home = try shown(desk(core), 3)
-        core.execute("toggle_maximized")
-        #expect(core.state.workspaces[space]?.maximized?.window == id)
-        #expect(try shown(desk(core), 3) == Self.bounds)
-        core.state.apply(.windowMoved(id, Self.bounds))
-        #expect(try shown(desk(core, focusing: 1), 3) == home)
-    }
-
-    /// Its Space is not the one in use, so no plate opens there.
-    @Test("A maximized window too big for its cell is no plate")
-    func maximizedOverPlate() throws {
-        let core = makeCore("bsp", count: 2)
-        core.tiler.boundLearner.bounds[WindowID(2)] = .init(width: [
-            .init(asked: 720, answered: 1000),
-            .init(asked: 700, answered: 1000),
-        ])
-        core.execute("toggle_maximized")
-        core.execute("focus_space", args: [.string("2")])
-        #expect(core.state.workspaces[space]?.maximized != nil)
-        #expect(try shown(desk(core), 2) == Self.bounds)
     }
 
     @Test("An unknown Space has no desk")
