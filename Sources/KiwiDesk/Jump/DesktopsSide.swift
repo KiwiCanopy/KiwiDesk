@@ -1,7 +1,7 @@
 import AppKit
 import KiwiDeskCore
 
-/// The Desktops side while it is open: its reading and selection,
+/// The Spaces side while it is open: its reading and selection,
 /// its windows' app icons, and the refusal the footer shows until
 /// the next input with what swells for a beat (#1229, #3170).
 struct DesktopsSide {
@@ -13,7 +13,7 @@ struct DesktopsSide {
     var owesRead = false
 }
 
-/// What the Desktops side reaches outside the panel; the controller
+/// What the Spaces side reaches outside the panel; the controller
 /// wires them (`JumpPanelController+Desktops.swift`).
 struct DesktopsDoors {
     /// Reads the desk now.

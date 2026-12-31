@@ -192,7 +192,7 @@ struct ClipboardSideKeyTests {
         let state = state()
         #expect(lit(footer(state, [])) == ["↩ Paste", "⇥ Windows"])
         #expect(
-            lit(footer(state, .shift)) == ["⇧↩ Copy", "⇧⇥ Desktops"]
+            lit(footer(state, .shift)) == ["⇧↩ Copy", "⇧⇥ Spaces"]
         )
         #expect(lit(footer(state, .option)) == ["⌥↩ Paste as plain text"])
         #expect(

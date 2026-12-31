@@ -1,10 +1,10 @@
 import KiwiDeskCore
 
-/// Resolves the Desktop overview card's gates (#4460).
+/// Resolves the Spaces side card's gates (#4460).
 struct DesktopOverviewGates {
     /// Whether `gui.json` owns the config.
     let guiManaged: Bool
-    /// Whether KiwiHub's Desktops side is on.
+    /// Whether KiwiHub's Spaces side is on.
     let isSideOn: Bool
 
     enum InertReason: Hashable, CaseIterable {
@@ -33,7 +33,7 @@ enum DesktopOverviewGateHelp {
     ) -> String {
         switch reason {
         case .luaOwned: GeneralGateHelp.sentence(for: .luaOwned)
-        case .sideOff: KiwiHubSideWords.turnOn(.desktops)
+        case .sideOff: KiwiHubSideWords.turnOn(.spaces)
         }
     }
 }

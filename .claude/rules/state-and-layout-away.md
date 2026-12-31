@@ -362,7 +362,7 @@ family's shared rules and its index.
   First, `SpaceBarAwayTests` pins `spaceBarApps` and nothing
   else: a merge added in another bar derivation — a new item
   builder, the front-app segment — reds nothing, so each new
-  author owes the branch deliberately. KiwiHub's Desktops side
+  author owes the branch deliberately. KiwiHub's Spaces side
   (#1229) is the ruled ledger reader beside the bars, and it reads
   only what belongs to a Desktop its screens hold: list no window
   of a Desktop no screen shows (#4229, `DesktopOverviewTests` ▸

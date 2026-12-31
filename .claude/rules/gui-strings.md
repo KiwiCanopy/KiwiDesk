@@ -66,11 +66,13 @@ pane's label and hover keep `areaName` (#3697,
   VoiceOver name; "Open" for a window** (#2245,
   `JumpSideNameTests`, `ShortcutsPanelNounTests`), save the window
   switcher's last-app opener, "Show recent apps", named for the app
-  strip it lands on (#4097), a further one being a ruling of its
-  own. The pairing of a row with its panel's name
-  is [config-vocabulary-kiwihub.md](config-vocabulary-kiwihub.md)'s ▸ shortcuts
-  panel. Renaming a row leaves the verb INSIDE its panel ("Jump")
-  alone.
+  strip it lands on (#4097), and KiwiHub's Spaces side, "Show Spaces
+  in KiwiHub", since a bare "Show Spaces" reads as the Spaces
+  themselves (#4527), a further one being a ruling of its own. The
+  pairing of a row with its panel's name is
+  [config-vocabulary-kiwihub.md](config-vocabulary-kiwihub.md)'s ▸
+  shortcuts panel. Renaming a row leaves the verb INSIDE its panel
+  ("Jump") alone.
 - **A surface narrating the boot count reads
   `BootCountText.line(for:)`**, the one author of that sentence
   (#1715). Every surface naming the count says it word for word,

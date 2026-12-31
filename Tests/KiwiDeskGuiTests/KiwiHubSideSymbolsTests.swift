@@ -14,7 +14,7 @@ import Testing
 struct KiwiHubSideSymbolsTests {
     private static let symbols = [
         0: ShortcutsReferenceBuilder.sideSymbol(.windows),
-        1: ShortcutsReferenceBuilder.sideSymbol(.desktops),
+        1: ShortcutsReferenceBuilder.sideSymbol(.spaces),
     ]
 
     private func width(
@@ -50,7 +50,7 @@ struct KiwiHubSideSymbolsTests {
                 content: SegmentedPicker(
                     reservesWeight: true,
                     selection: .constant(0),
-                    options: [("Fensterumschalter", 0), ("Desktops", 1)]
+                    options: [("Fensterumschalter", 0), ("Spaces", 1)]
                 ).fixedSize()
             ).nsImage
         ).size.width
@@ -59,7 +59,7 @@ struct KiwiHubSideSymbolsTests {
 
     @Test("picking a side or holding ⌘ never moves the width")
     func widthHolds() throws {
-        let titles = ["Windows", "Desktops"]
+        let titles = ["Windows", "Spaces"]
         // No chords here: a chord wider than its glyph would hold
         // the width and hide a lost glyph reserve.
         let bare = try width(titles: titles)

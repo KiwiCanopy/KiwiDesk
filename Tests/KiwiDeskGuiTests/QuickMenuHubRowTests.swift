@@ -19,7 +19,7 @@ private final class FakeStatusItem: StatusItemHandle {
 }
 
 /// The quick menu's chord rows (#2309 ruling 8, #3485): KiwiHub's
-/// one row is "Show Desktop overview in KiwiHub" — the Layout,
+/// one row is "Show Spaces in KiwiHub" — the Layout,
 /// Switch Profile, KiwiVision, View Shortcuts and Open KiwiHub
 /// rows are gone, since the menu keeps only rows that can show
 /// their key — and the Settings row, each showing its live chord.
@@ -81,7 +81,7 @@ struct QuickMenuHubRowTests {
         )
     }
 
-    @Test("the row leaves with KiwiHub's Desktops side (#4166)")
+    @Test("the row leaves with KiwiHub's Spaces side (#4166)")
     func hubRowLeaves() {
         reset()
         let controller = controller()

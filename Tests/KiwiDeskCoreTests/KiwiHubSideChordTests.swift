@@ -85,7 +85,7 @@ struct KiwiHubSideChordTests {
         )
         let all = Set([l, u, p])
         #expect(Set(registrar.live.values) == all)
-        keys.setKiwiHubSides(on: [.windows, .shortcuts, .desktops])
+        keys.setKiwiHubSides(on: [.windows, .shortcuts, .spaces])
         #expect(Set(registrar.live.values) == [u, p])
         #expect(keys.layerChords == [u, p])
         #expect(keys.activationFailures.isEmpty)

@@ -48,7 +48,7 @@ public struct ComposedSymbol: Sendable, Hashable {
         overhang: CGVector(dx: 0.55, dy: 0)
     )
 
-    /// The Desktop overview: the Desktops, as a grid.
+    /// KiwiHub's Spaces side, as a grid.
     public static let desktopOverview = ComposedSymbol(
         name: "kiwi.desktops.overview",
         base: ConceptSymbol.desktop,

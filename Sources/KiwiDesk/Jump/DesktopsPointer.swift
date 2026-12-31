@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// What the pointer lifts on the Desktops side (#3209): a Space's
+/// What the pointer lifts on the Spaces side (#3209): a Space's
 /// line or a window's icon, on the Windows rows' grey ground
 /// (`KiwiHubPaint.rowHover`). The panel hands it down
 /// the side's views; a lift never sits on the selection (#1173).
@@ -46,7 +46,7 @@ extension View {
     }
 }
 
-/// The click a Desktops tap answers: its count and modifiers, read
+/// The click a Spaces-side tap answers: its count and modifiers, read
 /// only from a mouse event, since `clickCount` traps on any other
 /// and VoiceOver's press has no event of its own (#3209).
 enum DesktopsClick {

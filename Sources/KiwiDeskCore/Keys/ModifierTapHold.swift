@@ -10,7 +10,7 @@ enum ModifierTapHold: Equatable, Sendable {
     case none
     /// KiwiHub is key: only a row bound to a KiwiHub side fires.
     case kiwiHub
-    /// KiwiHub is key on its Desktop overview: as `kiwiHub`, and
+    /// KiwiHub is key on its Spaces side: as `kiwiHub`, and
     /// the tap takes ⌃↩ ahead of macOS's "Show contextual menu"
     /// (#3761).
     case kiwiHubDesktops
@@ -27,7 +27,7 @@ enum ModifierTapHold: Equatable, Sendable {
             self = .all
             return
         }
-        self = reading.kiwiHubSide == .desktops ? .kiwiHubDesktops : .kiwiHub
+        self = reading.kiwiHubSide == .spaces ? .kiwiHubDesktops : .kiwiHub
     }
 
     /// Whether the tap answers ⌃↩ as the overview's follow (#3761).

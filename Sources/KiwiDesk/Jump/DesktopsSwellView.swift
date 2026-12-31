@@ -1,13 +1,13 @@
 import SwiftUI
 
 extension EnvironmentValues {
-    /// What a Desktops refusal swells now (#3170), read by the line
+    /// What a Spaces-side refusal swells now (#3170), read by the line
     /// and its icons.
     @Entry var desktopsSwell: DesktopsSwell?
 }
 
-/// A refused Desktops thing swells once, as a refused Windows row's
-/// reason does (#3170, `JumpRefusalView`).
+/// A refused thing on the Spaces side swells once, as a refused
+/// Windows row's reason does (#3170, `JumpRefusalView`).
 struct DesktopsSwellEffect: ViewModifier {
     let pulsing: Bool
     let anchor: UnitPoint

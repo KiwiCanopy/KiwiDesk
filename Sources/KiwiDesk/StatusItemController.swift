@@ -11,13 +11,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// waits while it is open (#2224).
     var onMenuOpen: () -> Void = {}
     var onMenuClose: () -> Void = {}
-    /// Opens KiwiHub on its Desktops side (#1229).
+    /// Opens KiwiHub on its Spaces side (#1229).
     var onOpenDesktopOverview: () -> Void = {}
     var onShowConfigIssues: () -> Void = {}
-    /// Whether KiwiHub's Desktops side is on (#4166); its row leaves
+    /// Whether KiwiHub's Spaces side is on (#4166); its row leaves
     /// the menu with it.
     var showsOverviewProvider: () -> Bool = { true }
-    /// The combo bound to the Desktop overview (#3470), read fresh
+    /// The combo bound to the Spaces side (#3470), read fresh
     /// on each menu open so AppKit renders the live binding.
     var overviewComboProvider: () -> KeyCombo? = { nil }
     /// The combo bound to Open Settings (#1381), read the same way;

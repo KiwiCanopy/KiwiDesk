@@ -2,7 +2,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// One item on the View side's Profile or KiwiVision line (#2309),
-/// or a lineup on the Desktop overview's strip (#4229):
+/// or a lineup on the Spaces side's strip (#4229):
 /// its name, semibold behind a filled check circle where it is
 /// current (#3210) — both in the chip's own ink, never the accent,
 /// and every name holding its semibold width so the line never

@@ -4,12 +4,12 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// KiwiHub's Desktops side reads every screen at once (#1229): a
+/// KiwiHub's Spaces side reads every screen at once (#1229): a
 /// column per screen in physical order, the Spaces on the Desktop it
 /// shows and their members, and nothing of a Desktop no screen shows
 /// (#4229). Two screens: Built-in (A, main,
 /// Desktops 10 and 11) right of DELL (B, Desktops 20 and 21).
-@Suite("Desktop overview reading", .serialized)
+@Suite("Spaces side reading", .serialized)
 @MainActor
 struct DesktopOverviewTests {
     /// The process-global seam as this test found it (tests.md).

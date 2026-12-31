@@ -4,13 +4,13 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Desktops side shows its refusals (#3170): the footer's hints
+/// The Spaces side shows its refusals (#3170): the footer's hints
 /// give way to ⛔ and the reason until the next key, click or
 /// selection change, the refused thing swells, and ⌘↩ Pick up stays
 /// unlit on a window that cannot be picked up. A plain drop keeps
 /// KiwiHub open on the target line (#3165).
 @MainActor
-@Suite("Desktops side refusals in the footer")
+@Suite("Spaces side refusals in the footer")
 struct DesktopsRefusalFooterTests {
     private func model(
         _ overview: DesktopOverview = DesktopsStateTests.overview()
@@ -21,7 +21,7 @@ struct DesktopsRefusalFooterTests {
             rowCap: 6
         )
         model.desktopsDoors.load = { overview }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         return model
     }
 
@@ -117,7 +117,7 @@ struct DesktopsRefusalFooterTests {
         model.handle(.openSpace, repeated: false)
         let state = try #require(model.desktops?.state)
         var footer = JumpFooter(
-            scope: .desktops,
+            scope: .spaces,
             modifiers: .command,
             desktops: DesktopsFooterState(state)
         )

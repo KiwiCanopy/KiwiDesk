@@ -120,7 +120,7 @@ struct DesktopIconView: View {
     }
 }
 
-/// The Desktops side's drag payload: window ids as plain text,
+/// The Spaces side's drag payload: window ids as plain text,
 /// read back only by a Space line of the same panel.
 enum DesktopsDrag {
     private static let prefix = "kiwidesk-windows:"

@@ -5,11 +5,11 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Desktops side's two screen rows stand inside KiwiHub's one
+/// The Spaces side's two screen rows stand inside KiwiHub's one
 /// ceiling (#1229, the 488 pt the ruling raised it to): the
 /// RENDERED panel, field, footer and both rows of columns, measured
 /// as AppKit sizes it.
-@Suite("Desktops side height")
+@Suite("Spaces side height")
 @MainActor
 struct DesktopsSideCeilingTests {
     @Test("two screen rows of columns fit under the ceiling")
@@ -23,7 +23,7 @@ struct DesktopsSideCeilingTests {
             room: JumpPanelController.room(visible: visible, area: visible)
         )
         model.desktopsDoors.load = { DesktopsStateTests.overview() }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         let view = JumpPanelView(
             model: model,
             presence: PanelPresence(reduceMotion: true),

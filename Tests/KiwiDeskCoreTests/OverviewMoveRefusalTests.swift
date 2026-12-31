@@ -4,7 +4,7 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// What KiwiHub's Desktops side reads before it moves a window a
+/// What KiwiHub's Spaces side reads before it moves a window a
 /// screen shows: `move_to_space`'s own reason, and no pill, since the
 /// panel stands over the window.
 @Suite("Overview move refusals of a shown window", .serialized)

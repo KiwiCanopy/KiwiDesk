@@ -80,7 +80,7 @@ struct ClipboardHubSideTests {
         #expect(!stored.shown.contains(.clipboard))
         #expect(
             stored.shown(clipboardOn: true)
-                == [.view, .clipboard, .windows, .shortcuts, .desktops]
+                == [.view, .clipboard, .windows, .shortcuts, .spaces]
         )
         #expect(stored.shown(clipboardOn: false) == stored.shown)
         #expect(

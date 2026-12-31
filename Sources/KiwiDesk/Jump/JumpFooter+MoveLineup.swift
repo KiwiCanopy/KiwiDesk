@@ -2,7 +2,7 @@ import AppKit
 import KiwiDeskCore
 import SwiftUI
 
-/// The Desktops line while ↩ would follow a move (#4472): ⌃↩ and
+/// The Spaces side's line while ↩ would follow a move (#4472): ⌃↩ and
 /// ⌃⌘↩ in words, the lineup by name once its own keys are held. A
 /// line of its own, as ⌘'s is, so the one at rest keeps its widths.
 extension JumpFooter {
@@ -13,7 +13,7 @@ extension JumpFooter {
     /// Nil where the held keys press neither follow, or ⌃⌘↩ has
     /// nothing to act on.
     var moveLineupLine: [CommandHint]? {
-        guard scope == .desktops, let desktops, desktops.offersMoveLineup
+        guard scope == .spaces, let desktops, desktops.offersMoveLineup
         else { return nil }
         let key = press(JumpKey.returnKey)
         guard key == .follow || key == .followLineup else { return nil }

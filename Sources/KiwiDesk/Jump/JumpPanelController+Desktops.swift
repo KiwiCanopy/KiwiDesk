@@ -1,7 +1,7 @@
 import AppKit
 import KiwiDeskCore
 
-/// KiwiHub's Desktops side (#1229): which screen it reads from and
+/// KiwiHub's Spaces side (#1229): which screen it reads from and
 /// what a pick does. Moves go through Core's overview doors, which
 /// cross no Desktop (#4233); Move here and Swap here ask Core at
 /// the press, as the Windows side does

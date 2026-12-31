@@ -73,7 +73,7 @@ struct ShortcutGestureBadgeTests {
     /// row does (owner, 2026-11-23).
     @Test("a command two gestures reach is one Gestures row")
     func oneRowPerCommand() throws {
-        let overview = LuaAction(lua: "kiwihub.show(\"desktops\")")
+        let overview = LuaAction(lua: "kiwihub.show(\"spaces\")")
         let built = build(
             [
                 GestureKey(.tap4): .run(overview),

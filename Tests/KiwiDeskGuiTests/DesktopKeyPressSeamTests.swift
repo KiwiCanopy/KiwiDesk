@@ -45,14 +45,15 @@ struct DesktopKeyPressSeamTests {
         #expect(setters == ["DesktopKeyPress.swift"])
     }
 
-    /// The files `HoverFocusWiringTests` lets post an event: each
-    /// posts once, and only an event built here from a key it never
-    /// retypes.
+    /// The file `HoverFocusWiringTests` lets post an event: it posts
+    /// at one place, and only an event built here from a key it never
+    /// retypes. At the session, or the hardware state would no longer
+    /// say what the user holds (#4522).
     @Test("the one posted event is a key")
     func postsOnlyAKey() throws {
         let source = try SourceScan.strippedSource(
             at: Self.core.appendingPathComponent(
-                "OS/DesktopKeyPress.swift"
+                "OS/KeyPoster.swift"
             )
         )
         func count(_ pattern: String) throws -> Int {
@@ -62,11 +63,36 @@ struct DesktopKeyPressSeamTests {
             )
         }
         #expect(try count(#"\.post\s*\("#) == 1)
+        #expect(try count(#"\.post\(tap: \.cgSessionEventTap\)"#) == 1)
+        // Swapped, a correction would post the stuck modifier again.
+        let read = #":[^=]*=\s*\{\s*CGEventSource\.flagsState\(\."#
+        #expect(try count("var held" + read + "hidSystemState") == 1)
+        #expect(try count("var shown" + read + "combinedSessionState") == 1)
         #expect(try count(#"CGEvent\s*\("#) == 1)
         #expect(
             try count(#"CGEvent\s*\(\s*keyboardEventSource\s*:"#) == 1
         )
         #expect(try count(#"\.type\s*=[^=]"#) == 0)
+    }
+
+    /// The Desktop press sends one at a time and the paste asks its
+    /// conditions first, so a third caller would skip both, and the
+    /// seams `makeTestCore` pins.
+    @Test("two files alone press a key")
+    func twoPressAKey() throws {
+        var callers: [String] = []
+        let tree = Self.core.deletingLastPathComponent()
+        for file in try SourceScan.censusSources(under: tree)
+        where try SourceScan.strippedSource(at: file)
+            .contains("KeyPoster(")
+        {
+            callers.append(file.lastPathComponent)
+        }
+        #expect(
+            callers.sorted() == [
+                "DesktopKeyPress.swift", "PasteKeyPress.swift",
+            ]
+        )
     }
 
     /// A paste (#4167) builds no event of its own, and is pressed
@@ -76,8 +102,11 @@ struct DesktopKeyPressSeamTests {
         let paste = try SourceScan.strippedSource(
             at: Self.core.appendingPathComponent("OS/PasteKeyPress.swift")
         )
-        #expect(paste.components(separatedBy: ".post(").count == 2)
-        #expect(paste.contains("DesktopKeyPress.events(for:"))
+        #expect(paste.contains("KeyPoster().press(shortcut())"))
+        let desktop = try SourceScan.strippedSource(
+            at: Self.core.appendingPathComponent("OS/DesktopKeyPress.swift")
+        )
+        #expect(desktop.contains("{ KeyPoster().press($0) }"))
         // The test layout has one V, so only the source can say this.
         #expect(paste.contains("= LayoutKeyGlyph.commandKeyCode(for:)"))
         #expect(!paste.contains("CGEvent("))

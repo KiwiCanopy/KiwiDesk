@@ -72,7 +72,7 @@ reading a bar still makes for itself:
   two residues are
   [state-and-layout-away.md](state-and-layout-away.md)'s — this line
   exists because that file does not load when you edit
-  `Bar/**`. KiwiHub's Desktops side (#1229) is no bar: it reads
+  `Bar/**`. KiwiHub's Spaces side (#1229) is no bar: it reads
   the ledger by ruling, for a screen behind a full-screen Space
   and for windows in full screen alone
   (`KiwiCore+DesktopOverview.swift`).

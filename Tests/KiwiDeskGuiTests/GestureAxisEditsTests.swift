@@ -8,7 +8,7 @@ import Testing
 /// an action on one direction splits only its axis.
 @Suite("Gesture axis edits")
 struct GestureAxisEditsTests {
-    private let other = LuaAction(lua: "kiwihub.show(\"desktops\")")
+    private let other = LuaAction(lua: "kiwihub.show(\"spaces\")")
 
     @Test("an action on one direction splits only its axis")
     func armSplitsItsAxis() {

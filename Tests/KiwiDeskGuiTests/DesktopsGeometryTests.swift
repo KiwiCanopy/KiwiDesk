@@ -5,7 +5,7 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Desktops side's derived sizes (#3164, #3570 ruling 4): one
+/// The Spaces side's derived sizes (#3164, #3570 ruling 4): one
 /// column per screen, its Spaces stacked; the line height from 36
 /// down to 30 pt fitting the tallest column under the cap; the
 /// columns sharing the panel's width over a 224 pt floor, and the
@@ -13,7 +13,7 @@ import Testing
 /// less 8 and slots following the width; and the state and the side
 /// reading one answer. Main actor for `JumpPanelView.width`; pure
 /// arithmetic, no AppKit.
-@Suite("Desktops side geometry (#3164, #3570)", .tags(.census))
+@Suite("Spaces side geometry (#3164, #3570)", .tags(.census))
 @MainActor
 struct DesktopsGeometryTests {
     typealias G = DesktopsGeometry
@@ -315,7 +315,7 @@ struct DesktopsGeometryTests {
             .replacingOccurrences(of: " ", with: "")
             .replacingOccurrences(of: "\n", with: "")
         let wiring = [
-            "letwidth=room.width(JumpPanelRoom.fit(of:.desktops),",
+            "letwidth=room.width(JumpPanelRoom.fit(of:.spaces),",
             "content:DesktopsGeometry.preferredWidth(",
             "of:overview))",
             "letgeometry=DesktopsGeometry(",

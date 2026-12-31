@@ -1,7 +1,7 @@
 import Carbon.HIToolbox
 import Foundation
 
-/// The Desktop overview's ⌃↩, which macOS answers as "Show
+/// The Spaces side's ⌃↩, which macOS answers as "Show
 /// contextual menu" before the panel sees it (#3761).
 extension KeybindingManager {
     /// The follow row the side tap answers under the overview's

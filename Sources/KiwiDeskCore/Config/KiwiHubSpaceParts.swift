@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a Space's row in KiwiHub's Desktop overview can show beside
+/// What a Space's row on KiwiHub's Spaces side can show beside
 /// the Space's ID, which it always shows (#4460); in drawn order.
 public enum KiwiHubSpacePart: String, CaseIterable, Sendable,
     APIChoiceType

@@ -141,14 +141,11 @@ struct ClipboardPasteTests {
         #expect(LayoutKeyGlyph.commandKeyCode(for: "v", on: source) == code)
     }
 
-    @Test("⌘V follows the layout, and is marked as KiwiDesk's")
+    @Test("⌘V follows the layout")
     func shortcut() {
         let dvorak = PasteKeyPress.shortcut { $0 == "v" ? 47 : nil }
         #expect(dvorak.key == 47)
         #expect(PasteKeyPress.shortcut { _ in nil }.key == 9)
-        let events = DesktopKeyPress.events(for: dvorak)
-        #expect(events.map(\.type) == [.keyDown, .keyUp])
-        #expect(events.allSatisfy { $0.flags == .maskCommand })
-        #expect(events.allSatisfy(DesktopKeyPress.posted))
+        #expect(dvorak.flags == UInt32(CGEventFlags.maskCommand.rawValue))
     }
 }

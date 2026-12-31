@@ -4,11 +4,11 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Desktops side's own keys (#1229): ⌘↓ ⌘↑ open and leave a
+/// The Spaces side's own keys (#1229): ⌘↓ ⌘↑ open and leave a
 /// Space, ↩ reads its modifier (⇧ a window moves, ⌥ Swap here, ⌃
 /// and follow, ⌘ pick up), and Lua's alternatives reach them — on
 /// that side alone, every other side keeping its keys.
-@Suite("Desktops side keys")
+@Suite("Spaces side keys")
 struct JumpKeyDesktopsTests {
     private static let up: UInt16 = 126
     private static let down: UInt16 = 125
@@ -26,7 +26,7 @@ struct JumpKeyDesktopsTests {
     private func key(
         _ code: UInt16,
         _ modifiers: NSEvent.ModifierFlags,
-        scope: JumpScope = .desktops
+        scope: JumpScope = .spaces
     ) -> JumpKey? {
         JumpKey.of(
             keyCode: code,
@@ -37,7 +37,7 @@ struct JumpKeyDesktopsTests {
         )
     }
 
-    @Test("⌘↓ and ⌘↑ open and leave a Space on Desktops only")
+    @Test("⌘↓ and ⌘↑ open and leave a Space on the Spaces side only")
     func openAndLeave() {
         #expect(key(Self.down, .command) == .openSpace)
         #expect(key(Self.up, .command) == .leaveSpace)
@@ -47,7 +47,7 @@ struct JumpKeyDesktopsTests {
         }
     }
 
-    @Test("↩ reads its modifier on Desktops")
+    @Test("↩ reads its modifier on Spaces")
     func returnTable() {
         let ret = JumpKey.returnKey
         #expect(key(ret, []) == .pick(moveHere: false))
