@@ -17,15 +17,16 @@ public enum JumpSearch {
         public let titleRange: Range<String.Index>?
     }
 
-    /// `entries` filtered and ranked by `query`; every entry, in
-    /// order and unmarked, for a query that is blank.
+    /// `entries` filtered and ranked by `query`; for a blank one
+    /// every entry that needs no query (#4525), in order and
+    /// unmarked.
     public static func matches(
         _ entries: [JumpEntry],
         query: String
     ) -> [Match] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !isBlank(query) else {
-            return entries.enumerated().sorted {
+            return entries.filter { !$0.needsQuery }.enumerated().sorted {
                 let left = section($0.element)
                 let right = section($1.element)
                 return left != right ? left < right : $0.offset < $1.offset
@@ -46,17 +47,24 @@ public enum JumpSearch {
         }.map(\.match)
     }
 
-    /// The panel's sections in order — the window tiers, then hidden
-    /// apps, then the pocket (#2446), the lens's apps ahead of the
-    /// other apps (#2103 ruling 36) — each drawn under its own
-    /// header, so no match quality lifts a row out of its section.
+    /// The panel's sections in order — the open windows, the extra
+    /// ones (#4525), the minimized, then hidden apps, then the
+    /// pocket (#2446), the lens's apps ahead of the other apps
+    /// (#2103 ruling 36) — so no match quality lifts a row out of
+    /// its section. Each but the open and the extra ones draws a
+    /// header.
     private static func section(_ entry: JumpEntry) -> Int {
-        let tiers = JumpTier.allCases.count
         let kind =
-            entry.isPocketed
-            ? tiers + 1
-            : entry.isHiddenApp ? tiers : entry.tier.rawValue
-        return entry.isOtherApp ? kind + tiers + 2 : kind
+            if entry.isPocketed {
+                4
+            } else if entry.isHiddenApp {
+                3
+            } else if entry.tier == .minimized {
+                2
+            } else {
+                entry.isExtra ? 1 : 0
+            }
+        return entry.isOtherApp ? kind + 5 : kind
     }
 
     /// The tier `entry` ranks in for `needle`, nil where nothing

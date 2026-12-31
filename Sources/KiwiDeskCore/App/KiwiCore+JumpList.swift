@@ -6,9 +6,10 @@ import AppKit
 /// one row per hidden app. The focused window is left out:
 /// neither a jump nor Move here does anything for the window the
 /// user is in (owner, 2026-10-12); the snapshot's `yours` names it
-/// instead (#3168, `docs/design-decisions.md`). Read once
-/// when the panel opens, which keeps that snapshot until a ⌘Q, ⌘H
-/// or ⌘W reads it again (#3951).
+/// instead (#3168, `docs/design-decisions.md`). An extra window,
+/// such as picture-in-picture, rides along for a query (#4525).
+/// Read once when the panel opens, which keeps that snapshot until
+/// a ⌘Q, ⌘H or ⌘W reads it again (#3951).
 extension KiwiCore {
     /// `area` is the area the panel opened over: "here" is the
     /// Space Move here would file into from it (#2791), and a row
@@ -32,8 +33,10 @@ extension KiwiCore {
             apps: apps,
             lastUsed: jumpLastUsed(in: entries),
             yours: yours,
-            // The strip's own apps, so the two never disagree.
-            running: jumpRunningApps(live, listed: Set(apps.map(\.pid)))
+            running: jumpRunningApps(
+                live,
+                rows: entries + [yours].compactMap { $0 }
+            )
         )
     }
 
@@ -131,7 +134,7 @@ extension KiwiCore {
         partner: WindowID?
     ) -> [JumpEntry] {
         state.windows.all
-            .filter { !$0.isTransientOverlay }
+            .filter { !$0.isTransientOverlay || $0.isExtraWindow }
             .sorted { $0.id.raw < $1.id.raw }
             .map {
                 trackedJumpEntry($0, here: here, hub: hub, partner: partner)
@@ -165,7 +168,9 @@ extension KiwiCore {
             isOtherApp: jumpIsOtherApp(window.appRef),
             screen: status == .shown ? jumpScreen(shownOn, hub: hub) : nil,
             isFloating: window.isFloating,
-            sticky: window.stickyScope
+            sticky: window.stickyScope,
+            isExtra: window.isExtraWindow,
+            needsQuery: window.isExtraWindow
         )
     }
 
@@ -291,9 +296,9 @@ extension KiwiCore {
     }
 
     /// Whether `moveHere(_:)` would move a tracked window: not a
-    /// full-screen one, not one already here, and not one the
-    /// sticky gate holds — a ∞ window, already drawn here, is only
-    /// focused.
+    /// full-screen or an extra one, not one already here, and not
+    /// one the sticky gate holds — a ∞ window, already drawn here,
+    /// is only focused.
     private func jumpMovesHere(
         _ window: ManagedWindow,
         from space: SpaceID?,

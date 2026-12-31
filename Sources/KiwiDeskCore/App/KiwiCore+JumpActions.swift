@@ -167,6 +167,9 @@ extension KiwiCore {
         case .fullScreen:
             cueWindowAction(.cannotMoveHereFullScreen, on: window.id)
             return false
+        case .extraWindow:
+            cueWindowAction(.cannotMoveHere(window: name), on: window.id)
+            return false
         case .sticky(let scope):
             // The sticky gate's own refusal, cued.
             flashStickyMoveBlocked(window.id, scope: scope)

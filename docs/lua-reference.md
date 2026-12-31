@@ -8920,6 +8920,13 @@ app. Typing narrows the list by app name, then by title. While a
 lens's apps come first and every other app's follow under **Other
 apps**, while you type too. Moving the mouse over a row selects it.
 
+:::unreleased
+Typing also finds a picture-in-picture video, a mini player and other
+small extra windows by app name or title, after the open windows. The
+list leaves them out until you type, and **⇧Return** and **⌥Return**
+are refused on them. Menus and popups are never found.
+:::
+
 On a screen split into areas, KiwiHub opens centred over the area
 under the pointer, and that area is "here" on every side: Move here
 files into the Space it shows, Swap here's "yours" is that Space's

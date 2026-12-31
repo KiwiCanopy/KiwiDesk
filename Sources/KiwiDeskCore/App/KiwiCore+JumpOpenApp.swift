@@ -6,12 +6,15 @@ import AppKit
 extension KiwiCore {
     /// The regular apps in `live`, the snapshot's one read, by
     /// bundle id in LaunchServices' order, filtered by their own
-    /// policy (#1936); listed where a pid in `listed` is theirs or
-    /// KiwiDesk ignores the app (#3704).
+    /// policy (#1936); listed where one of `rows` is theirs or
+    /// KiwiDesk ignores the app (#3704). An extra window's row never
+    /// counts, since the user may want a real window (#4525).
     func jumpRunningApps(
         _ live: [RunningApp],
-        listed: Set<pid_t>
+        rows: [JumpEntry]
     ) -> [JumpRunningApp] {
+        let listed = Set(rows.filter { !$0.isExtra }.map(\.pid))
+        let extra = Set(rows.filter(\.isExtra).map(\.pid))
         var order: [String] = []
         var apps: [String: JumpRunningApp] = [:]
         for app in live where app.activationPolicy == .regular {
@@ -23,7 +26,9 @@ extension KiwiCore {
                 bundleID: id,
                 name: apps[id]?.name ?? app.ref.name,
                 listed: apps[id]?.listed == true || listed.contains(app.pid)
-                    || eventLoop.shouldIgnoreApp(app.ref)
+                    || eventLoop.shouldIgnoreApp(app.ref),
+                hasExtraWindow: apps[id]?.hasExtraWindow == true
+                    || extra.contains(app.pid)
             )
         }
         return order.compactMap { apps[$0] }

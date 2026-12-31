@@ -113,3 +113,11 @@ family's shared rules and its index.
   placed first in `jumpSnapshot`, never left to recency; a second
   reader of "the window you are in" in the list takes that value
   (`JumpYoursTests`).
+- **A reader of `JumpSnapshot.entries` that speaks for the list
+  without a query skips `JumpEntry.needsQuery` (#4525)**: the
+  entries also hold rows only typing finds, such as
+  picture-in-picture, which take no strip tile, no count and no
+  "used last" (`JumpExtraRowTests`, `JumpExtraWindowTests` ▸
+  `outsideTheStrip`). Admit such a window through
+  `ManagedWindow.isExtraWindow` alone, never its title's words or
+  `isPopup` (`ExtraWindowCorpusTests`).

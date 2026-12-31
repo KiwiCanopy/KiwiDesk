@@ -69,6 +69,12 @@ public struct JumpEntry: Sendable, Equatable {
     /// Its sticky scope; `.none` where it is not sticky, and on
     /// every row but a tracked window's, as `isFloating`.
     public let sticky: StickyScope
+    /// An extra window (`ManagedWindow.isExtraWindow`), ranked after
+    /// the open ones (#4525).
+    public let isExtra: Bool
+    /// Whether only a query lists the row (#4525): it is in no list
+    /// without one, no strip tile and no count.
+    public let needsQuery: Bool
 
     public init(
         target: Target,
@@ -84,8 +90,12 @@ public struct JumpEntry: Sendable, Equatable {
         isOtherApp: Bool = false,
         screen: ScreenLabel? = nil,
         isFloating: Bool = false,
-        sticky: StickyScope = .none
+        sticky: StickyScope = .none,
+        isExtra: Bool = false,
+        needsQuery: Bool = false
     ) {
+        self.isExtra = isExtra
+        self.needsQuery = needsQuery
         self.isFloating = isFloating
         self.sticky = sticky
         self.isOtherApp = isOtherApp
@@ -147,7 +157,7 @@ public struct JumpSnapshot: Sendable, Equatable {
         self.swapsInHere = swapsInHere
         // A fixture's strip; Core always hands its own.
         self.apps =
-            apps ?? JumpApp.listed(in: [yours].compactMap { $0 } + entries)
+            apps ?? JumpApp.listed(in: entries, first: yours)
         self.lastUsed = lastUsed
         self.yours = yours
     }
@@ -170,7 +180,8 @@ public enum JumpTier: Int, Comparable, CaseIterable, Sendable {
 /// window blocks it, or yours does. Core names it; the GUI words it.
 public enum JumpSwapBlock: Sendable, Equatable {
     /// A float the trade cannot tile, or one of two floats: a
-    /// float `make_tiled` would tile trades (#2887).
+    /// float `make_tiled` would tile trades (#2887). An extra
+    /// window too, which never tiles (#4525).
     case floating
     case fullScreen
     case sticky
@@ -191,10 +202,13 @@ public enum JumpSwapBlock: Sendable, Equatable {
 }
 
 /// Why Move here would refuse a row (#2885): full screen, the
-/// sticky gate keeping it where it is, or its macOS Desktop.
+/// sticky gate keeping it where it is, an extra window, or its
+/// macOS Desktop.
 public enum JumpMoveBlock: Sendable, Equatable {
     case fullScreen
     case sticky
+    /// Picture-in-picture or another extra window (#4525).
+    case extraWindow
     /// On a Desktop no screen shows, by its Mission Control number
     /// (#4233).
     case otherDesktop(Int?)

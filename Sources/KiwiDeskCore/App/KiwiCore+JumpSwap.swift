@@ -23,8 +23,10 @@ extension KiwiCore {
                 return
             }
             // A slow app's window outlives its Desktop in the state, and
-            // the verb would file it here (#4233).
-            guard case .window(let id) = target, state.windows[id] != nil,
+            // the verb would file it here (#4233); an extra window the
+            // verb would tile (#4525).
+            guard case .window(let id) = target,
+                state.windows[id]?.isExtraWindow == false,
                 awayMoveBlock(id) == nil
             else {
                 refuseJumpSwap(target, on: area)
