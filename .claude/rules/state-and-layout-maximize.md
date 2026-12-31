@@ -10,6 +10,7 @@ paths:
   - "Sources/KiwiDeskCore/Models/SpaceModel.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Maximized.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+PlacedFrames.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+SpaceDesk.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingSettings+MaximizeWindows.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Maximize*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Resize.swift"

@@ -9,6 +9,7 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+LayoutBounds.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Layout.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+PlacedFrames.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+SpaceDesk.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+MonocleShown.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Retile.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Retile.swift"
