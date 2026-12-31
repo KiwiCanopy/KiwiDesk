@@ -34,6 +34,7 @@ struct RerunLostJobsTests {
 
     private struct Scene {
         var event = "push"
+        var branch = "feat/x"
         var status = "completed"
         var conclusion = "failure"
         var attempt = 1
@@ -67,7 +68,7 @@ struct RerunLostJobsTests {
             [
                 "status": scene.status, "conclusion": scene.conclusion,
                 "event": scene.event, "run_attempt": scene.attempt,
-                "head_branch": "feat/x", "head_sha": "aaa",
+                "head_branch": scene.branch, "head_sha": "aaa",
                 "head_repository": ["owner": ["login": "kiwi"]],
             ] as [String: Any]
         )
@@ -141,7 +142,9 @@ struct RerunLostJobsTests {
 
     @Test(
         "lost jobs start again",
-        arguments: ["push", "pull_request", "several", "fourth-try"]
+        arguments: [
+            "push", "pull_request", "several", "fourth-try", "main-by-hand",
+        ]
     )
     func lostJobsStartAgain(_ shape: String) throws {
         var scene = Scene()
@@ -149,6 +152,9 @@ struct RerunLostJobsTests {
         case "pull_request": scene.event = shape
         case "several": scene.jobs = [Job(), Job(), Job.judge]
         case "fourth-try": scene.attempt = 4
+        case "main-by-hand":
+            scene.event = "workflow_dispatch"
+            scene.branch = "main"
         // A pushed commit has no pull request to ask about.
         default: scene.pulls = []
         }
@@ -163,6 +169,7 @@ struct RerunLostJobsTests {
             "red-beside-lost", "red-alone", "judge-alone", "timed-out",
             "stopped-by-hand", "ran-a-step", "running", "passed", "superseded",
             "fifth-try", "closed", "newer-push", "other-owner",
+            "branch-by-hand",
         ]
     )
     func otherRunsAreLeftAlone(_ shape: String) throws {
@@ -189,6 +196,7 @@ struct RerunLostJobsTests {
         case "other-owner":
             scene.event = "pull_request"
             scene.pulls = [("feat/x", "fork", "aaa")]
+        case "branch-by-hand": scene.event = "workflow_dispatch"
         default: Issue.record("no scene \(shape)")
         }
         let (result, reran) = try run(scene)

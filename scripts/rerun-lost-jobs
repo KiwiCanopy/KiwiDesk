@@ -86,12 +86,16 @@ def left_alone(number):
         and job["name"] != JUDGE
     ]
     if not failed:
-        return "no job was lost"
+        return f"nothing failed beside {JUDGE}"
     for job in failed:
         if not is_lost(job):
             return f"{job['name']} ended as {job['conclusion']}"
     if run["event"] == "pull_request":
         return outdated(run)
+    # Runs of one topic branch cancel each other, as a pull request's
+    # do; main's never do.
+    if run["event"] != "push" and run["head_branch"] != "main":
+        return "it was started by hand on a branch"
     return None
 
 
