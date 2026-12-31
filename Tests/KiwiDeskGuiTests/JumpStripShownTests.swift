@@ -239,7 +239,7 @@ struct JumpStripShownTests {
     @Test("the hints reach the other sides not at all")
     func otherSidesUntouched() {
         LocalizationManager.shared.select("en")
-        for scope in [JumpScope.shortcuts, .view, .desktops] {
+        for scope in [JumpScope.shortcuts, .view, .spaces] {
             let hints = JumpFooter(
                 scope: scope,
                 stripSteps: true,

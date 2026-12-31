@@ -1,7 +1,7 @@
 import CoreGraphics
 import KiwiDeskCore
 
-/// The Desktops side's sizes, derived from the desk and the panel
+/// The Spaces side's sizes, derived from the desk and the panel
 /// (#3164, #3570 ruling 4): each screen is a column in physical
 /// order, its Spaces stacked downward. One line height for every
 /// column, the largest from 36 down to 30 pt at which the tallest

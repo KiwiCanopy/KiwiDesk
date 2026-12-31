@@ -165,7 +165,7 @@ struct JumpPanelView: View {
                 )
                 .frame(width: model.sideWidth(for: .shortcuts))
                 .transition(.opacity)
-            } else if model.scope == .desktops, let side = model.desktops {
+            } else if model.scope == .spaces, let side = model.desktops {
                 DesktopsSideView(
                     state: side.state,
                     icons: side.icons,
@@ -197,7 +197,7 @@ struct JumpPanelView: View {
                     layer: model.layerKeys
                 )
                 .environment(\.desktopsSwell, model.desktops?.swell)
-                .frame(width: model.sideWidth(for: .desktops))
+                .frame(width: model.sideWidth(for: .spaces))
                 .transition(.opacity)
             } else if model.scope == .clipboard {
                 ClipboardSideView(model: model)

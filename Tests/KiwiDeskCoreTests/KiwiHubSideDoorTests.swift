@@ -27,7 +27,7 @@ struct KiwiHubSideDoorTests {
             run(core, "kiwihub.set_side", .string("windows"), .bool(false))
                 .isSuccess
         )
-        #expect(core.kiwiHubSides == [.shortcuts, .view, .desktops])
+        #expect(core.kiwiHubSides == [.shortcuts, .view, .spaces])
         let refused = [
             run(core, "kiwihub.show", .string("windows")),
             run(core, "kiwihub.show_last_app"),
@@ -58,10 +58,10 @@ struct KiwiHubSideDoorTests {
             )
         }
         #expect(
-            run(core, "kiwihub.set_side", .string("desktops"), .bool(false))
+            run(core, "kiwihub.set_side", .string("spaces"), .bool(false))
                 .error == "KiwiHub needs at least one side"
         )
-        #expect(core.kiwiHubSides == [.desktops])
+        #expect(core.kiwiHubSides == [.spaces])
         #expect(
             run(core, "kiwihub.set_side", .string("dock"), .bool(true)).error
                 == CommandResponse.expected(KiwiHubSide.self).error
@@ -77,7 +77,7 @@ struct KiwiHubSideDoorTests {
         let verb = "kiwihub.set_side_order"
         let list = JSONValue.array([.string("view"), .string("windows")])
         let expected: [KiwiHubSide] = [
-            .view, .windows, .shortcuts, .desktops,
+            .view, .windows, .shortcuts, .spaces,
         ]
         #expect(run(core, verb, list).isSuccess)
         #expect(core.kiwiHubSides == expected)
@@ -92,6 +92,29 @@ struct KiwiHubSideDoorTests {
         )
         #expect(!run(core, verb, .string("dock")).isSuccess)
         #expect(core.kiwiHubSides == expected)
+    }
+
+    /// Old scripts still say "desktops": no alias, and every door
+    /// names what it became (#4527).
+    @Test("the side's old name is refused with its new one")
+    func renamedSideIsNamed() {
+        let core = makeTestCore()
+        var opened = 0
+        core.uiBridge.onKiwihubShow = { _ in opened += 1 }
+        let old = JSONValue.string("desktops")
+        let answers = [
+            run(core, "kiwihub.show", old),
+            run(core, "kiwihub.set_side", old, .bool(false)),
+            run(core, "kiwihub.set_side_order", .string("view"), old),
+            run(core, "kiwihub.set_side_order", .array([old])),
+        ]
+        for answer in answers {
+            #expect(
+                answer.error == "\"desktops\" was renamed; use \"spaces\""
+            )
+        }
+        #expect(opened == 0)
+        #expect(core.kiwiHubSides == KiwiHubSides().shown)
     }
 
     @Test("a Lua-owned reload reads the sides init.lua sets now")
@@ -115,10 +138,10 @@ struct KiwiHubSideDoorTests {
         }
         try write(
             "kiwihub.set_side(\"view\", false)\n"
-                + "kiwihub.set_side_order({\"desktops\"})\n"
+                + "kiwihub.set_side_order({\"spaces\"})\n"
         )
         #expect(!core.isGuiManaged)
-        #expect(core.kiwiHubSides == [.desktops, .windows, .shortcuts])
+        #expect(core.kiwiHubSides == [.spaces, .windows, .shortcuts])
         try write("-- no sides\n")
         #expect(core.kiwiHubSides == KiwiHubSides().shown)
     }

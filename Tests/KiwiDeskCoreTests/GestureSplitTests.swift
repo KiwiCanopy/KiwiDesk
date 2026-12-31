@@ -10,7 +10,7 @@ private let hyper: ScrollChord = [.control, .option]
 /// to one stored spelling, read through one resolver.
 @Suite("Gesture split arms")
 struct GestureSplitTests {
-    private let overview = LuaAction(lua: "kiwihub.show(\"desktops\")")
+    private let overview = LuaAction(lua: "kiwihub.show(\"spaces\")")
 
     private func decode(_ json: String) throws -> GestureAction {
         try JSONDecoder().decode(

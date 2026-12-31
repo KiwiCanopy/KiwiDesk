@@ -1,6 +1,6 @@
 import Foundation
 
-/// The lineups KiwiHub's Desktop overview lists and shows (#4229).
+/// The lineups KiwiHub's Spaces side lists and shows (#4229).
 extension KiwiCore {
     /// The lineups for the connected screen count as the overview
     /// draws them, from the one reading `get_state` reports.

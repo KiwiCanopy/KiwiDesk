@@ -5,7 +5,7 @@ import Testing
 
 @testable import KiwiDesk
 
-/// ⌃⌘↩ on KiwiHub's Desktops (#4472): the move or the drop names the
+/// ⌃⌘↩ on KiwiHub's Spaces (#4472): the move or the drop names the
 /// lineup Core picked, and the footer says which before the press.
 /// Main-actor spend: one hosting measurement per line per locale.
 @Suite("KiwiHub ⌃⌘↩, move and show lineup (#4472)", .serialized)
@@ -128,7 +128,7 @@ struct DesktopsMoveLineupTests {
         now: NSEvent.ModifierFlags? = nil
     ) -> JumpFooter {
         JumpFooter(
-            scope: .desktops,
+            scope: .spaces,
             modifiers: held,
             heldNow: now,
             desktops: DesktopsFooterState(state)

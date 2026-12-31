@@ -4,13 +4,13 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The Desktops side's doors name only the Space and read its screen
+/// The Spaces side's doors name only the Space and read its screen
 /// at the press (#4233): a jump goes to the Space, or, behind a
 /// full-screen Space, to the Desktop the screen holds then. Two
 /// screens: Built-in (A, Desktops 10 and 11, full-screen Space 12)
 /// and DELL (B, Desktops 20 and 21).
 /// `WMBridge.classResolverOverride` is process-global, so serialized.
-@Suite("Desktop overview moves", .serialized)
+@Suite("Spaces side moves", .serialized)
 @MainActor
 struct DesktopOverviewMoveTests {
     /// The process-global seam as this test found it (tests.md).

@@ -7,7 +7,7 @@ import Testing
 /// standing at the pick-up reaches every line (#3624). The overview
 /// is `DesktopsSearchTests.overview()`: Terminal sits in Space 3 and
 /// Safari in Space 2.
-@Suite("Desktops search typed during a carry")
+@Suite("Spaces search typed during a carry")
 struct DesktopsCarryQueryTests {
     typealias Search = DesktopsSearchTests
 

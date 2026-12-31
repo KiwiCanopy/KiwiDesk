@@ -5,7 +5,7 @@ import Foundation
 /// empty by default. Names stay strings, so a file that names a
 /// side of a later release still decodes: an unknown name is
 /// skipped and kept. Renaming a side owes a `ConfigMigration` step
-/// for both keys. The Clipboard side's on/off is this Mac's own
+/// for both keys, as #4527's. The Clipboard side's on/off is this Mac's own
 /// (#4167) and never joins `enabled`; only its place does.
 public struct KiwiHubSides: Equatable, Sendable {
     private(set) var order: [String] = []

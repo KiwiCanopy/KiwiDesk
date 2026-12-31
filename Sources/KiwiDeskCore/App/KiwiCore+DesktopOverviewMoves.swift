@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a pick on KiwiHub's Desktops side does (#1229). Each door
+/// What a pick on KiwiHub's Spaces side does (#1229). Each door
 /// names only the Space and reads its screen at the press; a move is
 /// always `move_to_space`, so no window leaves the Desktops the
 /// screens show (#4233). The verbs name the window, so their own

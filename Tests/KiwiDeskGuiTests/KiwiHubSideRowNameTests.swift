@@ -86,7 +86,7 @@ struct KiwiHubSideRowNameTests {
         return (children ?? []).flatMap { [$0] + nodes(under: $0) }
     }
 
-    /// Every side bound but Desktops.
+    /// Every side bound but Spaces.
     private func makeModel() throws -> SettingsModel {
         LocalizationManager.shared.select("en")
         let core = makeTestCore(
@@ -131,7 +131,7 @@ struct KiwiHubSideRowNameTests {
                 "Windows, Position: 1 of \(count), \(keys[0])",
                 "Shortcuts, Position: 2 of \(count), \(keys[1])",
                 "View, Position: 3 of \(count), \(keys[2])",
-                "Desktops, Position: 4 of \(count), "
+                "Spaces, Position: 4 of \(count), "
                     + SimpleKiwiHubKeys.noKey,
             ]
         )
@@ -141,7 +141,7 @@ struct KiwiHubSideRowNameTests {
     @Test("the last side on reads dimmed, says why and keeps its name")
     func heldRow() throws {
         let model = try makeModel()
-        for side in [KiwiHubSide.shortcuts, .view, .desktops] {
+        for side in [KiwiHubSide.shortcuts, .view, .spaces] {
             model.setKiwiHubSide(side, on: false)
         }
         let drawn = try rows(model).prefix(4)

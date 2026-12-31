@@ -4,7 +4,7 @@ import KiwiDeskCore
 /// The tour's Gestures step rows (#1873 ▸ Ruling 2026-11-15,
 /// preview `tour-gestures-v2`): at most five, in words, each read
 /// from the live bindings, so a row the user unbound is not
-/// taught — move focus, switch Spaces, the Desktop overview, the
+/// taught — move focus, switch Spaces, KiwiHub's Spaces, the
 /// screen (with two or more screens) and KiwiVision — then ⌃⌥K for
 /// the rest.
 @MainActor
@@ -75,12 +75,12 @@ enum OnboardingGestures {
                 )
             )
         }
-        if sides.contains(.desktops),
+        if sides.contains(.spaces),
             let key = swipe({ action in
                 guard case .lua(let run) = action.step(toward: .up) else {
                     return false
                 }
-                return run.lua == KiwiHubSide.desktops.lua
+                return run.lua == KiwiHubSide.spaces.lua
             })
         {
             rows.append(
@@ -88,7 +88,7 @@ enum OnboardingGestures {
                     "desktops",
                     L(
                         "onboarding.gestures.desktops",
-                        "Open the Desktop overview"
+                        "Show Spaces in KiwiHub"
                     ),
                     key,
                     upward(key),
@@ -96,7 +96,7 @@ enum OnboardingGestures {
                         key,
                         ways(key) {
                             guard case .lua(let run) = $0 else { return false }
-                            return run.lua == KiwiHubSide.desktops.lua
+                            return run.lua == KiwiHubSide.spaces.lua
                         }
                     )
                 )

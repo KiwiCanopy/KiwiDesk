@@ -80,7 +80,7 @@ struct GestureBindingTests {
                         axes: [.leftRight: .space],
                         arms: [
                             .up: LuaAction(
-                                lua: KiwiHubSide.desktops.lua,
+                                lua: KiwiHubSide.spaces.lua,
                                 kind: .navigation
                             )
                         ]

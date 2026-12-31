@@ -4,10 +4,10 @@ import Testing
 
 @testable import KiwiDesk
 
-/// VoiceOver names a window in macOS full screen on the Desktops
+/// VoiceOver names a window in macOS full screen on the Spaces
 /// side (#3486), and leaves every other window's words alone.
 /// `.serialized`: the words are matched in English.
-@Suite("Desktops side ▸ full-screen window words", .serialized)
+@Suite("Spaces side ▸ full-screen window words", .serialized)
 @MainActor
 struct DesktopsSpokenFullScreenTests {
     private func window(

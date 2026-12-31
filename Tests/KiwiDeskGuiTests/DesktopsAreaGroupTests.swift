@@ -4,12 +4,12 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Desktops side on a split screen (#3572 rulings 2–5): the
+/// The Spaces side on a split screen (#3572 rulings 2–5): the
 /// selection opens on the shown line of the area KiwiHub opened
 /// over, ↑↓ walk lines across groups with no stop on a header,
 /// VoiceOver names the area on each line, and each column draws its
 /// groups under their names with the unfiled line last.
-@Suite("Desktops area groups (#3572)")
+@Suite("Spaces side area groups (#3572)")
 @MainActor
 struct DesktopsAreaGroupTests {
     typealias T = DesktopsStateTests

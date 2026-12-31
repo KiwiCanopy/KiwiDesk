@@ -98,7 +98,7 @@ public enum GestureSeeds {
         GestureKey(.swipe3, pan): .split(
             GestureSplit(
                 axes: [.leftRight: .space],
-                arms: [.up: navigationStep(KiwiHubSide.desktops.lua)]
+                arms: [.up: navigationStep(KiwiHubSide.spaces.lua)]
             )
         ),
         GestureKey(.swipe4, pan): .family(.display),

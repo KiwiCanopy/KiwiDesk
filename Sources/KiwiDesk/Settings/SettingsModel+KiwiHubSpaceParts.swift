@@ -1,6 +1,6 @@
 import KiwiDeskCore
 
-/// The Desktop overview card's edits (#4460): app-wide, written at
+/// The Spaces side card's edits (#4460): app-wide, written at
 /// once and never through the draft (`LiveSettingNote`).
 extension SettingsModel {
     func isSpacePartOn(_ part: KiwiHubSpacePart) -> Bool {

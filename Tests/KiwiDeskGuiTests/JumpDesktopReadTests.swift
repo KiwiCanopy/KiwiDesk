@@ -21,7 +21,7 @@ struct JumpDesktopReadTests {
         rig.draw()
         let model = try #require(rig.controller.currentModel)
         let count = Count()
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         model.desktopsDoors.load = {
             count.reads += 1
             return DesktopsStateTests.overview()

@@ -7,7 +7,7 @@
 
   ],
   "focus_wrap" : "all_screens",
-  "format" : 32,
+  "format" : 33,
   "ignore_rules" : [
 
   ],
@@ -282,7 +282,7 @@
           "combo" : "control+option+o",
           "kind" : "navigation",
           "label" : "Show Desktop overview",
-          "lua" : "kiwihub.show(\"desktops\")"
+          "lua" : "kiwihub.show(\"spaces\")"
         },
         {
           "combo" : "control+option+b",

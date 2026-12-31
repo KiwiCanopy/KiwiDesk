@@ -26,14 +26,14 @@ struct JumpFooterActTests {
             lastAppCombo: KeyCombo.parse("option+tab")
         )
         footer.acts = JumpFooterActs(live: live, shows: shows)
-        if scope == .desktops {
+        if scope == .spaces {
             let model = JumpModel(
                 snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil),
                 icons: [:],
                 rowCap: 6
             )
             model.desktopsDoors.load = { DesktopsStateTests.overview() }
-            model.setScope(.desktops)
+            model.setScope(.spaces)
             model.handle(.openSpace, repeated: false)
             footer.desktops = model.desktops.map {
                 DesktopsFooterState($0.state)
@@ -60,7 +60,7 @@ struct JumpFooterActTests {
         )
         // Next app and the side switch share the one ⇥.
         #expect(windows.filter { $0 == "⇥" }.count == 1)
-        let desk = texts(footer(.desktops))
+        let desk = texts(footer(.spaces))
         #expect(desk.prefix(2) == ["↩ Jump", "⇧"])
         #expect(desk.suffix(4) == tail)
         #expect(desk.contains("⌘↑ Back"))
@@ -115,7 +115,7 @@ struct JumpFooterActTests {
         let room = JumpPanelView.width - 2 * Row.inset
         for code in codes {
             LocalizationManager.shared.select(code)
-            for scope in [JumpScope.windows, .desktops] {
+            for scope in [JumpScope.windows, .spaces] {
                 let footer = footer(scope, shows: true)
                 let line = try #require(footer.commandLine)
                 let width = NSHostingController(

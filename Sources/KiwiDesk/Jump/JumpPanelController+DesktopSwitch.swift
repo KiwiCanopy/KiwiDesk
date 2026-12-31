@@ -2,7 +2,7 @@ import Foundation
 import KiwiDeskCore
 
 /// KiwiHub stands on every macOS Desktop, so one can switch under
-/// it: the Desktops side then reads the desk again as the arriving
+/// it: the Spaces side then reads the desk again as the arriving
 /// Desktop's windows come in (#4233), and when the lineup shown or
 /// the screens change (#4229). A lineup defined or deleted unshown
 /// raises nothing: a press of it is refused, and reads again.

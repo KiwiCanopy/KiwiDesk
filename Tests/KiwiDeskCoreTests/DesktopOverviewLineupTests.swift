@@ -3,10 +3,10 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The Desktop overview's lineups (#4229): what each would show, the
+/// The Spaces side's lineups (#4229): what each would show, the
 /// one shown now, and why one cannot. One screen of two areas, Space
 /// 1 left and 2 right.
-@Suite("Desktop overview lineups (#4229)", .serialized)
+@Suite("Spaces side lineups (#4229)", .serialized)
 @MainActor
 struct DesktopOverviewLineupTests {
     private func lineup(

@@ -2,7 +2,7 @@ import AppKit
 import KiwiDeskCore
 import SwiftUI
 
-/// KiwiHub's Desktops side (#1229, #3570 ruling 4): one column per
+/// KiwiHub's Spaces side (#1229, #3570 ruling 4): one column per
 /// screen in physical left-to-right order, the screen's name as its
 /// header, the Spaces of the Desktop it shows below (#4229). The
 /// columns share the panel's width down to a floor past which the
@@ -148,7 +148,7 @@ struct DesktopsSideView: View {
     }
 }
 
-/// The Desktops side's scroll ids, one space for its nested
+/// The Spaces side's scroll ids, one space for its nested
 /// scrolls: a reveal resolves a bare index in whichever scroll
 /// holds it, and nudged another (#3164).
 enum DesktopsScrollID: Hashable {

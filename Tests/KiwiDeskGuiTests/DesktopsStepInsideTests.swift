@@ -6,7 +6,7 @@ import Testing
 /// ↑ ↓ inside a Space take the places' route (#3169): a line with
 /// windows is re-entered on the slot the selection left, an empty
 /// line is selected and leaves the Space, and the wrap is #2897's.
-@Suite("Desktops side ↑↓ inside a Space")
+@Suite("Spaces side ↑↓ inside a Space")
 struct DesktopsStepInsideTests {
     typealias Fixture = DesktopsStateTests
 

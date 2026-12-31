@@ -42,7 +42,7 @@ extension JumpFooter {
         case .view:
             return quickCount == 0 || isTaken(Self.digitKeys(quickCount))
                 ? nil : 1
-        case .shortcuts, .desktops, .clipboard: return nil
+        case .shortcuts, .spaces, .clipboard: return nil
         }
     }
 

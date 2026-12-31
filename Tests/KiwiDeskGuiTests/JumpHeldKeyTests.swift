@@ -29,7 +29,7 @@ struct JumpHeldKeyTests {
                 model?.reloadDesktops(selecting: target)
             }
         }
-        model.setScope(.desktops)
+        model.setScope(.spaces)
         return model
     }
 

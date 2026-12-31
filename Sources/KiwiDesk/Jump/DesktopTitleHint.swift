@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A Desktop overview icon's title hint: a tooltip never shows while
+/// A Spaces side icon's title hint: a tooltip never shows while
 /// KiwiDesk is not the active app, and KiwiHub never activates it, so
 /// a rested icon hands its title and frame up and the side draws the
 /// hint above its scroll, never clipped by a column.

@@ -12,7 +12,7 @@ extension JumpAct {
     }
 }
 
-/// ⌘Q, ⌘H and ⌘W on Windows and Desktops (#3951).
+/// ⌘Q, ⌘H and ⌘W on Windows and Spaces (#3951).
 extension JumpKey {
     /// What ⌘ with `letter` does to the selection, nil for any other
     /// chord. Read by the letter the layout types, never by key code:
@@ -27,7 +27,7 @@ extension JumpKey {
             [.shift, .command, .option, .control]
         )
         guard held == .command, !naming,
-            scope == .windows || scope == .desktops
+            scope == .windows || scope == .spaces
         else { return nil }
         return JumpAct.allCases.first { $0.letter == letter }.map {
             .act($0)

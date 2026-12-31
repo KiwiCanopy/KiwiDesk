@@ -6,7 +6,7 @@ import Testing
 /// With a full-screen Space in front the side still opens on the
 /// Space its screen returns to, and VoiceOver calls that Space last
 /// shown, never shown (#3486).
-@Suite("Desktops side ▸ behind a full-screen Space", .serialized)
+@Suite("Spaces side ▸ behind a full-screen Space", .serialized)
 @MainActor
 struct DesktopsHeldStartTests {
     typealias T = DesktopsStateTests

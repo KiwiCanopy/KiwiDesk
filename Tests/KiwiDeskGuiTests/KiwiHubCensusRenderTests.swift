@@ -4,7 +4,7 @@ import Testing
 @testable import KiwiDesk
 
 /// The KiwiHub page against the census: the Sides card (#4166), one
-/// setting with a row per side, the Desktop overview card (#4460), a
+/// setting with a row per side, the Spaces side card (#4460), a
 /// row per part, and the Clipboard history card (#4167), a row per
 /// setting.
 @Suite("KiwiHub render ↔ census parity")
