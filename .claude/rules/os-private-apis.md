@@ -41,7 +41,7 @@ row its doors fall under, and add the file to each sibling's
 | File | Read it before you touch |
 |---|---|
 | [bridge](os-private-apis-bridge.md) | `WMBridge`: an operation, its availability, what a performed one proves |
-| [desktop-routes](os-private-apis-desktop-routes.md) | a Desktop switch or a window's move to another Desktop: the bridge, macOS's own shortcut, the app assignment |
+| [desktop-routes](os-private-apis-desktop-routes.md) | a Desktop switch or a window's move to another Desktop: the bridge, macOS's own shortcut, a posted key press, the app assignment |
 | [desktop-store](os-private-apis-desktop-store.md) | a key stamped on a Desktop, or an identity that must survive a replug |
 | [desktop-reads](os-private-apis-desktop-reads.md) | which Desktop hosts a window, the per-Desktop census, the Space topology |
 | [windowserver](os-private-apis-windowserver.md) | a public window-list read, a window's level or visibility, SkyLight order or move, the event port |

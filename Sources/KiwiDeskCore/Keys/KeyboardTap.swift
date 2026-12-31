@@ -230,7 +230,7 @@ final class KeyboardTap: KeyboardTapHandle, @unchecked Sendable {
         }
         // KiwiDesk's own press, for a Desktop or a paste, is none of
         // the user's.
-        if DesktopKeyPress.posted(event) { return pass }
+        if KeyPoster.posted(event) { return pass }
         var swallowed = false
         for consumer in KeyboardTapConsumer.allCases
         where consumers.contains(consumer) {
