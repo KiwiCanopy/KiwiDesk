@@ -125,8 +125,10 @@ struct JumpExtraWindowTests {
     @Test("a row on a query and an extra row are each never last used")
     func lastUsedAsksBoth() {
         let core = makeCore()
-        core.state.stampFocusRecency(WindowID(1))
-        core.state.stampFocusRecency(WindowID(2))
+        for id in [1, 2] as [UInt32] {
+            track(core, id, title: "Page")
+            core.state.stampFocusRecency(WindowID(id))
+        }
         func rows(extra: Bool, needsQuery: Bool) -> [JumpEntry] {
             [
                 JumpEntry(
