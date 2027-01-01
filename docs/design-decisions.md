@@ -10420,7 +10420,9 @@ tiling toggle, and for a copy or a Save as New. Unticking "All
 profiles" alone therefore makes the value the ticked profiles' own,
 and the save pill lists that as a change of reach. Ticking it is the
 one way back, save a Restore Defaults for one profile, which follows
-the shared value again where that is the default. A shortcut keeps its
+the shared value again where that is the default. A gesture equal to
+the shared one moves with it when "Shortcuts use" changes, and is still
+the profile's own on the new key. A shortcut keeps its
 own rule: a copy of a shared one follows it (#4299).
 
 *No migration.* A profile saved earlier may hold a value equal to the

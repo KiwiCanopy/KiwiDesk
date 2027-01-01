@@ -121,7 +121,10 @@ struct ShortcutBaseGestureTests {
         let base = try #require(core.guiConfigStore.load()).gesture
         #expect(base[KeyLayer.defaultName][new] == .bound(.family(.space)))
         #expect(base[KeyLayer.defaultName][old] == nil)
-        #expect(try core.profiles.read(name: "Home").gesture == nil)
+        // Home's own still, on the new key alone (#4448).
+        let home = try core.profiles.read(name: "Home").gesture
+        #expect(home?[KeyLayer.defaultName][new] == .bound(.family(.space)))
+        #expect(home?[KeyLayer.defaultName][old] == nil)
     }
 
     @Test("a seed whose ✦ key a row holds stays and is listed")
