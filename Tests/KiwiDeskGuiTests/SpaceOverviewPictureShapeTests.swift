@@ -227,6 +227,8 @@ struct SpaceOverviewPictureShapeTests {
         // The view counts from the top, a bitmap context from the bottom.
         context.translateBy(x: 0, y: CGFloat(height))
         context.scaleBy(x: 1, y: -1)
+        // A surface is drawn only once its layer is committed.
+        CATransaction.flush()
         root.render(in: context)
         let bytes = try #require(context.data)
             .assumingMemoryBound(to: UInt8.self)
