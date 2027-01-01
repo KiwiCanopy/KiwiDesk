@@ -177,7 +177,9 @@ struct ExecTestsTestHalves {
                     if fault == "stopwriting":
                         signal.signal(signal.SIGTERM, signal.SIG_IGN)
                     os.kill(os.getppid(), signal.SIGTERM)
-                for n in range(10**9 if fault == "stopwriting" else 0):
+                n, end = 0, time.monotonic() + 60
+                while fault == "stopwriting" and time.monotonic() < end:
+                    n += 1
                     open(f"{folder}/{n % 5000}", "w").close()
                 if fault == "early":
                     os._exit(0)
