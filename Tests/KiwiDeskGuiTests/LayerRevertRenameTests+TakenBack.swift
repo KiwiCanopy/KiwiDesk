@@ -43,9 +43,9 @@ extension LayerRevertRenameTests {
                 model.config.layers.firstIndex { $0.name == "Coding" }
             )
             let index = try #require(
-                model.config.layers[at].bindings.firstIndex(
-                    where: \.isSequence
-                )
+                model.config.layers[at].bindings.firstIndex {
+                    $0.isSequence
+                }
             )
             var files = try #require(model.core.guiConfigStore.load())
             files.layers[at].bindings[index].steps?.append(
@@ -62,7 +62,9 @@ extension LayerRevertRenameTests {
             model.deleteLayer("Other", .here)
             return try savedHome(model).rows
         }
-        #expect(try edited(trashes: true) == edited(trashes: false))
+        let saved = try edited(trashes: true)
+        let want = try edited(trashes: false)
+        #expect(saved == want)
     }
 
     /// Another row of the files on the trashed one's chord is not it.
@@ -95,8 +97,10 @@ extension LayerRevertRenameTests {
             return try savedHome(model).rows.filter { $0.contains("option+x") }
         }
         // The move of the other key is the edit of a row that went.
-        #expect(try edited(deletes: false).count == 1)
-        #expect(try edited(deletes: true).isEmpty)
+        let alone = try edited(deletes: false)
+        let beside = try edited(deletes: true)
+        #expect(alone.count == 1)
+        #expect(beside.isEmpty)
     }
 
     /// The rows of `page` the draft took off, each a new row.
