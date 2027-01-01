@@ -1167,6 +1167,10 @@ with** on the Spaces step, in place of a preset of that name.
 ([`focus_space_temporary`](lua-reference.md#focus_space_temporary)). In
 a new setup no space has a `0` key, so the tenth has none; a setup from
 before, where `0` belongs to a tenth space, keeps it.
+
+`⌃⌥⌘↑` opens the
+[Space overview](lua-reference.md#space_overviewshow), and closes it
+again.
 :::
 
 `⌃⌥Z` takes back the last change to the space's arrangement and

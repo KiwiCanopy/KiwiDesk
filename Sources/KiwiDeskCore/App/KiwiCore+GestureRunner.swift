@@ -265,8 +265,10 @@ extension KiwiCore {
 
     func runGestureLua(_ code: String, _ origin: String) {
         guard let lua = keys.lua else { return }
-        if case .failure(let error) = lua.run(code, as: .userAct) {
-            onLog("gesture \(origin): \(error)")
+        mouse.gestures.runningLua {
+            if case .failure(let error) = lua.run(code, as: .userAct) {
+                onLog("gesture \(origin): \(error)")
+            }
         }
     }
 }

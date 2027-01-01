@@ -16480,6 +16480,11 @@ since a row equal to its seed is stored as nothing — and owes no
 to another action keeps it, and so does a ⌃⌥ pinch row the
 Shortcuts use switch left on ⌃⌥, stored as the overview.
 
+:::unreleased
+*Amended (#4528, owner 2026-12-31):* the swipe up opens the Space
+overview, and the Spaces side takes the swipe down.
+:::
+
 *Amended (#3199): the slots are keys of the one binding list*
 (▸ Shortcuts, *Mouse and trackpad gestures are one list of
 bindings*), stored as `gesture` in the same sparse shape, keyed by
@@ -17787,6 +17792,13 @@ returns with it: `⌃⌥⇧`+arrows is the three-modifier claw for the
 less frequent of the two verbs, which the Space step — pressed far
 more often than a swap — now does not pay. `⌃⌥⌘↑`/`↓` are left
 unbound rather than given a verb nobody asked for.
+
+:::unreleased
+*Amended (#4528, owner 2026-12-31):* `⌃⌥⌘↑` opens the Space overview,
+which shows the Spaces the sideways arrows step through, and ⌃⌥ with a
+three-finger swipe up opens it too. KiwiHub's Spaces side keeps `⌃⌥O`
+and moves to the swipe down. `⌃⌥⌘↓` stays unbound.
+:::
 
 **`⌥⌘`+arrows was refused for the Space step.** It is the lighter
 chord and it is next/previous tab in Chrome, Edge, Arc, Firefox
@@ -21473,6 +21485,11 @@ level follows from what the user picks. The axis rows sit at the
 single indent the direction rows use, and a caption appears only
 while Natural scrolling is on and the row holds a direction of
 its own.
+
+:::unreleased
+*Amended (#4528, owner 2026-12-31):* the swipe up opens the Space
+overview, and the Spaces side takes the swipe down.
+:::
 
 The fold is `GestureAction.split(normalizing:)` and no other: an
 arm under an axis that holds a family is dropped, both axes on

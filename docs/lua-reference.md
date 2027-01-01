@@ -6729,6 +6729,14 @@ Out of the box these are bound:
 | `pinch_together` | ⌃⌥ | Toggle floating ([`toggle_floating`](#toggle_floating)) |
 | `pinch_together4` | ⌃⌥ | The window switcher |
 
+:::unreleased
+`swipe3` on ⌃⌥ opens the Space overview on `up`
+([`space_overview.show`](#space_overviewshow)) and KiwiHub's Spaces
+side on `down`. While the Space overview is open, the swipe down
+closes it and opens nothing; while KiwiHub is open, the swipe up does
+the same.
+:::
+
 ⌃⌥ pinch together toggles floating. A pinch row set to another
 action keeps it.
 
@@ -9858,6 +9866,9 @@ order.
 It needs macOS's **Screen & System Audio Recording** permission, and
 asks for it when you open it without that permission. The pictures last only while
 the overview is open: KiwiDesk never stores or sends them.
+
+It is seeded on **⌃⌥⌘↑**, and Settings ▸ Shortcuts ▸ Show & hide ▸
+KiwiDesk rebinds or clears it.
 
 **Example:**
 

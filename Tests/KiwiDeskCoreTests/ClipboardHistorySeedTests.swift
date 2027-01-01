@@ -59,6 +59,7 @@ struct ClipboardHistorySeedTests {
                 above: 16,
                 base: .standard
             ) == DefaultKeybindings.rows(ofGeneration: 18)
+                + DefaultKeybindings.rows(ofGeneration: 19)
         )
     }
 
@@ -75,6 +76,7 @@ struct ClipboardHistorySeedTests {
                 above: 16,
                 base: .standard
             ) == DefaultKeybindings.rows(ofGeneration: 18)
+                + DefaultKeybindings.rows(ofGeneration: 19)
         )
     }
 
