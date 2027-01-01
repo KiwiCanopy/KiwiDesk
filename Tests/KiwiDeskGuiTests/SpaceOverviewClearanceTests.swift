@@ -94,6 +94,21 @@ struct SpaceOverviewClearanceTests {
         }
     }
 
+    /// As a Calculator over the seam of two windows (owner).
+    @Test("a float over a window's edge leaves its icon in the middle")
+    func edgeFloat() throws {
+        var space = SpaceOverviewRig.Space(id: "1", windows: [1])
+        space.isShown = true
+        space.floats = [2]
+        space.floatFrame = CGRect(x: -100, y: 200, width: 300, height: 400)
+        let view = view(rig(space))
+        #expect(try room(view).free.minX > 0)
+        let part = try parts(view, 1)
+        for layer in [part.icon, part.text] {
+            #expect(abs(layer.frame.midX - part.art.bounds.midX) <= 1)
+        }
+    }
+
     @Test("a window in the hand covers nothing")
     func lifted() throws {
         let (rig, view) = covered()

@@ -72,6 +72,139 @@ struct SpaceOverviewRoomTests {
         #expect(room.free.width * room.free.height == 0)
     }
 
+    // MARK: the place
+
+    private let block = CGSize(width: 60, height: 40)
+
+    /// The block's place on `whole`, 200 by 100 and all in sight.
+    private func spot(
+        _ covers: CGRect...,
+        within: CGRect = CGRect(x: 0, y: 0, width: 900, height: 900)
+    ) -> CGRect? {
+        SpaceOverviewRoom(
+            whole: whole,
+            within: within,
+            covers: covers.map {
+                $0.offsetBy(dx: whole.minX, dy: whole.minY)
+            }
+        )
+        .origin(of: block, margin: 6)
+        .map { CGRect(origin: $0, size: block) }
+    }
+
+    @Test("a cover at the edge leaves icon and title in the middle")
+    func edgeCover() {
+        let middle = CGRect(x: 70, y: 30, width: 60, height: 40)
+        #expect(spot() == middle)
+        #expect(spot(CGRect(x: -50, y: 0, width: 114, height: 100)) == middle)
+        #expect(spot(CGRect(x: 0, y: 76, width: 200, height: 24)) == middle)
+        // One point more, and it moves by one.
+        #expect(
+            spot(CGRect(x: -50, y: 0, width: 115, height: 100))
+                == middle.offsetBy(dx: 1, dy: 0)
+        )
+    }
+
+    @Test("a cover over the middle moves it the shortest way")
+    func middleCover() {
+        // To the right there is no room for it.
+        #expect(
+            spot(CGRect(x: 95, y: 0, width: 38, height: 100))?.origin
+                == CGPoint(x: 29, y: 30)
+        )
+        // 36 to the right, 56 to the left; not that part's middle.
+        #expect(
+            spot(CGRect(x: 80, y: 0, width: 20, height: 100))?.origin
+                == CGPoint(x: 106, y: 30)
+        )
+        #expect(
+            spot(CGRect(x: 60, y: 54, width: 80, height: 46))?.origin
+                == CGPoint(x: 70, y: 8)
+        )
+    }
+
+    @Test("it stays in the middle across before it leaves both ways")
+    func oneAxisFirst() {
+        // Up and left is nearer than left alone, and off both ways.
+        #expect(
+            spot(
+                CGRect(x: 90, y: 60, width: 110, height: 40),
+                CGRect(x: 110, y: 0, width: 90, height: 100)
+            )?.origin == CGPoint(x: 24, y: 30)
+        )
+        #expect(
+            spot(
+                CGRect(x: 80, y: 0, width: 120, height: 100),
+                CGRect(x: 0, y: 60, width: 200, height: 40)
+            )?.origin == CGPoint(x: 14, y: 14)
+        )
+    }
+
+    @Test("the Space's and the screen's edge push it in")
+    func edges() {
+        #expect(
+            spot(within: CGRect(x: 0, y: 0, width: 200, height: 900))?.origin
+                == CGPoint(x: 34, y: 30)
+        )
+        #expect(
+            spot(within: CGRect(x: 0, y: 0, width: 160, height: 900)) == nil
+        )
+    }
+
+    /// Two floats at every place, the panel's own form or a smaller.
+    @Test("icon and title never lie under a cover")
+    func neverUnder() throws {
+        let size = CGSize(width: 300, height: 220)
+        let all = CGRect(origin: .zero, size: size)
+        var seen = Set<Int>()
+        for step in 0..<400 {
+            let covers = [
+                CGRect(
+                    x: CGFloat(step % 20) * 17 - 40,
+                    y: CGFloat(step / 20) * 13 - 30,
+                    width: 130,
+                    height: 90
+                ),
+                CGRect(
+                    x: CGFloat(step * 7 % 300) - 20,
+                    y: CGFloat(step * 11 % 220) - 20,
+                    width: 90,
+                    height: 140
+                ),
+            ]
+            let standIn = SpaceOverviewStandIn()
+            standIn.draw(
+                .init(
+                    icon: nil,
+                    title: "A document with a long name",
+                    ink: .black,
+                    room: SpaceOverviewRoom(
+                        whole: all,
+                        within: all,
+                        covers: covers
+                    ),
+                    scale: 1
+                ),
+                on: size,
+                isLifted: false
+            )
+            let parts = try #require(standIn.box.sublayers)
+                .filter { !$0.isHidden }
+            seen.insert(parts.count)
+            for part in parts {
+                try #require(all.contains(part.frame), "step \(step)")
+                for cover in covers {
+                    let cut = part.frame.intersection(cover)
+                    try #require(
+                        cut.isNull || cut.width * cut.height == 0,
+                        "step \(step): \(part.frame) under \(cover)"
+                    )
+                }
+            }
+        }
+        #expect(seen.contains(2))
+    }
+
     // MARK: the form
 
     private func form(

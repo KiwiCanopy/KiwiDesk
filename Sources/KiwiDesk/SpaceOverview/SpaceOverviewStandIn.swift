@@ -44,6 +44,22 @@ final class SpaceOverviewStandIn {
             lines = free.height >= 88 ? 2 : 1
             width = min(free.width - 24, 240)
         }
+
+        /// What both take, in whole points; `words` is the title's.
+        func block(_ words: CGSize?) -> CGSize {
+            guard let words else {
+                return CGSize(width: ceil(icon), height: ceil(icon))
+            }
+            return isRow
+                ? CGSize(
+                    width: icon + 6 + words.width,
+                    height: max(icon, words.height)
+                )
+                : CGSize(
+                    width: ceil(max(icon, words.width)),
+                    height: ceil(icon + 8 + words.height)
+                )
+        }
     }
 
     /// One drawn title; drawn again only for another.
@@ -56,10 +72,20 @@ final class SpaceOverviewStandIn {
         let scale: CGFloat
     }
 
+    /// Kept while the room and the title stay.
+    private struct Spot {
+        let room: SpaceOverviewRoom
+        let title: String?
+        var form: Form
+        /// Of the two together, on the panel at rest.
+        var origin: CGPoint
+    }
+
     let box = CALayer()
     private let icon = CALayer()
     private let text = CALayer()
     private var line: Line?
+    private var spot: Spot?
     /// What the icon and the title take of the panel at rest.
     private(set) var block = CGRect.null
 
@@ -72,6 +98,7 @@ final class SpaceOverviewStandIn {
     /// scaled with it as a whole in the hand.
     func draw(_ content: Content, on size: CGSize, isLifted: Bool) {
         let room = content.room
+        place(content)
         box.setAffineTransform(.identity)
         box.bounds = CGRect(origin: .zero, size: room.size)
         let share = room.size.width > 0 ? size.width / room.size.width : 1
@@ -81,53 +108,78 @@ final class SpaceOverviewStandIn {
         } else {
             let down =
                 room.size.height > 0 ? size.height / room.size.height : 1
+            let held = block.isNull ? box.bounds : block
             box.position = CGPoint(
-                x: room.size.width / 2 + room.free.midX * (share - 1),
-                y: room.size.height / 2 + room.free.midY * (down - 1)
+                x: room.size.width / 2 + held.midX * (share - 1),
+                y: room.size.height / 2 + held.midY * (down - 1)
             )
         }
-        place(content, Form(room.free.size, hasTitle: content.title != nil))
-        block = [icon, text].filter { !$0.isHidden }.map(\.frame)
-            .reduce(.null) { $0.union($1) }
     }
 
-    private func place(_ content: Content, _ form: Form) {
-        let free = content.room.free
+    /// The form and place for `content`: as large as the whole panel
+    /// gives wherever that fits, else what its largest free part takes.
+    private func spot(_ content: Content) -> Spot {
+        let room = content.room
+        if let spot, spot.room == room, spot.title == content.title {
+            return spot
+        }
+        let hasTitle = content.title != nil
+        let whole = Form(room.size, hasTitle: hasTitle)
+        let part = Form(room.free.size, hasTitle: hasTitle)
+        var found = Spot(
+            room: room,
+            title: content.title,
+            form: part,
+            origin: room.free.origin
+        )
+        for (form, margin) in [(whole, 6.0), (part, 6), (part, 0)]
+        where form.icon > 0 {
+            let title = form.lines > 0 ? content.title : nil
+            let words = title.map {
+                Self.size(of: Self.words($0, form, content.ink), form)
+            }
+            let size = form.block(words)
+            guard let origin = room.origin(of: size, margin: margin) else {
+                continue
+            }
+            found.form = form
+            found.origin = origin
+            break
+        }
+        spot = found
+        return found
+    }
+
+    private func place(_ content: Content) {
+        let spot = spot(content)
+        let form = spot.form
+        let title = form.lines > 0 ? content.title : nil
         icon.isHidden = form.icon == 0
         icon.contents = content.icon
-        let title = form.lines > 0 ? content.title : nil
-        let words = title.map { show($0, form, content) } ?? .zero
         text.isHidden = title == nil
+        let words = title.map { show($0, form, content) }
+        let whole = CGRect(origin: spot.origin, size: form.block(words))
+        block = icon.isHidden ? .null : whole
         let side = form.icon
-        guard !form.isRow else {
-            icon.frame = CGRect(
-                x: free.minX + 8,
-                y: (free.midY - side / 2).rounded(),
-                width: side,
-                height: side
-            )
-            text.frame = CGRect(
-                origin: CGPoint(
-                    x: icon.frame.maxX + 6,
-                    y: (free.midY - words.height / 2).rounded()
-                ),
-                size: words
-            )
-            return
-        }
-        let tall = side + (title == nil ? 0 : 8 + words.height)
+        let took = words ?? .zero
         icon.frame = CGRect(
-            x: (free.midX - side / 2).rounded(),
-            y: (free.midY - tall / 2).rounded(),
+            x: form.isRow
+                ? whole.minX : (whole.midX - side / 2).rounded(.down),
+            y: form.isRow
+                ? (whole.midY - side / 2).rounded(.down) : whole.minY,
             width: side,
             height: side
         )
         text.frame = CGRect(
             origin: CGPoint(
-                x: (free.midX - words.width / 2).rounded(),
-                y: icon.frame.maxY + 8
+                x: form.isRow
+                    ? whole.maxX - took.width
+                    : (whole.midX - took.width / 2).rounded(.down),
+                y: form.isRow
+                    ? (whole.midY - took.height / 2).rounded(.down)
+                    : whole.maxY - took.height
             ),
-            size: words
+            size: took
         )
     }
 

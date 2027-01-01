@@ -19738,9 +19738,11 @@ window redraws its Space around it and leaves the desk alone.
 - **It works without Screen Recording (owner, 2027-01-01).** Where
   windows are is most of the answer, and no one should have to give a
   permission for it. Without live previews each window is a panel at its
-  real place and size with its app's icon and title, in the part no
-  other window covers; stepping, searching, dragging and jumping are the
-  same. An opening keeps the kind it began with, so nothing switches under the
+  real place and size with its app's icon and title; stepping,
+  searching, dragging and jumping are the same. Both stand in the
+  window's middle, and move only when something would cover them there,
+  the shortest way. The middle of the largest free part was tried first:
+  a small window over an edge then shifted both for no visible reason. An opening keeps the kind it began with, so nothing switches under the
   eyes.
 - **A panel looks as a cell plate does on the desk** (#3808): KiwiShelf's
   Fill, solid, with a window's close and minimize buttons drawn at rest,
