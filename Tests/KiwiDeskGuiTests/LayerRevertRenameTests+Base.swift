@@ -92,4 +92,56 @@ extension LayerRevertRenameTests {
         model.revertBinding(layer: "Coding", lua: left)
         #expect(try state(model) == was)
     }
+
+    /// Home's row stays shared, so its way back is the shared one (#4579).
+    @Test("a base switch there and back leaves another profile its rows")
+    func thereAndBackKeepsHome() throws {
+        let model = try makeModel()
+        model.setLayerProfile("Other", "Home", false)
+        model.deleteLayer("Other", .here)
+        try #require(model.saveRuleReach() == .landed)
+        model.reload()
+        let was = try state(model)
+        let home = try #require(model.encodedReach).gestures
+            .resolved(for: "Home")
+        for base in [ShortcutBase.hyper, .standard] {
+            model.setShortcutBase(base)
+            try #require(model.saveRuleReach() == .landed)
+            model.reload()
+        }
+        #expect(try state(model)[3] == was[3])
+        #expect(model.encodedReach?.gestures.resolved(for: "Home") == home)
+    }
+
+    /// The base moved a row and a gesture onto the switch's chord only
+    /// because the switch was gone.
+    @Test(
+        "a layer's ↺ after a base switch is the base switch alone",
+        arguments: [RuleRemoval.here, .everywhere],
+        [false, true]
+    )
+    func revertAfterTheBase(removal: RuleRemoval, renamed: Bool) throws {
+        let kept = try makeModel()
+        kept.setShortcutBase(.hyper)
+        if renamed { kept.renameLayer("Coding", to: "Code") }
+        let model = try makeModel()
+        model.deleteLayer("Other", removal)
+        model.setShortcutBase(.hyper)
+        if renamed { model.renameLayer("Coding", to: "Code") }
+        model.revertLayer(stored: "Other", page: nil)
+        try expectSame(model, kept)
+    }
+
+    func expectSame(_ model: SettingsModel, _ kept: SettingsModel) throws {
+        #expect(try state(model) == state(kept))
+        #expect(model.config.gesture == kept.config.gesture)
+        let (now, want) = (model.encodedReach, kept.encodedReach)
+        for name in ["Work", "Home"] {
+            #expect(
+                now?.gestures.resolved(for: name)
+                    == want?.gestures.resolved(for: name)
+            )
+        }
+        #expect(model.reachEdits == kept.reachEdits)
+    }
 }

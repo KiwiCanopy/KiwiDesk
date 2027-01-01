@@ -160,11 +160,20 @@ struct LayerRowWriterCensusTests {
         "KiwiDeskCore/Config/KeyLayer.swift": (1, "the initializer"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+ShortcutBase.swift":
             (
-                1,
+                2,
                 "a profile following the Shortcuts use switch: keeps a"
                     + " shared row its own row would replace at the new"
                     + " chord on the old one, the one chord that row"
-                    + " has there (#2460, KeyLayerOverrideFollowTests)"
+                    + " has there (#2460, KeyLayerOverrideFollowTests);"
+                    + " takes one that stayed for a holder it leaves out"
+                    + " as its own, the old chord left out (#4579,"
+                    + " LayerRevertRenameTests)"
+            ),
+        "KiwiDesk/Settings/SettingsModel+BaseMoves.swift":
+            (
+                1,
+                "a row the base moved back on its own chord: adds none"
+                    + " (#4579, LayerRevertRenameTests)"
             ),
         "KiwiDesk/Settings/Components/KiwiVision/"
             + "KiwiVisionLensHeader.swift":

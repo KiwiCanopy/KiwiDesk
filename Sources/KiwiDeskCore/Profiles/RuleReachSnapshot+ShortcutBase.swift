@@ -8,11 +8,14 @@ import Foundation
 extension RuleReachSnapshot {
     /// Moves the base's rows onto `base` — save those `staying`
     /// names by layer — and each profile's override after them
-    /// (`KeyLayerOverride.following`). Moving onto the base the rows
-    /// are already on moves nothing, so a second run is inert.
+    /// (`KeyLayerOverride.following`), `editing`'s with the rows its
+    /// page moved past a holder it leaves out (`moving`). Moving onto
+    /// the base the rows are already on moves nothing, so a second run
+    /// is inert.
     public mutating func moveShortcutBase(
         onto base: ShortcutBase,
         liveSpaces: Set<SpaceID>,
+        editing: String?,
         staying: (String, KeyBinding) -> Bool
     ) throws {
         try refuseAfterRowEncode()
@@ -30,7 +33,11 @@ extension RuleReachSnapshot {
         }
         guard !moves.isEmpty || !blocked.isEmpty else { return }
         storedKeyOverrides = storedKeyOverrides.mapValues {
-            $0.following(moves).moving(blocked)
+            $0.following(moves)
+        }
+        if let editing {
+            storedKeyOverrides[editing] =
+                storedKeyOverrides[editing]?.moving(blocked)
         }
         rebuildKeyTable()
     }
@@ -85,7 +92,7 @@ extension KeyLayerOverride {
         )
     }
 
-    /// Each shared row that stayed for a holder this profile leaves out
+    /// Each shared row that stayed for a holder the page leaves out
     /// moves here all the same, as its own row: its page moved it, and
     /// an edit of the shared one would take the holder's chord in every
     /// profile (#4579). It keeps the shared row's id, by which the page

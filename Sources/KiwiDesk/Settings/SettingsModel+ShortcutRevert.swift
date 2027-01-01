@@ -168,6 +168,9 @@ extension SettingsModel {
         if let page = sides.page { dropDraftLayer(page, in: &edits) }
         if let stored = sides.stored {
             edits.deletedLayers[stored] = nil
+            if reachEdits.deletedLayers[stored] != nil {
+                takeBackBaseMoves(over: stored, &edits)
+            }
             // In the files' names of Spaces and lineups, for the record
             // to follow them.
             let files = drafted(cleanConfig, edits)

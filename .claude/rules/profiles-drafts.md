@@ -13,6 +13,8 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+LayerGestures.swift"
   - "Sources/KiwiDesk/Settings/LensEdits.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+*Revert.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+BaseMoves.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+*Base*.swift"
   - "Sources/KiwiDesk/Settings/SettingsRevertRegister+Rules.swift"
   - "Sources/KiwiDesk/Settings/SettingsDraftDiff.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+KeptLayout.swift"
@@ -122,8 +124,16 @@ Take a whole layer from `drafted(cleanConfig, …)`
 through `RenameRecord.take`, and its gestures through
 `takeSavedGestures`, which record the Spaces and lineups it follows
 (`LayerRevertRenameTests`). The `shortcutBase` writer alone puts
-rows back from `diffBaseline.layers`: it swaps only a row that is the same but for
-spelling.
+rows back from `diffBaseline.layers`: it swaps only a row that is the
+same but for spelling.
+
+**A replay of the saved page puts the shortcut base first and the
+deletes after it (#4579).** A shared row that stays on its chord for
+one the edited profile leaves out moves in that profile alone, as its
+own row (`RuleReachSnapshot.moveBases`), and goes back to its chord
+when the other one returns (`takeBackBaseMoves`)
+(`LayerRevertRenameTests` ▸ `deleteHereAndSwitchStaysHere`,
+`thereAndBackKeepsHome`, `revertAfterTheBase`).
 
 **The loaded profile's page holds its RESOLVED rules, so the
 draft is not the sidecar.** On the live target the draft's app

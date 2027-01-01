@@ -117,7 +117,7 @@ struct KeySequenceReaderCensusTests {
         "KiwiDeskCore/Profiles/KiwiCore+SpaceShortcutDrop.swift":
             (1, "names(_:) walks a sequence's end keys"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+ShortcutBase.swift":
-            (2, "a profile following the base switch, by chord"),
+            (4, "a profile following the base switch, by chord"),
         "KiwiDeskCore/Config/KeyPageLink.swift":
             (5, "rows by id, a sequence whole (KeyRowSequenceTests)"),
         "KiwiDeskCore/Config/RenameRecord.swift":

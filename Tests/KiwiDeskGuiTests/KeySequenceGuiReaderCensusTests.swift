@@ -26,6 +26,8 @@ struct KeySequenceGuiReaderCensusTests {
             (2, "chord by Lua: a leader's empty Lua never matches"),
         "Onboarding/OnboardingKeys+Toggles.swift":
             (1, "chord by Lua: an end key is no chord to teach"),
+        "Settings/SettingsModel+BaseMoves.swift":
+            (2, "rows back on their chords, by id; a sequence whole"),
         "Settings/BindingRevertSet.swift":
             (2, "↺ walks press rows; a sequence reverts whole"),
         "Settings/Components/Keybindings/KeybindingCatalog+DisplayName.swift":
