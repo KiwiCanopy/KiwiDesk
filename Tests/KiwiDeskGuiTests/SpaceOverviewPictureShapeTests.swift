@@ -224,6 +224,9 @@ struct SpaceOverviewPictureShapeTests {
                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
             )
         )
+        // The view counts from the top, a bitmap context from the bottom.
+        context.translateBy(x: 0, y: CGFloat(height))
+        context.scaleBy(x: 1, y: -1)
         root.render(in: context)
         let bytes = try #require(context.data)
             .assumingMemoryBound(to: UInt8.self)
