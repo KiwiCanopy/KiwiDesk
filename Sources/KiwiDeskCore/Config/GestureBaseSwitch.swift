@@ -128,4 +128,22 @@ extension GestureMap {
         }
         return out
     }
+
+    /// `followed`, this override after its base moved, with each gesture
+    /// of its own on its key of `base` where `moves(old, new)`.
+    func moved(
+        onto base: ShortcutBase,
+        over followed: GestureMap,
+        where moves: (GestureKey, GestureKey) -> Bool
+    ) -> GestureMap {
+        var out = followed
+        for (old, entry) in entries where entry.action != nil {
+            guard let new = ShortcutBase.moved(old, to: base),
+                entries[new]?.action == nil, moves(old, new)
+            else { continue }
+            out[old] = nil
+            out[new] = entry
+        }
+        return out
+    }
 }

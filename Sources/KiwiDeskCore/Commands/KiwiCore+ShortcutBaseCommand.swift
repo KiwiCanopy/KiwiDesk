@@ -38,7 +38,7 @@ extension KiwiCore {
         var snapshot = stored
         if base != opened.shortcutBase {
             do {
-                try snapshot.moveBases(with: page)
+                try snapshot.moveBases(with: page, for: name)
                 snapshot.encode(page, opened: opened, for: name)
                 try saveMovedBase(snapshot, for: name)
             } catch {

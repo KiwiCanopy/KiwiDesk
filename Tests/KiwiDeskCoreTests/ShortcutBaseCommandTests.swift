@@ -200,6 +200,32 @@ struct ShortcutBaseCommandTests {
         #expect(live.resolved[drag] == .run(LuaAction(lua: "g()")))
     }
 
+    /// Left on its old key, it would be saved as a new shared one.
+    @Test("the live profile's own gestures move and stay its own")
+    func ownGesturesStayOwn() throws {
+        let core = try desk()
+        let own = GestureEntry.bound(.run(LuaAction(lua: "own()")))
+        var home = try core.profiles.read(name: "Home")
+        home.gesture?[KeyLayer.defaultName][drag] = own
+        try core.profiles.write(home)
+        KeepFixture.load("Home", core)
+        let answer = move(core, "hyper")
+        #expect(answer.isSuccess, "\(answer.error ?? "")")
+        let file = try #require(core.guiConfigStore.load())
+        let shared = file.gesture[KeyLayer.defaultName]
+        #expect(
+            shared.entries == [
+                dragOnHyper: .bound(.run(LuaAction(lua: "g()")))
+            ]
+        )
+        let saved = try core.profiles.read(name: "Home").gesture
+        #expect(
+            saved?[KeyLayer.defaultName].entries == [
+                dragOnHyper: own, GestureKey(.tap4, [.hyper]): own,
+            ]
+        )
+    }
+
     @Test("the base in use already moves nothing")
     func sameBase() throws {
         let core = try desk()
