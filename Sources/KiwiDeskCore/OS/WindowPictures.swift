@@ -6,8 +6,9 @@ import CoreGraphics
 /// `want(_:)` is the only door. Each wanted window gets a still,
 /// then a stream; one that leaves the set loses its stream, also
 /// one whose start has not returned yet, which is stopped when it
-/// does. A window whose stream fails keeps its last picture and is
-/// not tried again.
+/// does. A window of another shape than its stream began with gets a
+/// new one (#4576). A window whose stream fails keeps its last picture
+/// and is not tried again.
 @MainActor
 public final class WindowPictures {
     public struct Want: Sendable, Equatable {
@@ -23,6 +24,15 @@ public final class WindowPictures {
             self.size = size
             self.live = live
         }
+
+        /// Whether `size` has the same proportions, each of the four
+        /// numbers being a whole pixel.
+        fileprivate func hasShape(of size: CGSize) -> Bool {
+            let (own, other) = (self.size, size)
+            let most = max(own.width, own.height, other.width, other.height)
+            return abs(own.width * other.height - own.height * other.width)
+                <= 2 * most
+        }
     }
 
     private enum Phase {
@@ -30,6 +40,7 @@ public final class WindowPictures {
         /// end after the window has a newer one.
         case starting(Int)
         case running(Int, any WindowPictureStream)
+        /// Its pictures count no more.
         case stopping
         /// Has its still and wants no stream; one wanted live since
         /// starts afresh.
@@ -58,6 +69,8 @@ public final class WindowPictures {
     private var phases: [WindowID: Phase] = [:]
     /// Windows that have had a still, so a return streams at once.
     private var pictured: Set<WindowID> = []
+    /// What each window's last stream began with.
+    private var began: [WindowID: CGSize] = [:]
     private var lastStart = 0
     private var ended = false
 
@@ -84,7 +97,7 @@ public final class WindowPictures {
         wanted = windows
         for (id, phase) in phases {
             switch phase {
-            case .running(_, let stream) where !streams(id):
+            case .running(_, let stream) where !keepsStream(id):
                 stop(stream, of: id)
             case .still where streams(id):
                 phases[id] = nil
@@ -100,6 +113,14 @@ public final class WindowPictures {
 
     private func streams(_ id: WindowID) -> Bool {
         wanted.contains { $0.window == id && $0.live }
+    }
+
+    /// Whether the stream `id` has is the one it needs now.
+    private func keepsStream(_ id: WindowID) -> Bool {
+        wanted.contains {
+            $0.window == id && $0.live
+                && began[id].map($0.hasShape) != false
+        }
     }
 
     private func startNext() {
@@ -126,7 +147,7 @@ public final class WindowPictures {
             guard mailbox.put(picture) else { return }
             Task { @MainActor in
                 guard let newest = mailbox.take() else { return }
-                self?.receive(newest, of: id)
+                self?.receive(newest, number, of: id)
             }
         }
         let stopped: @Sendable (WindowPictureStop) -> Void = {
@@ -137,7 +158,7 @@ public final class WindowPictures {
         Task { [weak self] in
             do {
                 if needsStill, let still = try await backend.still(of: want) {
-                    self?.receive(still, of: id)
+                    self?.receive(still, number, of: id)
                 }
             } catch {
                 self?.end(.denied)
@@ -163,6 +184,7 @@ public final class WindowPictures {
         if !ended,
             let now = wanted.first(where: { $0.window == id && $0.live })
         {
+            began[id] = now.size
             return now
         }
         // Scrolled away in between: a return starts afresh.
@@ -187,7 +209,7 @@ public final class WindowPictures {
             return
         }
         phases[id] = .running(number, stream)
-        if ended || !streams(id) { stop(stream, of: id) }
+        if ended || !keepsStream(id) { stop(stream, of: id) }
     }
 
     private func stop(_ stream: any WindowPictureStream, of id: WindowID) {
@@ -204,8 +226,12 @@ public final class WindowPictures {
         startNext()
     }
 
-    private func receive(_ picture: WindowPicture, of id: WindowID) {
-        guard !ended, isWanted(id) else { return }
+    private func receive(
+        _ picture: WindowPicture,
+        _ number: Int,
+        of id: WindowID
+    ) {
+        guard !ended, isWanted(id), isCurrent(number, of: id) else { return }
         pictured.insert(id)
         onPicture(id, picture)
     }
