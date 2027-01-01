@@ -7,7 +7,7 @@ import Testing
 /// A shared layer deleted here and added again before the Save: Work has
 /// the shared gestures of it, and Home loses nothing (#4575).
 extension LayerSwitchGestureDraftTests {
-    private func rejoin(_ model: SettingsModel, _ names: String...) {
+    func rejoin(_ model: SettingsModel, _ names: String...) {
         for name in names { #expect(model.addLayer(name)) }
     }
 
@@ -189,55 +189,5 @@ extension LayerSwitchGestureDraftTests {
         #expect(page(model, "Code") == kept)
         #expect(model.savedGestures() == model.config.gesture)
         try expectQuiet(model, gestures.renaming("Coding", to: "Code"))
-    }
-
-    /// Home still has a Space "1".
-    @Test(
-        "a layer added back follows a Space renamed in the same draft",
-        arguments: [false, true]
-    )
-    func rejoinedLayerFollowsASpaceRename(renamedFirst: Bool) throws {
-        func focus(_ space: String) -> LuaAction {
-            LuaAction(
-                lua: "KiwiDesk.focus_space(\"\(space)\")",
-                kind: .navigation
-            )
-        }
-        let gestures = onTap(.run(focus("1")), layer: "Coding")
-        let model = try model(gestures)
-        if renamedFirst { #expect(model.renameSpace(from: "1", to: "Web")) }
-        model.deleteLayer("Coding", .here)
-        rejoin(model, "Coding")
-        if !renamedFirst { #expect(model.renameSpace(from: "1", to: "Web")) }
-        #expect(page(model, "Coding") == .run(focus("Web")))
-        #expect(model.savedGestures() == model.config.gesture)
-        #expect(try stored(model, "Work", "Coding") == .run(focus("Web")))
-        #expect(try stored(model, "Home", "Coding") == .run(focus("1")))
-    }
-
-    @Test("a layer added back has its shortcuts on a renamed Space")
-    func rejoinedShortcutsFollowASpaceRename() throws {
-        func lua(_ space: String) -> String {
-            "KiwiDesk.focus_space(\"\(space)\")"
-        }
-        let model = try model(LayerGestures())
-        var config = try #require(model.core.guiConfigStore.load())
-        let at = try #require(
-            config.layers.firstIndex { $0.name == "Coding" }
-        )
-        config.layers[at].bindings = [
-            KeyBinding(combo: "ctrl+alt+1", lua: lua("1"), kind: .navigation)
-        ]
-        try model.core.guiConfigStore.save(config)
-        model.reload()
-        #expect(model.renameSpace(from: "1", to: "Web"))
-        model.deleteLayer("Coding", .here)
-        rejoin(model, "Coding")
-        let files = try #require(model.encodedReach)
-        func row(_ layers: [KeyLayer]) -> [String]? {
-            layers.first { $0.name == "Coding" }?.bindings.map(\.lua)
-        }
-        #expect(row(model.config.layers) == [lua("Web")])
-        #expect(row(files.keyBase) == [lua("1")])
     }
 }

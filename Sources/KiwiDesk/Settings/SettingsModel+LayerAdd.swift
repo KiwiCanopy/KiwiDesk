@@ -82,12 +82,9 @@ extension SettingsModel {
     func addLayer(_ name: String, icon: String? = nil) -> Bool {
         switch layerAdmission(name) {
         case .rejoin?:
-            guard var shared = storedSharedLayer(name) else { return false }
-            shared.bindings = shared.bindings.map {
-                draftLog.renames.take($0)
-            }
+            guard let shared = storedSharedLayer(name) else { return false }
             config.layers = KeyLayerEdits.insertLayer(
-                shared,
+                draftLog.renames.take(shared, onto: config),
                 into: config.layers,
                 order: layeredReach?.storedKeyBase.map(\.name) ?? []
             )

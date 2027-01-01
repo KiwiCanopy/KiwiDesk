@@ -38,16 +38,35 @@ extension SettingsModel {
         return clean.onShortcutBase(config.shortcutBase).gesture
     }
 
-    /// The files' shared maps in the page's Space names, as a page
-    /// without its own would have them.
+    /// The files' shared maps under the page's names, as
+    /// `takeStoredGestures` gives the page its own.
     private var sharedGestures: LayerGestures {
         guard let stored = ruleReachStored else { return LayerGestures() }
-        var clean = cleanConfig
-        clean.gesture = RuleReachTable<GestureAction>.gestureMap(
-            over: stored.gestures.base,
-            shortcutBase: stored.gestureShortcutBase
+        var names = draftLog.renames
+        return Self.taking(
+            RuleReachTable<GestureAction>.gestureMap(
+                over: stored.gestures.base,
+                shortcutBase: stored.gestureShortcutBase
+            ),
+            renames: &names
         )
-        return draftLog.replayed(clean, onto: config).gesture
+    }
+
+    /// `files`, each gesture under the page's names and recorded.
+    private static func taking(
+        _ files: LayerGestures,
+        renames: inout RenameRecord
+    ) -> LayerGestures {
+        var page = files
+        for layer in files.layers {
+            for (key, entry) in files[layer].entries {
+                page[layer][key] = renames.take(
+                    entry,
+                    at: LayerGestureKey(layer, key)
+                )
+            }
+        }
+        return page
     }
 
     /// Layer `name`, added again after its delete here, gets what the
@@ -60,14 +79,11 @@ extension SettingsModel {
             over: files.gestures.resolved(for: editing),
             shortcutBase: files.gestureShortcutBase
         )[name]
-        var page = GestureMap()
-        for (key, entry) in map.entries {
-            page[key] = draftLog.renames.take(
-                entry,
-                at: LayerGestureKey(name, key)
-            )
-        }
-        config.gesture[name] = page
+        let page = Self.taking(
+            LayerGestures([name: map]),
+            renames: &draftLog.renames
+        )
+        config.gesture[name] = page[name]
     }
 
     /// Layer `name` goes out of the draft's gestures, its map and every
