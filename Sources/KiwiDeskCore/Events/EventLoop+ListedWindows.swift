@@ -192,10 +192,13 @@ struct ListedWindowReader: Sendable {
         }
         var reading: TrackedReading?
         if isTracked == true, !minimized {
+            // The batch carries the frame; `.zero` is a failed read.
+            let batched = traitsRead?.frame ?? .zero
             reading = TrackedReading(
                 fullscreen: fullscreen(element),
                 subrole: facts.subrole,
-                frame: AXHelper.frame(of: element),
+                frame: batched == .zero
+                    ? AXHelper.frame(of: element) : batched,
                 autoReason: detect(),
                 traits: many ? traitsRead : nil,
                 answered: facts.answered
