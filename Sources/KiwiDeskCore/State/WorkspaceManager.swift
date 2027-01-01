@@ -195,6 +195,19 @@ public struct WorkspaceManager: Sendable {
         spaces[id]?.insert(window, placement: placement)
     }
 
+    /// Adds window directly beside a member, else at the end (#4528).
+    mutating func add(
+        _ window: WindowID,
+        to id: SpaceID,
+        _ side: NeighborSide,
+        _ neighbor: WindowID,
+        isTiled: (WindowID) -> Bool
+    ) {
+        remove(window)
+        spaces[id]?.place(window, side, neighbor, isTiled: isTiled)
+        spaces[id]?.insert(window, after: nil)
+    }
+
     /// Adds window to track layout (#128, #437).
     public mutating func add(
         _ window: WindowID,

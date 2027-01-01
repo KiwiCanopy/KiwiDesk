@@ -6,6 +6,10 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMove*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+AwayMoveVerdict.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+MoveWindow.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+MoveToWindow.swift"
+  - "Sources/KiwiDeskCore/Commands/FilingSlot.swift"
+  - "Sources/KiwiDeskCore/Models/Space+Place.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+OverviewDrop.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceMoveBlock.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+StickyCommands.swift"
@@ -45,6 +49,12 @@ family's shared rules and its index.
   `move_to_space` does, or judges the membership after it, as
   layout undo does (`MoveToSpaceStickyAnswerTests`,
   `TravelerFocusedCommandTests`).
+- **A window put beside another goes through `Space.place`, in its
+  own Space and as a `FilingSlot.beside` in a move** (#4528): it
+  counts tiled neighbors, joins the target's track, and releases the
+  scroll slot, which an index into `windows` does not
+  (`SpacePlaceTests`, `MoveToWindowTests`,
+  `ScrollSlotReleaseTests`).
 - **An explicit `space:` on a Desktop move is a PENDING
   assignment, paid at the DEPARTURE (#1150)** — never an eager
   membership write for a hidden target, which the reveal
