@@ -36,8 +36,7 @@ enum CellPlateButtonFace {
         in rect: CGRect,
         lit: Bool,
         held: Bool,
-        on ground: Ground,
-        rim: CGFloat = Self.rim
+        on ground: Ground
     ) {
         let oval = NSBezierPath(ovalIn: rect)
         let body = darkened(
@@ -52,7 +51,7 @@ enum CellPlateButtonFace {
             let lower = lit ? mixed(body, 0.16, .white) : body
             NSGradient(starting: body, ending: lower)?
                 .draw(in: oval, angle: 90)
-            drawRim(in: rect, lit: lit, on: ground, rim: rim)
+            drawRim(in: rect, lit: lit, on: ground)
         }
         if ground.outlined {
             let ring = NSBezierPath(
@@ -92,8 +91,7 @@ enum CellPlateButtonFace {
     private static func drawRim(
         in rect: CGRect,
         lit: Bool,
-        on ground: Ground,
-        rim: CGFloat
+        on ground: Ground
     ) {
         let ring = NSBezierPath(ovalIn: rect)
         ring.append(

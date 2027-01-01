@@ -182,7 +182,7 @@ struct SpaceOverviewSurfaceTests {
         }
         let panels = view(desk)
         #expect(shadow(panels, 1) == 0)
-        #expect(shadow(panels, 2) == 0.25)
+        #expect(shadow(panels, 2) == 0.4)
         #expect(shadow(view(desk, lacksPictures: false), 2) == 0)
     }
 

@@ -134,7 +134,8 @@ extension SpaceOverviewView {
                 buttons: solid
                     ? CellPlateButtonsPicture(
                         scale: geometry.scale,
-                        lightInk: surface.wantsLightInk
+                        lightInk: surface.wantsLightInk,
+                        isSelected: model.selection?.window == window.id
                     ) : nil,
                 grow: geometry.drawnScale / geometry.scale,
                 isRaised: panels && window.isFloating,

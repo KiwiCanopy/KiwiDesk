@@ -2,7 +2,7 @@ import AppKit
 import KiwiDeskCore
 
 /// One window in the Space overview (#4528): its picture, or what
-/// stands in for one with the buttons a plate wears, and search's cover.
+/// stands in for one with a window's buttons, and search's cover.
 @MainActor
 final class SpaceOverviewWindowLayer {
     let box = CALayer()
@@ -11,7 +11,7 @@ final class SpaceOverviewWindowLayer {
     private let buttons = CALayer()
     private let cover = CALayer()
     /// What `buttons` shows; drawn again only for another.
-    private var shownButtons:
+    private(set) var shownButtons:
         (picture: CellPlateButtonsPicture, scale: CGFloat)?
     /// Held as long as the layer shows it.
     private var picture: WindowPicture?
@@ -97,10 +97,10 @@ final class SpaceOverviewWindowLayer {
         cover.frame = art.bounds
         cover.backgroundColor = paint.ground
         cover.opacity = look.fades ? 0.65 : 0
-        box.shadowOpacity = look.isLifted ? 0.4 : look.isRaised ? 0.25 : 0
+        box.shadowOpacity = look.isLifted || look.isRaised ? 0.4 : 0
         guard box.shadowOpacity > 0 else { return }
-        box.shadowRadius = look.isLifted ? 22 : 8
-        box.shadowOffset = CGSize(width: 0, height: look.isLifted ? 12 : 3)
+        box.shadowRadius = look.isLifted ? 22 : 14
+        box.shadowOffset = CGSize(width: 0, height: look.isLifted ? 12 : 5)
         box.shadowPath = CGPath(
             roundedRect: box.bounds,
             cornerWidth: min(look.radius, rect.width / 2),

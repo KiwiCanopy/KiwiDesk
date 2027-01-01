@@ -1,54 +1,94 @@
 import AppKit
 
-/// A cell plate's close and minimize buttons as a picture at rest, for
-/// a small plate in the Space overview (#4528). It takes no press and
-/// never lights up.
+/// A window's three buttons as a picture, for a small panel in the
+/// Space overview (#4528): in macOS's colours on the selected one, in
+/// one grey on the others. It takes no press and never lights up.
 public struct CellPlateButtonsPicture: Equatable {
     /// Below this a button reads as a speck.
     static let leastDiameter: CGFloat = 5
-    private static let leastRim: CGFloat = 0.5
+    /// Close, minimize and zoom, as a window has them: a desk plate
+    /// has no zoom button (#3854), a picture of a window does.
+    static let count = 3
+    private static let rim: CGFloat = 0.5
+    static let zoom = NSColor(
+        srgbRed: 0.157,
+        green: 0.784,
+        blue: 0.251,
+        alpha: 1
+    )
 
     private let scale: CGFloat
-    private let ground: CellPlateButtonFace.Ground
+    private let lightInk: Bool
+    private let isSelected: Bool
+    private let outlined: Bool
 
-    /// For a plate drawn at `scale` on a fill that wants light ink or
-    /// dark; nil where the buttons would be too small. Reads Reduce
-    /// transparency and Increase Contrast, so make it anew each draw.
+    /// For a panel drawn at `scale` on a fill that wants light ink or
+    /// dark; nil where the buttons would be too small. Reads Increase
+    /// Contrast, so make it anew each draw.
     @MainActor
-    public init?(scale: CGFloat, lightInk: Bool) {
+    public init?(scale: CGFloat, lightInk: Bool, isSelected: Bool) {
         guard CellPlateButtons.diameter * scale >= Self.leastDiameter
         else { return nil }
         self.scale = scale
-        ground = .live(lightInk: lightInk)
+        self.lightInk = lightInk
+        self.isSelected = isSelected
+        outlined = LiquidGlassGate.increasesContrast
     }
 
-    /// Where the pair stands on a plate of `size`, clear of `content`;
-    /// nil where the desk's own rule leaves it out.
+    /// Where they stand on a panel of `size`, clear of `content`; nil
+    /// where the desk's own rule leaves them out.
     @MainActor
     public func frame(on size: CGSize, clearOf content: CGRect) -> CGRect? {
         let grow = CGAffineTransform(scaleX: 1 / scale, y: 1 / scale)
         return CellPlateButtons.frame(
             on: size.applying(grow),
-            icon: content.applying(grow)
+            icon: content.applying(grow),
+            count: Self.count
         )?.applying(CGAffineTransform(scaleX: scale, y: scale))
     }
 
     @MainActor
     public func image() -> NSImage {
-        let grow = CGAffineTransform(scaleX: scale, y: scale)
-        let buttons = CellPlateButtons.Button.allCases
-        let pair = buttons.map(CellPlateButtons.circle)
-            .reduce(CGRect.null) { $0.union($1) }
-        return NSImage(size: pair.size.applying(grow), flipped: true) { _ in
-            for button in buttons {
-                CellPlateButtonFace.draw(
-                    button,
-                    in: CellPlateButtons.circle(button).applying(grow),
-                    lit: false,
-                    held: false,
-                    on: ground,
-                    rim: max(Self.leastRim, CellPlateButtonFace.rim * scale)
+        let side = CellPlateButtons.diameter * scale
+        let pitch = CellPlateButtons.pitch * scale
+        let ink: NSColor = lightInk ? .white : .black
+        let fills =
+            isSelected
+            ? [
+                CellPlateButtonFace.colour(.close),
+                CellPlateButtonFace.colour(.minimize), Self.zoom,
+            ]
+            : Array(
+                repeating: ink.withAlphaComponent(0.4),
+                count: Self.count
+            )
+        let edge: NSColor? =
+            outlined
+            ? ink : isSelected ? ink.withAlphaComponent(0.25) : nil
+        let size = CGSize(
+            width: side + CGFloat(Self.count - 1) * pitch,
+            height: side
+        )
+        return NSImage(size: size, flipped: true) { _ in
+            for (index, fill) in fills.enumerated() {
+                let circle = CGRect(
+                    x: CGFloat(index) * pitch,
+                    y: 0,
+                    width: side,
+                    height: side
                 )
+                fill.setFill()
+                NSBezierPath(ovalIn: circle).fill()
+                guard let edge else { continue }
+                edge.setStroke()
+                let ring = NSBezierPath(
+                    ovalIn: circle.insetBy(
+                        dx: Self.rim / 2,
+                        dy: Self.rim / 2
+                    )
+                )
+                ring.lineWidth = Self.rim
+                ring.stroke()
             }
             return true
         }

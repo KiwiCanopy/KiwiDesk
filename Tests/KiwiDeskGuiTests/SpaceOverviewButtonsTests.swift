@@ -4,7 +4,7 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// The buttons a panel wears at rest (#4528), as its cell plate does.
+/// The window buttons a panel wears (#4528), drawn only.
 extension SpaceOverviewSurfaceTests {
     @Test("the buttons stand in the panel's corner, clear of the title")
     func corner() throws {
@@ -19,6 +19,27 @@ extension SpaceOverviewSurfaceTests {
         let words = try #require(block.sublayers)
             .map { block.convert($0.frame, to: block.superlayer) }
         #expect(!words.contains { $0.intersects(pair.frame) })
+    }
+
+    @Test("the selected panel's are in colour, and go with the selection")
+    func coloured() throws {
+        let view = view(.init(id: "1", windows: [1, 2], isShown: true))
+        func look(_ id: UInt32) throws -> Bool {
+            let shown = try #require(
+                view.windowLayers[WindowID(id)]?.shownButtons?.picture
+            )
+            let coloured = CellPlateButtonsPicture(
+                scale: view.column.geometry.scale,
+                lightInk: view.surface.wantsLightInk,
+                isSelected: true
+            )
+            return shown == coloured
+        }
+        #expect(view.model.selection?.window == WindowID(1))
+        #expect(try look(1) && !look(2))
+        view.model.selection?.window = WindowID(2)
+        view.draw()
+        #expect(try !look(1) && look(2))
     }
 
     @Test("a panel with no room for them has none")

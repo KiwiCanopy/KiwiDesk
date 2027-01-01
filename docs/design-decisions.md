@@ -19745,8 +19745,11 @@ window redraws its Space around it and leaves the desk alone.
   a small window over an edge then shifted both for no visible reason. An opening keeps the kind it began with, so nothing switches under the
   eyes.
 - **A panel looks as a cell plate does on the desk** (#3808): KiwiShelf's
-  Fill, solid, with a window's close and minimize buttons drawn at rest,
-  since both say "this window, not its content". The Space slide's glass
+  Fill, solid, since both say "this window, not its content". It wears a
+  window's three buttons, in colour on the selected one and grey on the
+  others, so a plain surface reads as a window (owner, 2027-01-01); a
+  desk plate keeps its two, which take a press. The strip of a title bar,
+  with or without the app's name, was drawn and left out. The Space slide's glass
   was the runner-up (`ui-designer`, 2027-01-01): a title is read for as
   long as the overview is open, and through glass a floating window would
   show the edges beneath it. Panels overlap here where plates do not, so

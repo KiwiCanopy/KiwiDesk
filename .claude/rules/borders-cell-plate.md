@@ -40,11 +40,12 @@ opening and the plate-motion hold; it does not load under
   plate** (#4528). Both take the fill and its ink from
   `CellPlateFill`, never deriving either beside it; for a Fill of no
   colour each names its own ground, black on the desk and the
-  overview's panel colour there. Both take the buttons' place and
-  face from `CellPlateButtons` and `CellPlateButtonFace`, which the
-  overview draws at rest through `CellPlateButtonsPicture`, never
-  pressable (`SpaceOverviewSurfaceTests`,
-  `CellPlateButtonsPictureTests`).
+  overview's panel colour there. Both take the buttons' size, place
+  and colours from `CellPlateButtons` and `CellPlateButtonFace`.
+  `CellPlateButtonsPicture` draws a window's three of them for the
+  overview, never pressable, in colour on the selected panel alone;
+  the desk plate stays at the two it can press (#3854,
+  `SpaceOverviewSurfaceTests`, `CellPlateButtonsPictureTests`).
 - **Play an opening at `BarPanel.belowShelf`**, above every
   window and under the shelf, since a raise landing mid-flight
   out-orders any order, and drop it to `.normal` at its landing.
