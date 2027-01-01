@@ -83,6 +83,18 @@ struct ExecTestsTestDeskDown {
         #expect(run.stderr.contains("by hand"), "\(run.stderr)")
     }
 
+    /// `pgrep` lists by pid, so the other one comes last. Taken for the
+    /// answer, it kept `down` settling fifty times over, a minute.
+    @Test("the owner's KiwiDesk is back at once beside another one")
+    func settlesOnce() throws {
+        let desk = try TestDeskStub()
+        defer { desk.remove() }
+        let run = try desk.down(open: "beside")
+        #expect(run.status == 0, "\(run.stderr)")
+        #expect(desk.opened.count == 2)
+        #expect(desk.settles == 1)
+    }
+
     /// An exported KIWIDESK_HOME would reopen the owner's KiwiDesk
     /// on the test desk it just deleted.
     @Test("the owner's KiwiDesk reopens without the desk's home")

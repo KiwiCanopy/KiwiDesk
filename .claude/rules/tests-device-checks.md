@@ -7,6 +7,11 @@ paths:
   - "Tests/KiwiDeskCoreTests/TestDesk/**"
   - "scripts/test-desk"
   - "scripts/desk-subject*"
+  - "scripts/desk-sizes"
+  - "scripts/owner-sizes.sh"
+  - "scripts/desk-io"
+  - "Tests/**/*DeskSizes*.swift"
+  - "Tests/**/ExecTestsOwnerSizes.swift"
   - ".claude/skills/test-desk/**"
   - ".claude/skills/measure-work/**"
   - ".claude/skills/extra-screen/**"
@@ -93,6 +98,17 @@ to end only where its own `KIWIDESK_HOME` is the desk's root, never by
 its path or name, which the owner's may share; the owner's is only ever
 asked to quit (`ExecTestsTestDeskDown` ▸ `heldQuitIsEnded`,
 `otherHomeIsLeft`).
+
+**A script that quits the owner's KiwiDesk gives back what the quit
+drops**: source `scripts/owner-sizes.sh`, call `record_sizes` ahead of
+the stop and `give_back_sizes` after the reopen, and return only once it
+is done, so no resize falls into a measurement (`TestDeskScriptTests` ▸
+`recordsBeforeTheStop`, whose arguments a new such script joins by hand;
+`ExecTestsOwnerSizes`). Pass its `--more` through, so a run with several
+swaps gives back once. Read or post a key through `scripts/desk-io`
+alone, which a test replaces through `KIWIDESK_DESK_IO`. Resize one
+window a Scrolling Space, never each: they share one size
+(`ExecTestsDeskSizes`, `ExecTestsTestDeskSizes`).
 
 Window geometry can be sampled without any screen-recording
 grant: `CGWindowListCopyWindowInfo` returns frames for every

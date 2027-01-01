@@ -1,13 +1,17 @@
 #!/bin/bash
 # Swaps the running KiwiDesk for a scratch bundle and back (#1508).
 # Usage: swap-instance.sh start <bundle.app> <state-file>
-#        swap-instance.sh restore <state-file>
+#        swap-instance.sh restore <state-file> [--more]
 # `start` records the running app's bundle in <state-file>, stops it
 # by its own path and opens <bundle.app>; `restore` stops that bundle
 # and reopens the recorded one. Never a generic pkill: another
 # session's build may be the one running.
+# `start` records the sizes the owner set by hand, which a quit drops,
+# and `restore` gives them back before it returns; `--more` leaves
+# them for a later `restore` of the same run.
 set -uo pipefail
 EXE="Contents/MacOS/KiwiDesk"
+. "$(cd "$(dirname "$0")/../../../.." && pwd -P)/scripts/owner-sizes.sh"
 
 running() {  # full path of the running app executable, if any
     # Anchored at the end: a CLI call carries arguments, and a test
@@ -53,14 +57,25 @@ start)
     # symlinked spelling would match no running process.
     MINE="$(cd "${2:?bundle}" && pwd -P)"
     STATE="${3:?state file}"
+    STATE="$(cd "$(dirname "$STATE")" && pwd -P)/$(basename "$STATE")"
     PREV="$(running)"
     PREV="${PREV%/$EXE}"
+    # Its state file is the only word on what the owner was running.
+    if [ "$(swapped_out "$PREV")" = "$STATE" ]; then
+        echo "the swap in $STATE is up; run restore first" >&2
+        exit 1
+    fi
     printf 'prev=%s\nmine=%s\n' "$PREV" "$MINE" > "$STATE"
-    [ -n "$PREV" ] && { echo "stopping: $PREV"; stop "$PREV" || exit 1; }
+    if [ -n "$PREV" ]; then
+        record_sizes "$PREV" "$STATE"
+        echo "stopping: $PREV"
+        stop "$PREV" || exit 1
+    fi
     launch "$MINE"
     ;;
 restore)
     STATE="${2:?state file}"
+    STATE="$(cd "$(dirname "$STATE")" && pwd -P)/$(basename "$STATE")"
     PREV=$(sed -n 's/^prev=//p' "$STATE")
     MINE=$(sed -n 's/^mine=//p' "$STATE")
     stop "$MINE" || exit 1
@@ -70,9 +85,12 @@ restore)
         echo "not restoring: still running $STILL" >&2
         exit 1
     fi
-    if [ -n "$PREV" ]; then launch "$PREV"; else echo "nothing to restore"; fi
+    [ -n "$PREV" ] || { echo "nothing to restore"; exit 0; }
+    launch "$PREV" || exit 1
+    give_back_sizes "$PREV" "$STATE" "${3:-}"
+    exit 0
     ;;
 *)
-    sed -n 2,7p "$0"; exit 2
+    sed -n 2,11p "$0"; exit 2
     ;;
 esac
