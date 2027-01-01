@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 
@@ -92,11 +93,19 @@ struct LastSwitchDoorTests {
     /// The #2002 desk on one screen, the user gone from 3 to 1, the
     /// close refused and our follow on 2, with the switch before it.
     private func followed(
-        _ fixture: DelayedCloseFixture
+        _ fixture: DelayedCloseFixture,
+        on host: (KiwiCore) -> Void = { _ in }
     ) throws -> (KiwiCore, LastSwitch) {
         let (core, _) = fixture.makeCore()
-        // The fixture has no screen, and a switch is an area's.
-        let screen = HeldSpaceDesk().builtIn
+        host(core)
+        // The fixture has no screen, and a switch is an area's. One no
+        // Mac has: on a real one, the host's main screen decides whether
+        // the successor's park reads as past its edge (#4559).
+        let screen = Display(
+            id: DisplayID(900_100),
+            name: "BUILTIN",
+            frame: CGRect(x: 0, y: 0, width: 100, height: 100)
+        )
         core.state.workspaces.upsertDisplay(screen)
         for space in core.state.workspaces.allSpaces {
             core.state.workspaces.assign(space.id, to: screen.id)
@@ -119,6 +128,31 @@ struct LastSwitchDoorTests {
     func delayedClose() throws {
         let fixture = DelayedCloseFixture()
         let (core, switched) = try followed(fixture)
+        fixture.confirmClose(core)
+        try #require(core.state.workspaces.activeSpace == "1")
+        #expect(core.spaceHistory.lastSwitch == switched)
+    }
+
+    /// A Mac whose built-in, number 1, is not the main screen: a window
+    /// parks on the main one, past the edge of the built-in (#4559).
+    @Test("the host's screens decide nothing of a late close")
+    func delayedCloseOnAnotherMain() throws {
+        let fixture = DelayedCloseFixture()
+        // Saved after a test core set its own, which the restore keeps.
+        _ = makeTestCore()
+        let savedList = ScreenList.override
+        let savedFrames = GeometryUtils.appKitVisibleFrameOverride
+        defer {
+            ScreenList.override = savedList
+            GeometryUtils.appKitVisibleFrameOverride = savedFrames
+        }
+        let (core, switched) = try followed(fixture) {
+            let main = FakeScreen(900_002, x: 0)
+            let builtIn = FakeScreen(1, x: 1000)
+            ScreenList.override = { [main, builtIn] }
+            GeometryUtils.appKitVisibleFrameOverride = { $0.frame }
+            $0.tiler.animation.isEnabled = false
+        }
         fixture.confirmClose(core)
         try #require(core.state.workspaces.activeSpace == "1")
         #expect(core.spaceHistory.lastSwitch == switched)
@@ -165,5 +199,25 @@ struct LastSwitchDoorTests {
             Array(desk.core.spaceHistory.lastSwitch.before.values)
                 == [SpaceID(2)]
         )
+    }
+}
+
+/// A screen AppKit never drew, with a frame of its own, since AppKit
+/// traps on an undrawn screen's.
+private final class FakeScreen: NSScreen {
+    private let number: UInt32
+    private let rect: CGRect
+
+    init(_ number: UInt32, x: CGFloat) {
+        self.number = number
+        rect = CGRect(x: x, y: 0, width: 1000, height: 800)
+        super.init()
+    }
+
+    override var frame: NSRect { rect }
+    override var visibleFrame: NSRect { rect }
+
+    override var deviceDescription: [NSDeviceDescriptionKey: Any] {
+        [NSDeviceDescriptionKey("NSScreenNumber"): NSNumber(value: number)]
     }
 }

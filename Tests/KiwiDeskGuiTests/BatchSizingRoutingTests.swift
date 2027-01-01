@@ -300,23 +300,17 @@ struct BatchSizingRoutingTests {
         }
     }
 
-    /// Non-overlapping regex matches. Private to this suite: the
-    /// convention is per-file helpers, and `SourceScan` earns a
-    /// member only once a second guard needs the same walk.
+    /// Non-overlapping regex matches.
     private static func matches(
         _ pattern: String,
         in source: String,
         caseInsensitive: Bool
     ) -> Int {
-        guard
-            let regex = try? NSRegularExpression(
-                pattern: pattern,
-                options: caseInsensitive ? [.caseInsensitive] : []
-            )
-        else { return 0 }
-        return regex.numberOfMatches(
+        SourceScan.allMatchGroups(
             in: source,
-            range: NSRange(source.startIndex..., in: source)
-        )
+            pattern: pattern,
+            groups: [0],
+            options: caseInsensitive ? [.caseInsensitive] : []
+        ).count
     }
 }
