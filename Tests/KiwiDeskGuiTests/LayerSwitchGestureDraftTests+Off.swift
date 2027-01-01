@@ -151,11 +151,7 @@ extension LayerSwitchGestureDraftTests {
         [false, true]
     )
     func joinedLayerRevert(whole: Bool, renamed: Bool) throws {
-        let model = try model(onTap(other, layer: "Coding"))
-        var work = profile("Work")
-        work.layers = KeyLayerOverride(leftOut: ["Coding"])
-        try model.core.profiles.write(work)
-        model.reload()
+        let model = try leftOut(onTap(other, layer: "Coding"))
         #expect(!model.config.layers.contains { $0.name == "Coding" })
         #expect(model.addLayer("Coding"))
         if renamed { model.renameLayer("Coding", to: "Code") }
@@ -171,5 +167,32 @@ extension LayerSwitchGestureDraftTests {
         #expect(page(model) == nil)
         #expect(model.config.gesture["Code"].isEmpty)
         #expect(try stored(model, "Home", "Coding") == other)
+    }
+
+    @Test(
+        "a joined layer taken back leaves the saved switches to it",
+        arguments: [false, true]
+    )
+    func joinedLayerRevertKeepsSavedSwitches(whole: Bool) throws {
+        let model = try leftOut(onTap(switchTo("Coding")))
+        let saved = model.config.gesture
+        #expect(model.addLayer("Coding"))
+        if whole {
+            model.takeTheirs(.shortcuts(.layers))
+        } else {
+            model.revertLayer(stored: nil, page: "Coding")
+        }
+        #expect(model.config.gesture == saved)
+        #expect(try stored(model, "Home") == switchTo("Coding"))
+    }
+
+    /// Work leaves the shared layer "Coding" out.
+    private func leftOut(_ gestures: LayerGestures) throws -> SettingsModel {
+        let model = try model(gestures)
+        var work = profile("Work")
+        work.layers = KeyLayerOverride(leftOut: ["Coding"])
+        try model.core.profiles.write(work)
+        model.reload()
+        return model
     }
 }

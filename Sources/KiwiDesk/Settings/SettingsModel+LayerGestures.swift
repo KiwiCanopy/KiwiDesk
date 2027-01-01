@@ -46,12 +46,21 @@ extension SettingsModel {
 
     /// The same for a page's layer that the saved page has not, one the
     /// draft made or joined, where the layer is taken back. The files may
-    /// have gestures for it all the same, which stay.
+    /// have gestures for it and switches to it all the same. Those stay:
+    /// no layer pass drops them, so a Save would read each as a trash.
     func turnOffGestures(toAdded page: String, stored: String?) {
         guard !diffBaseline.layers.contains(where: { $0.name == stored })
         else { return }
+        let saved = savedGestures()
+        let was = config.gesture
         turnOffGestures(to: page)
-        config.gesture[page] = savedGestures()[page]
+        for layer in saved.layers {
+            for (key, entry) in saved[layer].entries
+            where was[layer][key] == entry {
+                config.gesture[layer][key] = entry
+            }
+        }
+        config.gesture[page] = saved[page]
     }
 
     /// Ahead of the write, since a removal reads the row (#4418).
