@@ -117,6 +117,8 @@ cleanup_temp() {
     # user-supplied and unvalidated), which is precisely the
     # case no ordinary run exercises.
     set +e
+    # A second signal would end the handler between two lines.
+    trap '' HUP INT TERM
     [ -n "$APP_ZIP" ] && rm -f "$APP_ZIP"
     [ -n "$STAGE" ] && rm -rf "$STAGE"
     [ -n "$DMG_PARTIAL" ] && rm -f "$DMG_PARTIAL"
@@ -737,6 +739,11 @@ if [ "$MAKE_DMG" -eq 1 ]; then
     DMG_UNTICKETED="$ARTIFACT_UNTICKETED"
 
     echo "==> building $DMG"
+    # Held until the running step ends, or it writes on into a folder
+    # `cleanup_temp` has just deleted. Seconds here; notarizing below
+    # takes many minutes, so there a signal ends the script at once.
+    trap 'exit 129' HUP
+    trap 'exit 143' TERM
     rm -rf "$STAGE"
     mkdir -p "$STAGE"
     # ditto, not cp -R: this copies a signed bundle, and cp is
@@ -750,6 +757,7 @@ if [ "$MAKE_DMG" -eq 1 ]; then
     hdiutil create -volname "KiwiDesk" -srcfolder "$STAGE" \
         -fs HFS+ -format UDZO -ov "$DMG_PARTIAL" >/dev/null
     rm -rf "$STAGE"
+    trap - HUP TERM
 
     if [ "$IDENTITY" = "-" ]; then
         echo "warning: ad-hoc identity — the disk image is left" \

@@ -47,14 +47,14 @@ extension KiwiCore {
 
     /// Files `window` into the Space an area shows, the one door
     /// the screen moves and a row swap's move-over (#3756) share;
-    /// `placement` is `moveToSpace`'s. A screen on a native
+    /// `slot` is `moveToSpace`'s. A screen on a native
     /// full-screen or system Space takes no window, since that
     /// Space hides whatever is filed under it.
     func moveToScreen(
         _ area: PlacementID,
         window: WindowID,
         follow: Bool,
-        at placement: SpawnPlacement? = nil
+        at slot: FilingSlot? = nil
     ) -> CommandResponse {
         // Ahead of the screen's verdict, so the window's own
         // refusal names it; `moveToSpace` asks again (#3119).
@@ -67,6 +67,6 @@ extension KiwiCore {
         guard let shown = state.workspaces.activeSpace(on: area) else {
             return .fail("no Space on that screen")
         }
-        return moveToSpace(window, shown, follow: follow, at: placement)
+        return moveToSpace(window, shown, follow: follow, at: slot)
     }
 }

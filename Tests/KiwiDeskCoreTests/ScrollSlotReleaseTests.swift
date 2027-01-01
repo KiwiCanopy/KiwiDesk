@@ -51,6 +51,17 @@ struct ScrollSlotReleaseTests {
         #expect(space.scrollRest?.slot == nil)
     }
 
+    @Test("a place beside another releases it, an arrival keeps it")
+    func placeReleases() {
+        var arrived = space()
+        arrived.place(WindowID(9), .before, WindowID(2)) { _ in true }
+        #expect(arrived.scrollRest == space().scrollRest)
+        var moved = space()
+        moved.place(WindowID(1), .after, WindowID(4)) { _ in true }
+        #expect(moved.scrollRest?.slot == nil)
+        #expect(moved.scrollRest?.offset == -500)
+    }
+
     @Test("a move to an index releases the slot")
     func moveReleases() {
         var space = space()

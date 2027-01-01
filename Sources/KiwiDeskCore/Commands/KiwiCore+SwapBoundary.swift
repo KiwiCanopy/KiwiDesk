@@ -14,11 +14,7 @@ extension KiwiCore {
         in space: Space
     ) -> Bool {
         guard space.mode == .stack else { return false }
-        // Per-space master boundary (#17), matching layout math.
-        let boundary = max(
-            1,
-            tiler.settings.resolvedStack(for: space.id).masterCount
-        )
+        let boundary = masterBoundary(of: space)
         // Indexes into the tiled list, like the layout's
         // partition and `restoreStackZOrder`: raw
         // `space.windows` would shift the boundary past a
@@ -30,5 +26,20 @@ extension KiwiCore {
             let indexB = tiled.firstIndex(of: b)
         else { return false }
         return (indexA < boundary) != (indexB < boundary)
+    }
+
+    /// The master side's windows of a Stack Space, nil elsewhere: a
+    /// reorder that changes them scrambles the cascade.
+    func stackMasters(of space: Space) -> Set<WindowID>? {
+        guard space.mode == .stack else { return nil }
+        return Set(
+            state.effectiveTiledMembers(of: space)
+                .prefix(masterBoundary(of: space))
+        )
+    }
+
+    /// Per-space master boundary (#17), matching layout math.
+    private func masterBoundary(of space: Space) -> Int {
+        max(1, tiler.settings.resolvedStack(for: space.id).masterCount)
     }
 }

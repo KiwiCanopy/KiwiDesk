@@ -65,10 +65,11 @@ struct ExecTestsTestHalves {
     }
 
     /// The fixture's build, or its second process, signals the script,
-    /// as a cancelled job does, and then outstays it.
+    /// as a cancelled job does, and then outstays it; `stopwriting` also
+    /// ignores the signal and writes on into the folder being deleted.
     @Test(
         "a stopped run shows its output and leaves no process",
-        arguments: ["stop", "stopbuild"]
+        arguments: ["stop", "stopwriting", "stopbuild"]
     )
     func stoppedRunLeavesNothing(_ fault: String) throws {
         let (run, calls) = try halves(fault)
@@ -77,6 +78,13 @@ struct ExecTestsTestHalves {
         let line = calls.split(separator: "\n").last ?? ""
         let pid = try #require(pid_t(line), "\(calls)")
         #expect(kill(pid, 0) == -1 && errno == ESRCH)
+        let folders = calls.split(separator: "\n").filter {
+            $0.hasPrefix("/")
+        }
+        #expect(folders.count == (fault == "stopbuild" ? 0 : 1), "\(calls)")
+        for folder in folders {
+            #expect(!FileManager.default.fileExists(atPath: String(folder)))
+        }
     }
 
     /// Two tests of one name are listed with their place in the file,
@@ -161,10 +169,18 @@ struct ExecTestsTestHalves {
                     print('{"ki', end="", file=out, flush=True)
                     # A signal macOS writes no crash report for (#4549).
                     os.kill(os.getpid(), signal.SIGKILL)
-                if fault == "stop":
+                if fault in ("stop", "stopwriting"):
                     print("last words", flush=True)
-                    print(os.getpid(), file=open("calls", "a"), flush=True)
+                    folder = os.path.dirname(args[at])
+                    with open("calls", "a") as calls:
+                        print(folder, os.getpid(), sep="\\n", file=calls)
+                    if fault == "stopwriting":
+                        signal.signal(signal.SIGTERM, signal.SIG_IGN)
                     os.kill(os.getppid(), signal.SIGTERM)
+                n, end = 0, time.monotonic() + 60
+                while fault == "stopwriting" and time.monotonic() < end:
+                    n += 1
+                    open(f"{folder}/{n % 5000}", "w").close()
                 if fault == "early":
                     os._exit(0)
                 if fault in ("hang", "locked", "stop"):

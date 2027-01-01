@@ -12,6 +12,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Scroll*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ResizeScrollSlot.swift"
   - "Sources/KiwiDeskCore/Models/Space+Trade.swift"
+  - "Sources/KiwiDeskCore/Models/Space+Place.swift"
   - "Sources/KiwiDeskCore/Models/Space+Rekey.swift"
   - "Sources/KiwiDeskCore/Models/Space+StackZones.swift"
 ---

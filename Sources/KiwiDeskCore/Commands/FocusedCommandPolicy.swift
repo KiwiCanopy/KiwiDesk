@@ -17,6 +17,8 @@ public enum FocusedCommandPolicy {
         "move_to_space",
         "move_to_space_and_follow",
         "move_to_space_and_follow_lineup",
+        KiwiCore.moveToWindowCommand,
+        KiwiCore.moveToWindowFollowingCommand,
         "move_to_display_last",
         "move_to_display_last_and_follow",
         "move_to_display",

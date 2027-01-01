@@ -13,6 +13,7 @@ extension SettingsPage: APIChoiceType {}
 extension AppearanceChoice: APIChoiceType {}
 
 extension Direction: APIChoiceType {}
+extension NeighborSide: APIChoiceType {}
 extension StickyReachOverride: APIChoiceType {}
 extension LayoutMode: APIChoiceType {}
 extension MinWindowSizes.Layout: APIChoiceType {}

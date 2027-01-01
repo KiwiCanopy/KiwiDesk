@@ -49,6 +49,7 @@ struct WindowExplicitCommandTests {
         let verbs = [
             "move_to_space", "move_to_space_and_follow",
             "move_to_space_and_follow_lineup",
+            "move_to_window", "move_to_window_and_follow",
             "make_floating", "make_tiled", "toggle_floating",
         ]
         for verb in verbs {
