@@ -62,6 +62,31 @@ struct KeyRowCountedTests {
         #expect(home.map(\.desc) == ["Browser"])
     }
 
+    /// Home's file spells the shared chord another way (#4396).
+    @Test("a copy counts in another spelling", arguments: [true, false])
+    func otherSpelling(_ isTrash: Bool) throws {
+        let start = KeyDesk(
+            base: KeyDesk.layers([("alt+s", Self.safari)]),
+            overrides: [
+                ("Work", nil),
+                (
+                    "Home",
+                    KeyLayerOverride(
+                        layers: KeyDesk.layers([("option+s", Self.safari)])
+                    )
+                ),
+            ]
+        )
+        let desk = try edited(start, "alt+s") { page, id in
+            if isTrash {
+                page.drop(id, .everywhere)
+            } else {
+                page.edit(id) { $0.combo = "" }
+            }
+        }
+        #expect(desk.runs("Home") == (isTrash ? [] : [" safari()"]))
+    }
+
     @Test("a × kept here clears no copy")
     func clearedHere() throws {
         let desk = try edited(worded(), "alt+s") { page, id in

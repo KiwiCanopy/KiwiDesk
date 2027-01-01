@@ -14,6 +14,14 @@ public struct KeyPageReach: Equatable, Sendable {
         /// elsewhere, shared or picked: no other profile's to tick
         /// (#4302).
         public var isFurther = false
+        /// Whether another profile has the row with this one, so a × or
+        /// a trash asks how far it goes.
+        public var isOthersToo: Bool {
+            if case .listed(let holders) = standard {
+                return holders.count > 1
+            }
+            return true
+        }
         /// The row each other profile loses to this one, which takes
         /// its chord there (#4382).
         public var evicted: [String: KeyRow] = [:]
@@ -41,7 +49,7 @@ struct KeyPageEdit {
     /// on the page.
     private(set) var written: [Int: UUID] = [:]
     /// The shared rows an edit put where they are.
-    private var moved: Set<UUID> = []
+    private(set) var moved: Set<UUID> = []
 
     init(
         _ page: KeyPageDraft,
@@ -72,9 +80,12 @@ struct KeyPageEdit {
         }
         for at in link.rows.indices where isShared(at) { writeShared(at) }
         reachOthers()
+        // In this order: each reads who runs a row once the one before
+        // has moved it.
         settleRenamed()
         settleCleared()
         settleSharedChords()
+        settleCovered()
         settleReplaced()
         settleMarks()
         // A file marks a chord, so a row without one cannot be left out.
@@ -251,7 +262,7 @@ struct KeyPageEdit {
             let place = table.shared.firstIndex(where: { $0.id == id })
         {
             let old = table.shared[place]
-            let isEdit = !old.runsAs(linked.row)
+            let isEdit = !old.isWritten(as: linked.row)
             // A layer pass renames ahead of this, but for no page.
             table.shared[place].layer = linked.row.layer
             if isEdit || linked.copyOf == nil {

@@ -121,6 +121,22 @@ struct KeyRowMarkTests {
         #expect(other.keyOverride(for: "Home") == nil)
     }
 
+    /// gui.json then has the new spelling, which the file must name.
+    @Test("a mark follows a shared key spelled anew with no page")
+    func markFollowsTheSpelling() {
+        let desk = desk([("alt+j", "a()")], leavingOut: ["alt+j"])
+        var snapshot = desk.snapshot
+        var layers = desk.base
+        layers[0].bindings[0].combo = "option+j"
+        snapshot.encodeSharedKeys(layers, opened: desk.base)
+        #expect(snapshot.keyBase == layers)
+        #expect(snapshot.keyOverrideMoved("Home"))
+        #expect(
+            snapshot.keyOverride(for: "Home")?.removed
+                == [Self.layer: ["option+j"]]
+        )
+    }
+
     @Test("a mark follows its layer renamed with no profile's page")
     func markThroughALayer() {
         let nav = KeyLayer(

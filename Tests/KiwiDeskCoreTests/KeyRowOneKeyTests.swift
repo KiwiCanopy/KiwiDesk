@@ -149,7 +149,52 @@ struct KeyRowOneKeyTests {
         #expect(desk.runs("Home") == ["alt+m mine()", "alt+s safari()"])
     }
 
+    /// Work left ⌥L out long ago and still shows ⌥J.
+    @Test("a further key beside one the page shows replaces nothing")
+    func furtherKey() throws {
+        var desk = KeyDesk(
+            base: KeyDesk.layers([("alt+j", "a()"), ("alt+l", "a()")]),
+            overrides: [
+                (
+                    "Work",
+                    KeyLayerOverride(
+                        layers: [],
+                        removed: [KeyLayer.defaultName: ["alt+l"]]
+                    )
+                ),
+                ("Home", nil),
+            ]
+        )
+        var page = desk.page("Work")
+        let new = KeyBinding(combo: "alt+n", lua: "a()")
+        page.add(new, to: KeyLayer.defaultName)
+        page.picks[new.id] = .everyProfile(["Work", "Home"])
+        desk.save(page)
+        #expect(desk.chords("a()", "Work") == ["alt+j", "alt+n"])
+        #expect(desk.chords("a()", "Home") == ["alt+j", "alt+l", "alt+n"])
+    }
+
     // MARK: Spellings (#4396)
+
+    /// A file covers a shared row by its text, which only one of the two
+    /// can match.
+    @Test("own rows in two spellings both keep the chord")
+    func coveredInTwoSpellings() throws {
+        var desk = KeyDesk(
+            base: KeyDesk.layers([("alt+s", Self.safari)]),
+            overrides: [
+                ("Work", nil), ("Home", own([("alt+f", "notes()")])),
+                ("Travel", own([("option+f", "notes()")])),
+            ]
+        )
+        var page = desk.page("Work")
+        page.edit(try #require(page.id(Self.safari, "alt+s"))) {
+            $0.combo = "option+f"
+        }
+        desk.save(page)
+        #expect(desk.runs("Home") == ["alt+f notes()"])
+        #expect(desk.runs("Travel") == ["option+f notes()"])
+    }
 
     @Test("a ticked row takes a chord spelled another way")
     func otherSpelling() throws {

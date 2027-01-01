@@ -49,12 +49,14 @@ extension KeyPageEdit {
     }
 
     /// Whether a page row gave its key up for everyone it is counted
-    /// for: neither here alone, nor in the profiles a tick names.
+    /// for: neither here alone, nor in the profiles a tick or a rename
+    /// names, which `reachOthers` writes.
     private func isCleared(_ linked: KeyPageLink.Row) -> Bool {
         let id = linked.row.id
         guard linked.row.binding.combo.isEmpty, !page.released.contains(id),
             let was = linked.ref.flatMap(before.row),
-            !was.binding.combo.isEmpty, isCounted(was, linked.sharedID)
+            !was.binding.combo.isEmpty, let standing = reach.rows[id],
+            standing.isOthersToo, !standing.isNarrowed
         else { return false }
         if case .listed? = page.picks[id] { return false }
         return true
@@ -75,8 +77,9 @@ extension KeyPageEdit {
 
     /// A row that turns shared takes the place of the shared ones of its
     /// action the page no longer has: one key for one action (#4395,
-    /// #4457). A profile it does not get to, as a row of its own is on
-    /// that chord, keeps the old one.
+    /// #4457). Beside another the page still shows it is a further key,
+    /// and replaces only what left in this Save. A profile it does not
+    /// get to, as a row of its own is on that chord, keeps the old one.
     mutating func settleReplaced() {
         let onPage = Set(link.rows.compactMap(\.sharedID))
             .union(written.values)
@@ -84,9 +87,14 @@ extension KeyPageEdit {
             guard let new = table.row(.shared(id)),
                 !new.binding.combo.isEmpty
             else { continue }
+            let isFurther = link.rows.contains {
+                $0.sharedID != nil && $0.row.sharesAction(with: new)
+            }
             let old = Set(
-                table.shared.filter {
-                    !onPage.contains($0.id) && $0.sharesAction(with: new)
+                table.shared.filter { row in
+                    !onPage.contains(row.id) && row.sharesAction(with: new)
+                        && (!isFurther
+                            || link.gone.contains { $0.sharedID == row.id })
                 }.map(\.id)
             )
             guard !old.isEmpty else { continue }

@@ -109,7 +109,7 @@ struct KeyReachOracle: Equatable {
         for name in profiles.keys where name != page {
             settle(name, from: was, page, items)
         }
-        settleReplaced(page, items)
+        settleReplaced(page, from: was, items)
         settlePage(page, fates, items)
         for name in profiles.keys {
             profiles[name]?.refused.formIntersection(shared.keys)

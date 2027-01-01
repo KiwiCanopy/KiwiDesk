@@ -145,6 +145,8 @@ struct KeySequenceReaderCensusTests {
             ),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+Renames.swift":
             (3, "a renamed Space's rows; no sequence turns navigation"),
+        "KiwiDeskCore/Config/KeyRowTable+Chords.swift":
+            (4, "a leader's chord is respelled, its tree stays whole"),
         "KiwiDeskCore/Config/KeyRowTable+Files.swift":
             (2, "every row in and out of the table, a sequence whole"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+KeyEncode.swift":

@@ -85,7 +85,8 @@ extension RuleReachSnapshot {
 
     /// `encodeKeys` with no profile's page on screen: `layers` become
     /// the shared ones whole, and each profile keeps leaving out the
-    /// rows it did, wherever they went.
+    /// rows it did, wherever they went. The caller writes `layers` to
+    /// gui.json as they are, so they keep their own spelling.
     public mutating func encodeSharedKeys(
         _ layers: [KeyLayer],
         opened: [KeyLayer]
@@ -99,7 +100,7 @@ extension RuleReachSnapshot {
             opened: opened,
             // No profile's Spaces or lineups are on it.
             renames: .none
-        ).spellingChords(as: keyLayers)
+        )
         var edit = KeyPageEdit(
             page,
             link: keyPageLink(page),
@@ -115,8 +116,8 @@ extension RuleReachSnapshot {
         keyLayers.marks = keyLayers.marks.mapValues {
             $0.intersection(left)
         }
-        pageKeyBase = page.layers
-        encodeOthers(besides: "", over: page.layers)
+        pageKeyBase = layers
+        encodeOthers(besides: "", over: layers)
     }
 
     private mutating func encodeOthers(

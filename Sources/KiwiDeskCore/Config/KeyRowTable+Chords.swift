@@ -29,6 +29,25 @@ extension KeyRow {
     }
 }
 
+extension KeyPageEdit {
+    /// Leaves a shared row an edit moved out of each profile whose own
+    /// row is on that chord in another spelling: a file covers a shared
+    /// row by its text alone, and would run both.
+    mutating func settleCovered() {
+        let put = table.shared.filter { moved.contains($0.id) }
+        for profile in table.profiles where profile != editing {
+            let own = table.own[profile] ?? []
+            for row in put
+            where own.contains(where: {
+                $0.sharesChord(with: row)
+                    && $0.binding.combo != row.binding.combo
+            }) {
+                table.marks[profile, default: []].insert(row.id)
+            }
+        }
+    }
+}
+
 extension KeyPageDraft {
     /// This page with each row it edits or reaches further with on the
     /// spelling the files have for its chord: a file answers a shared

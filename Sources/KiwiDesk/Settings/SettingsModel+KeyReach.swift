@@ -21,7 +21,7 @@ extension SettingsModel {
         var leftOut: Set<String> = []
         for profile in table.profiles where profile != editing {
             let held = rows.ofAction(row, for: profile)
-            if held.contains(where: { $0.row.value == row.value }) {
+            if held.contains(where: { $0.row.runsAs(row) }) {
                 users.insert(profile)
                 continue
             }
@@ -157,11 +157,8 @@ extension SettingsModel {
     private func keyRemovalReach(_ id: UUID) -> RuleReachReading? {
         guard offersReachColumn, wasOpened(id),
             let row = keyReach(id), row.users.count > 1,
-            let standing = encodedReach?.keyReach.rows[id]
+            encodedReach?.keyReach.rows[id]?.isOthersToo == true
         else { return nil }
-        if case .listed(let holders) = standing.standard, holders.count < 2 {
-            return nil
-        }
         return row
     }
 }

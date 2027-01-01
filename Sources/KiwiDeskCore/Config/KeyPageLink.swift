@@ -154,9 +154,9 @@ struct KeyPageLink {
             // leaves out, is that row again.
             let row = rows[at].asked
             let again =
-                left.first { $0.runsAs(row) }
+                left.first { $0.isWritten(as: row) }
                 ?? table.shared.first {
-                    $0.runsAs(row) && !used.contains($0.id)
+                    $0.isWritten(as: row) && !used.contains($0.id)
                 }
             guard let again,
                 let ref = table.ref(again.id, for: page.profile)
@@ -189,7 +189,7 @@ struct KeyPageLink {
         var free = KeyRowTable.rows(files)
         var result: [UUID: UUID] = [:]
         for row in opened {
-            guard let at = free.firstIndex(where: { $0.runsAs(row) })
+            guard let at = free.firstIndex(where: { $0.isWritten(as: row) })
             else { continue }
             result[row.id] = free.remove(at: at).id
         }
@@ -211,7 +211,7 @@ extension KeyRowTable {
             return nil
         }
         return shared.first {
-            $0.runsAs(mine) && marks[profile]?.contains($0.id) != true
+            $0.isWritten(as: mine) && marks[profile]?.contains($0.id) != true
         }?.id
     }
 }

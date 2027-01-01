@@ -61,4 +61,34 @@ struct ChordSpellingSaveTests {
         let file = try model.core.profiles.read(name: "Home").layers
         #expect(file?.removed.isEmpty == true)
     }
+
+    /// The recorder can spell the chord a row has another way.
+    private func recordAgain(_ model: SettingsModel) {
+        model.config.layers[0].bindings[0].combo = "alt+t"
+    }
+
+    @Test("the same chord recorded again still counts everyone")
+    func recordedAgain() throws {
+        let model = try makeModel()
+        recordAgain(model)
+        let row = model.config.layers[0].bindings[0]
+        #expect(model.keyReach(row.id)?.users == ["Work", "Home"])
+        #expect(model.keyRemovalReach(row) != nil)
+        model.updateActiveProfile()
+        for name in ["Work", "Home"] {
+            #expect(try runs(model, name) == ["option+t old()"], "\(name)")
+        }
+    }
+
+    @Test("a copy of a stored page still follows the shared row")
+    func copiedPage() throws {
+        let model = try makeModel()
+        model.selectEditTarget("Home")
+        recordAgain(model)
+        model.saveEditedProfileCopy(named: "Copy")
+        #expect(model.profileWarning == nil)
+        let file = try model.core.profiles.read(name: "Copy").layers
+        #expect(file?.isEmpty ?? true)
+        #expect(try runs(model, "Copy") == ["option+t old()"])
+    }
 }

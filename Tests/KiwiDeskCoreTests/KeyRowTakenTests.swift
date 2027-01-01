@@ -67,7 +67,7 @@ struct KeyRowTakenTests {
     func otherSpelling() throws {
         let desk = try replaced(self.desk, chord: "option+s")
         #expect(desk.runs("Home") == ["alt+s safari()"])
-        #expect(desk.runs("Work") == ["option+s mine()", " safari()"])
+        #expect(desk.runs("Work") == ["alt+s mine()", " safari()"])
     }
 
     @Test("a new row on a stored page takes it there alone")
