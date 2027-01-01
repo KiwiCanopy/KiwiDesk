@@ -22,6 +22,8 @@ final class LayoutHistoryLedger {
         var at: Date
         var before: [SpaceID: SpaceArrangement]
         var disposition = Disposition.record
+        /// Whether it may trade members between more than two Spaces.
+        var spansSpaces = false
     }
 
     var history = LayoutUndoStacks()
@@ -89,16 +91,19 @@ extension KiwiCore {
     }
 
     /// Runs `body` as one act named `label`. Not `undoable` — a
-    /// config load — the step it is part of only clears.
+    /// config load — the step it is part of only clears. One that
+    /// `spansSpaces` is undone whole, however many it touched (#4528).
     @discardableResult
     func recordingLayoutStep<T>(
         _ label: String,
         undoable: Bool = true,
+        spansSpaces: Bool = false,
         _ body: () -> T
     ) -> T {
         let ledger = layoutHistory
         openStep(label, at: wallClock())
         if !undoable { ledger.raise(.clear) }
+        if spansSpaces { ledger.pending?.spansSpaces = true }
         ledger.depth += 1
         let result = body()
         ledger.depth -= 1
@@ -206,7 +211,8 @@ extension KiwiCore {
         history.prune(keeping: Set(after.keys))
         let old = open.before.filter { changed.contains($0.key) }
         let new = after.filter { changed.contains($0.key) }
-        guard open.disposition == .record, Self.isUndoable(old, new)
+        guard open.disposition == .record,
+            Self.isUndoable(old, new, spansSpaces: open.spansSpaces)
         else {
             changed.forEach { history.clear($0) }
             return
@@ -220,15 +226,17 @@ extension KiwiCore {
         )
     }
 
-    /// One Space that kept its members, or two that traded them —
+    /// One Space that kept its members, or two that traded them, or
+    /// any number in a step that spans them —
     /// every Space on both sides with its sizing key unchanged,
     /// since a step across a Desktop or arrangement change would
     /// put one arrangement's sizes under the other's.
     static func isUndoable(
         _ before: [SpaceID: SpaceArrangement],
-        _ after: [SpaceID: SpaceArrangement]
+        _ after: [SpaceID: SpaceArrangement],
+        spansSpaces: Bool = false
     ) -> Bool {
-        guard (1...2).contains(before.count),
+        guard !before.isEmpty, spansSpaces || before.count <= 2,
             Set(before.keys) == Set(after.keys),
             before.allSatisfy({
                 after[$0.key]?.sessionSizes.key == $0.value.sessionSizes.key

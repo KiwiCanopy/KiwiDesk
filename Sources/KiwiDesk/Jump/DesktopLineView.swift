@@ -196,7 +196,7 @@ struct DesktopLineView: View {
 
     /// A picked icon drags the whole set, an unpicked one itself.
     private func dragged(_ id: WindowID) -> [WindowID] {
-        state.carried.contains(id) ? state.carried : [id]
+        state.carry.dragged(id)
     }
 
     @ViewBuilder private func more(_ count: Int, forward: Bool) -> some View {
