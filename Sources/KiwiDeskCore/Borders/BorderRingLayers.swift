@@ -20,6 +20,18 @@ final class BorderRingLayers {
     /// an above-order glow never paints over its window.
     let shapeGlowMask = CAShapeLayer()
     let boostGlowMask = CAShapeLayer()
+    private var drawn: Drawing?
+
+    /// All a drawing reads. The geometry is moved to the origin, so
+    /// a ring that only moves compares equal. The hex is what the glow
+    /// and the sheen derive from; the resolved colour is compared too,
+    /// since an unreadable hex draws the accent, which can change.
+    private struct Drawing: Equatable {
+        let geometry: BorderGeometry
+        let hex: String
+        let color: CGColor
+        let scale: CGFloat
+    }
 
     init() {
         // Boost below the ring so the stacked bloom never paints
@@ -31,16 +43,29 @@ final class BorderRingLayers {
 
     /// Draws `geometry` in `colorHex` into the container, whose
     /// bounds are the overlay frame's size; `scale` is the backing
-    /// scale. The caller holds the transaction.
+    /// scale. The caller holds the transaction. A drawing that
+    /// already stands is left alone: a moving ring asks every frame.
     func draw(
         geometry: BorderGeometry,
         colorHex: String,
         scale: CGFloat
     ) {
-        let bounds = CGRect(
-            origin: .zero,
-            size: geometry.overlayFrame.size
+        let drawing = Drawing(
+            geometry: geometry.atOrigin,
+            hex: colorHex,
+            color: NSColor(kiwiHex: colorHex).cgColor,
+            scale: scale
         )
+        guard drawing != drawn else { return }
+        drawn = drawing
+        render(drawing)
+    }
+
+    /// Writes the layers from `drawing` alone, so what it draws from
+    /// is what `draw` compared.
+    private func render(_ drawing: Drawing) {
+        let geometry = drawing.geometry
+        let bounds = geometry.overlayFrame
         shape.frame = bounds
         let inset = geometry.glowMargin + geometry.lineWidth / 2
         let rect = bounds.insetBy(dx: inset, dy: inset)
@@ -56,11 +81,11 @@ final class BorderRingLayers {
         shape.strokeColor =
             geometry.sheen != 0
             ? NSColor.clear.cgColor
-            : NSColor(kiwiHex: colorHex).cgColor
+            : drawing.color
         shape.fillColor = NSColor.clear.cgColor
-        shape.contentsScale = scale
-        applyGlow(geometry: geometry, rect: rect, colorHex: colorHex)
-        applySheen(geometry: geometry, rect: rect, colorHex: colorHex)
+        shape.contentsScale = drawing.scale
+        applyGlow(geometry: geometry, rect: rect, colorHex: drawing.hex)
+        applySheen(geometry: geometry, rect: rect, colorHex: drawing.hex)
     }
 
     /// The cut-out each glow shadow layer is masked with, nil for

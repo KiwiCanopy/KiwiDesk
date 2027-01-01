@@ -137,6 +137,12 @@ included, drifts from it the day either changes.
 `LookCardRingsTests` holds the card's rings to the look's glow and
 unfocused rule; that no other host draws a ring is review's.
 
+**A new input of that drawing joins `BorderRingLayers.Drawing`**,
+which `draw` compares before it touches a layer: a ring that only
+moves asks for the same drawing every frame, and an input left out
+of it changes nothing on screen until the size does. A
+`BorderGeometry` field joins by itself (`BorderRingRedrawTests`).
+
 ## The sheen is one ramp, painted by the surface that owns the stroke
 
 `border.sheen` (#1644) reaches the focused ring and the shelf's
