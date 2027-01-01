@@ -75,8 +75,9 @@ opening and the plate-motion hold; it does not load under
   ([borders-ring-panel.md](borders-ring-panel.md)) does not bind it (`CellPlateSlidesTests`,
   `CellPlateWiringNeedleTests` ▸ `movedPlateSlides`,
   `placeDropsTheSlide`, `windowsRideTheSharedSpring`).
-- **Only a pass stacks a plate over its window** (#4586): a caller of
-  `sync` outside one hands `restacks: false`, and the plate it redraws
+- **`sync` stacks a plate over its window only in a pass** (#4586),
+  and an opening's landing is the one order outside it: a caller of
+  `sync` outside a pass hands `restacks: false`, and the plate it redraws
   owes the order to the next pass (`owesOrder`), whose marks re-stack
   after it and which lifts it over a window raised meanwhile. An
   order outside a pass can cover a mark, and costs a WindowServer
