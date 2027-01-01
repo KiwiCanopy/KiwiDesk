@@ -71,6 +71,7 @@ extension KiwiCore {
             follow: edge.origin == nil,
             at: state.workspaces[target].flatMap {
                 orderSide(of: $0, entering: edge.direction)
+                    .map(FilingSlot.end)
             }
         )
         // The move reorders both rows, as the trade it stands in

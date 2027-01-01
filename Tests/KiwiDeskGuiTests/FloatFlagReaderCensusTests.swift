@@ -116,7 +116,9 @@ struct FloatFlagReaderCensusTests {
         "Tiling/KiwiCore+DragRelocate.swift": [
             .ruledToStay: 1, .tiledMember: 1,
         ],
-        "Commands/KiwiCore+SpaceCommands.swift": [.tiledMember: 2],
+        // Who fills a slot, and whether the moved window has one (#4528).
+        "Commands/KiwiCore+MoveToWindow.swift": [.tiledMember: 2],
+        "Commands/KiwiCore+SpaceCommands.swift": [.tiledMember: 1],
         "Commands/KiwiCore+TrackNavigate.swift": [.tiledMember: 2],
         "Commands/KiwiCore+TrackSwap.swift": [.tiledMember: 2],
         "Commands/KiwiCore+ZOrder.swift": [.tiledMember: 1],

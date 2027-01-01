@@ -996,6 +996,53 @@ KiwiDesk.move_to_space_and_follow_lineup("mail", nil, 4711)
 ```
 :::
 
+### move_to_window
+
+:::unreleased
+**Expects:** a window id from [`list_windows`](#list_windows), then
+`"before"` or `"after"`, then optionally the id of the window to move.
+
+**Does:** puts the focused or named window directly before or after that
+window in its space's order. In the same space the windows reorder; from
+another space the window moves over, as
+[`move_to_space`](#move_to_space) moves it, without following it.
+
+In a Track space it joins the other window's track, whatever
+[`track.set_new_window`](#trackset_new_window) says, even where that
+track is full. In Stack, the first windows of the order are the masters,
+as many as [`stack.set_master_count`](#stackset_master_count) says, so a
+window put before the last master pushes that one into the stack.
+
+A window that already stands there stays, and the call succeeds.
+
+**Refuses** where either window floats or is full screen, where the other
+window is in the pocket, in a space without tiling or is the moved window
+itself, and where a sticky window would have to change its space or
+stands outside its own.
+
+**Example:**
+
+```lua
+KiwiDesk.move_to_window(1234, "after")
+KiwiDesk.move_to_window(1234, "before", 5678)
+```
+:::
+
+### move_to_window_and_follow
+
+:::unreleased
+**Expects:** what [`move_to_window`](#move_to_window) expects.
+
+**Does:** the same, and goes to the moved window: it gets the focus, and
+its space is shown where it was not.
+
+**Example:**
+
+```lua
+KiwiDesk.move_to_window_and_follow(1234, "after", 5678)
+```
+:::
+
 ### focus_desktop
 
 **Expects:** a macOS Desktop number, counted across every screen

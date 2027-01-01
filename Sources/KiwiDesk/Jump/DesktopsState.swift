@@ -21,13 +21,8 @@ struct DesktopsState: Equatable {
     private(set) var place: DesktopsPlace?
     /// The selected window: non-nil while inside a Space.
     private(set) var window: WindowID?
-    /// Picked windows, in pick order.
-    private(set) var carried: [WindowID] = []
+    private(set) var carry = WindowCarry()
     private(set) var query = ""
-    /// True once the query is edited during the carry, until the
-    /// next pick-up or the carry's end: the query then steers the
-    /// carry like a search (#3624).
-    private(set) var queryLeadsCarry = false
     /// Each line's first shown slot, where it scrolled.
     private(set) var offsets: [DesktopsPlace: Int] = [:]
     /// The lineup strip's selection (#4229); nil off the strip.
@@ -43,7 +38,10 @@ struct DesktopsState: Equatable {
     }
 
     var isInside: Bool { window != nil }
-    var isCarrying: Bool { !carried.isEmpty }
+    /// Picked windows, in pick order.
+    var carried: [WindowID] { carry.ids }
+    var queryLeadsCarry: Bool { carry.queryLeads }
+    var isCarrying: Bool { carry.isActive }
 
     /// Opens on the Space line the KiwiHub area shows (#3572).
     init(overview: DesktopOverview, geometry: DesktopsGeometry) {
@@ -156,7 +154,7 @@ struct DesktopsState: Equatable {
     mutating func setQuery(_ text: String) {
         leaveStrip()
         query = text
-        queryLeadsCarry = isCarrying && !text.isEmpty
+        carry.noteQuery(text)
         offsets = [:]
         settle()
         reveal()
@@ -231,14 +229,9 @@ struct DesktopsState: Equatable {
     /// Picks `id` up, or puts it back; the refusal where it cannot
     /// be picked up (#1229 ▸ Carrying).
     mutating func togglePick(_ id: WindowID) -> DesktopOverview.CarryBlock? {
-        if let index = carried.firstIndex(of: id) {
-            carried.remove(at: index)
-            if carried.isEmpty { endCarry() }
-            return nil
-        }
         if let block = pickBlock(id) { return block }
-        carried.append(id)
-        queryLeadsCarry = false
+        carry.toggle(id)
+        if !isCarrying { settle() }
         return nil
     }
 
@@ -250,12 +243,7 @@ struct DesktopsState: Equatable {
     /// Puts every picked window back; a selection the query dims
     /// once nothing rides along moves to a match.
     mutating func cancelCarry() {
-        carried = []
-        endCarry()
-    }
-
-    private mutating func endCarry() {
-        queryLeadsCarry = false
+        carry.cancel()
         settle()
     }
 
