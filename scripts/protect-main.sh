@@ -16,9 +16,8 @@
 #   does not let you approve your own PR, so on a solo repo a
 #   required approval either deadlocks every merge or gets bypassed
 #   on every merge — protecting nothing either way. Merge rights come
-#   from repo role, so an outside contributor still cannot merge with
-#   0. Flip to 1 the day a second collaborator with Write access
-#   exists.
+#   from MERGERS below, so nobody else can merge with 0. Flip to 1
+#   the day a second account joins it.
 #
 #   require_code_owner_reviews = FALSE for the same reason: a code
 #   owner's review is required whenever an owned path changes, the
@@ -28,7 +27,7 @@
 #   other job with this false: it auto-requests the owner on
 #   outside PRs to those paths, and what stops an outsider from
 #   rewording the licence chain is that only the owner can merge
-#   (#1521). Flip this together with the approval count.
+#   (#1521, MERGERS below). Flip this together with the approval count.
 #
 #   ORDER: the "CLA" context below is reported by a workflow that
 #   `pull_request_target` runs from MAIN's copy, so re-running this
@@ -57,6 +56,13 @@
 #   NOTE: this is what finally makes `git push origin HEAD:main`
 #   fail — the ff-merge convention retires here, by enforcement
 #   rather than by agreement. Squash-via-PR becomes the one path.
+#
+# restrictions = besides an administrator, MERGERS alone may push to
+# or merge into main (owner, 2027-01-01). Needing no approval, main would otherwise take a pull
+# request from any app or account with write access. The account
+# RELEASE_SYNC_TOKEN acts as must be on the list, or changelog.yml's
+# armed merge is refused. GitHub offers the setting only for a
+# repository an organization owns.
 #
 # required_conversation_resolution = true is an addition beyond
 # #487's list (kept 2026-07-27): it stops a PR merging with an
@@ -129,6 +135,25 @@ CONTEXTS='["Build, Lint & Test", "Release Build", "CLA", "Build site"]'
 echo "Requiring: $CONTEXTS"
 echo "If the names above disagree, fix CONTEXTS and re-run."
 
+# No app and no other account joins without the owner's word.
+# scripts/check-automation-secrets reads this line.
+MERGERS='["hajiboy95"]'
+RESTRICTIONS="{\"users\": $MERGERS, \"teams\": [], \"apps\": []}"
+# On a line of its own, so a failed call stops the script here: null
+# would take the limit off.
+OWNER_TYPE="$(gh api "repos/$REPO" --jq .owner.type)"
+case "$OWNER_TYPE" in
+    Organization) ;;
+    User)
+        echo "A person owns $REPO: who may merge stays unrestricted."
+        RESTRICTIONS=null
+        ;;
+    *)
+        echo "ERROR: $REPO has the unknown owner type '$OWNER_TYPE'."
+        exit 1
+        ;;
+esac
+
 echo "Applying protection to $REPO main..."
 gh api -X PUT "repos/$REPO/branches/main/protection" \
     --input - <<JSON
@@ -142,7 +167,7 @@ gh api -X PUT "repos/$REPO/branches/main/protection" \
     "required_approving_review_count": 0,
     "require_code_owner_reviews": false
   },
-  "restrictions": null,
+  "restrictions": $RESTRICTIONS,
   "required_linear_history": true,
   "allow_force_pushes": false,
   "allow_deletions": false,

@@ -18,7 +18,7 @@ name: Release announce
 #
 # A dispatch posts a named tag by hand, behind the same feed wait:
 # the way out when the automatic post was missed, e.g. a sync PR
-# merged by `github.token`, whose push fires no workflow.
+# merged by hand without that line.
 
 on:
   push:
