@@ -100,13 +100,18 @@ extension LayerSwitchGestureDraftTests {
         #expect(model.renameSpace(from: "1", to: "Web"))
         let page = rows(model.config.layers)
         #expect(page.count == 1)
+        let renamed = try #require(model.encodedReach)
         model.deleteLayer("Coding", .here)
         rejoin(model, "Coding")
         #expect(rows(model.config.layers) == page)
         let encoded = try #require(model.encodedReach)
-        #expect(rows(encoded.keyBase) == had)
+        // The files as the rename alone leaves them (#4582).
+        #expect(rows(encoded.keyBase) == rows(renamed.keyBase))
         #expect(rows(encoded.storedKeyLayers(for: "Home")) == had)
-        #expect(rows(encoded.storedKeyLayers(for: "Work")).count == 1)
+        #expect(
+            rows(encoded.storedKeyLayers(for: "Work"))
+                == rows(renamed.storedKeyLayers(for: "Work"))
+        )
         // The rename undone, the second key is on the page again.
         model.takeTheirs(.spaces(.spaceList))
         #expect(rows(model.config.layers) == had)

@@ -85,9 +85,9 @@ extension LayerRevertRenameTests {
             if deleting {
                 model.setLayerProfile("Other", "Home", false)
                 model.deleteLayer("Other", .here)
+                try #require(model.saveRuleReach() == .landed)
+                model.reload()
             }
-            try #require(model.saveRuleReach() == .landed)
-            model.reload()
             for base in [ShortcutBase.hyper, .standard] {
                 model.setShortcutBase(base)
                 try #require(model.saveRuleReach() == .landed)
@@ -253,7 +253,8 @@ extension LayerRevertRenameTests {
     }
 
     func expectSame(_ model: SettingsModel, _ kept: SettingsModel) throws {
-        #expect(try state(model) == state(kept))
+        let (page, wanted) = (try state(model), try state(kept))
+        #expect(page == wanted)
         #expect(model.config.gesture == kept.config.gesture)
         let (now, want) = (model.encodedReach, kept.encodedReach)
         for name in ["Work", "Home"] {
