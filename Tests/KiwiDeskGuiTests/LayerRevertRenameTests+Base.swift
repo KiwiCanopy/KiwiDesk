@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import KiwiDesk
@@ -113,23 +114,125 @@ extension LayerRevertRenameTests {
         #expect(model.encodedReach?.gestures.resolved(for: "Home") == home)
     }
 
-    /// The base moved a row and a gesture onto the switch's chord only
-    /// because the switch was gone.
+    /// The chords of the deleted layer's switches are held, so the base
+    /// moves nothing onto them that the way back would have to undo.
     @Test(
         "a layer's ↺ after a base switch is the base switch alone",
-        arguments: [RuleRemoval.here, .everywhere],
-        [false, true]
+        arguments: After.allCases,
+        [RuleRemoval.here, .everywhere]
     )
-    func revertAfterTheBase(removal: RuleRemoval, renamed: Bool) throws {
+    func revertAfterTheBase(after: After, removal: RuleRemoval) throws {
         let kept = try makeModel()
-        kept.setShortcutBase(.hyper)
-        if renamed { kept.renameLayer("Coding", to: "Code") }
+        try after.prepare(kept)
+        try after.apply(kept)
         let model = try makeModel()
+        try after.prepare(model)
         model.deleteLayer("Other", removal)
-        model.setShortcutBase(.hyper)
-        if renamed { model.renameLayer("Coding", to: "Code") }
+        try after.apply(model)
         model.revertLayer(stored: "Other", page: nil)
         try expectSame(model, kept)
+    }
+
+    /// What the user does with a row and a gesture the base left beside a
+    /// held chord is as if the switch were there.
+    enum After: CaseIterable {
+        case base, renamed, thereAndBack, moved, trashed, edited, sequence
+        case lens
+
+        /// The switch on `⌃⌥` and the focus on `✦`, or a sequence that
+        /// holds the switch.
+        @MainActor func prepare(_ model: SettingsModel) throws {
+            guard self == .thereAndBack || self == .sequence else { return }
+            let coding = try #require(
+                model.config.layers.firstIndex { $0.name == "Coding" }
+            )
+            if self == .thereAndBack {
+                model.config.layers[coding].bindings[0].combo = "ctrl+alt+o"
+                model.config.layers[coding].bindings[1].combo = "hyper+o"
+                let std = GestureKey(.tap4, [.control, .option])
+                let hyper = GestureKey(.tap4, [.hyper])
+                let map = model.config.gesture["Coding"]
+                model.config.gesture["Coding"][std] = map[hyper]
+                model.config.gesture["Coding"][hyper] = map[std]
+            } else {
+                model.config.layers[coding].bindings[0] =
+                    KeyBinding.sequence(
+                        combo: "hyper+o",
+                        label: "Go",
+                        steps: [
+                            KeyBinding(
+                                combo: "o",
+                                lua: KeyLayerEdits.switchLua("Other")
+                            )
+                        ]
+                    )
+            }
+            try #require(model.saveRuleReach() == .landed)
+            model.reload()
+        }
+
+        @MainActor func apply(_ model: SettingsModel) throws {
+            model.setShortcutBase(.hyper)
+            let at = GestureKey(.tap4, [.control, .option])
+            let left = "KiwiDesk.focus(\"left\")"
+            switch self {
+            case .base, .sequence: break
+            case .lens: model.deleteLens("Writing")
+            case .thereAndBack: model.setShortcutBase(.standard)
+            case .renamed: model.renameLayer("Coding", to: "Code")
+            case .moved, .edited, .trashed:
+                let coding = try #require(
+                    model.config.layers.firstIndex { $0.name == "Coding" }
+                )
+                let row = try #require(
+                    model.config.layers[coding].bindings.firstIndex {
+                        $0.lua == left
+                    }
+                )
+                let entry = try #require(model.config.gesture["Coding"][at])
+                if self == .moved {
+                    model.config.layers[coding].bindings[row].combo =
+                        "hyper+p"
+                    model.config.gesture["Coding"][at] = nil
+                    model.config.gesture["Coding"][GestureKey(.tap3)] = entry
+                } else if self == .edited {
+                    model.config.layers[coding].bindings[row].lua = "mine()"
+                    model.config.gesture["Coding"][at] =
+                        .bound(.run(LuaAction(lua: "mine()")))
+                } else {
+                    let id = model.config.layers[coding].bindings[row].id
+                    model.config.layers[coding].bindings.remove(at: row)
+                    model.config.gesture["Coding"][at] = nil
+                    model.reachEdits.removal = [
+                        .key: [id.uuidString: .here],
+                        .gesture: [
+                            LayerGestureKey("Coding", at).spelling: .here
+                        ],
+                    ]
+                }
+            }
+        }
+    }
+
+    /// The same without the way back: Home keeps what it had.
+    @Test(
+        "an edit after a delete and a base switch leaves the switch alone",
+        arguments: After.allCases
+    )
+    func editsAfterTheBaseStayApart(after: After) throws {
+        let kept = try makeModel()
+        try after.prepare(kept)
+        try after.apply(kept)
+        let model = try makeModel()
+        try after.prepare(model)
+        model.deleteLayer("Other", .here)
+        try after.apply(model)
+        #expect(try state(model)[1] == state(kept)[1])
+        #expect(try state(model)[3] == state(kept)[3])
+        #expect(
+            model.encodedReach?.gestures.resolved(for: "Home")
+                == kept.encodedReach?.gestures.resolved(for: "Home")
+        )
     }
 
     func expectSame(_ model: SettingsModel, _ kept: SettingsModel) throws {

@@ -13,7 +13,7 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+LayerGestures.swift"
   - "Sources/KiwiDesk/Settings/LensEdits.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+*Revert.swift"
-  - "Sources/KiwiDesk/Settings/SettingsModel+BaseMoves.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+HeldChords.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+*Base*.swift"
   - "Sources/KiwiDesk/Settings/SettingsRevertRegister+Rules.swift"
   - "Sources/KiwiDesk/Settings/SettingsDraftDiff.swift"
@@ -127,13 +127,17 @@ through `RenameRecord.take`, and its gestures through
 rows back from `diffBaseline.layers`: it swaps only a row that is the
 same but for spelling.
 
-**A replay of the saved page puts the shortcut base first and the
-deletes after it (#4579).** A shared row that stays on its chord for
-one the edited profile leaves out moves in that profile alone, as its
-own row (`RuleReachSnapshot.moveBases`), and goes back to its chord
-when the other one returns (`takeBackBaseMoves`)
-(`LayerRevertRenameTests` ▸ `deleteHereAndSwitchStaysHere`,
-`thereAndBackKeepsHome`, `revertAfterTheBase`).
+**A chord a delete of the draft freed is held until the Save
+(#4579).** Another profile may still have the row there, and the
+delete can be taken back, so a door that moves the page's rows or
+gestures on its own, as `setShortcutBase` does, moves none onto one of
+`heldChords`; only the user's own recording takes it. A replay of the
+saved page puts the base first and the deletes after it. Once the
+delete is saved, the base switch moves a shared row past a holder the
+edited profile leaves out in that profile alone, as its own row
+(`RuleReachSnapshot.moveBases`) (`LayerRevertRenameTests` ▸
+`deleteHereAndSwitchStaysHere`, `editsAfterTheBaseStayApart`,
+`savedDeleteThenSwitch`, `thereAndBackKeepsHome`).
 
 **The loaded profile's page holds its RESOLVED rules, so the
 draft is not the sidecar.** On the live target the draft's app

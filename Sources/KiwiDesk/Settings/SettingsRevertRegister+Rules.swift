@@ -216,7 +216,6 @@ extension SettingsRevertRegister {
         // to the saved map whole, a pinned seed included (#3444).
         let gesturesUntouched =
             model.config.gesture == model.savedGestures()
-            || model.config.gesture == model.savedGestures(deletesFirst: true)
         model.setShortcutBase(clean.shortcutBase)
         if gesturesUntouched { model.config.gesture = model.savedGestures() }
         for at in model.config.layers.indices {

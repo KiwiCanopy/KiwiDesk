@@ -6,16 +6,14 @@ import KiwiDeskCore
 extension SettingsModel {
     /// The page's saved gestures on the draft's shortcut base, in the
     /// page's layer names: a deleted layer's, and the switches to it, are
-    /// gone. The base goes first, as in `drafted`; `deletesFirst` is how
-    /// the page reads where the draft deleted a layer ahead of it. One
-    /// the draft joined again has the shared gestures, as its shortcut
-    /// rows are the shared ones (#4575). Never go back to the saved maps
-    /// themselves, which may name a layer the page no longer has.
-    /// `saved` is the saved page, `diffBaseline` by default.
+    /// gone. The base goes first, as in `drafted`. One the draft joined
+    /// again has the shared gestures, as its shortcut rows are the shared
+    /// ones (#4575). Never go back to the saved maps themselves, which may
+    /// name a layer the page no longer has. `saved` is the saved page,
+    /// `diffBaseline` by default.
     func savedGestures(
         _ edits: RuleReachEdits? = nil,
-        of saved: GuiConfig? = nil,
-        deletesFirst: Bool = false
+        of saved: GuiConfig? = nil
     ) -> LayerGestures {
         let edits = edits ?? reachEdits
         var clean = saved ?? diffBaseline
@@ -24,7 +22,7 @@ extension SettingsModel {
             .filter { edits.deletedLayers[$0] != nil }
         let shared = joined.isEmpty ? LayerGestures() : sharedGestures
         for name in joined { clean.gesture[name] = shared[name] }
-        if !deletesFirst { clean = clean.onShortcutBase(config.shortcutBase) }
+        clean = clean.onShortcutBase(config.shortcutBase)
         let whole = clean.gesture
         func without(_ names: [String]) -> LayerGestures {
             names.reduce(whole) {
@@ -40,7 +38,7 @@ extension SettingsModel {
             if let stored = edit.stored { names[stored] = page }
         }
         clean.gesture = clean.gesture.renaming(names)
-        return clean.onShortcutBase(config.shortcutBase).gesture
+        return clean.gesture
     }
 
     /// The files' shared maps under the page's names, as

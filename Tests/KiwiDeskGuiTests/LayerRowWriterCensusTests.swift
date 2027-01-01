@@ -169,11 +169,12 @@ struct LayerRowWriterCensusTests {
                     + " as its own, the old chord left out (#4579,"
                     + " LayerRevertRenameTests)"
             ),
-        "KiwiDesk/Settings/SettingsModel+BaseMoves.swift":
+        "KiwiDesk/Settings/SettingsModel+HeldChords.swift":
             (
-                1,
-                "a row the base moved back on its own chord: adds none"
-                    + " (#4579, LayerRevertRenameTests)"
+                2,
+                "a deleted layer's rows hold their chords through the base"
+                    + " switch and leave again: adds none (#4579,"
+                    + " LayerRevertRenameTests)"
             ),
         "KiwiDesk/Settings/Components/KiwiVision/"
             + "KiwiVisionLensHeader.swift":

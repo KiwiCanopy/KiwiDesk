@@ -13,9 +13,9 @@ extension SettingsModel {
     var revertBaseline: [KeyLayer] { drafted(diffBaseline, reachEdits) }
 
     /// `saved`'s layers once `edits` are through. The base goes first: a
-    /// row that a later delete takes away kept its chord from one the
-    /// base would move there, and still does in the files. A layer
-    /// deleted and added again stays: the page has it.
+    /// chord that a delete of the draft frees stays held (`HeldChords`),
+    /// whichever of the two came first. A layer deleted and added again
+    /// stays: the page has it.
     func drafted(_ saved: GuiConfig, _ edits: RuleReachEdits) -> [KeyLayer] {
         var saved = saved.onShortcutBase(config.shortcutBase)
         if let lenses = edits.lenses {
@@ -168,9 +168,6 @@ extension SettingsModel {
         if let page = sides.page { dropDraftLayer(page, in: &edits) }
         if let stored = sides.stored {
             edits.deletedLayers[stored] = nil
-            if reachEdits.deletedLayers[stored] != nil {
-                takeBackBaseMoves(over: stored, &edits)
-            }
             // In the files' names of Spaces and lineups, for the record
             // to follow them.
             let files = drafted(cleanConfig, edits)
