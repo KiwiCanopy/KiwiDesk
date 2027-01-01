@@ -120,4 +120,48 @@ extension LayerRevertRenameTests {
         #expect(target == hyper)
         #expect(action.layerSwitches == ["Other"])
     }
+
+    /// Home has the switch on its old chord, so which came first, the
+    /// move or the base, makes no difference to it.
+    @Test(
+        "a holder moved in this profile alone leaves its chord held",
+        arguments: [true, false]
+    )
+    func holderMovedHere(switchFirst: Bool) throws {
+        let kept = try makeModel()
+        kept.setShortcutBase(.hyper)
+        let model = try makeModel()
+        if switchFirst { model.setShortcutBase(.hyper) }
+        let at = try #require(
+            model.config.layers.firstIndex { $0.name == "Coding" }
+        )
+        let id = model.config.layers[at].bindings[0].id
+        model.config.layers[at].bindings[0].combo = "hyper+p"
+        let to = GestureKey(.tap3)
+        let entry = model.config.gesture["Coding"][hyper]
+        model.config.gesture["Coding"][hyper] = nil
+        model.config.gesture["Coding"][to] = entry
+        func subject(_ key: GestureKey) -> ReachSubject {
+            ReachSubject(
+                family: .gesture,
+                key: LayerGestureKey("Coding", key).spelling
+            )
+        }
+        var edits = model.reachEdits
+        edits.reach[.key, default: [:]][id.uuidString] = ReachPick(
+            reach: .listed(["Work"])
+        )
+        edits.origins[subject(to)] = .some(subject(hyper))
+        edits.reach[.gesture, default: [:]][subject(to).key] = ReachPick(
+            reach: .listed(["Work"])
+        )
+        model.reachEdits = edits
+        if !switchFirst { model.setShortcutBase(.hyper) }
+        #expect(try state(model)[1] == state(kept)[1])
+        #expect(try state(model)[3] == state(kept)[3])
+        #expect(
+            model.encodedReach?.gestures.resolved(for: "Home")
+                == kept.encodedReach?.gestures.resolved(for: "Home")
+        )
+    }
 }

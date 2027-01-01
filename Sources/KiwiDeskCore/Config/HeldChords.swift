@@ -58,28 +58,32 @@ extension ShortcutBaseSwitch {
 }
 
 extension RuleReachSnapshot {
-    /// The chords of the shared rows `profile` leaves out: the other
-    /// profiles have a row there, so moving one of its own shared rows
-    /// onto it would take the chord from them.
-    public func chordsLeftOut(by profile: String?) -> HeldChords {
-        guard let profile else { return HeldChords() }
+    /// The chords of the shared rows that `page`, one profile's, does not
+    /// show, as the Save leaves them once the page is encoded. Another
+    /// profile has the row there, and a shared one moved onto it would
+    /// take the chord from that profile. The page's own rows stop for it
+    /// too: one rule says which rows a switch moves.
+    public func sharedChords(hiddenFrom page: GuiConfig) -> HeldChords {
         var held = HeldChords()
-        let own = storedKeyLayers(for: profile)
-        for layer in storedKeyBase {
-            guard let mine = own.first(where: { $0.name == layer.name })
+        for layer in keyBase {
+            guard
+                let shown = page.layers.first(where: { $0.name == layer.name })
             else { continue }
             held.rows[layer.name] = layer.bindings.filter { row in
                 !row.combo.isEmpty
-                    && !mine.bindings.contains {
+                    && !shown.bindings.contains {
                         KeyCombo.equivalent($0.combo, row.combo)
                     }
             }
         }
-        let override = gestures.gestureOverride(for: profile)
-        for layer in storedGestureBase.layers {
-            for (key, entry) in storedGestureBase[layer].entries {
+        let shared = gestures.gestureBase(
+            original: storedGestureBase,
+            shortcutBase: gestureShortcutBase
+        )
+        for layer in shared.layers {
+            for (key, entry) in shared[layer].entries {
                 guard let action = entry.action,
-                    override?[layer][key] == .unbound
+                    page.gesture[layer][key]?.action == nil
                 else { continue }
                 held.gestures[LayerGestureKey(layer, key)] = action
             }

@@ -33,7 +33,7 @@ extension KiwiCore {
         ShortcutBaseSwitch.apply(
             base,
             to: &page,
-            holding: stored.chordsLeftOut(by: name)
+            holding: stored.sharedChords(hiddenFrom: opened)
         )
         var snapshot = stored
         if base != opened.shortcutBase {

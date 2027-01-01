@@ -20,8 +20,7 @@ enum SettingsValueReadout {
         screenOrder: ScreenOrder? = nil,
         baseScreenOrder: ScreenOrder? = nil,
         lineupRenames: RenameLog<String> = RenameLog(),
-        spaceRenames: [SpaceID: SpaceID] = [:],
-        held: HeldChords = HeldChords()
+        spaceRenames: [SpaceID: SpaceID] = [:]
     ) -> [SettingsDiffRow] {
         switch key {
         case .appBar(let k):
@@ -71,7 +70,7 @@ enum SettingsValueReadout {
         case .profiles(let k):
             return profilesRows(k, old: old, new: new)
         case .shortcuts(let k):
-            return shortcutsRows(k, old: old, new: new, held: held)
+            return shortcutsRows(k, old: old, new: new)
         case .spaceBar(let k):
             return spaceBarRows(k, old: old, new: new)
         case .spaces(let k):

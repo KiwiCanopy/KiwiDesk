@@ -5,13 +5,12 @@ extension SettingsValueReadout {
     static func shortcutsRows(
         _ key: ShortcutsKey,
         old: GuiConfig,
-        new: GuiConfig,
-        held: HeldChords = HeldChords()
+        new: GuiConfig
     ) -> [SettingsDiffRow] {
         let census = SettingKey.shortcuts(key)
         switch key {
         case .layers:
-            return shortcutsLayerRows(census, old: old, new: new, held: held)
+            return shortcutsLayerRows(census, old: old, new: new)
         case .layersIcon:
             return shortcutsIconRows(census, old: old, new: new)
         case .focusDir, .screenLast, .spaceStep, .spaceHistoryStep,
@@ -67,11 +66,7 @@ extension SettingsValueReadout {
             // (#3444), as the layers' are.
             var old = old
             if old.shortcutBase != new.shortcutBase {
-                ShortcutBaseSwitch.apply(
-                    new.shortcutBase,
-                    to: &old,
-                    holding: held
-                )
+                ShortcutBaseSwitch.apply(new.shortcutBase, to: &old)
             }
             return gestureRows(
                 old: old.gesture,
@@ -95,19 +90,14 @@ extension SettingsValueReadout {
     private static func shortcutsLayerRows(
         _ census: SettingKey,
         old: GuiConfig,
-        new: GuiConfig,
-        held: HeldChords
+        new: GuiConfig
     ) -> [SettingsDiffRow] {
         // The rows the base switch moved are narrated by its own
         // row (#2460): compare against the old draft switched the
         // same way, so only the user's other edits list here.
         var old = old
         if old.shortcutBase != new.shortcutBase {
-            ShortcutBaseSwitch.apply(
-                new.shortcutBase,
-                to: &old,
-                holding: held
-            )
+            ShortcutBaseSwitch.apply(new.shortcutBase, to: &old)
         }
         let labels = shortcutsActionLabels(old: old, new: new)
         let oldByName = shortcutsLayersByName(old.layers)

@@ -14,7 +14,8 @@ enum SettingsDiffRowSource {
         // never over an edge the live rows narrate.
         let liveApart = Set(liveKeys(for: model))
             .subtracting(diff.changedSettings)
-        let held = model.storedHeldChords
+        // The switch's own moves are its row's alone, held chords too.
+        let switched = model.onPageBase(baseline)
         for key in SettingKey.summarized(
             diff.changedSettings,
             in: model.config,
@@ -25,13 +26,13 @@ enum SettingsDiffRowSource {
             // (#2412); every other row states its own way back.
             rows += SettingsValueReadout.rows(
                 for: key,
-                old: baseline,
+                old: [.shortcuts(.layers), .shortcuts(.gestureBindings)]
+                    .contains(key) ? switched : baseline,
                 new: model.config,
                 screenOrder: model.screenOrder,
                 baseScreenOrder: model.baseScreenOrder,
                 lineupRenames: model.lineupRenames,
-                spaceRenames: model.replayedSpaces,
-                held: held
+                spaceRenames: model.replayedSpaces
             ).map {
                 var row = $0
                 if case .spaceName(let stored, _) = row.revert {
