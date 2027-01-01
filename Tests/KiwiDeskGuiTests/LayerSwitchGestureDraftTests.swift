@@ -77,10 +77,12 @@ struct LayerSwitchGestureDraftTests {
     }
 
     /// What the encoded files have on the tap, per profile.
-    func stored(_ model: SettingsModel, _ name: String) throws
-        -> GestureAction?
-    {
-        let row = LayerGestureKey(KeyLayer.defaultName, tap).spelling
+    func stored(
+        _ model: SettingsModel,
+        _ name: String,
+        _ layer: String = KeyLayer.defaultName
+    ) throws -> GestureAction? {
+        let row = LayerGestureKey(layer, tap).spelling
         return try #require(model.encodedReach).gestures
             .resolved(row, for: name)
     }

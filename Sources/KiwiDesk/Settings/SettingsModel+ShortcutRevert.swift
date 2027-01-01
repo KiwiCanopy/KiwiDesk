@@ -118,16 +118,9 @@ extension SettingsModel {
         let sides = layerRevertSides(stored: stored, page: page)
         let baseline = revertBaseline
         if let page = sides.page {
-            if let stored = sides.stored,
-                baseline.contains(where: { $0.name == stored })
-            {
-                // The layer stays, under its saved name.
+            turnOffGestures(toAdded: page, stored: sides.stored)
+            if let stored = sides.stored {
                 config.gesture = config.gesture.renaming(page, to: stored)
-            } else {
-                // One the draft made or joined; the files may have
-                // gestures for it all the same.
-                turnOffGestures(to: page)
-                config.gesture[page] = savedGestures()[page]
             }
         }
         var edits = reachEdits
@@ -149,7 +142,7 @@ extension SettingsModel {
                 )
                 config.layers = back.layers
                 config.gesture[stored] = savedGestures(edits)[stored]
-                if sides.page == nil {
+                if reachEdits.deletedLayers[stored] != nil {
                     restoreSwitchGestures(to: stored, edits)
                 }
                 edits.dropRows(back.rows + saved.bindings.map(\.id))

@@ -112,23 +112,64 @@ extension LayerSwitchGestureDraftTests {
         #expect(try stored(model, "Home") == nil)
     }
 
-    @Test("a joined layer's revert leaves no switch to it")
-    func joinedLayerRevert() throws {
-        let model = try model(LayerGestures())
-        try model.core.profiles.write(leavingCodingOut())
+    @Test("another rule's trash is no answer for a moved switch")
+    func deleteOfASwitchMovedOntoATrashedRow() throws {
+        let from = GestureKey(.tap2, [.option])
+        let moved = GestureAction.run(LuaAction(lua: "moved()"))
+        var gestures = onTap(other)
+        gestures[KeyLayer.defaultName][from] = .bound(moved)
+        let model = try model(gestures)
+        model.recordRemoval(
+            .gesture,
+            LayerGestureKey(KeyLayer.defaultName, tap).spelling,
+            .everywhere
+        )
+        model.config.gesture[KeyLayer.defaultName][tap] = nil
+        #expect(model.rekeyGesture(from, to: tap))
+        model.config.gesture[KeyLayer.defaultName][tap] =
+            .bound(switchTo("Coding"))
+        model.deleteLayer("Coding", .here)
+        let saved = try #require(model.encodedReach).gestures
+        let row = LayerGestureKey(KeyLayer.defaultName, from).spelling
+        #expect(saved.resolved(row, for: "Home") == moved)
+        #expect(saved.resolved(row, for: "Work") == nil)
+    }
+
+    @Test("a layer added back after its delete brings its switch on revert")
+    func revertOfARejoinedLayer() throws {
+        let model = try switching()
+        model.deleteLayer("Coding", .here)
+        #expect(model.addLayer("Coding"))
+        model.revertLayer(stored: "Coding", page: nil)
+        #expect(page(model) == switchTo("Coding"))
+        #expect(try stored(model, "Home") == switchTo("Coding"))
+    }
+
+    @Test(
+        "a joined layer taken back leaves no switch to it",
+        arguments: [false, true],
+        [false, true]
+    )
+    func joinedLayerRevert(whole: Bool, renamed: Bool) throws {
+        let model = try model(onTap(other, layer: "Coding"))
+        var work = profile("Work")
+        work.layers = KeyLayerOverride(leftOut: ["Coding"])
+        try model.core.profiles.write(work)
         model.reload()
         #expect(!model.config.layers.contains { $0.name == "Coding" })
         #expect(model.addLayer("Coding"))
+        if renamed { model.renameLayer("Coding", to: "Code") }
+        let name = renamed ? "Code" : "Coding"
         model.config.gesture[KeyLayer.defaultName][tap] =
-            .bound(switchTo("Coding"))
-        model.revertLayer(stored: nil, page: "Coding")
-        #expect(!model.config.layers.contains { $0.name == "Coding" })
+            .bound(switchTo(name))
+        if whole {
+            model.takeTheirs(.shortcuts(.layers))
+        } else {
+            model.revertLayer(stored: nil, page: name)
+        }
+        #expect(!model.config.layers.contains { $0.name == name })
         #expect(page(model) == nil)
-    }
-
-    private func leavingCodingOut() -> Profile {
-        var work = profile("Work")
-        work.layers = KeyLayerOverride(leftOut: ["Coding"])
-        return work
+        #expect(model.config.gesture["Code"].isEmpty)
+        #expect(try stored(model, "Home", "Coding") == other)
     }
 }

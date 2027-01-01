@@ -168,9 +168,8 @@ extension SettingsRevertRegister {
             if model.config.shortcutBase != model.diffBaseline.shortcutBase {
                 shortcutBase.apply(model, nil)
             }
-            for (page, edit) in model.reachEdits.layers
-            where edit.stored == nil {
-                model.turnOffGestures(to: page)
+            for (page, edit) in model.reachEdits.layers {
+                model.turnOffGestures(toAdded: page, stored: edit.stored)
             }
             model.config.gesture = model.gesturesWithoutLayerEdits()
             LayerGesturePicks.renamed(

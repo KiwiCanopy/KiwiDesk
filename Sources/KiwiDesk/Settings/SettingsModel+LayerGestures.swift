@@ -44,15 +44,28 @@ extension SettingsModel {
         config.gesture = left
     }
 
+    /// The same for a page's layer that the saved page has not, one the
+    /// draft made or joined, where the layer is taken back. The files may
+    /// have gestures for it all the same, which stay.
+    func turnOffGestures(toAdded page: String, stored: String?) {
+        guard !diffBaseline.layers.contains(where: { $0.name == stored })
+        else { return }
+        turnOffGestures(to: page)
+        config.gesture[page] = savedGestures()[page]
+    }
+
     /// Ahead of the write, since a removal reads the row (#4418).
     private func keepHere(_ row: String, isOff: Bool) {
         guard let editing = reachProfile else { return }
+        let subject = ReachSubject(family: .gesture, key: row)
+        let origin = storedRule(of: subject)?.key ?? row
         if !isOff {
             // One direction went; the others stay, here alone too.
             reachEdits.reach[.gesture, default: [:]][row] =
                 ReachPick(reach: .listed([editing]))
-        } else if reachEdits.removal[.gesture]?[row] == nil {
-            // A trash the user answered stands.
+        } else if reachEdits.removal[.gesture]?[origin] == nil {
+            // A trash the user answered stands; on a moved row's new key
+            // it is another rule's.
             recordRemoval(.gesture, row, .here)
         }
     }
