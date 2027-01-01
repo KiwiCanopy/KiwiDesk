@@ -14,12 +14,13 @@ struct ChordSpellingSaveTests {
     private static let mine = KeyBinding(combo: "alt+t", lua: "mine()")
 
     /// Work is loaded; Home, stored, follows the shared ⌥T.
-    private func makeModel() throws -> SettingsModel {
+    private func makeModel(_ shared: KeyBinding = old) throws -> SettingsModel
+    {
         let core = makeTestCore()
         var config = GuiConfig()
         config.spaces = [SpaceID("1")]
         config.layers = [
-            KeyLayer(name: KeyLayer.defaultName, bindings: [Self.old])
+            KeyLayer(name: KeyLayer.defaultName, bindings: [shared])
         ]
         try core.guiConfigStore.save(config)
         for name in ["Work", "Home"] {
@@ -78,6 +79,23 @@ struct ChordSpellingSaveTests {
         for name in ["Work", "Home"] {
             #expect(try runs(model, name) == ["option+t old()"], "\(name)")
         }
+    }
+
+    /// A key sequence goes by its leader's text.
+    @Test("a leader recorded again still counts everyone")
+    func leaderRecordedAgain() throws {
+        let tree = KeyBinding.sequence(
+            combo: "option+t",
+            label: "Leader",
+            steps: [KeyBinding(combo: "h", lua: "old()")]
+        )
+        let model = try makeModel(tree)
+        recordAgain(model)
+        let row = model.config.layers[0].bindings[0]
+        let reading = try #require(model.keyReach(row.id))
+        #expect(reading.users == ["Work", "Home"])
+        #expect(reading.clashing.isEmpty)
+        #expect(model.keyRemovalReach(row) != nil)
     }
 
     @Test("a copy of a stored page still follows the shared row")

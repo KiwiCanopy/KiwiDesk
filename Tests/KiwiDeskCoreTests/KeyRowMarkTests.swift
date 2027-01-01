@@ -135,6 +135,14 @@ struct KeyRowMarkTests {
             snapshot.keyOverride(for: "Home")?.removed
                 == [Self.layer: ["option+j"]]
         )
+        // Cleared and recorded again, it is a row with a new id.
+        layers[0].bindings[0].id = UUID()
+        var again = desk.snapshot
+        again.encodeSharedKeys(layers, opened: desk.base)
+        #expect(
+            again.keyOverride(for: "Home")?.removed
+                == [Self.layer: ["option+j"]]
+        )
     }
 
     @Test("a mark follows its layer renamed with no profile's page")

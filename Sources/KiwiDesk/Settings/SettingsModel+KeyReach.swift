@@ -10,7 +10,7 @@ extension SettingsModel {
         guard let reach = encodedReach, let editing = reachProfile,
             let rows = encodedKeyRows,
             let standing = reach.keyReach.rows[id],
-            let row = pageRow(id), let key = row.key
+            let row = pageRow(id, in: reach), let key = row.key
         else { return nil }
         let table = reach.keyLayers
         let order = profileMenuOrder.filter(table.profiles.contains)
@@ -76,9 +76,13 @@ extension SettingsModel {
         return reading
     }
 
-    /// The page's row `id`, in its layer.
-    private func pageRow(_ id: UUID) -> KeyRow? {
-        for layer in config.layers {
+    /// The page's row `id`, in its layer, spelled as the table has it: a
+    /// key sequence goes by its leader's text (#4396).
+    private func pageRow(_ id: UUID, in reach: RuleReachSnapshot)
+        -> KeyRow?
+    {
+        let page = reachProfile.flatMap(reach.pageLayers)
+        for layer in page ?? config.layers {
             if let row = layer.bindings.first(where: { $0.id == id }) {
                 return KeyRow(layer: layer.name, binding: row)
             }

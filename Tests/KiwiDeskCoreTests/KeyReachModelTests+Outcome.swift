@@ -18,9 +18,12 @@ extension KeyReachModelTests {
     ) -> Bool {
         let others = desk.overrides.map(\.profile).filter { $0 != page }
         for (row, fate) in fates where fate == .everywhere {
-            guard case .shared = row, let gone = opened[row]?.asRun,
-                !wanted.contains(gone)
+            guard let gone = opened[row]?.asRun, !wanted.contains(gone)
             else { continue }
+            // An own row is others' too where one was given it.
+            if case .own(let chord) = row, start.twins(page, chord).isEmpty {
+                continue
+            }
             if others.contains(where: { desk.runs($0).contains(gone) }) {
                 return false
             }

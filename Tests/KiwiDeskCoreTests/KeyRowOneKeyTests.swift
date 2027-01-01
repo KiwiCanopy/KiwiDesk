@@ -191,7 +191,7 @@ struct KeyRowOneKeyTests {
     // MARK: Spellings (#4396)
 
     /// A file covers a shared row by its text, which only one of the two
-    /// can match.
+    /// can match. Covered is not left out: both get the next chord.
     @Test("own rows in two spellings both keep the chord")
     func coveredInTwoSpellings() throws {
         var desk = KeyDesk(
@@ -207,7 +207,18 @@ struct KeyRowOneKeyTests {
         }
         desk.save(page)
         #expect(desk.runs("Home") == ["alt+f notes()"])
-        #expect(desk.runs("Travel") == ["option+f notes()"])
+        #expect(desk.runs("Travel") == ["alt+f notes()"])
+        page = desk.page("Work")
+        page.edit(try #require(page.id(Self.safari, "alt+f"))) {
+            $0.combo = "alt+g"
+        }
+        desk.save(page)
+        for name in ["Home", "Travel"] {
+            #expect(
+                desk.runs(name) == ["alt+f notes()", "alt+g safari()"],
+                "\(name)"
+            )
+        }
     }
 
     @Test("a ticked row takes a chord spelled another way")
