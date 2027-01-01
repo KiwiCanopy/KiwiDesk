@@ -184,14 +184,10 @@ extension EventLoop {
         onEvent(.windowCreated(window))
     }
 
-    /// Re-runs float detection on an already-tracked window.
-    /// A window scanned mid-launch or mid-animation can report
-    /// a wrong subrole once (Ghostty's quick terminal during
-    /// the startup scan) and would otherwise stay misclassified
-    /// until it closes. Only a changed detection verdict emits;
-    /// the fold keeps a user float over it (#1810).
-    // Internal (not private): also called by `handle` in
-    // EventLoop+Notifications.swift.
+    /// Re-runs float detection on an already-tracked window: one
+    /// scanned mid-launch can report a wrong subrole once. Only a
+    /// changed detection verdict emits; the fold keeps a user
+    /// float over it (#1810).
     func recheckFloat(
         _ element: AXUIElement,
         id: WindowID,
@@ -199,17 +195,17 @@ extension EventLoop {
         app: AppRef
     ) {
         recheckFullscreen(element, id: id)
-        // Beside the verdict, not from its facts: the element
-        // source reads facts only where nothing forces the float.
-        applySubrole(AXHelper.subrole(of: element), id: id)
+        let layer = FloatDetection.windowLayer(of: id)
+        let facts = offMain.readFacts(element, layer)
+        applySubrole(facts.subrole, id: id)
         offMain.noteFreshWrite(id, [.detection])
         let verdict = autoFloatVerdict(
-            .element(element, layer: FloatDetection.windowLayer(of: id)),
+            .facts(facts),
             id: id,
             pid: pid,
             app: app
         )
-        applyFloatVerdict(verdict, id: id, pid: pid)
+        applyFloatVerdict(verdict, facts.answered, id: id, pid: pid)
     }
 
     /// A transient overlay floats for a *structural* reason — a
@@ -233,9 +229,12 @@ extension EventLoop {
 
     private func applyFloatVerdict(
         _ read: FloatVerdict,
+        _ answered: Bool,
         id: WindowID,
         pid: pid_t
     ) {
+        // A failed read looks like a panel and is no evidence (#1285).
+        if read == .floats(.panel), !answered { return }
         let before = detectedFloating[id]
         var verdict = read
         // A fixed size is judged at adoption (#2070, #2653): a
@@ -303,7 +302,7 @@ extension EventLoop {
             pid: pid,
             app: app
         )
-        applyFloatVerdict(verdict, id: id, pid: pid)
+        applyFloatVerdict(verdict, reading.answered, id: id, pid: pid)
     }
 
     /// Re-reads native-fullscreen state on reconcile so a

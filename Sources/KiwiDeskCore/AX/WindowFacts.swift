@@ -21,6 +21,10 @@ public struct WindowFacts {
     /// where the zoom button does not already answer fixed-size.
     public let cancelsInsteadOfClosing: () -> Bool
 
+    /// Whether role and subrole were read: an empty one is a
+    /// failed read, or a window that has none.
+    var answered: Bool { !role.isEmpty && !subrole.isEmpty }
+
     public init(
         role: String,
         subrole: String,

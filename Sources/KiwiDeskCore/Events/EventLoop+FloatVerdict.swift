@@ -5,12 +5,9 @@ import ApplicationServices
 /// first, else detection over one window's `WindowFacts` (#1883).
 extension EventLoop {
     /// Where detection's half of a verdict comes from: facts
-    /// already read, the element — read through `WindowFacts` only
-    /// where nothing forces the float — or what an off-main read
-    /// found (#1933).
+    /// already read, or what an off-main read found (#1933).
     enum FloatDetectionSource {
         case facts(WindowFacts)
-        case element(AXUIElement, layer: Int?)
         case read(AutoFloatReason?)
     }
 
@@ -88,8 +85,6 @@ extension EventLoop {
         switch source {
         case .facts(let read):
             facts = read
-        case .element(let element, let layer):
-            facts = WindowFacts.read(element, layer: layer)
         case .read(let reason):
             return FloatVerdict(reason)
         }

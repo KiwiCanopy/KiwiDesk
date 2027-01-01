@@ -38,6 +38,8 @@ struct TrackedReading {
     let autoReason: AutoFloatReason?
     /// nil where the list holds one window, which spares the read.
     let traits: WindowTraits?
+    /// `WindowFacts.answered`: false leaves the verdict standing.
+    var answered = true
 }
 
 /// What `track` would otherwise read on the main actor of a
@@ -195,7 +197,8 @@ struct ListedWindowReader: Sendable {
                 subrole: facts.subrole,
                 frame: AXHelper.frame(of: element),
                 autoReason: detect(),
-                traits: many ? traitsRead : nil
+                traits: many ? traitsRead : nil,
+                answered: facts.answered
             )
         }
         return ListedWindow(

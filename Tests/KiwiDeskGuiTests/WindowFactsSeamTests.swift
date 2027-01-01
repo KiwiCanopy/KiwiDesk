@@ -44,12 +44,9 @@ struct WindowFactsSeamTests {
             Self.census("WindowFacts.read(", in: sources) == [
                 // `track`.
                 "Events/EventLoop+Tracking.swift": 1,
-                // The recheck's element, read only where nothing
-                // forces the float.
-                "Events/EventLoop+FloatVerdict.swift": 1,
-                // The off-main list read's seam default (#1933),
-                // which `ListedWindowReader` captures.
-                "Events/EventLoop+ReconcileOffMain.swift": 1,
+                // The seam default the recheck reads through and
+                // `ListedWindowReader` captures (#1933).
+                "Events/OffMainReconcile.swift": 1,
             ]
         )
         // Only the door assembles the value: a producer building
@@ -245,7 +242,7 @@ struct WindowFactsSeamTests {
         #expect(traits.contains("contentChildren($0, title: items.last)"))
     }
 
-    @Test("track hands its facts, and only the recheck an element")
+    @Test("track and the recheck hand their facts")
     func trackHandsItsFacts() throws {
         let track = try SourceScan.functionBody(
             of: "track",
@@ -253,19 +250,13 @@ struct WindowFactsSeamTests {
             under: "Events"
         )
         #expect(track.contains(".facts(facts)"))
-        #expect(!track.contains(".element("))
-        let sources = try Self.coreSources()
-        #expect(
-            Self.census(".element(", in: sources)[
-                "Events/EventLoop+Tracking.swift"
-            ] == 1
-        )
         let recheck = try SourceScan.functionBody(
             of: "recheckFloat",
             in: "EventLoop+Tracking.swift",
             under: "Events"
         )
-        #expect(recheck.contains(".element(element, layer:"))
+        #expect(recheck.contains("offMain.readFacts("))
+        #expect(recheck.contains(".facts(facts)"))
     }
 
     /// The live composition delegates to the pure one the corpus

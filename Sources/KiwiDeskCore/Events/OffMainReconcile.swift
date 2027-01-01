@@ -96,9 +96,9 @@ struct OffMainReconcile {
     /// them.
     var readLayers: @Sendable (pid_t) -> (WindowID) -> Int? =
         FloatDetection.layerReader
-    /// The list reader's `WindowFacts` door (#1883) — `track` and
-    /// the recheck read theirs directly; a test hands a fabricated
-    /// element a role through it.
+    /// The list reader's and the recheck's `WindowFacts` door
+    /// (#1883) — `track` reads its own directly; a test hands a
+    /// fabricated element a role through it.
     var readFacts: @Sendable (AXUIElement, Int?) -> WindowFacts = {
         WindowFacts.read($0, layer: $1)
     }
