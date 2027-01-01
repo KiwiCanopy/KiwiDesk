@@ -17643,7 +17643,12 @@ rebound off the base stays where they put it, and a target another
 row of the page holds is refused and named with its holder, since
 nothing KiwiDesk writes gives an action a second chord in a layer —
 a holder in another profile's own rows is not looked for, the
-residue of moving a keymap that profile only inherits. A shared
+residue of moving a keymap that profile only inherits. A shared row
+the page does not show holds its chord too, and so does one that an
+unsaved delete of a layer took off (#4579): the other profiles still
+have a row there, and a shared row moved onto it would take the chord
+from them. The profile's own rows stop for it as well, though they
+would take nothing, so that one rule says what the switch moves. A shared
 row a profile leaves out moves too, and the mark that leaves it
 out moves with it (owner and ui-designer ruling, 2026-10-20): a
 profile names a left-out row by its chord, so moving the row

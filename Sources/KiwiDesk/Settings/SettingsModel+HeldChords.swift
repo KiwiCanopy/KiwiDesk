@@ -15,16 +15,32 @@ extension SettingsModel {
         return saved
     }
 
-    /// What the profile on the page leaves out in the files as read.
+    /// What the saved page does not show of the files as read.
     var storedHeldChords: HeldChords {
-        ruleReachStored?.chordsLeftOut(by: reachProfile) ?? HeldChords()
+        guard reachProfile != nil else { return HeldChords() }
+        return ruleReachStored?.sharedChords(hiddenFrom: cleanConfig)
+            ?? HeldChords()
     }
 
     /// The chords nothing may move onto with the page's base: of each
-    /// shared row the profile leaves out, and of what the draft took off
-    /// the page with a deleted layer or lens, or by a trash that leaves
-    /// another profile its row.
+    /// shared row that a Save of the draft would leave and the page does
+    /// not show, whatever took it off, and of what a deleted layer's or
+    /// lens's way back returns.
     var heldChords: HeldChords {
+        var held =
+            reachProfile == nil
+            ? nil : encodedReach?.sharedChords(hiddenFrom: config)
+        let back = chordsOfDeletes
+        for (layer, rows) in back.rows {
+            held?.rows[layer, default: []] += rows
+        }
+        held?.gestures.merge(back.gestures) { own, _ in own }
+        return held ?? back
+    }
+
+    /// The chords of the saved rows and gestures that left the page with
+    /// a deleted layer or lens, save one trashed for every profile.
+    private var chordsOfDeletes: HeldChords {
         var bare = reachEdits
         let joined = Set(bare.layers.values.compactMap(\.stored))
         let deleted = bare.deletedLayers.keys.filter { !joined.contains($0) }
@@ -32,10 +48,8 @@ extension SettingsModel {
             (bare.removal[family] ?? [:]).filter { $0.value != .everywhere }
                 .keys
         }
-        let out = storedHeldChords
         guard
-            !deleted.isEmpty || !trashed.isEmpty || !out.isEmpty
-                || bare.lenses?.deleted.isEmpty == false
+            !deleted.isEmpty || bare.lenses?.deleted.isEmpty == false
         else { return HeldChords() }
         bare.deletedLayers = bare.deletedLayers.filter {
             joined.contains($0.key)
@@ -43,6 +57,7 @@ extension SettingsModel {
         bare.lenses?.deleted = []
         // Without the deleted layers themselves, whose names may be
         // another layer's by now.
+        let out = storedHeldChords
         var files = cleanConfig
         for at in files.layers.indices {
             files.layers[at].bindings += Self.apart(

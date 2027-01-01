@@ -35,7 +35,7 @@ extension KiwiCore {
             }
             return layer
         }
-        let held = snapshot.chordsLeftOut(by: name).rows
+        let held = snapshot.sharedChords(hiddenFrom: page).rows
         let pages = page.layers.map { layer in
             (layer, held[layer.name] ?? [])
         }
@@ -117,7 +117,7 @@ extension KiwiCore {
         // A shared gesture the page replaces or leaves out can stay for
         // the same reason.
         var holders = page.gesture
-        let held = snapshot.chordsLeftOut(by: name).gestures
+        let held = snapshot.sharedChords(hiddenFrom: page).gestures
         for (row, action) in held
         where holders[row.layer][row.key]?.action == nil {
             holders[row.layer][row.key] = .bound(action)
