@@ -68,8 +68,8 @@ aimed at it must never quit KiwiDesk (owner ruling 2026-10-13,
 and swallows any other chord a KiwiDesk menu holds**
 (`JumpPanelEventTests` ▸ `appMenuChordsAreSwallowed`,
 `JumpPanelEventTests` ▸ `panelChordsLeaveEditAlone`). On KiwiHub's
-Windows and Spaces sides, claim ⌘Q, ⌘H and ⌘W through
-`JumpKey.act`, by the typed letter and never the key code (#3951,
+Windows and Spaces sides and in the Space overview, claim ⌘Q, ⌘H,
+⌘W and ⌘M through `JumpAct.of`, by the typed letter and never the key code (#3951,
 `JumpActKeyTests` ▸ `typedLetter`). AppKit's own
 validation greys that item for a window whose style mask lacks
 `.closable` (measured: a borderless `NSPanel` fails

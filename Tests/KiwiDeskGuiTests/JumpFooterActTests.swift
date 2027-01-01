@@ -16,7 +16,7 @@ struct JumpFooterActTests {
         _ scope: JumpScope,
         _ held: NSEvent.ModifierFlags = .command,
         live: Set<JumpAct> = Set(JumpAct.allCases),
-        shows: Bool = false
+        reversed: Set<JumpAct> = []
     ) -> JumpFooter {
         var footer = JumpFooter(
             scope: scope,
@@ -25,7 +25,7 @@ struct JumpFooterActTests {
             stripSteps: true,
             lastAppCombo: KeyCombo.parse("option+tab")
         )
-        footer.acts = JumpFooterActs(live: live, shows: shows)
+        footer.acts = JumpFooterActs(live: live, reversed: reversed)
         if scope == .spaces {
             let model = JumpModel(
                 snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil),
@@ -49,20 +49,22 @@ struct JumpFooterActTests {
     @Test("the ⌘ line on Windows and inside a Space")
     func lines() {
         LocalizationManager.shared.select("en")
-        let tail = ["⌘Q Quit", "⌘H Hide", "⌘W Close", "⇥"]
+        let tail = [
+            "⌘Q Quit", "⌘H Hide", "⌘W Close", "⌘M Minimize", "⇥",
+        ]
         let windows = texts(footer(.windows))
         #expect(windows.first == "↩ Jump")
         #expect(windows.contains("⌘1–9 Quick jump"))
         #expect(windows.contains("⌘↩ New window"))
         #expect(windows.contains("⇧") && windows.contains("⌥"))
         #expect(
-            windows.suffix(4) == tail
+            windows.suffix(5) == tail
         )
         // Next app and the side switch share the one ⇥.
         #expect(windows.filter { $0 == "⇥" }.count == 1)
         let desk = texts(footer(.spaces))
         #expect(desk.prefix(2) == ["↩ Jump", "⇧"])
-        #expect(desk.suffix(4) == tail)
+        #expect(desk.suffix(5) == tail)
         #expect(desk.contains("⌘↑ Back"))
     }
 
@@ -82,26 +84,44 @@ struct JumpFooterActTests {
             footer(.windows, live: [.hide]).commandLine
         )
         #expect(line.filter(\.lit).compactMap(\.act) == [.hide])
-        let hidden = texts(footer(.windows, shows: true))
+        let hidden = texts(footer(.windows, reversed: [.hide]))
         #expect(hidden.contains("⌘H Show"))
+        #expect(hidden.contains("⌘M Minimize"))
+        let minimized = texts(footer(.windows, reversed: [.minimize]))
+        #expect(minimized.contains("⌘M Restore"))
     }
 
-    @Test("⌘↩, then the three shed where the line runs short")
+    @Test("⌘↩ goes, then the four fold to their keys, then go")
     func shedding() throws {
         LocalizationManager.shared.select("en")
-        let line = try #require(footer(.windows).commandLine)
-        let one = JumpFooter.shedding(line, 1).map(\.text)
-        #expect(!one.contains("⌘↩ New window"))
-        #expect(one.contains("⌘W Close") && one.last == "⇥")
-        let two = JumpFooter.shedding(line, 2).compactMap(\.act)
-        #expect(two == [.quit, .hide])
-        let four = JumpFooter.shedding(line, 4)
-        #expect(four.compactMap(\.act).isEmpty)
-        #expect(four.first?.text == "↩ Jump" && four.last?.text == "⇥")
-        #expect(JumpFooter.shedding(line, line.count).isEmpty)
+        let line = try #require(
+            footer(.windows, live: [.minimize]).commandLine
+        )
+        let steps = JumpFooter.commandSteps(line)
+        #expect(steps.first == line)
+        #expect(steps.last?.isEmpty == true)
+        func acts(_ step: Int) -> [String] {
+            steps[step].filter { $0.act != nil }.map(\.text)
+        }
+        #expect(!steps[1].map(\.text).contains("⌘↩ New window"))
+        #expect(
+            acts(1)
+                == ["⌘Q Quit", "⌘H Hide", "⌘W Close", "⌘M Minimize"]
+        )
+        #expect(acts(2) == ["⌘Q Quit", "⌘H Hide", "⌘W Close", "⌘M"])
+        // Folded it is a keycap, and lights as before.
+        let folded = try #require(steps[2].first { $0.act == .minimize })
+        #expect(folded.keycap && folded.lit)
+        #expect(acts(3) == ["⌘Q Quit", "⌘H Hide", "⌘W", "⌘M"])
+        #expect(acts(5) == ["⌘Q", "⌘H", "⌘W", "⌘M"])
+        #expect(acts(6) == ["⌘Q", "⌘H", "⌘W"])
+        #expect(acts(9).isEmpty)
+        #expect(steps[9].first?.text == "↩ Jump")
+        #expect(steps[9].last?.text == "⇥")
     }
 
-    @Test("the whole ⌘ line fits in every shipped language")
+    /// The Spaces side has no ⌘↩ to give up first.
+    @Test("the words fit without ⌘↩, on Spaces with ⌘M as a key at most")
     func fits() throws {
         defer { LocalizationManager.shared.select("en") }
         let directory = SourceScan.repoRoot(from: #filePath)
@@ -115,11 +135,15 @@ struct JumpFooterActTests {
         let room = JumpPanelView.width - 2 * Row.inset
         for code in codes {
             LocalizationManager.shared.select(code)
-            for scope in [JumpScope.windows, .spaces] {
-                let footer = footer(scope, shows: true)
+            for (scope, reversed) in [
+                (JumpScope.windows, Set([JumpAct.hide])),
+                (.windows, [.minimize]), (.spaces, []),
+            ] {
+                let footer = footer(scope, reversed: reversed)
                 let line = try #require(footer.commandLine)
+                let step = JumpFooter.commandSteps(line)[1]
                 let width = NSHostingController(
-                    rootView: footer.commandRow(line).font(.caption)
+                    rootView: footer.commandRow(step).font(.caption)
                 ).sizeThatFits(in: CGSize(width: 4000, height: 400)).width
                 #expect(width <= room, "\(code) \(scope): \(width)")
             }

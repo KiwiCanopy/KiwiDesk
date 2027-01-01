@@ -43,7 +43,7 @@ struct AppSwitchWiringTests {
     }
 
     /// Where a quit would ask, a command cannot: it refuses (#4365).
-    @Test("quit_app refuses where a quit would ask")
+    @Test("quit_kiwidesk refuses where a quit would ask")
     func quitAsksOneQuestion() throws {
         let verbs = try source("AppDelegate+OpenVerbs.swift")
         #expect(

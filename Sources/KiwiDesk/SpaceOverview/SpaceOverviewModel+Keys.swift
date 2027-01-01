@@ -9,8 +9,8 @@ extension SpaceOverviewModel {
             // Esc puts the window back; no other key acts on it.
             return key == .escape ? drop(cancel: true) : onDeadKey()
         }
-        if refusal != nil {
-            refusal = nil
+        if isSaying {
+            clearLine()
             onChange()
         }
         if carry.isActive, pressCarrying(key) { return }
@@ -35,6 +35,7 @@ extension SpaceOverviewModel {
         case .escape:
             query.isEmpty ? onClose() : search("")
         case .pickUp: togglePick()
+        case .act(let act): self.act(act)
         case .dead, .dropFollow, .swap: onDeadKey()
         }
     }
@@ -46,7 +47,7 @@ extension SpaceOverviewModel {
         case .jump: dropCarry()
         case .dropFollow: dropCarry(follow: true)
         case .swap: swapCarry()
-        case .jumpWithLineup, .lineup: onDeadKey()
+        case .jumpWithLineup, .lineup, .act: onDeadKey()
         case .escape where query.isEmpty: cancelCarry()
         default: return false
         }
@@ -56,7 +57,7 @@ extension SpaceOverviewModel {
     /// Whether the line shows its keys, and the way to pictures with
     /// them.
     var offersPictures: Bool {
-        lacksPictures && lift == nil && refusal == nil && query.isEmpty
+        lacksPictures && lift == nil && !isSaying && query.isEmpty
             && !showsLineups && !carry.isActive
     }
 
@@ -132,6 +133,7 @@ extension SpaceOverviewModel {
         guard text != query else { return }
         // The field takes its text back.
         guard lift == nil else { return onChange() }
+        clearLine()
         closeCarryRoom()
         query = JumpSearch.isBlank(text) ? "" : text
         matches = found()
@@ -200,7 +202,7 @@ extension SpaceOverviewModel {
         of column: SpaceOverviewColumn
     ) {
         guard !isOver, let index = column.index(of: space) else { return }
-        refusal = nil
+        clearLine()
         if dropsCarry(column.spaces[index], window) { return }
         if let window {
             select(window, in: index, of: column)
@@ -257,8 +259,10 @@ extension SpaceOverviewModel {
     func noteModifiers(_ held: NSEvent.ModifierFlags) {
         opener.note(held)
         let fresh = opener.fresh(held).intersection(OpenerModifiers.all)
-        guard fresh != modifiers else { return }
+        let held = held.intersection(OpenerModifiers.all)
+        guard fresh != modifiers || held != self.held else { return }
         modifiers = fresh
+        self.held = held
         onChange()
     }
 }

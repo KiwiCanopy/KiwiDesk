@@ -9,7 +9,7 @@ import Testing
 @Suite("KiwiHub keys and ⌘Q ⌘H (#3951)")
 @MainActor
 struct KiwiHubKeyActTests {
-    @Test("⌘Q and ⌘H are refused and named in Config Issues")
+    @Test("⌘Q, ⌘H and ⌘M are refused and named in Config Issues")
     func refusedAndNamed() {
         let core = makeTestCore(
             configDirectory:
@@ -17,7 +17,7 @@ struct KiwiHubKeyActTests {
                 .appendingPathComponent("kiwihub-act-\(UUID().uuidString)")
         )
         core.typoIssues = []
-        for combo in ["cmd+q", "cmd+h", "ctrl+return", "cmd+w"] {
+        for combo in ["cmd+q", "cmd+h", "cmd+m", "ctrl+return", "cmd+w"] {
             _ = core.execute(
                 "kiwihub.set_key",
                 args: [.string("left"), .string(combo)]
@@ -28,6 +28,7 @@ struct KiwiHubKeyActTests {
             core.typoIssues?.map(\.kind) == [
                 .kiwiHubKeyTaken(chord: "command+q", key: "left"),
                 .kiwiHubKeyTaken(chord: "command+h", key: "left"),
+                .kiwiHubKeyTaken(chord: "command+m", key: "left"),
             ]
         )
         // KiwiHub does nothing with a further modifier.
@@ -37,7 +38,7 @@ struct KiwiHubKeyActTests {
                 args: [.string("left"), .string("ctrl+cmd+q")]
             ).isSuccess
         )
-        #expect(core.typoIssues?.count == 2)
+        #expect(core.typoIssues?.count == 3)
         // Outside a load nothing is recorded.
         core.typoIssues = nil
         #expect(

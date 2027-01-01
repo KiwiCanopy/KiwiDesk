@@ -6,7 +6,8 @@ import Foundation
 /// record, so the decoder and the #292 preflight ask the one copy
 /// the catalogue states — and a handler whose record takes one
 /// reads it only through `commandTarget`, the Desktop moves through
-/// `awayTarget` ahead of it (`WindowArgumentReachTests`).
+/// `awayTarget` and the minimize verbs through `minimizedTarget` ahead
+/// of it (`WindowArgumentReachTests`).
 extension APIReference {
     /// The position of `command`'s window argument, nil for a verb
     /// that takes none.
@@ -71,6 +72,20 @@ extension KiwiCore {
             state.windows[id] == nil
         else { return nil }
         return state.awayWindows[id]
+    }
+
+    /// The minimized window `args` name, for the verbs that reach one
+    /// (#4528); nil leaves the call to `commandTarget`.
+    func minimizedTarget(
+        _ command: String,
+        _ args: [JSONValue]
+    ) -> StateCoordinator.MinimizedWindow? {
+        guard let index = APIReference.windowArgumentIndex(command),
+            args.indices.contains(index),
+            let id = windowID(args[index]),
+            state.windows[id] == nil
+        else { return nil }
+        return minimizedRecord(id)
     }
 
     /// The one parse of a window id: `exactly:` refuses a fraction,

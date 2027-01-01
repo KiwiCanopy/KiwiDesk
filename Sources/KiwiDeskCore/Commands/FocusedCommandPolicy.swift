@@ -30,6 +30,7 @@ public enum FocusedCommandPolicy {
         "toggle_floating",
         "new_window",
         "close_window",
+        KiwiCore.minimizeWindowCommand,
         "make_sticky",
         "make_display_sticky",
         "make_unsticky",

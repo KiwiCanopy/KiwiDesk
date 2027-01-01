@@ -25,6 +25,10 @@ extension SpaceOverviewController {
     }
 
     private func heard(_ event: KiwiNotification) {
+        // Sent ahead of the focus the move brings, whatever asked for
+        // it. One that follows changes the Space next, and closes.
+        if event == .windowMovedToSpace { keepKeys() }
+        if event == .spaceChange { keepsKeysFrom = nil }
         switch Self.hearing(event) {
         case .read: oweRead()
         // The screens are not where the panels are.

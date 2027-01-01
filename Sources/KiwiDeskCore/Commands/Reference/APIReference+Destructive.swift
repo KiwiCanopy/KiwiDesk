@@ -20,6 +20,10 @@ extension APIReference {
     public static let destructive: Set<String> = [
         "delete_space",
         "close_window",
+        // An app may quit without asking about its work (#4528).
+        KiwiCore.quitAppCommand,
+        // The owner's ruling of 2026-12-25 marks both (#4528).
+        KiwiCore.hideAppCommand,
         "delete_profile",
         // A stored screen setup leaves its profile, with its pins,
         // its bound Desktops' entries and its screens' bar edges
@@ -82,7 +86,7 @@ extension APIReference {
         KiwiCore.exportLookCommand,
         KiwiCore.exportPaletteCommand,
         // Unsaved live changes go with the app (#4365).
-        KiwiCore.quitAppCommand,
+        KiwiCore.quitKiwiDeskCommand,
         // No command puts macOS's arrangement back (#4366).
         KiwiCore.shiftScreensCommand,
         // Each copies files over the ones on the other side at once,

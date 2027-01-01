@@ -1,8 +1,9 @@
 import AppKit
 
-/// KiwiHub's ⌘Q, ⌘H and ⌘W (#3951): quit or hide a row's app, close
-/// its window. The panel asks `jumpActRefusal` at the press (#2885)
-/// and words what Core names. Neither a Lua nor a CLI verb.
+/// KiwiHub's ⌘Q, ⌘H, ⌘W and ⌘M (#3951), the Space overview's too
+/// (#4528): quit or hide a window's app, close or minimize the window.
+/// The panel asks `jumpActRefusal` at the press (#2885) and words what
+/// Core names. The verbs are `KiwiCore+AppActs`' and `close_window`.
 extension KiwiCore {
     /// Why `act` on `target` would do nothing, nil where it acts.
     public func jumpActRefusal(
@@ -25,11 +26,51 @@ extension KiwiCore {
             case .app, .process:
                 return hasExtraWindow(pid) ? .noCloseButton : .noWindows
             case .hiddenApp: return .appHidden
-            case .window(let id, _):
+            case .window(let id, _), .minimizedWindow(let id, _):
                 guard let away = state.awayWindows[id] else { return nil }
                 return away.isUp && awayElement(of: id) != nil
                     ? nil : .otherDesktop
             }
+        case .minimize: return minimizeRefusal(target, pid)
+        }
+    }
+
+    /// Whether `target` is still what the panel read: a window that
+    /// left, or was minimized since, is none for `act`.
+    public func jumpActStands(
+        _ act: JumpAct,
+        on target: JumpActTarget
+    ) -> Bool {
+        guard let id = target.window else { return true }
+        switch act {
+        case .quit, .hide: return true
+        case .close: return jumpHolds(.window(id))
+        case .minimize:
+            let isOut =
+                state.windows[id] != nil || state.awayWindows[id] != nil
+            return target.isMinimized
+                ? !isOut && jumpHolds(.window(id))
+                : isOut || state.isPocketed(id)
+        }
+    }
+
+    private func minimizeRefusal(
+        _ target: JumpActTarget,
+        _ pid: pid_t
+    ) -> JumpActBlock? {
+        switch target {
+        case .app, .process:
+            return hasExtraWindow(pid) ? .noMinimizeButton : .noWindows
+        case .hiddenApp: return .appHidden
+        case .minimizedWindow(let id, _):
+            // A hidden app shows none of its windows.
+            if eventLoop.appIsHidden(pid) { return .appHidden }
+            return windowIsAway(id) ? .restoreOtherDesktop : nil
+        case .window(let id, _):
+            // The ledger alone: the overview's line asks as it draws.
+            if state.awayWindows[id] != nil { return .minimizeOtherDesktop }
+            return state.windows[id]?.isFullscreen == true
+                ? .fullScreen : nil
         }
     }
 
@@ -48,7 +89,7 @@ extension KiwiCore {
         guard jumpActRefusal(.quit, on: target) == nil,
             let pid = jumpActPID(target)
         else { return }
-        onLog("kiwihub: quit pid \(pid)")
+        onLog("window act: quit pid \(pid)")
         shelves.contextMenus.terminateApp(pid)
     }
 
@@ -58,7 +99,7 @@ extension KiwiCore {
             let pid = jumpActPID(target)
         else { return }
         let hidden = target.isHiddenApp
-        onLog("kiwihub: \(hidden ? "show" : "hide") pid \(pid)")
+        onLog("window act: \(hidden ? "show" : "hide") pid \(pid)")
         windowActions.setHidden(pid, !hidden)
     }
 
@@ -71,9 +112,9 @@ extension KiwiCore {
         refused: @escaping @MainActor () -> Void
     ) {
         guard jumpActRefusal(.close, on: target) == nil,
-            case .window(let id, let pid) = target
+            let id = target.window, let pid = target.pid
         else { return }
-        onLog("kiwihub: close w\(id.raw)")
+        onLog("window act: close w\(id.raw)")
         // Our own AX tree deadlocks the walk, so AppKit closes it.
         if EventLoop.isOwnProcess(pid) {
             windowActions.closeOwn(id) { if !$0 { refused() } }
@@ -88,6 +129,37 @@ extension KiwiCore {
         }
     }
 
+    /// Minimizes the window, or brings a minimized one back without
+    /// going to it; `refused` runs where it has no button to press.
+    public func jumpMinimize(
+        _ target: JumpActTarget,
+        refused: @escaping @MainActor () -> Void
+    ) {
+        guard jumpActRefusal(.minimize, on: target) == nil,
+            let id = target.window, let pid = target.pid
+        else { return }
+        if target.isMinimized { return bringBack(id, of: pid) }
+        onLog("window act: minimize w\(id.raw)")
+        // AppKit's, for the reason `closeOwn` is.
+        if EventLoop.isOwnProcess(pid) {
+            windowActions.minimizeOwn(id) { if !$0 { refused() } }
+        } else if let element = eventLoop.element(for: id) {
+            windowActions.minimize(element) { if !$0 { refused() } }
+        } else {
+            refused()
+        }
+    }
+
+    /// Un-minimizes `id`, its app left where it is.
+    func bringBack(_ id: WindowID, of pid: pid_t) {
+        onLog("window act: bring back w\(id.raw)")
+        if EventLoop.isOwnProcess(pid) {
+            windowActions.unminimizeOwn(id)
+        } else {
+            openOrFocus.deminiaturize(pid, id)
+        }
+    }
+
     /// Whether `act` has ended what it should, the state the list is
     /// read from included: a quit app's or a hidden one's windows
     /// leave it a beat after the process does.
@@ -97,7 +169,7 @@ extension KiwiCore {
     ) -> Bool {
         switch act {
         case .close:
-            guard case .window(let id, _) = target else { return true }
+            guard let id = target.window else { return true }
             oweAwayCheck(id)
             return !jumpHolds(.window(id))
         case .quit:
@@ -113,6 +185,12 @@ extension KiwiCore {
             let up = !state.windows.windows(pid: pid).isEmpty
             let hidden = eventLoop.appIsHidden(pid)
             return target.isHiddenApp ? !hidden && up : hidden && !up
+        case .minimize:
+            guard let id = target.window else { return true }
+            // A window that left every store has nothing to minimize.
+            return target.isMinimized
+                ? state.windows[id] != nil || !jumpHolds(.window(id))
+                : state.windows[id] == nil
         }
     }
 
@@ -144,69 +222,11 @@ extension KiwiCore {
     /// The running process `target` names, nil where none runs.
     private func jumpActPID(_ target: JumpActTarget) -> pid_t? {
         switch target {
-        case .window(_, let pid), .hiddenApp(let pid), .process(let pid):
+        case .window(_, let pid), .minimizedWindow(_, let pid),
+            .hiddenApp(let pid), .process(let pid):
             return eventLoop.processIdentity.runs(pid) ? pid : nil
         case .app(let bundleID):
             return openOrFocus.runningAppPID(bundleID.lowercased())
         }
     }
-}
-
-/// What a KiwiHub key does to the selected row (#3951).
-public enum JumpAct: Sendable, Equatable, CaseIterable {
-    case quit
-    /// Hide, or show where the app is hidden.
-    case hide
-    case close
-}
-
-/// What ⌘Q, ⌘H and ⌘W act on: a window row and its process, a
-/// hidden app's row, an Applications row's app, or the process of a
-/// strip tile with no row.
-public enum JumpActTarget: Sendable, Hashable {
-    case window(WindowID, pid: pid_t)
-    case hiddenApp(pid_t)
-    case app(String)
-    case process(pid_t)
-
-    /// The process, nil where an app is named by its bundle id.
-    public var pid: pid_t? {
-        switch self {
-        case .window(_, let pid), .hiddenApp(let pid), .process(let pid):
-            return pid
-        case .app: return nil
-        }
-    }
-
-    /// Whether ⌘H shows the app rather than hides it.
-    public var isHiddenApp: Bool {
-        if case .hiddenApp = self { return true }
-        return false
-    }
-
-    public init(_ entry: JumpEntry) {
-        switch entry.target {
-        case .window(let id): self = .window(id, pid: entry.pid)
-        case .hiddenApp(let pid): self = .hiddenApp(pid)
-        }
-    }
-}
-
-/// Why ⌘Q, ⌘H or ⌘W does nothing (#3951). Core names it; the GUI
-/// words it.
-public enum JumpActBlock: Sendable, Equatable, CaseIterable {
-    case notOpen
-    /// Finder: macOS starts it again at once.
-    case finder
-    /// KiwiDesk's Quit is the status item's.
-    case quitKiwiDesk
-    case hideKiwiDesk
-    case noWindows
-    case appHidden
-    /// On a Desktop no screen shows, where AX lists no window and
-    /// KiwiDesk kept no element of this one.
-    case otherDesktop
-    /// The window has no close button to press, or the row is an
-    /// app's whose extra window has its own row (#4525).
-    case noCloseButton
 }

@@ -16,7 +16,7 @@ extension APIReference {
     static let coreRecordTables = [
         coreWindowRecords, coreSettingRecords, profileRecords,
         arrangementRecords, lineupRecords, appRecords, syncRecords,
-        windowMoveRecords,
+        windowMoveRecords, appActRecords,
     ]
 
     /// Duplicate core record keys detected by `APIRecordCensusTests`.

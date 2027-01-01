@@ -206,7 +206,8 @@ extension KiwiCore {
 /// **A field's name IS its verb name**, lower-snake with the
 /// `on` dropped (`onOpenSettings` ↔ `open_settings`) and a leading
 /// namespace read as its table (`onKiwihubShow` ↔ `kiwihub.show`)
-/// unless the flat name is itself a verb (`onQuitApp` ↔ `quit_app`),
+/// unless the flat name is itself a verb (`onQuitKiwidesk` ↔
+/// `quit_kiwidesk`),
 /// which is what lets `UIBridgeParityTests` derive the roster by
 /// reflection rather than re-listing it. `kiwihub.show` toggles a
 /// panel side, while `open_settings` opens-or-raises a window.
@@ -231,9 +232,9 @@ public struct UIBridgeHooks {
     /// browser, attaching no log.
     public var onReportProblem: @MainActor (URL) -> Void = { _ in }
 
-    /// `quit_app` (#4365): whether a quit would ask about unsaved
+    /// `quit_kiwidesk` (#4365): whether a quit would ask about unsaved
     /// edits. Unwired, it refuses.
-    public var onQuitApp: @MainActor () -> QuitAnswer = { .unavailable }
+    public var onQuitKiwidesk: @MainActor () -> QuitAnswer = { .unavailable }
 
     /// `kiwihub.show(side)` (#2265): opens KiwiHub on `side`,
     /// switches it there, or closes it when that side is up.

@@ -151,9 +151,11 @@ final class JumpModel: ObservableObject {
     var onNewWindow: (JumpNewWindowTarget) -> Void = { _ in }
     /// Opens an Applications row's app; the panel closes first.
     var onOpenApp: (String) -> Void = { _ in }
-    /// ⌘Q, ⌘H and ⌘W (#3951), and the controller's side of them.
+    /// ⌘Q, ⌘H, ⌘W and ⌘M (#3951), and the controller's side of them.
     @Published var acts = JumpActs()
     var actDoors = JumpActDoors()
+    /// Reads the Windows list now.
+    var loadList: () -> (JumpSnapshot, [JumpAppCandidate])? = { nil }
     /// What letting go does, and whether Hyper is down (#3964).
     @Published var hold = JumpHold()
     /// The row whose refused press swells its reason, for a beat.

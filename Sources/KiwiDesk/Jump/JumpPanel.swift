@@ -71,8 +71,8 @@ final class JumpPanel: NSPanel {
     /// chords); any other chord a KiwiDesk menu holds is swallowed,
     /// which AppKit would otherwise offer those menus — so ⌘Q, ⌘H
     /// or ⌘, never quits, hides or opens KiwiDesk (owner ruling
-    /// 2026-10-13, #2246): on Windows and Spaces ⌘Q, ⌘H and ⌘W
-    /// are the selection's (#3951).
+    /// 2026-10-13, #2246): on Windows and Spaces ⌘Q, ⌘H, ⌘W and
+    /// ⌘M are the selection's (#3951).
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         guard holdsKeys, event.type == .keyDown,
             event.modifierFlags.contains(.command)

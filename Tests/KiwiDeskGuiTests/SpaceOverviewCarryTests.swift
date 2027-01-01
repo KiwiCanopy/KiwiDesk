@@ -133,7 +133,10 @@ struct SpaceOverviewCarryTests {
     func swaps() throws {
         let rig = rig()
         try carry(rig, [1], to: 4)
+        let said = rig.spoken.count
         rig.model.press(.swap)
+        // Only where it landed, not the window the trade selected.
+        #expect(rig.spoken.count == said + 1)
         #expect(rig.swaps.map(\.0) == [WindowID(1)])
         #expect(rig.swaps.map(\.1) == [WindowID(4)])
         #expect(!rig.model.carry.isActive)

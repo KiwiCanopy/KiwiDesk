@@ -38,6 +38,11 @@ final class SpaceOverviewController: NSObject {
     var owesRead = false
     var owesLateRead = false
     var clock: DisplayLinkDriver?
+    let actWatch = JumpActWatch()
+    /// Uptime seconds from which a lost keyboard is taken back a while.
+    var keepsKeysFrom: TimeInterval?
+    /// When the overview itself last heard a press, in uptime seconds.
+    var heardInput: TimeInterval = 0
     lazy var permission = SpaceOverviewPermission(core: core)
 
     // Seams.
@@ -48,6 +53,9 @@ final class SpaceOverviewController: NSObject {
     var reduceMotion: () -> Bool = { ReduceMotion.isOn }
     var heldModifiers: () -> NSEvent.ModifierFlags = {
         NSEvent.modifierFlags
+    }
+    var lastInput: () -> TimeInterval = {
+        SpaceOverviewController.lastInputNow()
     }
     var clickHold: (NSWindow?) -> TimeInterval = {
         PanelPresence.clickHoldNow(on: $0)
@@ -75,7 +83,11 @@ final class SpaceOverviewController: NSObject {
 
     func show() {
         guard opening == nil else { return }
-        if permission.standsFirst({ [weak self] in self?.show() }) { return }
+        let standsFirst = permission.standsFirst { [weak self] in
+            self?.show()
+            self?.keepKeys()
+        }
+        if standsFirst { return }
         permission.close()
         clearLeaving()
         number += 1
@@ -228,6 +240,9 @@ final class SpaceOverviewController: NSObject {
         model.onPick = { [weak self] in self?.pick($0) }
         opening.field.onText = { [weak model] in model?.search($0) }
         opening.keys.delegate = self
+        for panel in opening.panels + [opening.keys] {
+            panel.onInput = { [weak self] in self?.heardInput = $0 }
+        }
         opening.keys.isComposing = { [weak field = opening.field] in
             field?.isComposing ?? false
         }
@@ -236,17 +251,12 @@ final class SpaceOverviewController: NSObject {
         }
         opening.keys.onClose = { [weak self] in self?.close() }
         opening.keys.onKey = { [weak model] event in
-            guard let model,
-                let key = SpaceOverviewKey.of(
-                    keyCode: event.keyCode,
-                    character: event.charactersIgnoringModifiers,
-                    fresh: model.opener.fresh(event.modifierFlags),
-                    searching: !model.query.isEmpty
-                )
+            guard let model, let key = Self.key(for: event, in: model)
             else { return false }
             model.press(key, repeated: event.isARepeat)
             return true
         }
+        wireActs(model)
         watch()
     }
 
@@ -260,15 +270,5 @@ final class SpaceOverviewController: NSObject {
                 .priority: NSAccessibilityPriorityLevel.high.rawValue,
             ]
         )
-    }
-}
-
-/// Losing the keyboard closes it, as KiwiHub (#1875).
-extension SpaceOverviewController: NSWindowDelegate {
-    func windowDidResignKey(_ notification: Notification) {
-        guard notification.object as? NSWindow === opening?.keys else {
-            return
-        }
-        close()
     }
 }

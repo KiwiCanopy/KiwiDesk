@@ -7983,7 +7983,8 @@ end)
 
 ## Opening and Closing Windows
 
-Both verbs take an optional window id from
+[`new_window`](#new_window) and [`close_window`](#close_window) take an
+optional window id from
 [`get_state`](#get_state) and act on the focused window
 otherwise. They reach another app through Accessibility and
 return before it answers, so a refusal only the app can give
@@ -8017,6 +8018,11 @@ end)
 answers unsaved work its own way. A window with no close button
 stays open, and a pill says so.
 
+:::unreleased
+A named window may also be minimized, or on a macOS Desktop no screen
+shows; KiwiDesk does not go there.
+:::
+
 **Example:**
 
 ```lua
@@ -8024,6 +8030,73 @@ KiwiDesk.bind("cmd+alt+w", function()
     KiwiDesk.close_window()
 end)
 ```
+
+:::unreleased
+### minimize_window
+
+**Expects:** optionally a window id.
+
+**Does:** minimizes that window, or the focused one. A window that is
+minimized already stays so. A full-screen window, and one on a macOS
+Desktop no screen shows, are refused. A window with no minimize button
+stays, and a pill says so.
+
+**Example:**
+
+```lua
+KiwiDesk.bind("cmd+alt+m", function()
+    KiwiDesk.minimize_window()
+end)
+```
+
+### unminimize_window
+
+**Expects:** a window id, which [`explain_app`](#explain_app) lists
+under `minimized`.
+
+**Does:** brings a minimized window back without going to it. A window
+that is not minimized stays as it is. One whose app is hidden, or that
+was minimized on a macOS Desktop no screen shows, is refused.
+
+**Example:**
+
+```lua
+KiwiDesk.unminimize_window(4711)
+```
+
+### quit_app
+
+**Expects:** an app's bundle id.
+
+**Does:** asks the app to quit, as its own **Quit** does, so it asks
+about unsaved work its own way. KiwiDesk never forces a quit. An app
+that is not open, Finder and KiwiDesk are refused; the CLI's
+[`quit_kiwidesk`](cli.md#commands) quits KiwiDesk.
+
+**Example:**
+
+```lua
+KiwiDesk.bind("cmd+alt+q", function()
+    KiwiDesk.quit_app("com.apple.Music")
+end)
+```
+
+### hide_app / unhide_app
+
+**Expects:** an app's bundle id.
+
+**Does:** hides the app and all its windows, or shows a hidden app again
+without going to it. An app that is not open, and KiwiDesk itself, are
+refused.
+
+**Example:**
+
+```lua
+KiwiDesk.bind("cmd+alt+h", function()
+    KiwiDesk.hide_app("com.apple.Music")
+end)
+```
+:::
 
 ## Sticky Windows
 
@@ -9347,6 +9420,12 @@ Desktop's windows instead.
   there; one KiwiDesk has not seen on screen since it started is
   closed from its Desktop.
 
+:::unreleased
+- **⌘M** minimizes the selected window, or brings a minimized one back
+  without going to it. A full-screen window, and one on a Desktop no
+  screen shows, cannot be minimized from here.
+:::
+
 A window in native full screen is listed, and **Return** shows it
 on its own full-screen Space
 ([#2939](https://github.com/KiwiCanopy/KiwiDesk/issues/2939)).
@@ -9518,7 +9597,7 @@ your screens there is no strip.
   searches.
 - While windows ride along, clicks, **⌘←**, **⌘→** and **⌘1** … **⌘9**
   leave the strip alone. While a lineup is
-  selected, **⌘Q**, **⌘H** and **⌘W** do nothing.
+  selected, **⌘Q**, **⌘H**, **⌘W** and **⌘M** do nothing.
 :::
 
 - **↑** **↓** **←** **→** choose a Space; **Return** goes there,
@@ -9532,6 +9611,11 @@ your screens there is no strip.
 - Inside a Space, **⌘Q**, **⌘H** and **⌘W** quit, hide or close
   as on the window switcher. They do nothing while a Space is
   selected, or while windows ride along.
+
+  :::unreleased
+  **⌘M** minimizes there too, as on the window switcher.
+  :::
+
 - **⌘Return** picks the window up, or puts it back; picked
   windows ride along while you choose another Space, and
   **Return** drops them there, **⌃Return** drops them and follows
@@ -9673,6 +9757,10 @@ KiwiHub stays open, and **Return** switches:
   sequence, the CLI);
 - where KiwiHub was already open.
 
+:::unreleased
+It stays open after **⌘M** too.
+:::
+
 ```lua
 KiwiDesk.bind("ctrl+alt+y", function()
     kiwihub.show_last_app()
@@ -9706,8 +9794,8 @@ hides with them; a config that sets one gets a Config Issues entry
 naming the key.
 
 :::unreleased
-So are **cmd+D** and **cmd+Delete**, which act on a copied item on the
-Clipboard side.
+So are **cmd+M**, which minimizes with it, and **cmd+D** and
+**cmd+Delete**, which act on a copied item on the Clipboard side.
 :::
 
 The combos for `"up"`, `"down"`, `"page_up"` and `"page_down"`
@@ -9895,6 +9983,10 @@ order.
   onto its middle swaps the two, and beside the windows of a Space moves
   it into that Space. Hold it still for a moment and the Space makes room
   to show the result. Nothing moves before you let go.
+- **⌘W** closes the selected window, **⌘Q** quits its app, **⌘H** hides
+  the app and **⌘M** minimizes the window, as in KiwiHub. The overview
+  stays open, and the line at the bottom shows these keys while **⌘** is
+  held. They do nothing while windows are picked up.
 - **⌘N** makes a temporary Space below the selected one and stays in the
   overview, where [`new_space`](#new_space) goes there.
 - **⌃⌘Return** goes to the selected Space and shows a

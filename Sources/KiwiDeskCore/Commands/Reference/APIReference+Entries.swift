@@ -171,7 +171,7 @@ extension APIReference {
         KiwiCore.exportLogCommand,
         KiwiCore.openTourCommand,
         KiwiCore.reportProblemCommand,
-        KiwiCore.quitAppCommand,
+        KiwiCore.quitKiwiDeskCommand,
         KiwiCore.setLanguageCommand,
         KiwiCore.setAppAppearanceCommand,
         KiwiCore.setOpenAtLoginCommand,

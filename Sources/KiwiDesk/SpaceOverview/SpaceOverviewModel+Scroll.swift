@@ -20,7 +20,7 @@ extension SpaceOverviewModel {
         case .wheel:
             wheel(dx: dx, dy: dy, at: point, in: column, time: time)
         case .began:
-            refusal = nil
+            clearLine()
             fingers.begin(on: column.display)
             // Resting fingers catch what is still moving.
             column.offset.jump(to: column.offset.x)
