@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import Testing
@@ -146,7 +147,10 @@ struct FloatingModeRingTests {
     }
 
     /// The ring wraps the real frame, so its sync lays nothing out.
-    @Test("A ring wraps the real frame and reads no layout bounds")
+    @Test(
+        "A ring wraps the real frame and reads no layout bounds",
+        .enabled(if: NSScreen.main != nil)
+    )
     func ringReadsNoLayout() {
         let core = makeCore()
         seed(core, mode: .bsp)
