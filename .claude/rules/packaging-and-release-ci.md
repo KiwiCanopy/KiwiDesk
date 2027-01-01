@@ -182,11 +182,13 @@ the release step refuses the gate as it refuses the flag
 (`WarningRatchetWorkflowTests` ▸ `releaseStepIsExempt`).
 
 **A workflow's own secret lives in the `automation` environment alone
-and is read only by a job that names it** (`AutomationSecretsTests`,
-whose `outside` names the exceptions and why). Never keep it as a
-repository secret too: any branch can read that one, and it hides a
-value missing from the environment. `automation` admits `main` and `v*`
-tags; the signing keys stay in `release`, which no other job enters.
+and is read only by a job that names it** (`AutomationSecretsTests`).
+Never keep it as a repository secret too: any branch can read that one,
+and it hides a value missing from the environment. `automation` admits
+`main` and `v*` tags, matched against `GITHUB_REF`: a `pull_request` job
+is refused, while `pull_request_target` and `issue_comment` run as
+`main` whatever the PR's base or fork. The signing keys stay in
+`release`, which no other job enters.
 Declare such a secret on the job or the step, never in a workflow-level
 `env:`. The owner enters and deletes the values.
 
