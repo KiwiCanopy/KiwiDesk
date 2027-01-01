@@ -117,9 +117,15 @@ extension SettingsModel {
         var edit = edits.layers[name] ?? LayerEdit(stored: storedLayer(name))
         edit.members = nil
         edits.layers[name] = edit
-        // A pick equal to what the layer has without it is no pick.
+        // A pick equal to what the layer has without it is no pick, but
+        // the reading counts the page's profile in, which may have
+        // joined the layer in this draft (#4575).
         let before = layerReach(name, edits: edits)
-        if edit.stored == nil || before?.shared != members.shared
+        let isJoined = reachProfile.map {
+            layeredReach(edits)?.layerTable.resolved(name, for: $0) == nil
+        }
+        if edit.stored == nil || isJoined == true
+            || before?.shared != members.shared
             || before?.users != members.profiles
         {
             edit.members = members

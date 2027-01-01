@@ -45,27 +45,33 @@ extension LayerGestures {
     }
 
     /// The same for a profile's override over `base`, the base as the
-    /// delete left it from `before`. Where the base keeps the layer, a
-    /// run it gives the profile is turned off in the override.
+    /// delete left it from `before`. Where the base keeps a layer, a
+    /// run it gives the profile is turned off in the override, on the
+    /// other deleted layers too: the profile may join one again (#4575).
     func removing(
-        _ layer: String,
+        _ names: Set<String>,
         overBase base: LayerGestures,
         droppedFrom before: LayerGestures,
         shortcutBase: ShortcutBase
     ) -> LayerGestures {
-        guard layer != KeyLayer.defaultName else { return self }
-        func isGone(_ lua: String) -> Bool {
-            KeyLayerEdits.switchTarget(of: lua) == layer
+        let names = names.subtracting([KeyLayer.defaultName])
+        guard !names.isEmpty else { return self }
+        func isGone(_ lua: String, from name: String?) -> Bool {
+            KeyLayerEdits.switchTarget(of: lua)
+                .map { $0 != name && names.contains($0) } ?? false
         }
-        var out = dropping(layer).removingRuns(
-            overBase: base,
-            droppedFrom: before,
-            shortcutBase: shortcutBase,
-            where: isGone
-        )
-        for name in base.layers where name != layer {
+        var out = LayerGestures(maps.filter { !names.contains($0.key) })
+            .removingRuns(
+                overBase: base,
+                droppedFrom: before,
+                shortcutBase: shortcutBase,
+                where: { isGone($0, from: nil) }
+            )
+        for name in base.layers {
             let held = base[name]
-            let kept = held.mappingRuns { isGone($0.lua) ? nil : $0 }
+            let kept = held.mappingRuns {
+                isGone($0.lua, from: name) ? nil : $0
+            }
             for (key, entry) in held.entries
             where kept[key] != entry && self[name][key] == nil {
                 out[name][key] = kept[key] ?? .unbound
@@ -74,19 +80,22 @@ extension LayerGestures {
         return out
     }
 
-    /// A delete of `layer` over the shared `base` and a profile's `own`
-    /// maps: from the profile alone, or from the base with it.
+    /// A delete of the layers `names` over the shared `base` and a
+    /// profile's `own` maps: from the profile alone, or from the base
+    /// with it. All at once, so their order decides nothing.
     static func removing(
-        _ layer: String,
+        _ names: Set<String>,
         base: LayerGestures,
         own: LayerGestures?,
         fromBase: Bool,
         shortcutBase: ShortcutBase
     ) -> (base: LayerGestures, own: LayerGestures?) {
         let left =
-            fromBase ? base.removing(layer, over: shortcutBase) : base
+            fromBase
+            ? names.reduce(base) { $0.removing($1, over: shortcutBase) }
+            : base
         let new = (own ?? LayerGestures()).removing(
-            layer,
+            names,
             overBase: left,
             droppedFrom: base,
             shortcutBase: shortcutBase

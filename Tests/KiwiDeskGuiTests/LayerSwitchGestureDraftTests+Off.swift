@@ -228,7 +228,7 @@ extension LayerSwitchGestureDraftTests {
     }
 
     /// Work leaves the shared layer "Coding" out.
-    private func leftOut(_ gestures: LayerGestures) throws -> SettingsModel {
+    func leftOut(_ gestures: LayerGestures) throws -> SettingsModel {
         let model = try model(gestures)
         var work = profile("Work")
         work.layers = KeyLayerOverride(leftOut: ["Coding"])

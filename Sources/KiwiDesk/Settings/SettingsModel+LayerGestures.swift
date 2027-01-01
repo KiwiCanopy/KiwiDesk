@@ -6,16 +6,27 @@ import KiwiDeskCore
 extension SettingsModel {
     /// The page's saved gestures on the draft's shortcut base, in the
     /// page's layer names, in the layer pass's order: a deleted layer's,
-    /// and the switches to it, are gone. Never go back to the saved maps
-    /// themselves, which may name a layer the page no longer has.
+    /// and the switches to it, are gone. One the draft joined again has
+    /// the shared gestures, as its shortcut rows are the shared ones
+    /// (#4575). Never go back to the saved maps themselves, which may
+    /// name a layer the page no longer has.
     func savedGestures(_ edits: RuleReachEdits? = nil) -> LayerGestures {
         let edits = edits ?? reachEdits
         var clean = diffBaseline
-        for name in edits.deletedLayers.keys {
+        let deleted = edits.deletedLayers.keys
+        for name in deleted {
             clean.gesture = clean.gesture.removing(
                 name,
                 over: clean.shortcutBase
             )
+        }
+        for name in edits.layers.values.compactMap(\.stored)
+        where edits.deletedLayers[name] != nil {
+            clean.gesture[name] =
+                deleted.filter { $0 != name }
+                .reduce(sharedGestures) {
+                    $0.removing($1, over: clean.shortcutBase)
+                }[name]
         }
         var names: [String: String] = [:]
         for (page, edit) in edits.layers {
@@ -25,10 +36,19 @@ extension SettingsModel {
         return clean.onShortcutBase(config.shortcutBase).gesture
     }
 
+    /// The files' shared maps, as a page without its own would have them.
+    private var sharedGestures: LayerGestures {
+        guard let stored = ruleReachStored else { return LayerGestures() }
+        return RuleReachTable<GestureAction>.gestureMap(
+            over: stored.gestures.base,
+            shortcutBase: stored.gestureShortcutBase
+        )
+    }
+
     /// Layer `name` goes out of the draft's gestures, its map and every
     /// switch to it. What that turns off is off in this profile alone:
     /// the files drop the saved switches with the layer
-    /// (`RuleReachSnapshot.dropGestureLayer`), and where the draft gave
+    /// (`RuleReachSnapshot.dropGestureLayers`), and where the draft gave
     /// a gesture a switch they still have the action before it, which no
     /// other profile loses.
     func turnOffGestures(to name: String) {
@@ -141,11 +161,14 @@ extension SettingsModel {
         let stored = reachEdits.layers.compactMapValues(\.stored)
         let pages = Dictionary(stored.map { ($1, $0) }) { first, _ in first }
         var out = config.gesture.renaming(stored)
-        for layer in was.layers {
+        let layers = followed.layers.map { stored[$0] ?? $0 }
+        for layer in Set(was.layers + layers) {
             let page = pages[layer] ?? layer
-            for (key, entry) in was[layer].entries
+            let keys = Set(was[layer].entries.keys)
+                .union(followed[page].entries.keys)
+            for key in keys
             where config.gesture[page][key] == followed[page][key] {
-                out[layer][key] = entry
+                out[layer][key] = was[layer][key]
             }
         }
         return out

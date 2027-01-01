@@ -243,10 +243,10 @@ extension KiwiCore {
         // delete does, or a later add would bring the old one back.
         let everywhere = reach == .everyProfile || holders == [page]
         return savingLayers(stored) {
-            try $0.deleteLayer(name, from: everywhere ? nil : page)
+            try $0.deleteLayers([name], from: everywhere ? nil : page)
         } live: { [shortcutBase = stored.gestureShortcutBase] in
             LayerGestures.removing(
-                name,
+                [name],
                 base: $0,
                 own: $1,
                 fromBase: everywhere,

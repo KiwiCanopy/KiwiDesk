@@ -89,6 +89,8 @@ extension SettingsModel {
                 order: layeredReach?.storedKeyBase.map(\.name) ?? []
             )
             recordRejoined(name)
+            // Its gestures with it, or the Save reads each as trashed.
+            config.gesture[name] = savedGestures()[name]
             return true
         case .new?:
             config.layers.append(

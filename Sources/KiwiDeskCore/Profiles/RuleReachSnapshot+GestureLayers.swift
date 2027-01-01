@@ -15,19 +15,19 @@ extension RuleReachSnapshot {
         }
     }
 
-    /// `layer` deleted from `profiles`' overrides alone, or with nil
+    /// `layers` deleted from `profiles`' overrides alone, or with nil
     /// from every profile and the shared base. A gesture map is not
     /// gated by layer membership, so nil means every profile file, not
     /// the layer's holders.
-    public mutating func dropGestureLayer(
-        _ layer: String,
+    public mutating func dropGestureLayers(
+        _ layers: Set<String>,
         profiles: [String]?
     ) throws {
         func left(_ own: LayerGestures?)
             -> (base: LayerGestures, own: LayerGestures?)
         {
             LayerGestures.removing(
-                layer,
+                layers,
                 base: storedGestureBase,
                 own: own,
                 fromBase: profiles == nil,
