@@ -29,6 +29,7 @@ struct ReachValues<Value: Hashable> {
     }
 
     /// The reach column's words for `profile`'s value.
+    @MainActor
     func reachWords(_ key: String, _ profile: String) -> String? {
         switch reach(key, profile) {
         case .shared?: RuleReachWords.allProfiles
