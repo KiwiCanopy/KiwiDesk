@@ -206,19 +206,24 @@ them.
 
 ## The CodeRabbit app only comments
 
-**`.coderabbit.yaml` never lets CodeRabbit write anything but a
-comment** (owner, 2027-01-01): no approval or request for changes, no
-check or commit status, no label or reviewer, no edit of a pull
-request's title or description, no commit, no pull request and nothing
-on an issue. It reviews other people's pull requests alone, so an
-account that opens ours joins `ignore_usernames`. Turning any of that
-on is the owner's word. Many of its defaults are on: check a changed key
-against the schema the file names, and write each "off" out, since a
-missing key takes the default.
+**Keep every write but a comment switched off in `.coderabbit.yaml`**
+(owner, 2027-01-01): approvals and requests for changes, checks and
+commit statuses, labels and reviewers, a pull request's title and
+description, commits, pull requests, and planning or enriching issues.
+It reviews other people's pull requests alone, so an account that opens
+ours joins `ignore_usernames`. Turning any of that on is the owner's
+word. Check a changed key against the schema the file names, and write
+each "off" out: a missing key takes its default, and many are on (read
+2027-01-01). No key stops a mention from asking it for a review or a
+new issue.
 
-The file is a setting, not a lock. CodeRabbit reads it from the head of
-a pull request whose author can write here, so such a change counts
-before it merges; a fork's is read from the base. The app itself holds
-write access to code and workflows: what keeps it off `main` and away
-from the secrets is the branch protection and the environments, so
-neither names CodeRabbit as an exception.
+**The file is a setting, not a lock** (read 2027-01-01). CodeRabbit
+takes it from the head of a pull request whose author can write here,
+so a change to it counts before it merges; a fork's comes from the
+base. The app holds write access to code, pull requests and workflows.
+Branch protection refuses its push to `main` and the tag ruleset its
+`v*` tag, but `main` requires no approval, so neither surely stops it
+merging a pull request of its own. Name it as an exception in neither,
+nor in an environment; if it ever pushes or merges, the owner removes
+it. Its open threads hold a merge back, since `main` requires
+conversations to be resolved.

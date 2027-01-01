@@ -44,8 +44,13 @@ reviews:
     issue_assessment:
       mode: "off"
 
-  # Nothing written into the pull request itself.
+  # Nothing written into the pull request itself. A summary that
+  # someone asks for goes into the comment, and the placeholder is
+  # one nobody types: its default, "@coderabbitai" in a title,
+  # rewrites that title.
   high_level_summary: false
+  high_level_summary_in_walkthrough: true
+  auto_title_placeholder: "[coderabbit-title-is-off]"
   suggested_labels: false
   auto_apply_labels: false
   suggested_reviewers: false
