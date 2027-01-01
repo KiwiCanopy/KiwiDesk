@@ -135,9 +135,17 @@ extension SettingsModel {
                     saved: { renamed[$0]?.stored ?? $0 }
                 )
                 config.layers = back.layers
-                config.gesture[stored] =
-                    diffBaseline.onShortcutBase(config.shortcutBase)
-                    .gesture[stored]
+                let gestures = diffBaseline.onShortcutBase(
+                    config.shortcutBase
+                ).gesture
+                config.gesture[stored] = gestures[stored]
+                let pages = renamed.reduce(into: [:]) { names, edit in
+                    if let was = edit.value.stored { names[was] = edit.key }
+                }
+                config.gesture = config.gesture.restoringSwitches(
+                    to: stored,
+                    from: gestures
+                ) { pages[$0] ?? $0 }
                 edits.dropRows(back.rows + saved.bindings.map(\.id))
             }
         }

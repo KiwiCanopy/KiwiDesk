@@ -28,6 +28,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
   - "Sources/KiwiDeskCore/Config/RenameReach.swift"
   - "Sources/KiwiDeskCore/Config/PageRenames.swift"
+  - "Sources/KiwiDeskCore/Config/KeyBinding+Running.swift"
   - "Sources/KiwiDeskCore/Config/RenameRecord*.swift"
   - "Sources/KiwiDeskCore/Profiles/RenamedEntries.swift"
   - "Sources/KiwiDeskCore/Config/KeyRowTable+Renamed.swift"

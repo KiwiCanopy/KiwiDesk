@@ -29,7 +29,10 @@ extension SettingsModel {
             named: name
         )
         edits.pruneRows(to: config.layers)
-        config.gesture = config.gesture.removing(name)
+        config.gesture = config.gesture.removing(
+            name,
+            over: config.shortcutBase
+        )
         LayerGesturePicks.deleted(&edits, layer: name)
     }
 

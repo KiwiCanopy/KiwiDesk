@@ -7,7 +7,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/ShortcutBase*.swift"
   - "Sources/KiwiDeskCore/Config/KeyLayer*.swift"
   - "Sources/KiwiDeskCore/Config/KeyBinding*.swift"
-  - "Sources/KiwiDeskCore/Config/LayerGestures.swift"
+  - "Sources/KiwiDeskCore/Config/LayerGestures*.swift"
   - "Sources/KiwiDeskCore/Config/NavigationChords.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Key*.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Seeds.swift"
@@ -229,10 +229,11 @@ rules and its index.
   every other layer's. The parse is guarded
   (`GestureKeySpellingDoorTests`); a mint is review's. Every layer
   edit — rename, delete, revert, a profile leaving the layer —
-  carries the layer's gesture maps in the draft
-  (`LayerGestures.renaming` / `removing`) and in the layer pass
-  (`RuleReachSnapshot.renameGestureLayers` / `dropGestureLayer`),
-  never one half. A gesture pick on a layer other than `default`
+  carries the layer's gesture maps, and every gesture that switches to
+  it (#4510), in the draft (`LayerGestures.renaming` / `removing`), in
+  the layer pass (`RuleReachSnapshot.renameGestureLayers` /
+  `dropGestureLayer`) and in the running maps, never one of them; a
+  delete turns such a gesture off (`LayerSwitchGestureTests`). A gesture pick on a layer other than `default`
   names only the layer's holders, as a key row's does
   (`LayerGesturePicks.keep` / `scoped`, beside `LayerRowPicks`'s)
   (`LayerPassGestureTests`, `ShortcutsLayerStripTests`).

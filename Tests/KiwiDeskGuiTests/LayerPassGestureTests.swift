@@ -195,4 +195,63 @@ struct LayerPassGestureTests {
         )
         #expect(encoded.gestures.gestureOverride(for: "Home") == nil)
     }
+
+    /// Work's page with a shared tap on `default` that switches to
+    /// Coding (#4510).
+    private func switching() throws -> SettingsModel {
+        let model = try model()
+        var config = model.config
+        config.gesture[KeyLayer.defaultName][tap] = .bound(switchTo("Coding"))
+        try model.core.guiConfigStore.save(config)
+        model.reload()
+        #expect(
+            model.config.gesture[KeyLayer.defaultName][tap]?.action
+                == switchTo("Coding")
+        )
+        return model
+    }
+
+    private func switchTo(_ layer: String) -> GestureAction {
+        .run(LuaAction(lua: KeyLayerEdits.switchLua(layer), kind: .navigation))
+    }
+
+    /// What the encoded files have on the tap, per profile.
+    private func stored(_ model: SettingsModel, _ name: String) throws
+        -> GestureAction?
+    {
+        let row = LayerGestureKey(KeyLayer.defaultName, tap).spelling
+        return try #require(model.encodedReach).gestures
+            .resolved(row, for: name)
+    }
+
+    @Test("a rename carries a gesture that switches to the layer")
+    func renameCarriesTheSwitch() throws {
+        let model = try switching()
+        model.renameLayer("Coding", to: "Code")
+        #expect(
+            model.config.gesture[KeyLayer.defaultName][tap]?.action
+                == switchTo("Code")
+        )
+        #expect(try stored(model, "Work") == switchTo("Code"))
+        #expect(try stored(model, "Home") == switchTo("Code"))
+    }
+
+    @Test("a delete turns such a gesture off where the layer goes")
+    func deleteDropsTheSwitch() throws {
+        let model = try switching()
+        model.deleteLayer("Coding", .here)
+        #expect(
+            model.config.gesture[KeyLayer.defaultName][tap]?.action == nil
+        )
+        #expect(try stored(model, "Work") == nil)
+        #expect(try stored(model, "Home") == switchTo("Coding"))
+        model.revertLayer(stored: "Coding", page: nil)
+        #expect(
+            model.config.gesture[KeyLayer.defaultName][tap]?.action
+                == switchTo("Coding")
+        )
+        #expect(try stored(model, "Work") == switchTo("Coding"))
+        model.deleteLayer("Coding", .everywhere)
+        #expect(try stored(model, "Home") == nil)
+    }
 }

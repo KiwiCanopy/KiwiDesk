@@ -1,0 +1,137 @@
+/// A keybinding layer's rename and delete over the gesture maps: its own
+/// map moves or goes as its keys do (#3535), and so does every gesture
+/// that switches to it (#4510), as a shortcut does (`KeyLayerEdits`).
+extension LayerGestures {
+    public func renaming(_ old: String, to new: String) -> LayerGestures {
+        renaming([old: new])
+    }
+
+    /// Every rename of `names`, old → new, at once, so a swap or a chain
+    /// cannot merge two layers.
+    func renaming(_ names: [String: String]) -> LayerGestures {
+        let names = names.filter {
+            $0.key != $0.value && $0.key != KeyLayer.defaultName
+        }
+        guard !names.isEmpty else { return self }
+        var out = LayerGestures()
+        // The renamed last: one takes the place of a map left behind
+        // under its new name.
+        for layer in layers.filter({ names[$0] == nil })
+            + layers.filter({ names[$0] != nil })
+        {
+            out[names[layer] ?? layer] = self[layer].mappingRuns {
+                guard let to = KeyLayerEdits.switchTarget(of: $0.lua),
+                    let new = names[to]
+                else { return $0 }
+                var run = $0
+                run.lua = KeyLayerEdits.switchLua(new)
+                return run
+            }
+        }
+        return out
+    }
+
+    /// These maps, over the seeds on `shortcutBase` alone, without
+    /// `layer`'s and without a run that switches to it: `gui.json`'s
+    /// base, or a Settings draft's resolved maps.
+    public func removing(
+        _ layer: String,
+        over shortcutBase: ShortcutBase
+    ) -> LayerGestures {
+        guard layer != KeyLayer.defaultName else { return self }
+        return dropping(layer).removingRuns(over: shortcutBase) {
+            KeyLayerEdits.switchTarget(of: $0) == layer
+        }
+    }
+
+    /// The same for a profile's override over `base`, the base as the
+    /// delete left it from `before`. Where the base keeps the layer, a
+    /// run it gives the profile is turned off in the override.
+    func removing(
+        _ layer: String,
+        overBase base: LayerGestures,
+        droppedFrom before: LayerGestures,
+        shortcutBase: ShortcutBase
+    ) -> LayerGestures {
+        guard layer != KeyLayer.defaultName else { return self }
+        func isGone(_ lua: String) -> Bool {
+            KeyLayerEdits.switchTarget(of: lua) == layer
+        }
+        var out = dropping(layer).removingRuns(
+            overBase: base,
+            droppedFrom: before,
+            shortcutBase: shortcutBase,
+            where: isGone
+        )
+        for name in base.layers where name != layer {
+            let held = base[name]
+            let kept = held.mappingRuns { isGone($0.lua) ? nil : $0 }
+            for (key, entry) in held.entries
+            where kept[key] != entry && self[name][key] == nil {
+                out[name][key] = kept[key] ?? .unbound
+            }
+        }
+        return out
+    }
+
+    /// A delete of `layer` over the shared `base` and a profile's `own`
+    /// maps: from the profile alone, or from the base with it.
+    static func removing(
+        _ layer: String,
+        base: LayerGestures,
+        own: LayerGestures?,
+        fromBase: Bool,
+        shortcutBase: ShortcutBase
+    ) -> (base: LayerGestures, own: LayerGestures?) {
+        let left =
+            fromBase ? base.removing(layer, over: shortcutBase) : base
+        let new = (own ?? LayerGestures()).removing(
+            layer,
+            overBase: left,
+            droppedFrom: base,
+            shortcutBase: shortcutBase
+        )
+        return (left, new.isEmpty ? nil : new)
+    }
+
+    /// These maps with each gesture that switches to `layer` as `saved`
+    /// has it, where a delete of the layer turned it off
+    /// (`SettingsModel.revertLayer`). `name` is what the maps call a
+    /// layer of `saved`.
+    public func restoringSwitches(
+        to layer: String,
+        from saved: LayerGestures,
+        under name: (String) -> String
+    ) -> LayerGestures {
+        func isBack(_ run: LuaAction) -> Bool {
+            KeyLayerEdits.switchTarget(of: run.lua) == layer
+        }
+        var out = self
+        for savedName in saved.layers {
+            let page = name(savedName)
+            for (key, entry) in saved[savedName].entries {
+                let now = out[page][key]?.action
+                switch entry.action {
+                case .run(let run)? where isBack(run) && now == nil:
+                    out[page][key] = entry
+                case .split(var split)?:
+                    let arms = split.arms.filter { isBack($0.value) }
+                    guard !arms.isEmpty else { continue }
+                    if case .split(var left)? = now {
+                        left.arms.merge(arms) { now, _ in now }
+                        out[page][key] = .bound(.split(left))
+                    } else if now == nil, split.axes.isEmpty {
+                        split.arms = arms
+                        out[page][key] = .bound(.split(split))
+                    }
+                default: continue
+                }
+            }
+        }
+        return out
+    }
+
+    private func dropping(_ layer: String) -> LayerGestures {
+        LayerGestures(maps.filter { $0.key != layer })
+    }
+}

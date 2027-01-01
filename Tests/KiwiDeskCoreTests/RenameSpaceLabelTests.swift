@@ -67,4 +67,76 @@ struct RenameSpaceLabelTests {
         )
         #expect(after[1].lua == key(.move, "Mail").lua)
     }
+
+    /// A page with Space 3 renamed in Settings, and its record.
+    private func drafted(_ row: KeyBinding)
+        -> (was: GuiConfig, page: GuiConfig, record: RenameRecord)
+    {
+        var was = GuiConfig()
+        was.spaces = [SpaceID("3")]
+        was.layers = [KeyLayer(name: KeyLayer.defaultName, bindings: [row])]
+        var page = was
+        let ok = page.renameSpace(from: SpaceID("3"), to: SpaceID("Mail"))
+        #expect(ok)
+        var record = RenameRecord()
+        record.log(
+            space: SpaceID("3"),
+            to: SpaceID("Mail"),
+            from: was,
+            to: page
+        )
+        return (was, page, record)
+    }
+
+    private func labels(_ files: RuleReachSnapshot, _ name: String)
+        -> [String]
+    {
+        files.storedKeyLayers(for: name).flatMap(\.bindings).map(\.label)
+    }
+
+    @Test("rename_space carries the label (#4517)")
+    func verb() {
+        let layer = KeyLayer(
+            name: KeyLayer.defaultName,
+            bindings: [key(.move, "3")]
+        )
+        let desk = KeyDesk(base: [layer], overrides: [("Work", nil)])
+        var files = desk.snapshot
+        files.carryRenames(
+            PageRenames(spaces: [SpaceID("3"): SpaceID("Mail")]),
+            editing: "Work",
+            isLoaded: true
+        )
+        #expect(labels(files, "Work") == ["Move to Space Mail"])
+    }
+
+    @Test("a profile saved as new gets the label (#4517)")
+    func savedAsNew() {
+        let hidden = KeyLayer(
+            name: KeyLayer.defaultName,
+            bindings: [key(.move, "3")]
+        )
+        let desk = KeyDesk(
+            base: KeyDesk.layers([]),
+            overrides: [
+                ("Work", nil),
+                ("Copy", KeyLayerOverride(layers: [hidden])),
+            ]
+        )
+        let (was, page, record) = drafted(key(.focus, "3"))
+        var files = desk.snapshot
+        files.give(
+            RenamedEntries(page: page, was: was, record: record),
+            to: "Copy"
+        )
+        #expect(labels(files, "Copy") == ["Move to Space Mail"])
+    }
+
+    @Test("a rename taken back takes the label back (#4517)")
+    func takenBack() {
+        let (was, page, record) = drafted(key(.focus, "3"))
+        let back = record.takingSpacesBack(page, names: PageRenames())
+        #expect(back.layers == was.layers)
+        #expect(back.layers[0].bindings[0].label == "Go to Space 3")
+    }
 }
