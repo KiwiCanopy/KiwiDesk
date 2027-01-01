@@ -92,6 +92,9 @@ jobs:
       # queue would not take an entry it armed. A real actor's
       # token clears all three; without one this falls back and
       # the dispatch below keeps the cheap half working (#1154).
+      # The armed merge is this token's account's, so that account
+      # must be one of scripts/protect-main.sh's MERGERS;
+      # automation-secrets-check.yml checks it.
       SYNC_TOKEN: ${{ secrets.RELEASE_SYNC_TOKEN || github.token }}
       # Whether that resolved to the PAT. The dispatch exists
       # ONLY because `github.token` fires nothing, so a PAT run
@@ -376,11 +379,11 @@ jobs:
               "chore(site): sync release notes and feed for ${LABEL}" \
               --body "$BODY"
           fi
-          # On the fallback the merge is the bot's, and its push
-          # fires no workflow, so the post cannot follow it.
+          # On the fallback the owner merges by hand, which can drop
+          # the line the post is read from.
           if [ -n "$ASK" ] && [ "$SYNC_TOKEN_IS_PAT" != "true" ]; then
-            echo "::notice::this PR's merge starts no workflow —" \
-                 "once it lands, dispatch release-announce.yml" \
+            echo "::notice::if this PR's merge commit has no line" \
+                 "'$ASK', dispatch release-announce.yml" \
                  "with tag=$TAG to announce it."
           fi
 
@@ -391,19 +394,17 @@ jobs:
           # included: the push above moved the head, and the
           # checks that count are the ones on it. It cannot
           # start the CLA check (#1521) or `Build site`, which
-          # need a PR event, so on this path a human push to the
-          # branch is what lands the PR; the rule file says so.
+          # need a PR event, and the bot may not merge into main, so
+          # on this path the owner pushes to the branch and merges
+          # the PR; the rule file says so.
           if [ "$SYNC_TOKEN_IS_PAT" != "true" ]; then
             gh workflow run ci.yml --ref "$BRANCH" \
               -f filter_paths=true
-            # The merge fires no push either, so main gets no CI
-            # run of its own for the swept docs (#4105).
-            echo "::notice::this PR's merge starts no CI on main —" \
-                 "once it lands, dispatch ci.yml there."
             # A fork has no token; here one went missing.
             if [ "$GITHUB_REPOSITORY" = "KiwiCanopy/KiwiDesk" ]; then
               echo "::warning::RELEASE_SYNC_TOKEN is missing, so" \
-                   "this PR stays blocked until someone pushes to it."
+                   "this PR waits for the owner to push to it" \
+                   "and merge it."
             fi
           fi
 
