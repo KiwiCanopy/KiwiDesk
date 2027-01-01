@@ -171,6 +171,21 @@ struct RuleTrashReachTests {
         #expect(sharedValue(model) == nil)
     }
 
+    /// The ticks gave Home and Travel Work's value, so the trash names
+    /// them, whatever the files have there (#4590).
+    @Test("boxes ticked by hand beside another shared value")
+    func tickedByHandOverAnother() throws {
+        let all = try makeModel("Work", owning: "2")
+        for name in ["Home", "Travel"] {
+            all.setProfile(.space, Self.app, name, true)
+        }
+        #expect(try left(all) == [])
+        #expect(sharedValue(all) == nil)
+        let one = try makeModel("Work", owning: "2")
+        one.setProfile(.space, Self.app, "Home", true)
+        #expect(try left(one) == ["Travel"])
+    }
+
     /// Home keeps its own equal value, and no later profile gets the
     /// shared rule back.
     @Test("a profile unticked under All profiles keeps its own rule")
@@ -277,5 +292,35 @@ struct RuleTrashReachTests {
         model.dropGesturePick(key, shared: false)
         #expect(model.reachEdits.removal[.gesture]?[key] == .here)
         #expect(model.reachEdits.reach[.gesture]?[key] == nil)
+    }
+
+    /// "All profiles" in a layer only Work and Home have is those two,
+    /// as the trash's label says.
+    @Test("a gesture's trash in a layer some profiles have")
+    func gestureOfAnUnsharedLayer() throws {
+        let model = try makeModel()
+        let tap = GestureKey(.tap5)
+        for name in ["Work", "Home"] {
+            var profile = try model.core.profiles.read(name: name)
+            profile.layers = KeyLayerOverride(
+                layers: [KeyLayer(name: "Nav")]
+            )
+            let action = GestureAction.run(LuaAction(lua: "\(name)()"))
+            profile.gesture = LayerGestures([
+                "Nav": GestureMap([tap: .bound(action)])
+            ])
+            try model.core.profiles.write(profile)
+        }
+        model.reload()
+        let key = LayerGestureKey("Nav", tap).spelling
+        model.setAllProfiles(.gesture, key, true)
+        let row = try #require(model.gestureReach(key))
+        #expect(row.users == ["Work", "Home"])
+        model.recordRemoval(.gesture, key, .everywhere)
+        model.config.gesture["Nav"][tap] = nil
+        let gestures = try #require(model.encodedReach?.gestures)
+        for name in ["Work", "Home"] {
+            #expect(gestures.resolved(key, for: name) == nil, "\(name)")
+        }
     }
 }

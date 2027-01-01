@@ -15559,10 +15559,12 @@ semantics are the storage model's, read aloud:**
   the ticked profiles' own (#4448, `RuleReachTableTests` ▸
   `untickAloneOwns`).
 
-  The trash answers for the ticks on the page, saved or not. After All
-  profiles was ticked it takes the shared rule from everyone who
-  follows or joined it; a profile left unticked keeps its own rule
-  (#4590, `RuleTrashReachTests` ▸ `tickedSharedBesideAnUnticked`).
+  The trash answers for the ticks on the page, saved or not: a ticked
+  profile loses the rule whatever value it has in the files, and one
+  left unticked keeps its own. After All profiles was ticked the shared
+  rule goes too (#4590, `RuleTrashReachTests` ▸
+  `tickedSharedBesideAnUnticked`). A rule the draft added takes no
+  stored one with it (`RuleReachGroundTests` ▸ `tickWithNothingStored`).
   :::
 - **The edited profile's box is ticked and locked.** A page shows
   what its profile resolves, so a row that left its own profile

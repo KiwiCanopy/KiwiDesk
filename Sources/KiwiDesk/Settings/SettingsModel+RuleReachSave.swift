@@ -92,20 +92,23 @@ extension SettingsModel {
     }
 
     /// `storedEdits` less each shared tick that moved the page's own
-    /// file alone. A moved row's stays: the move takes the rule's old
-    /// key from others (#4441).
+    /// file alone, on the row's key and on the one a move took it from
+    /// (#4441).
     private var editsPastRejoins: RuleReachEdits {
         var edits = storedEdits
         guard let reach = encodedReach, let page = reachProfile else {
             return edits
         }
+        func stays(_ row: ReachSubject) -> Bool {
+            reach.ground(of: row.family)?.staysWith(row.key, page) == true
+        }
         for (family, picks) in edits.reach {
-            guard let ground = reach.ground(of: family) else { continue }
             edits.reach[family] = picks.filter { key, pick in
                 let row = ReachSubject(family: family, key: key)
-                let isMoved = (reachEdits.origins[row] ?? nil) != nil
-                return isMoved || !pick.reach.isShared
-                    || !ground.staysWith(key, page)
+                let origin = reachEdits.origins[row] ?? nil
+                return
+                    !(pick.reach.isShared && stays(row)
+                    && origin.map(stays) != false)
             }
         }
         return edits

@@ -27,13 +27,14 @@ public enum RuleWriteOrigin: Sendable {
 public enum RuleRemoval: Hashable, Sendable {
     /// The edited profile alone; the others keep theirs.
     case here
-    /// The rule as the edited profile has it (#4448): a shared one
+    /// The rule as the files have it for the edited profile, no tick
+    /// of the page's saying otherwise (#4448): a shared one
     /// goes with the base, an own one from each profile with an equal
     /// own value, and with the base where that is every profile.
     case everywhere
-    /// The named profiles that hold it, the edited one among them,
-    /// shared or their own; the others and the base keep theirs
-    /// (#4393), save that naming every profile takes an equal base too.
+    /// The profiles ticked on the page, the edited one among them,
+    /// shared or their own (#4393); the others keep theirs, and the
+    /// base goes only where that is every profile.
     case from(Set<String>)
     /// The shared rule, where "All profiles" was ticked on the page:
     /// gone for the edited profile, those `joining` it and every
@@ -226,6 +227,19 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         for profile in left { setEntry(key, for: profile, .some(nil)) }
     }
 
+    /// The ticks say who loses the rule, whatever value the files have
+    /// for it there (#4590). Nothing goes where the files gave the page
+    /// none: the ticked rule was the draft's own.
+    private mutating func release(
+        _ key: String,
+        old: Value?,
+        reach: RuleReach,
+        editing: String
+    ) {
+        guard old != nil else { return }
+        _ = release(key, reach: reach, editing: editing)
+    }
+
     private mutating func remove(
         _ key: String,
         old: Value?,
@@ -240,30 +254,11 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
                 leaveOut(key, [editing])
             }
         case .from(let names):
-            if old != nil, base[key] == old, names.isSuperset(of: profiles) {
-                setBase(key, nil)
-                for profile in profiles
-                where entries[profile]?[key] == .some(old) {
-                    setEntry(key, for: profile, .none)
-                }
-                dropIdleMarks(key)
-                return
-            }
-            for profile in profiles
-            where names.contains(profile)
-                && resolved(key, for: profile) == old
-            {
-                if base[key] == nil {
-                    setEntry(key, for: profile, .none)
-                } else {
-                    leaveOut(key, [profile])
-                }
-            }
+            release(key, old: old, reach: .listed(names), editing: editing)
         case .shared(let joining):
-            // A rule the files never gave the page is not the one ticked.
-            guard old != nil else { return }
-            _ = release(
+            release(
                 key,
+                old: old,
                 reach: .shared(joining: joining),
                 editing: editing
             )

@@ -104,7 +104,7 @@ struct RuleReachGroundTests {
         #expect(t.base["slack"] == nil)
         #expect(t.resolved("slack", for: "Work") == nil)
         #expect(t.resolved("slack", for: "Home") == nil)
-        #expect(t.resolved("slack", for: "Away") == 3)
+        #expect(t.resolved("slack", for: "Away") == nil)
     }
 
     /// The trash after an unsaved "All profiles" (#4590).
@@ -127,12 +127,12 @@ struct RuleReachGroundTests {
     }
 
     /// What was ticked was the page's own new rule.
-    @Test("A shared tick's removal leaves a rule the page left out")
-    func sharedTickWithNothingStored() {
-        let t = removed(
-            [("Work", own(nil)), ("Home", nil)],
-            .shared(joining: [])
-        )
+    @Test(
+        "A ticked removal leaves a rule the page left out",
+        arguments: [RuleRemoval.shared(joining: []), .from(["Work", "Home"])]
+    )
+    func tickWithNothingStored(_ removal: RuleRemoval) {
+        let t = removed([("Work", own(nil)), ("Home", nil)], removal)
         #expect(t.resolved("slack", for: "Home") == 2)
     }
 

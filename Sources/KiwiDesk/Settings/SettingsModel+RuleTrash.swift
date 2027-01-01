@@ -16,4 +16,26 @@ extension SettingsModel {
         }
         return naming(ticked, editing, encodedReach?.keyLayers.profiles ?? [])
     }
+
+    /// `named` for a rule's row, its tick read as the encode reads it:
+    /// in a layer only some profiles have, "All profiles" is those
+    /// (#3535).
+    func ruleNamed(
+        _ removal: RuleRemoval,
+        _ row: ReachSubject,
+        ticked: RuleReach?
+    ) -> RuleRemoval {
+        var ticked = ticked
+        if row.family == .gesture, let pick = ticked,
+            let stored = layeredReach, let editing = reachProfile
+        {
+            ticked =
+                gesturePicks(
+                    [row.key: pick],
+                    over: stored,
+                    editing: editing
+                )[row.key]
+        }
+        return named(removal, ticked: ticked, by: RuleRemoval.namingRule)
+    }
 }

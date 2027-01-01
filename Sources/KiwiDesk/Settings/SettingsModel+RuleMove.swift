@@ -128,7 +128,7 @@ extension SettingsModel {
                 ?? renamedReach(row, isBack: true)?.reach
             leave(
                 row,
-                named(.everywhere, ticked: ticked, by: RuleRemoval.namingRule)
+                ruleNamed(.everywhere, row, ticked: ticked)
             )
         }
         if let subject {
