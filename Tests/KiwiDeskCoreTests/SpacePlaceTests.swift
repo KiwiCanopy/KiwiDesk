@@ -1,3 +1,4 @@
+import CoreGraphics
 import Testing
 
 @testable import KiwiDeskCore
@@ -70,6 +71,22 @@ struct SpacePlaceTests {
         let moved = space.place(w(3), .before, w(2), isTiled: tiled)
         #expect(moved)
         #expect(space.maximized == nil)
+    }
+
+    /// #966: the row's rest was measured at a slot a reorder moves.
+    @Test("a reorder lets go of the scroll slot, an arrival keeps it")
+    func scrollSlot() {
+        var space = space([1, 2, 3], mode: .scrolling)
+        space.scrollRest = ScrollRest(
+            offset: 40,
+            focus: w(1),
+            position: 40,
+            restingOn: nil
+        )
+        space.place(w(9), .after, w(3)) { _ in true }
+        #expect(space.scrollRest?.slot != nil)
+        space.place(w(1), .after, w(3)) { _ in true }
+        #expect(space.scrollRest == ScrollRest(offset: 40))
     }
 
     @Test("a member keeps its own height")

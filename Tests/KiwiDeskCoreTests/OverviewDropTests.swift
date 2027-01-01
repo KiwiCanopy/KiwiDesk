@@ -268,6 +268,16 @@ struct OverviewDropTests {
         #expect(row(core, Self.two) == [4])
     }
 
+    /// The picture is older than the move that took 5 away.
+    @Test("beside a window that left they go into the Space shown")
+    func targetLeft() {
+        let core = makeCore()
+        #expect(landing(core, 4, .after, 5, in: Self.one) == .inSpace)
+        #expect(drop(core, [4], .after, 5, in: Self.one).isEmpty)
+        #expect(Set(row(core, Self.one)) == [1, 2, 3, 4])
+        #expect(row(core, Self.two) == [5])
+    }
+
     @Test("from several Spaces it is one undo step as well")
     func origins() {
         let core = makeCore()

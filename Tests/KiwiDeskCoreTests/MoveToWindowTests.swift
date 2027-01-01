@@ -168,8 +168,8 @@ struct MoveToWindowTests {
 
     enum Broken: CaseIterable {
         case itself, unknown, side, floats, targetFloats, untiled
-        case fullScreen, targetFullScreen, pocketed, sticky, visiting
-        case visits
+        case fullScreen, fullScreenAtHome, targetFullScreen
+        case pocketed, sticky, visiting, visits
     }
 
     @Test(
@@ -195,6 +195,9 @@ struct MoveToWindowTests {
                 $0.mode = .floating
             }
         case .fullScreen: change(1) { $0.isFullscreen = true }
+        case .fullScreenAtHome:
+            change(1) { $0.isFullscreen = true }
+            target = 2
         case .targetFullScreen: change(4) { $0.isFullscreen = true }
         case .pocketed:
             core.state.workspaces.remove(id(4))
