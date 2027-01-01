@@ -42,12 +42,12 @@ extension SpaceOverviewSurfaceTests {
         #expect(try !look(1) && look(2))
     }
 
-    /// The icon stands beside them, the title under them.
-    @Test("a wide title takes no buttons away that it does not touch")
-    func besideIcon() throws {
+    /// A panel of `size` with a long title: its buttons, icon and title.
+    private func titled(
+        _ size: CGSize
+    ) throws -> (pair: CALayer, stand: [CALayer]) {
         let view = view(.init(id: "1", windows: [1], isShown: true))
         let layer = SpaceOverviewWindowLayer()
-        let size = CGSize(width: 200, height: 100)
         layer.draw(
             CGRect(origin: .zero, size: size),
             picture: nil,
@@ -78,8 +78,22 @@ extension SpaceOverviewSurfaceTests {
             paint: view.paint
         )
         let parts = try #require(layer.box.sublayers?.first?.sublayers)
-        let pair = parts[1]
-        let stand = try #require(parts[0].sublayers)
+        return (parts[1], try #require(parts[0].sublayers))
+    }
+
+    /// Too low for two lines, the icon leads the title from the corner.
+    @Test("an icon in their corner takes the buttons away")
+    func underIcon() throws {
+        let (pair, stand) = try titled(CGSize(width: 200, height: 24))
+        #expect(stand.allSatisfy { !$0.isHidden })
+        #expect(stand[0].frame.minX < 20)
+        #expect(pair.isHidden)
+    }
+
+    /// The icon stands beside them, the title under them.
+    @Test("a wide title takes no buttons away that it does not touch")
+    func besideIcon() throws {
+        let (pair, stand) = try titled(CGSize(width: 200, height: 100))
         #expect(!pair.isHidden)
         #expect(stand[0].frame.union(stand[1].frame).intersects(pair.frame))
         #expect(!stand.contains { $0.frame.intersects(pair.frame) })
