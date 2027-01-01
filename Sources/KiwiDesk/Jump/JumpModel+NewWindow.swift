@@ -24,8 +24,7 @@ extension JumpModel {
                 name: app.app.name,
                 row: index
             )
-        } else if list.results.indices.contains(index) {
-            let entry = list.results[index].entry
+        } else if let entry = list.windowRow(index)?.entry {
             openNewWindow(.process(entry.pid), name: entry.app, row: index)
         }
     }

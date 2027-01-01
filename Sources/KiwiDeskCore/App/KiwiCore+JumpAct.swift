@@ -37,7 +37,7 @@ extension KiwiCore {
     /// (`JumpEntry.isExtra`), so nothing says it has none (#4525).
     private func hasExtraWindow(_ pid: pid_t) -> Bool {
         state.windows.windows(pid: pid).contains {
-            $0.isTransientOverlay && jumpNeedsQuery($0) != nil
+            $0.isTransientOverlay && jumpPlace($0) != nil
         }
             || state.minimizeOrder.contains { $0.pid == pid && $0.isExtra }
     }

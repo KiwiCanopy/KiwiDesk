@@ -4,9 +4,9 @@ import Testing
 @testable import KiwiDeskCore
 
 /// Picture-in-picture and other extra windows ride along in Jump to
-/// window's rows for a query alone (#4525): no strip tile, never the
+/// window's rows under More windows (#4525): no strip tile, never the
 /// last-used window, and Move here and Swap here refuse them.
-@Suite("Jump to window finds extra windows by typing (#4525)", .serialized)
+@Suite("Extra windows in Jump to window (#4525)", .serialized)
 @MainActor
 struct JumpExtraWindowTests {
     private final class Recorder {
@@ -55,7 +55,7 @@ struct JumpExtraWindowTests {
         core.jumpEntries().first { $0.target == .window(WindowID(id)) }
     }
 
-    @Test("a titled standard overlay needs a query; a popup has no row")
+    @Test("a titled standard overlay has a row; a popup has none")
     func onlyExtraWindows() {
         let core = makeCore()
         track(core, 1, title: "Video", overlay: true)
@@ -63,16 +63,16 @@ struct JumpExtraWindowTests {
         track(core, 3, title: "Menu", overlay: true, subrole: "AXUnknown")
         track(core, 4, title: "Panel", overlay: true, subrole: nil)
         track(core, 5, title: "Page")
-        #expect(row(core, 1)?.needsQuery == true)
+        #expect(row(core, 1)?.isUnderMore == true)
         #expect(row(core, 1)?.isExtra == true)
         #expect(row(core, 1)?.isFloating == true)
         #expect(row(core, 1)?.space == "1")
         for id in [2, 3, 4] as [UInt32] { #expect(row(core, id) == nil) }
-        #expect(row(core, 5)?.needsQuery == false)
+        #expect(row(core, 5)?.isUnderMore == false)
         #expect(row(core, 5)?.isExtra == false)
     }
 
-    @Test("typing finds it by title and app, the open list never")
+    @Test("typing finds it by title and app; at rest it comes last")
     func foundByTyping() {
         let core = makeCore()
         track(core, 1, title: "Picture-in-Picture", overlay: true)
@@ -82,7 +82,7 @@ struct JumpExtraWindowTests {
         func ids(_ query: String) -> [JumpEntry.Target] {
             JumpSearch.matches(rows, query: query).map(\.entry.target)
         }
-        #expect(ids("") == [.window(WindowID(2))])
+        #expect(ids("") == [.window(WindowID(2)), .window(WindowID(1))])
         #expect(ids("pic") == [.window(WindowID(1))])
         // After the normal windows, however recent.
         #expect(ids("zen") == [.window(WindowID(2)), .window(WindowID(1))])
@@ -122,14 +122,14 @@ struct JumpExtraWindowTests {
     }
 
     /// Either flag alone keeps a row from being the last-used one.
-    @Test("a row on a query and an extra row are each never last used")
+    @Test("a row under More windows and an extra row are each never last used")
     func lastUsedAsksBoth() {
         let core = makeCore()
         for id in [1, 2] as [UInt32] {
             track(core, id, title: "Page")
             core.state.stampFocusRecency(WindowID(id))
         }
-        func rows(extra: Bool, needsQuery: Bool) -> [JumpEntry] {
+        func rows(extra: Bool, isUnderMore: Bool) -> [JumpEntry] {
             [
                 JumpEntry(
                     target: .window(WindowID(1)),
@@ -149,22 +149,22 @@ struct JumpExtraWindowTests {
                     spaceIcon: nil,
                     status: .shown,
                     isExtra: extra,
-                    needsQuery: needsQuery
+                    place: isUnderMore ? .more : .list
                 ),
             ]
         }
-        func last(extra: Bool, needsQuery: Bool) -> JumpEntry.Target? {
-            core.jumpLastUsed(in: rows(extra: extra, needsQuery: needsQuery))
+        func last(extra: Bool, isUnderMore: Bool) -> JumpEntry.Target? {
+            core.jumpLastUsed(in: rows(extra: extra, isUnderMore: isUnderMore))
         }
         // The control: neither flag, so the newer one wins.
         #expect(
-            last(extra: false, needsQuery: false) == .window(WindowID(2))
+            last(extra: false, isUnderMore: false) == .window(WindowID(2))
         )
         #expect(
-            last(extra: true, needsQuery: false) == .window(WindowID(1))
+            last(extra: true, isUnderMore: false) == .window(WindowID(1))
         )
         #expect(
-            last(extra: false, needsQuery: true) == .window(WindowID(1))
+            last(extra: false, isUnderMore: true) == .window(WindowID(1))
         )
     }
 
@@ -196,7 +196,7 @@ struct JumpExtraWindowTests {
         let entry = row(core, 1)
         #expect(entry?.status == .minimized)
         #expect(entry?.isExtra == true)
-        #expect(entry?.needsQuery == false)
+        #expect(entry?.isUnderMore == false)
         #expect(entry?.moveBlock == .extraWindow)
         #expect(entry?.movesHere == false)
         #expect(entry?.swapBlock == .floating)

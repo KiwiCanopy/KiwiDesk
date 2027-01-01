@@ -27,39 +27,25 @@ extension KiwiCore {
         return .ok()
     }
 
-    /// `kiwihub.set_extra_window_rule(rule)`: every extra window no
-    /// rule of its own names.
-    func setKiwiHubExtraWindowRule(
-        _ args: [JSONValue]
-    ) -> CommandResponse {
-        guard let raw = args.first?.stringValue,
-            let rule = KiwiHubWindowRule(rawValue: raw)
-        else { return .expected(KiwiHubWindowRule.self) }
-        setAppWide(persisting: false) {
-            $0.kiwiHubWindowRules.setExtra(rule)
-        }
-        return .ok()
-    }
-
-    /// `KiwiHubWindowRules.needsQuery` for a window of `app` (#4526);
+    /// `KiwiHubWindowRules.place` for a window of `app` (#4526);
     /// `title` is nil for a hidden app's row.
-    func jumpNeedsQuery(
+    func jumpPlace(
         _ app: AppRef,
         title: String?,
         openExtra: Bool = false
-    ) -> Bool {
-        appWide.kiwiHubWindowRules.needsQuery(
+    ) -> KiwiHubWindowRule {
+        appWide.kiwiHubWindowRules.place(
             app: app.listKey,
             title: title,
             openExtra: openExtra
         )
     }
 
-    /// Whether only a query lists tracked `window`; nil where it has
-    /// no row, a dialog, panel or popup no titled rule names (#4539).
-    func jumpNeedsQuery(_ window: ManagedWindow) -> Bool? {
+    /// Where tracked `window` is listed; nil where it has no row, a
+    /// dialog, panel or popup no titled rule names (#4539).
+    func jumpPlace(_ window: ManagedWindow) -> KiwiHubWindowRule? {
         guard window.needsTitledRule else {
-            return jumpNeedsQuery(
+            return jumpPlace(
                 window.appRef,
                 title: window.title,
                 openExtra: window.isExtraWindow
@@ -67,6 +53,5 @@ extension KiwiCore {
         }
         return appWide.kiwiHubWindowRules
             .titledRule(app: window.appRef.listKey, title: window.title)
-            .map { $0 == .search }
     }
 }

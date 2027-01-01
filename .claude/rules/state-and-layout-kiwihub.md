@@ -115,9 +115,9 @@ family's shared rules and its index.
   placed first in `jumpSnapshot`, never left to recency; a second
   reader of "the window you are in" in the list takes that value
   (`JumpYoursTests`).
-- **A reader of `JumpSnapshot.entries` that speaks for the list
-  without a query skips `JumpEntry.needsQuery` (#4525)**: the
-  entries also hold rows only typing finds, such as
+- **A reader of `JumpSnapshot.entries` that speaks for the open list
+  skips `JumpEntry.isUnderMore` (#4525, #4539)**: the
+  entries also hold the rows of More windows, such as
   picture-in-picture, which take no strip tile, no count and no
   "used last" (`JumpExtraRowTests`, `JumpExtraWindowTests` ▸
   `outsideTheStrip`). A reader that asks what the window IS — its
@@ -129,11 +129,11 @@ family's shared rules and its index.
   `ManagedWindow.isExtraWindow` alone, never its title's words or
   `isPopup` (`ExtraWindowCorpusTests`), and any other overlay only
   where `KiwiHubWindowRules.titledRule` names it, through
-  `jumpNeedsQuery(_:)` (#4539). `isExtra` is the row's fact and covers
+  `jumpPlace(_:)` (#4539). `isExtra` is the row's fact and covers
   both; the verdicts the verbs and the Spaces side share stay on
   `isExtraWindow`, and the Windows side refuses such a row through the
   `listSwapRefusal` and `listMoveHereRefusal`
   (`KiwiHubTitledRuleTests` ▸ `otherSidesStand`, `jumpOnly`). Every builder of a row asks
-  `jumpNeedsQuery` for the flag, and one of an extra window that is not
+  `jumpPlace` for the flag, and one of an extra window that is not
   minimized says so through `openExtra`
   (`KiwiHubWindowRuleListTests` ▸ `minimizedExtra`).

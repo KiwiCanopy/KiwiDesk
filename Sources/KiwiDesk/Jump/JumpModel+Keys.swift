@@ -52,11 +52,11 @@ extension JumpModel {
         case .swapHere:
             if let index = list.selection { pick(index, .swapHere) }
         case .quick(let index, let moveHere):
-            if list.digitReaches(index) {
-                pick(index, moveHere ? .moveHere : .jump)
+            if let row = list.row(ofDigit: index) {
+                pick(row, moveHere ? .moveHere : .jump)
             }
         case .quickSwap(let index):
-            if list.digitReaches(index) { pick(index, .swapHere) }
+            if let row = list.row(ofDigit: index) { pick(row, .swapHere) }
         case .escape:
             if list.query.isEmpty {
                 onClose()

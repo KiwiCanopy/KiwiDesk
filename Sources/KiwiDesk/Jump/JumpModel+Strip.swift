@@ -24,7 +24,7 @@ extension JumpModel {
         if !JumpSearch.isBlank(list.query), list.tile == 0 {
             return JumpAppText.noResults
         }
-        return list.snapshot.entries.allSatisfy(\.needsQuery)
+        return list.snapshot.entries.allSatisfy(\.isUnderMore)
             ? L("jump.empty.other", "No other windows")
             : L("jump.empty.no_match", "No open windows match")
     }
@@ -67,7 +67,7 @@ extension JumpModel {
     private func announceTile() {
         let name = list.stripApp.map(\.name) ?? JumpStripText.allName
         let row =
-            list.selected.map { JumpRowText.spoken($0.entry) }
+            list.selection.map { _ in selectionSpoken }
             ?? list.yours.map(JumpStripText.yoursSpoken)
         onAnnounce(JumpStripText.moved(tile: name, row: row ?? emptyText))
     }

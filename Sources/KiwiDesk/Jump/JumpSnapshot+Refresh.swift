@@ -63,12 +63,19 @@ extension JumpSnapshot {
 enum JumpRowID: Hashable {
     case entry(JumpEntry.Target)
     case app(String)
+    /// The line of More windows (#4539).
+    case more
 }
 
 extension JumpList {
     var rowIDs: [JumpRowID] {
-        results.map { .entry($0.entry.target) }
-            + appResults.map { .app($0.app.bundleID) }
+        rows.map {
+            switch $0 {
+            case .window(let match): .entry(match.entry.target)
+            case .more: .more
+            case .app(let app): .app(app.app.bundleID)
+            }
+        }
     }
 
     var selectedID: JumpRowID? {

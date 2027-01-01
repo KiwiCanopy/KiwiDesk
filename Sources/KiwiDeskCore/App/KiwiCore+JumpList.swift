@@ -7,8 +7,8 @@ import AppKit
 /// neither a jump nor Move here does anything for the window the
 /// user is in (owner, 2026-10-12); the snapshot's `yours` names it
 /// instead (#3168, `docs/design-decisions.md`). An extra window,
-/// such as picture-in-picture, rides along for a query (#4525), and
-/// so does a dialog, panel or popup a titled rule names (#4539).
+/// such as picture-in-picture, sits under More windows (#4525), and a
+/// dialog, panel or popup is listed where a titled rule puts it (#4539).
 /// Read once when the panel opens. A ⌘Q, ⌘H or ⌘W reads it again
 /// (#3951), and a gone extra row can drop out of it (#4539).
 extension KiwiCore {
@@ -58,7 +58,7 @@ extension KiwiCore {
             here: here,
             hub: hub,
             partner: id,
-            needsQuery: jumpNeedsQuery(window)
+            listed: jumpPlace(window)
         )
     }
 
@@ -143,29 +143,29 @@ extension KiwiCore {
         state.windows.all
             .sorted { $0.id.raw < $1.id.raw }
             .compactMap { window in
-                jumpNeedsQuery(window).map {
+                jumpPlace(window).map {
                     trackedJumpEntry(
                         window,
                         here: here,
                         hub: hub,
                         partner: partner,
-                        needsQuery: $0
+                        listed: $0
                     )
                 }
             }
     }
 
-    /// `needsQuery` is `jumpNeedsQuery(_:)`'s answer, nil only for the
+    /// `listed` is `jumpPlace(_:)`'s answer, nil only for the
     /// current window.
     private func trackedJumpEntry(
         _ window: ManagedWindow,
         here: SpaceID?,
         hub: DisplayID?,
         partner: WindowID?,
-        needsQuery: Bool?
+        listed: KiwiHubWindowRule?
     ) -> JumpEntry {
         // Its row allows the jump alone (#4539).
-        let jumpOnly = window.needsTitledRule && needsQuery != nil
+        let jumpOnly = window.needsTitledRule && listed != nil
         let swap = jumpSwapBlock(window.id, partner: partner)
         let move = here.flatMap { jumpMoveBlock(window, into: $0) }
         let space = state.workspaces.space(of: window.id)
@@ -191,8 +191,8 @@ extension KiwiCore {
             screen: status == .shown ? jumpScreen(shownOn, hub: hub) : nil,
             isFloating: window.isFloating,
             sticky: window.stickyScope,
-            isExtra: window.isTransientOverlay && needsQuery != nil,
-            needsQuery: needsQuery ?? false
+            isExtra: window.isTransientOverlay && listed != nil,
+            place: listed ?? .list
         )
     }
 
@@ -240,7 +240,7 @@ extension KiwiCore {
                     display(forUUID: host?.displayUUID),
                     hub: hub
                 ),
-                needsQuery: jumpNeedsQuery(app, title: entry.title)
+                place: jumpPlace(app, title: entry.title)
             )
         }
     }
@@ -286,8 +286,8 @@ extension KiwiCore {
                 moveBlock: moveBlock,
                 isOtherApp: jumpIsOtherApp(app),
                 isExtra: record.isExtra,
-                // An extra one is listed at rest too (#4525).
-                needsQuery: jumpNeedsQuery(app, title: record.title)
+                // An extra one is under Minimized too (#4525).
+                place: jumpPlace(app, title: record.title)
             )
         }
     }
@@ -320,7 +320,7 @@ extension KiwiCore {
                     status: .shown,
                     swapBlock: yours ?? .hiddenApp,
                     isOtherApp: jumpIsOtherApp(app.ref),
-                    needsQuery: jumpNeedsQuery(app.ref, title: nil)
+                    place: jumpPlace(app.ref, title: nil)
                 )
             }
     }

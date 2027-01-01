@@ -134,6 +134,19 @@ struct JumpRowsList: View {
                 onHoverEnd: { model.endHover(.row(index)) }
             )
             .equatable()
+        case .more(let drawn):
+            JumpMoreRowView(
+                drawn: drawn,
+                onActivate: { pick in model.clickRow(index, pick: pick) },
+                pickModifiers: {
+                    model.pickModifiers(NSEvent.modifierFlags)
+                },
+                onHover: {
+                    model.hoverRow(index, pointer: model.currentPointer())
+                },
+                onHoverEnd: { model.endHover(.row(index)) }
+            )
+            .equatable()
         }
     }
 

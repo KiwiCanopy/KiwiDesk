@@ -5,7 +5,7 @@ extension APIReference {
     static let kiwihubActions = [
         "show", "show_last_app", "set_key", "set_side",
         "set_side_order", "set_space_parts", "set_window_rule",
-        "remove_window_rule", "set_extra_window_rule",
+        "remove_window_rule",
     ]
 
     static let kiwihubRecords: [String: APIRecord] = [
@@ -41,8 +41,8 @@ extension APIReference {
             .choice("parts", KiwiHubSpacePart.self, optional: true)
         ),
         "set_window_rule": APIRecord(
-            "Lists an app's windows, or those titled with the text, "
-                + "from the start or only on search.",
+            "Lists an app's windows, or those titled with the text, or "
+                + "puts them under More windows.",
             .text("app"),
             .choice("rule", KiwiHubWindowRule.self),
             .text("title", optional: true)
@@ -51,11 +51,6 @@ extension APIReference {
             "Removes one of KiwiHub's window rules.",
             .text("app"),
             .text("title", optional: true)
-        ),
-        "set_extra_window_rule": APIRecord(
-            "Lists picture-in-picture and other extra windows from "
-                + "the start or only on search.",
-            .choice("rule", KiwiHubWindowRule.self)
         ),
     ]
 }

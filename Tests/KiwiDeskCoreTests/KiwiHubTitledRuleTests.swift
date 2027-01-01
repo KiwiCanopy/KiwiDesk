@@ -13,10 +13,7 @@ struct KiwiHubTitledRuleTests {
     private static let pid: pid_t = 900_001
     private let dialog = JumpEntry.Target.window(WindowID(1))
 
-    private func makeCore(
-        _ rules: [String: String],
-        extra: String? = nil
-    ) -> KiwiCore {
+    private func makeCore(_ rules: [String: String]) -> KiwiCore {
         let core = makeTestCore()
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
@@ -30,10 +27,7 @@ struct KiwiHubTitledRuleTests {
         }
         core.state.workspaces.activate("1")
         core.setAppWide(persisting: false) {
-            $0.kiwiHubWindowRules = KiwiHubWindowRules(
-                stored: rules,
-                extra: extra
-            )
+            $0.kiwiHubWindowRules = KiwiHubWindowRules(stored: rules)
         }
         return core
     }
@@ -74,21 +68,21 @@ struct KiwiHubTitledRuleTests {
                 let core = makeCore(["\(Self.bundle):Sharing": word.rawValue])
                 track(core, 1, title: "Sharing now", subrole: subrole)
                 let row = row(core)
-                #expect(row?.needsQuery == (word == .search))
+                #expect(row?.isUnderMore == (word == .more))
                 #expect(row?.isExtra == true)
             }
         }
     }
 
-    @Test("a bare rule, the extra windows' and a later word admit none")
+    @Test("a bare rule, another title and a later word admit none")
     func othersAdmitNone() {
-        for (rules, extra) in [
-            ([Self.bundle: "list"], "list"),
-            (["\(Self.bundle):Other": "list"], nil),
-            (["\(Self.bundle):Sharing": "later"], "list"),
-            (["app.test.else:Sharing": "list"], nil),
-        ] as [([String: String], String?)] {
-            let core = makeCore(rules, extra: extra)
+        for rules in [
+            [Self.bundle: "list"],
+            ["\(Self.bundle):Other": "list"],
+            ["\(Self.bundle):Sharing": "later"],
+            ["app.test.else:Sharing": "list"],
+        ] {
+            let core = makeCore(rules)
             track(core, 1, title: "Sharing now")
             #expect(row(core) == nil, "\(rules)")
         }

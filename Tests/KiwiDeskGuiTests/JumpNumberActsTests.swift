@@ -85,6 +85,7 @@ struct JumpNumberActsTests {
                 switch $0 {
                 case .window(let row): row.digit
                 case .app(let row): row.digit
+                case .more: nil
                 }
             }
         }
