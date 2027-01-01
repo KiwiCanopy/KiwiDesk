@@ -219,6 +219,7 @@ extension KiwiCore {
             )
         case .windowResized(let id, let frame):
             handleWindowResized(id, frame: frame, previous: preEventFrame)
+            onWindowResize()
             handleFloatGeometryForBars(id)
         case .windowDestroyed(let id, let wasMinimized):
             forgetGoneWindow(id, pid: goneWindowPID)

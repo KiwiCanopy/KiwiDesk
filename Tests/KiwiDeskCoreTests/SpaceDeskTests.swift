@@ -100,6 +100,31 @@ struct SpaceDeskTests {
         #expect(desk.windows.last?.focused == true)
     }
 
+    /// What its picture has to be asked in (#4576).
+    @Test("A window keeps its real size where its place has another")
+    func realSize() throws {
+        let core = makeCore("bsp", count: 2)
+        for (focus, width) in [(nil, 500.0), (1, 640.0)] as [(UInt32?, Double)]
+        {
+            for raw in [1, 2] as [UInt32] {
+                core.state.apply(
+                    .windowResized(
+                        WindowID(raw),
+                        CGRect(x: 0, y: 0, width: width, height: 400)
+                    )
+                )
+            }
+            let desk = try desk(core, focusing: focus)
+            #expect(desk.windows.count == 2)
+            for window in desk.windows {
+                #expect(window.size == CGSize(width: width, height: 400))
+            }
+            #expect(
+                try shown(desk, 1).size != CGSize(width: width, height: 400)
+            )
+        }
+    }
+
     @Test("A Floating Space's windows stand where they are")
     func floatingStands() throws {
         let core = makeCore("floating", count: 3)

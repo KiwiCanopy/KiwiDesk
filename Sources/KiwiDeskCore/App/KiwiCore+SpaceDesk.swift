@@ -38,6 +38,7 @@ extension KiwiCore {
                 id: id,
                 place: place,
                 floating: floating,
+                size: self.state.windows[id]?.frame.size ?? .zero,
                 focused: id == focused
             )
         }

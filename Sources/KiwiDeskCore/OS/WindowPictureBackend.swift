@@ -14,6 +14,14 @@ public struct WindowPicture: @unchecked Sendable {
     public var contents: Any? {
         CVPixelBufferGetIOSurface(buffer)?.takeUnretainedValue()
     }
+
+    /// Pixels.
+    public var size: CGSize {
+        CGSize(
+            width: CVPixelBufferGetWidth(buffer),
+            height: CVPixelBufferGetHeight(buffer)
+        )
+    }
 }
 
 /// Why a stream stopped on its own.

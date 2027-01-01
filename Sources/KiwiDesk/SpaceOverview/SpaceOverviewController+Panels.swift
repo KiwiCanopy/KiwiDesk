@@ -56,22 +56,34 @@ extension SpaceOverviewController {
         if opening.readsWallpapers.isEmpty { draw() }
     }
 
-    /// A terminal's title changes many times a second, and each owes a
-    /// whole read of the desk, so they share one.
-    static let titleWait: TimeInterval = 0.2
+    /// A terminal's title changes many times a second, as does a
+    /// resized window's size, and each owes a whole read of the desk,
+    /// so they share one.
+    static let lateWait: TimeInterval = 0.2
 
     /// A picture carries its window's title, a panel or a cell plate is
     /// written.
     func titleChanged() {
-        guard let opening, !owesTitles,
+        guard let opening,
             opening.art.mode == .panels
                 || opening.model.columns.contains(where: \.showsPlate)
         else { return }
-        owesTitles = true
+        oweLateRead()
+    }
+
+    /// A stream takes its window's own shape (#4576).
+    func windowResized() {
+        guard opening?.art.mode == .pictures else { return }
+        oweLateRead()
+    }
+
+    private func oweLateRead() {
+        guard !owesLateRead else { return }
+        owesLateRead = true
         let current = number
-        after(Self.titleWait) { [weak self] in
+        after(Self.lateWait) { [weak self] in
             guard let self, number == current else { return }
-            owesTitles = false
+            owesLateRead = false
             oweRead()
         }
     }

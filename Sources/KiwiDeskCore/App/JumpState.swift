@@ -154,6 +154,9 @@ final class JumpState {
     /// `KiwiCore.onTitleChange`'s store.
     var onTitleChange: @MainActor () -> Void = {}
 
+    /// `KiwiCore.onWindowResize`'s store.
+    var onWindowResize: @MainActor () -> Void = {}
+
     /// Runs a minimized swap's second half after the arrival's own
     /// arm (#2884). Pinned by `makeTestCore` to run at once.
     var afterArrival: (@escaping @MainActor () -> Void) -> Void = {
