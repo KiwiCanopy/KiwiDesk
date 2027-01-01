@@ -136,10 +136,28 @@ struct RuleTrashReachTests {
         model.setAllProfiles(.space, Self.app, true)
         #expect(try left(model) == [])
         #expect(model.encodedReach?.appRules.base[Self.app] == nil)
-        // One that kept its own is not named, so it keeps it.
+        // The tick joins an equal own value too; taken back, Home keeps
+        // its own.
+        let joined = try makeModel(owners: ["Work", "Home"])
+        joined.setAllProfiles(.space, Self.app, true)
+        #expect(try left(joined) == [])
         let other = try makeModel(owners: ["Work", "Home"])
-        other.setAllProfiles(.space, Self.app, true)
+        other.setReach(.space, Self.app, .shared(joining: []))
         #expect(try left(other) == ["Home"])
+    }
+
+    /// Home's rule is another one, so the trash is not about it, and no
+    /// later profile gets the shared rule back.
+    @Test("All profiles ticked beside a different own value")
+    func tickedSharedBesideAnother() throws {
+        let model = try makeModel(owners: ["Work"])
+        var home = try model.core.profiles.read(name: "Home")
+        home.appRules = AppRuleOverride(rules: [Self.app: "2"])
+        try model.core.profiles.write(home)
+        model.reload()
+        model.setAllProfiles(.space, Self.app, true)
+        #expect(try left(model) == ["Home"])
+        #expect(model.encodedReach?.appRules.base[Self.app] == nil)
     }
 
     @Test("every box ticked by hand names followers and owners alike")

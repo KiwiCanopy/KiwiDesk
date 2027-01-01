@@ -143,4 +143,31 @@ extension ReachTickDirtyTests {
         model.config.appRules[Self.mail] = "2"
         #expect(try row().differing == ["Home"])
     }
+
+    /// The switch writes a value where the page had none, which a page
+    /// that follows does not own.
+    @Test("a tiling switch turned on and back is no own value in a copy")
+    func switchPutBackFollows() throws {
+        let model = try model()
+        model.selectEditTarget("Home")
+        model.config.settings.tiling.offHidesBars = false
+        model.config.settings.tiling.start = true
+        #expect(!model.copyWaitsOnReach)
+        model.saveEditedProfileCopy(named: "Copy")
+        let copy = try model.core.profiles.read(name: "Copy")
+        #expect(copy.settings.tiling.offHidesBars == nil)
+        #expect(copy.settings.tiling.start == nil)
+    }
+
+    /// A value edited on a row that follows is the copy's own, the
+    /// shared one left alone (#3785).
+    @Test("a tiling value edited for everyone is the copy's own")
+    func editedSharedToggleIsCopied() throws {
+        let model = try model()
+        model.selectEditTarget("Home")
+        model.config.settings.tiling.start = false
+        model.saveEditedProfileCopy(named: "Copy")
+        let copy = try model.core.profiles.read(name: "Copy")
+        #expect(copy.settings.tiling.start == false)
+    }
 }

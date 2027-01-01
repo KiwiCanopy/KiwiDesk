@@ -91,8 +91,9 @@ extension SettingsModel {
         return !edits.keepsTo(page)
     }
 
-    /// `storedEdits` less each shared pick that moved the page's own
-    /// file alone.
+    /// `storedEdits` less each shared tick that moved the page's own
+    /// file alone. A carried pick stays: its move took the rule's old
+    /// key from others (#4441).
     private var editsPastRejoins: RuleReachEdits {
         var edits = storedEdits
         guard let reach = encodedReach, let page = reachProfile else {
@@ -101,7 +102,8 @@ extension SettingsModel {
         for (family, picks) in edits.reach {
             guard let ground = reach.ground(of: family) else { continue }
             edits.reach[family] = picks.filter { key, pick in
-                !(pick.reach.isShared && ground.staysWith(key, page))
+                !(!pick.isCarried && pick.reach.isShared
+                    && ground.staysWith(key, page))
             }
         }
         return edits

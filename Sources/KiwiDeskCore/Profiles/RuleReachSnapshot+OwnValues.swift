@@ -45,21 +45,22 @@ extension RuleReachSnapshot {
         }
         profile.floatRules = touch.floatOverride
         profile.tileRules = touch.tileOverride
-        writeTilingToggle(for: name, into: &profile.settings.tiling)
+        writeTilingToggle(for: name, into: &profile.settings.tiling) {
+            $0.touched[name]?.contains($1) == true
+        }
     }
 
-    /// Writes `name`'s own start and hide values where its entry moved:
-    /// one equal to the base included (#4448), nil where it follows.
-    /// `isKept` leaves a key as `settings` has it.
+    /// Writes `name`'s own start and hide values for the keys `writes`
+    /// names: one equal to the base included (#4448), nil where it
+    /// follows.
     func writeTilingToggle(
         for name: String,
         into settings: inout TilingToggleSettings,
-        except isKept: (String) -> Bool = { _ in false }
+        where writes: (RuleReachTable<Bool>, String) -> Bool
     ) {
         typealias Table = RuleReachTable<Bool>
         func own(_ key: String, in table: Table) -> Bool?? {
-            guard table.touched[name]?.contains(key) == true, !isKept(key)
-            else { return nil }
+            guard writes(table, key) else { return nil }
             return .some(table.tilingOwn(key, for: name))
         }
         if let start = own(Table.tilingStartKey, in: tilingStart) {
@@ -86,18 +87,15 @@ extension RuleReachSnapshot {
         return drafted
     }
 
-    /// The toggle's half of `drafted`, over the values the page holds. A
-    /// value edited for everyone stays the page's: the copy writes no
-    /// shared one (#3785).
+    /// The toggle's half of `drafted`, over the values the page holds,
+    /// where a switch put back reads as an own one. A value edited for
+    /// everyone stays the page's: the copy writes no shared one (#3785).
     func draftToggle(
         of name: String,
         into settings: inout TilingToggleSettings
     ) {
-        let shared = tilingStart.baseTouched.union(tilingOffHides.baseTouched)
-        writeTilingToggle(
-            for: name,
-            into: &settings,
-            except: shared.contains
-        )
+        writeTilingToggle(for: name, into: &settings) {
+            !$0.baseTouched.contains($1)
+        }
     }
 }

@@ -19,7 +19,8 @@ extension SettingsModel {
 
     /// `named` for a rule's row. "All profiles" ticked on a value the
     /// page's profile still owns in the files is shared on the page
-    /// alone, so the trash names the profiles it reads (#4448).
+    /// alone, so its trash takes the shared rule too, and spares an
+    /// equal own value the tick did not join (#4448).
     func ruleNamed(
         _ removal: RuleRemoval,
         _ row: ReachSubject,
@@ -35,8 +36,8 @@ extension SettingsModel {
             let editing = reachProfile,
             layeredReach?.ground(of: stored.family)?
                 .follows(stored.key, editing) == false,
-            let users = reading(row.family, row.key)?.users
+            let page = reading(row.family, row.key)
         else { return named }
-        return .from(users)
+        return .from(Set(page.profiles).subtracting(page.equalOwn))
     }
 }
