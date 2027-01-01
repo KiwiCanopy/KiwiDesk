@@ -106,8 +106,13 @@ extension TilingEngine {
         // layout can never disagree about the arrangement, and a
         // pinned fixture pins them together. The per-window
         // screen PICK below legitimately stays on
-        // `ScreenList.all` — it needs screen objects, not rects.
+        // `ScreenList.all` — it asks which real screen holds it.
         let allVisible = allScreenBounds()
+        // Read once for the whole pass, and only where one parks.
+        lazy var screens = ScreenList.all.map {
+            GeometryUtils.axVisibleFrame(of: $0)
+        }
+        lazy var offScreen = GeometryUtils.axVisibleFrame(of: fallback)
         for space in state.workspaces.allSpaces
         where !visible.contains(space.id) {
             for id in space.windows {
@@ -118,7 +123,8 @@ extension TilingEngine {
                 else { continue }
                 let (bounds, corner) = parkTarget(
                     of: window,
-                    fallback: fallback,
+                    screens: screens,
+                    fallback: offScreen,
                     among: allVisible
                 )
                 stash(
@@ -146,7 +152,7 @@ extension TilingEngine {
             guard let window = state.windows[id] else { continue }
             let bounds =
                 Self.pocketParkBounds(of: window.frame, among: allVisible)
-                ?? GeometryUtils.axVisibleFrame(of: fallback)
+                ?? offScreen
             stash(
                 window,
                 in: bounds,
@@ -160,20 +166,17 @@ extension TilingEngine {
         }
     }
 
-    /// The screen bounds and corner `window` parks at: the screen
-    /// it sits on, else `fallback`. `allVisible`
+    /// The screen bounds and corner `window` parks at: the one of
+    /// `screens` it sits on, else `fallback`. `allVisible`
     /// may hold the screen itself, which the corner score skips.
     private func parkTarget(
         of window: ManagedWindow,
-        fallback: NSScreen,
+        screens: [CGRect],
+        fallback: @autoclosure () -> CGRect,
         among allVisible: [CGRect]
     ) -> (CGRect, HideCorner) {
-        let screen =
-            ScreenList.all.first {
-                GeometryUtils.axVisibleFrame(of: $0)
-                    .intersects(window.frame)
-            } ?? fallback
-        let bounds = GeometryUtils.axVisibleFrame(of: screen)
+        let bounds =
+            screens.first { $0.intersects(window.frame) } ?? fallback()
         return (
             bounds,
             Self.optimalHideCorner(for: bounds, among: allVisible)

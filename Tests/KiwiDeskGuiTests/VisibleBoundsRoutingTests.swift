@@ -85,12 +85,13 @@ struct VisibleBoundsRoutingTests {
         // `screen(containing:)` is static — no instance in hand.
         "Tiling/TilingEngine+Layout.swift": 1,
         // Parking picks each window's OWN screen from
-        // `NSScreen.screens` (it needs screen objects); a
-        // one-rect hook would collapse every display onto the
-        // same bounds. Its corner scan's rect list reads the
-        // `allScreenBounds` topology seam instead (#878). The
-        // third is a pocketed window's fallback screen (#4233).
-        "Tiling/TilingEngine+Stash.swift": 3,
+        // `ScreenList.all`, read once per pass; a one-rect hook
+        // would collapse every display onto the same bounds. Its
+        // corner scan's rect list reads the `allScreenBounds`
+        // topology seam instead (#878). The second is the
+        // fallback screen of a window on none, a pocketed one
+        // included (#4233).
+        "Tiling/TilingEngine+Stash.swift": 2,
         // The bar strips are drawn ON a screen; a fabricated rect
         // would place real chrome nowhere. The shelf plan reads it
         // once per display for both bars (#1517); the App Bar's
