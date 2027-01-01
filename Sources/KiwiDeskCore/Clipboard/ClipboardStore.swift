@@ -29,6 +29,11 @@ actor ClipboardStore {
     /// files stay until `forgetDeleted`; a crash leaves them to the
     /// next open, which sweeps every file the list does not name.
     var deleted: [ClipboardItem] = []
+    /// Files that stayed when they were to go; the next delete tries
+    /// again, and so does an open.
+    var leftovers: Set<String> = []
+    /// Whether the stored list still names what was deleted (#4355).
+    var owesIndex = false
 
     init(
         vault: ClipboardVault,
@@ -63,6 +68,8 @@ actor ClipboardStore {
     func open() throws(Unavailable) -> FreshStart? {
         opened = nil
         deleted = []
+        leftovers = []
+        owesIndex = false
         if let newer = vault.newerFormat() {
             throw .newerFormat(newer.format)
         }

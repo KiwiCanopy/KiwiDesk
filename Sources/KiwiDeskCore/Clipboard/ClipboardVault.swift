@@ -11,6 +11,10 @@ struct ClipboardVault: Sendable {
     /// `clipboard/`, the `ConfigArtifact`.
     let directory: URL
 
+    /// Asked before each file is written; a test throws here what a
+    /// full disk answers.
+    var beforeWrite: @Sendable () throws -> Void = {}
+
     init(machineDirectory: URL) {
         directory = machineDirectory.appendingPathComponent(
             Self.folderName,
@@ -77,14 +81,23 @@ struct ClipboardVault: Sendable {
     /// history it says a delete was cut short.
     var hasHistory: Bool { exists(history) }
 
-    /// Deletes the blobs `names`; one that stays is swept by the
-    /// next open.
-    func deleteBlobs(_ names: Set<String>) {
-        for name in names {
-            try? FileManager.default.removeItem(
-                at: blobs.appendingPathComponent(name)
-            )
+    /// Deletes the blobs `names` and answers those that stay; the
+    /// next open sweeps them.
+    @discardableResult
+    func deleteBlobs(_ names: Set<String>) -> Set<String> {
+        let left = names.filter {
+            let url = blobs.appendingPathComponent($0)
+            try? FileManager.default.removeItem(at: url)
+            return exists(url)
         }
+        stampFolders()
+        return left
+    }
+
+    /// Deletes the list alone; the history then opens as empty.
+    func deleteIndex() throws {
+        guard exists(index) else { return }
+        try FileManager.default.removeItem(at: index)
         stampFolders()
     }
 
@@ -135,6 +148,7 @@ struct ClipboardVault: Sendable {
     private func write(_ sealed: Data, to url: URL) throws {
         let temporary = blobs.appendingPathComponent(UUID().uuidString)
         do {
+            try beforeWrite()
             try sealed.write(to: temporary)
             try FileManager.default.setAttributes(
                 [
@@ -145,7 +159,7 @@ struct ClipboardVault: Sendable {
                 ofItemAtPath: temporary.path
             )
             guard rename(temporary.path, url.path) == 0 else {
-                throw CocoaError(.fileWriteUnknown)
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
             }
         } catch {
             try? FileManager.default.removeItem(at: temporary)

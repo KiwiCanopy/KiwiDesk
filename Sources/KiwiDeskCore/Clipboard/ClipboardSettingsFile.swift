@@ -61,7 +61,15 @@ struct ClipboardSettingsFile: Sendable {
         try vault.prepareDirectory()
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try vault.beforeWrite()
         try encoder.encode(Body(settings)).write(to: url, options: .atomic)
+    }
+
+    /// Only for "off" on a full disk (`ClipboardRecorder.turnOff`).
+    func remove() throws {
+        do {
+            try FileManager.default.removeItem(at: url)
+        } catch CocoaError.fileNoSuchFile {}
     }
 
     func newerFormat() -> NewerFormatOnDisk? {

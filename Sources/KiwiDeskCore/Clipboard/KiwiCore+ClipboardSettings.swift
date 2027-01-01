@@ -15,7 +15,7 @@ extension KiwiCore {
 
     /// Why the settings file cannot be changed, nil where it can.
     public var clipboardSettingsProblem: ClipboardSettingsFailure? {
-        switch clipboard.file.readBesideHistory() {
+        switch clipboard.readStored() {
         case .absent, .loaded: nil
         case .corrupt: .unreadable
         case .newer: .newerFormat

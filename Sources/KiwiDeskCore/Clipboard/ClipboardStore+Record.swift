@@ -155,20 +155,12 @@ extension ClipboardStore {
         )
     }
 
-    /// Stores `next` as the list, then deletes the files it no
-    /// longer names; a list that fails to land leaves both as they
-    /// were.
-    /// Answers whether anything changed.
+    /// `store`, where `next` differs; answers whether it did.
     @discardableResult
     func commit(_ next: ClipboardIndex) throws -> Bool {
-        guard let (seal, index) = opened else { throw NotOpen() }
+        guard let index = opened?.index else { throw NotOpen() }
         guard next != index else { return false }
-        try write(next, seal: seal)
-        opened = (seal, next)
-        vault.deleteBlobs(
-            index.blobNames.subtracting(next.blobNames)
-                .subtracting(ClipboardIndex(items: deleted).blobNames)
-        )
+        try store(next)
         return true
     }
 }
