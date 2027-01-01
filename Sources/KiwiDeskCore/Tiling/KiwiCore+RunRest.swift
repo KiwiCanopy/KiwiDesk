@@ -16,22 +16,52 @@ extension KiwiCore {
     /// owes no z-order restore (#2235 ruling, 2026-10-22).
     func persistRunHeads() {
         for (id, cover) in tiler.runCovers {
-            // A push's length lasts exactly while the run plans it
-            // (#2709, `RunCover.Run.sized`).
-            let planned = Set(cover.runs.flatMap(\.sized))
-            guard let space = state.workspaces[id] else { continue }
-            let sizes = space.runSizes.filter { planned.contains($0.key) }
-            guard
-                space.runHeads != cover.heads
-                    || space.runTails != cover.tails
-                    || sizes != space.runSizes
-            else { continue }
-            state.workspaces.withSpace(id) {
-                $0.runHeads = cover.heads
-                $0.runTails = cover.tails
-                $0.runSizes = sizes
-            }
+            persistRunHeads(of: cover, in: id)
         }
+    }
+
+    private func persistRunHeads(of cover: RunCover, in id: SpaceID) {
+        // A push's length lasts exactly while the run plans it
+        // (#2709, `RunCover.Run.sized`).
+        let planned = Set(cover.runs.flatMap(\.sized))
+        guard let space = state.workspaces[id] else { return }
+        let sizes = space.runSizes.filter { planned.contains($0.key) }
+        guard
+            space.runHeads != cover.heads
+                || space.runTails != cover.tails
+                || sizes != space.runSizes
+        else { return }
+        state.workspaces.withSpace(id) {
+            $0.runHeads = cover.heads
+            $0.runTails = cover.tails
+            $0.runSizes = sizes
+        }
+    }
+
+    /// Writes what a retile would for Space `id` without the pass:
+    /// its healed track weights and, where it is shown, where its row
+    /// and runs rest. For `onProbe` alone, which puts all of it back
+    /// (#4528).
+    func settleAsRetiled(_ id: SpaceID) {
+        // In the grace a heal would owe the live desk a pass.
+        if let space = state.workspaces[id], space.mode == .track,
+            !isInHealGrace
+        {
+            healSessionWeights(of: space)
+        }
+        persistScrollRest()
+        guard state.workspaces.visibleSpaces.contains(id),
+            let space = state.workspaces[id],
+            let screen = TilingEngine.screen(for: id, in: state)
+        else { return }
+        let input = tiler.layoutInput(
+            state: state,
+            space: space,
+            screen: screen
+        )
+        tiler.recordMonocleShown(input)
+        guard let cover = TilingEngine.cover(of: input) else { return }
+        persistRunHeads(of: cover, in: id)
     }
 
     /// Every window a shown Space's run hides (#2235).

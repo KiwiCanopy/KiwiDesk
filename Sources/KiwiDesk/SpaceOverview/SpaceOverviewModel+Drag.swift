@@ -1,72 +1,45 @@
 import AppKit
 import KiwiDeskCore
 
-/// A window in the hand.
-struct SpaceOverviewLift: Equatable {
-    let window: WindowID
-    let from: SpaceID
-    /// Where in the window it was taken, as shares of its size.
-    let grip: CGPoint
-    /// Its size as it was taken, drawn a little smaller in the hand.
-    let size: CGSize
-    /// The pointer, global AX.
-    var at: CGPoint
-    /// The Space under the pointer it would go into, and why Core
-    /// would refuse; asked as the pointer reaches the Space.
-    var target: SpaceID?
-    var refusal: OverviewMoveRefusal?
-
-    static let shrink: CGFloat = 0.9
-    /// The way a press goes before it is a drag.
-    static let threshold: CGFloat = PressDrag.threshold
-
-    var rect: CGRect {
-        let size = CGSize(
-            width: size.width * Self.shrink,
-            height: size.height * Self.shrink
-        )
-        return CGRect(
-            origin: CGPoint(
-                x: at.x - grip.x * size.width,
-                y: at.y - grip.y * size.height
-            ),
-            size: size
-        )
-    }
-}
-
 extension SpaceOverviewModel {
-    /// Takes `id` at the global `point`, where the press began; false
-    /// where it cannot be carried.
+    /// Takes `id` at the global `point`, where the press began, and
+    /// what goes with it; false where it cannot be carried.
     @discardableResult
     func pickUp(_ id: WindowID, at point: CGPoint) -> Bool {
-        guard !isOver, lift == nil, let (column, index) = place(of: id) else {
-            return false
+        guard !isOver, lift == nil else { return false }
+        let stood = placedRects()
+        closeCarryRoom()
+        let items = carry.dragged(id).compactMap {
+            lifted($0, at: point, from: stood[$0]?.rect)
         }
-        let space = column.spaces[index]
-        guard space.window(id)?.info.block == nil,
-            let drawn = space.drawn[id]
-        else {
+        guard items.contains(where: { $0.id == id }) else {
             onDeadKey()
             return false
         }
-        let rect = column.geometry
-            .rect(drawn, in: index, pan: space.pan.x)
-            .offsetBy(dx: column.frame.minX, dy: column.frame.minY)
-        lift = SpaceOverviewLift(
-            window: id,
-            from: space.id,
-            grip: CGPoint(
-                x: (point.x - rect.minX) / max(rect.width, 1),
-                y: (point.y - rect.minY) / max(rect.height, 1)
-            ),
-            size: rect.size,
-            at: point
-        )
+        lift = SpaceOverviewLift(items: items, grabbed: id, at: point)
+        lift?.gather.target = 1
         hover = nil
         refusal = nil
         onChange()
         return true
+    }
+
+    private func lifted(
+        _ id: WindowID,
+        at point: CGPoint,
+        from gap: CGRect?
+    ) -> SpaceOverviewLift.Item? {
+        guard let (column, index) = place(of: id) else { return nil }
+        let space = column.spaces[index]
+        guard let window = space.window(id), window.info.block == nil,
+            let drawn = space.drawn[id]
+        else { return nil }
+        return .init(
+            window: window,
+            from: space.id,
+            start: gap ?? global(drawn, in: index, of: column),
+            startAt: point
+        )
     }
 
     func drag(to point: CGPoint) {
@@ -76,76 +49,113 @@ extension SpaceOverviewModel {
         onChange()
     }
 
-    /// The Space under the pointer, its own one being none.
-    private func retarget() {
+    /// Asks Core about what is under the pointer, once for each place.
+    func retarget() {
         guard let lift else { return }
-        let target = spaceUnder(lift.at).flatMap {
-            $0 == lift.from ? nil : $0
+        let over = column(at: lift.at).flatMap { column in
+            column.landing(
+                at: local(lift.at, of: column),
+                held: lift.ids,
+                now: lift.over
+            )
         }
-        guard target != lift.target else { return }
-        self.lift?.target = target
-        self.lift?.refusal = target.flatMap {
-            doors.refusal(lift.window, $0)
-        }
+        guard over != lift.over else { return }
+        let before = lift.answer.landing
+        let answer = over.map { self.answer($0, for: lift.ids) } ?? .init()
+        self.lift?.over = over
+        self.lift?.answer = answer
+        if answer.landing != before { self.lift?.rested = 0 }
     }
 
-    private func spaceUnder(_ point: CGPoint) -> SpaceID? {
-        guard let column = column(at: point) else { return nil }
-        let local = CGPoint(
-            x: point.x - column.frame.minX,
-            y: point.y - column.frame.minY
-        )
-        if let hit = column.hit(local) { return column.spaces[hit.space].id }
-        // The gap around a Space counts as it, not the empty sides.
-        let geometry = column.geometry
-        return geometry.band(at: local.y).flatMap { index in
-            let rect = geometry.rect(index).insetBy(dx: -20, dy: 0)
-            return local.x >= rect.minX && local.x <= rect.maxX
-                ? column.spaces[index].id : nil
+    /// Where a drop on `over` really goes: an edge nothing can stand
+    /// at and a swap that is refused fall back to the Space.
+    func answer(
+        _ over: SpaceOverviewLanding,
+        for ids: [WindowID]
+    ) -> SpaceOverviewLift.Answer {
+        if case .swap(let target, _) = over, ids.count == 1,
+            doors.swapRefusal(ids[0], target) == nil
+        {
+            return .init(landing: over)
         }
+        let asked = ids.map { doors.landing($0, over.slot, over.space) }
+        if asked.contains(.beside) { return .init(landing: over) }
+        if asked.contains(.inSpace) {
+            return .init(landing: .space(over.space))
+        }
+        for case .refused(let reason) in asked {
+            return .init(refusal: reason)
+        }
+        return .init()
     }
 
-    /// Lets the window go: into the Space under it, else back.
+    /// Lets the windows go: to the place shown, else back.
     func drop(cancel: Bool = false) {
+        guard lift != nil else { return }
+        if cancel || !isInRoom { closeRoom() }
         guard let lift else { return }
+        let stood = placedRects()
         self.lift = nil
-        let target = cancel ? nil : lift.target
-        // Asked again: what it would answer can have changed.
-        let reason = target.flatMap { doors.refusal(lift.window, $0) }
-        let moved =
-            reason == nil
-            && target.map { doors.move(lift.window, $0) } ?? false
+        let landing = cancel ? nil : lift.landing
+        var from = lift.hand.merging(stood) { $1 }
+        if case .swap(let target, _) = landing, let at = place(of: target) {
+            from[target] = stoodRect(target, in: at.index, of: at.column)
+        }
+        let failures = landing.map { act(lift, $0) } ?? []
+        // A drag of what was picked up ends the carry.
+        if landing != nil, carry.contains(lift.grabbed) { carry.cancel() }
         // A held window may have scrolled a stack between two Spaces.
         for column in columns { column.center(column.middle) }
+        for column in columns {
+            for space in column.spaces { space.endPreview() }
+        }
         reload()
-        fly(lift)
-        if let target, moved {
-            follow(lift.window, into: target)
-        } else if target != nil {
-            refuse(lift.window, reason)
+        fly(from)
+        let stayed = Set(failures.map(\.window))
+        let moved = lift.ids.filter { !stayed.contains($0) }
+        if let landing, let first = moved.first {
+            follow(
+                moved.contains(lift.grabbed) ? lift.grabbed : first,
+                into: landing.space
+            )
+        }
+        if let failure = failures.first {
+            refuse(failure.window, failure.reason)
+        } else if !cancel, landing == nil, let reason = lift.answer.refusal {
+            refuse(lift.grabbed, reason)
         }
         onChange()
     }
 
-    /// The window starts its way home from under the pointer.
-    private func fly(_ lift: SpaceOverviewLift) {
-        guard !still, let (column, index) = place(of: lift.window) else {
-            return
+    private func act(
+        _ lift: SpaceOverviewLift,
+        _ landing: SpaceOverviewLanding
+    ) -> [KiwiCore.OverviewDropFailure] {
+        guard case .swap(let target, _) = landing else {
+            return doors.drop(lift.ids, landing.slot, landing.space)
         }
-        let space = column.spaces[index]
-        space.flying = lift.window
-        space.drawn[lift.window] = column.geometry.desk(
-            lift.rect.offsetBy(
-                dx: -column.frame.minX,
-                dy: -column.frame.minY
-            ),
-            in: index,
-            pan: space.pan.x
-        )
+        return doors.swap(lift.grabbed, target)
+            ? [] : [.init(window: lift.grabbed, reason: nil)]
+    }
+
+    /// The windows go on from where they were drawn to the places the
+    /// last reading gave them, over other Spaces uncut.
+    func fly(_ from: [WindowID: StoodRect]) {
+        for (id, stood) in from {
+            guard let (column, index) = place(of: id) else { continue }
+            put(id, stood, in: index, of: column)
+            let space = column.spaces[index]
+            // From another Space's height it would be cut away.
+            if !still, let at = space.drawn[id],
+                !(0...space.bounds.height).contains(at.midY)
+            {
+                space.flying.insert(id)
+            }
+        }
     }
 
     /// The ring stays with the window that moved; the view stays put.
-    private func follow(_ id: WindowID, into space: SpaceID) {
+    func follow(_ id: WindowID, into space: SpaceID) {
         guard let (column, index) = place(of: id),
             column.spaces[index].id == space
         else { return }
@@ -153,7 +163,7 @@ extension SpaceOverviewModel {
         column.center(Int(column.offset.x.rounded()))
     }
 
-    private func refuse(_ id: WindowID, _ reason: OverviewMoveRefusal?) {
+    func refuse(_ id: WindowID, _ reason: OverviewMoveRefusal?) {
         let words =
             reason.map(DesktopsText.moveRefusal)
             ?? place(of: id)
@@ -162,6 +172,7 @@ extension SpaceOverviewModel {
         refusal = words
         onDeadKey()
         if let words { onAnnounce(words) }
+        onChange()
     }
 
     /// The stack runs on while the hand holds a window at a screen's
@@ -181,7 +192,6 @@ extension SpaceOverviewModel {
         let x = min(max(column.offset.x + push * 1.8 * dt, 0), last)
         guard push != 0, x != column.offset.x else { return false }
         column.offset.jump(to: x)
-        retarget()
         return true
     }
 }

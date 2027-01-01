@@ -143,7 +143,10 @@ struct SessionRatioSeamTests {
             let writes = text.occurrences(of: "withSessionRatios(of:")
             if writes > 0 { writer[name] = writes }
         }
-        #expect(Set(store.keys) == [Self.door])
+        // A what-if read puts the sizes back as they were (#4528).
+        #expect(
+            Set(store.keys) == [Self.door, "KiwiCore+StateProbe.swift"]
+        )
         #expect(Set(writer.keys) == [Self.door])
         let memory = try SourceScan.strippedSource(
             at: Self.root.appendingPathComponent(

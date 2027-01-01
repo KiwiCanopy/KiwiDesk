@@ -9,6 +9,11 @@ enum SpaceOverviewKey: Equatable {
     case match(forward: Bool)
     case jump
     case jumpWithLineup
+    /// ⌘↩: up, or back.
+    case pickUp
+    /// ⌃↩ and ⌥↩, while windows are picked up.
+    case dropFollow
+    case swap
     /// ⌃⌘1–9.
     case lineup(Int)
     /// ⌘N.
@@ -18,6 +23,15 @@ enum SpaceOverviewKey: Equatable {
     case escape
     /// Taken and refused: it would type or beep elsewhere.
     case dead
+
+    /// Whether a held key goes on. An act runs once a press, or a ↩
+    /// held after a drop would jump.
+    var repeats: Bool {
+        switch self {
+        case .step, .match: true
+        default: false
+        }
+    }
 
     /// `fresh` are the modifiers without those still held from the
     /// opener; `character` is what the key types without them.
@@ -31,8 +45,14 @@ enum SpaceOverviewKey: Equatable {
         switch keyCode {
         case 53: return .escape
         case 36, 76:
-            if flags.isEmpty { return .jump }
-            return flags == [.control, .command] ? .jumpWithLineup : .dead
+            return switch flags {
+            case []: .jump
+            case [.control, .command]: .jumpWithLineup
+            case .command: .pickUp
+            case .control: .dropFollow
+            case .option: .swap
+            default: .dead
+            }
         case 48:
             guard searching, flags.subtracting(.shift).isEmpty else {
                 return .dead

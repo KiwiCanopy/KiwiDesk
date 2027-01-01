@@ -142,7 +142,7 @@ extension JumpPanelController {
                 .map(Self.words)
         case .swapWindowHere(let id):
             return core.swapRefusal(.window(id), on: hub)
-                .map(Self.words)
+                .map(DesktopsText.swapRefusal)
         case .moveYours(let target, let follow):
             return overview.yours.flatMap {
                 core.overviewMoveRefusal(
@@ -191,13 +191,6 @@ extension JumpPanelController {
     /// The footer says why in a sentence where a row has room for the
     /// Desktop's name alone (#4233).
     private static func words(_ block: JumpMoveBlock) -> String {
-        guard case .otherDesktop = block else {
-            return JumpRowText.refusal(block)
-        }
-        return DesktopsText.moveRefusal(.onAnotherDesktop)
-    }
-
-    private static func words(_ block: JumpSwapBlock) -> String {
         guard case .otherDesktop = block else {
             return JumpRowText.refusal(block)
         }

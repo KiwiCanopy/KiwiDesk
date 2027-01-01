@@ -12,16 +12,17 @@ extension SpaceOverviewView {
         var order: [CALayer] = []
         var flying: [CALayer] = []
         var alive = Set<WindowID>()
+        var empty = Set<WindowID>()
+        let lift = model.lift
         for (index, space) in column.spaces.enumerated() {
             for (place, window) in space.windows.enumerated() {
                 guard let frame = space.drawn[window.id] else { continue }
                 let rect = geometry.rect(frame, in: index, pan: space.pan.x)
-                if window.id == model.lift?.window {
-                    slot.frame = rect
-                    slot.cornerRadius = radius(geometry)
-                    slot.borderColor = paint.edge
-                    slot.backgroundColor = paint.ground.copy(alpha: 0.6)
-                    order.append(slot)
+                // Behind what stands in front of the window, as it was.
+                let isPlaced = model.isPlaced(window.id, in: space)
+                if model.isAway(window.id, from: space) {
+                    empty.insert(window.id)
+                    order.append(drawSlot(window.id, rect, geometry, index))
                     continue
                 }
                 guard rect.intersects(bounds) else { continue }
@@ -33,10 +34,16 @@ extension SpaceOverviewView {
                     rect,
                     radius(geometry),
                     room: room(of: place, in: space, index, geometry),
-                    geometry: geometry
+                    geometry: geometry,
+                    isPanel: isPanel(window, in: space)
                 )
+                layer.show(
+                    dropMark(window.id, isPlaced: isPlaced),
+                    radius: radius(geometry)
+                )
+                drawPick(place, in: space, layer, index, geometry)
                 layer.box.opacity = Float(space.grow.x)
-                guard window.id != space.flying else {
+                guard !space.flying.contains(window.id) else {
                     flying.append(layer.box)
                     continue
                 }
@@ -44,7 +51,8 @@ extension SpaceOverviewView {
                 order.append(layer.box)
             }
         }
-        if let lifted = model.lift?.window { alive.insert(lifted) }
+        alive.formUnion(lift?.inHand.map(\.id) ?? [])
+        slots = slots.filter { empty.contains($0.key) }
         for (id, layer) in windowLayers where !alive.contains(id) {
             layer.box.removeFromSuperlayer()
             windowLayers[id] = nil
@@ -66,14 +74,16 @@ extension SpaceOverviewView {
         _ index: Int,
         _ geometry: SpaceOverviewGeometry
     ) -> SpaceOverviewRoom? {
-        guard art.mode == .panels || space.windows[place].isPlate,
+        guard isPanel(space.windows[place], in: space),
             let own = space.windows[place].frame
         else { return nil }
         func rect(_ frame: CGRect) -> CGRect {
             geometry.local(frame, pan: space.pan.target)
         }
         let front = space.windows.dropFirst(place + 1)
-            .filter { $0.id != model.lift?.window }
+            .filter {
+                space.makesRoom || !model.isAway($0.id, from: space)
+            }
             .compactMap(\.frame).map(rect)
         let whole = rect(own)
         let area = geometry.restSize(index)
@@ -95,24 +105,132 @@ extension SpaceOverviewView {
         )
     }
 
-    private func layer(of id: WindowID) -> SpaceOverviewWindowLayer {
+    /// Whether `window` shows its icon and title: for want of a picture,
+    /// or since its shape in the room made for a drop would leave too
+    /// little of its own. By the shape it will have, so it is settled
+    /// before the window gets there.
+    private func isPanel(
+        _ window: SpaceOverviewSpace.Window,
+        in space: SpaceOverviewSpace
+    ) -> Bool {
+        if art.mode == .panels || window.isPlate { return true }
+        guard space.makesRoom, let place = window.frame?.size else {
+            return false
+        }
+        return !SpaceOverviewWindowLayer.keepsPicture(
+            of: window.size,
+            in: place
+        )
+    }
+
+    /// The mark of a held window in its gap, and of a swap's other one.
+    private func dropMark(
+        _ id: WindowID,
+        isPlaced: Bool
+    ) -> (mark: SpaceOverviewDropMark, opacity: Double)? {
+        if isPlaced { return (SpaceOverviewDropMark(paint), 1) }
+        guard model.lift?.swap?.target == id, swapShare > 0 else {
+            return nil
+        }
+        return (SpaceOverviewDropMark(paint), swapShare)
+    }
+
+    /// How far a swap's marks have faded in; at once without motion.
+    private var swapShare: Double {
+        guard let lift = model.lift else { return 0 }
+        return model.still ? (lift.room == nil ? 0 : 1) : lift.settled.x
+    }
+
+    /// The dashes of a window picked up by key, where it still is.
+    private func drawPick(
+        _ place: Int,
+        in space: SpaceOverviewSpace,
+        _ layer: SpaceOverviewWindowLayer,
+        _ index: Int,
+        _ geometry: SpaceOverviewGeometry
+    ) {
+        let window = space.windows[place]
+        guard model.carry.contains(window.id),
+            !model.isPlaced(window.id, in: space),
+            model.lift?.ids.contains(window.id) != true,
+            let whole = space.drawn[window.id].map({
+                geometry.rect($0, in: index, pan: space.pan.x)
+            })
+        else { return layer.pick.hide() }
+        let front = space.windows.dropFirst(place + 1)
+            .compactMap { space.drawn[$0.id] }
+            .map { geometry.cut($0, in: index, pan: space.pan.x) }
+        let sight = SpaceOverviewRoom(
+            whole: whole,
+            within: geometry.rect(index).intersection(bounds),
+            covers: front
+        )
+        layer.pick.draw(
+            on: CGRect(origin: .zero, size: whole.size),
+            radius: radius(geometry),
+            free: sight.free,
+            number: model.pickNumber(of: window.id),
+            fades: model.fades(window.id),
+            paint: paint,
+            scale: self.window?.backingScaleFactor ?? 2
+        )
+    }
+
+    private func drawSlot(
+        _ id: WindowID,
+        _ rect: CGRect,
+        _ geometry: SpaceOverviewGeometry,
+        _ index: Int
+    ) -> CALayer {
+        let slot = slots[id] ?? SpaceOverviewSlotLayer()
+        slots[id] = slot
+        let guest = model.lift?.swap?.target.flatMap { other in
+            model.place(of: other).flatMap {
+                $0.column.spaces[$0.index].window(other)?.info
+            }
+        }
+        let whole = GeometryUtils.systemWindowCornerRadius
+        slot.draw(
+            SpaceOverviewGeometry.cut(rect, to: geometry.rect(index)),
+            seen: rect.intersection(geometry.rect(index))
+                .intersection(bounds),
+            radius: whole * geometry.drawnScale,
+            paint: paint,
+            guest: guest.flatMap { info in
+                swapShare == 0
+                    ? nil
+                    : .init(
+                        icon: art.icon(info.pid),
+                        title: DesktopsText.title(of: info),
+                        ink: paint.ink,
+                        scale: self.window?.backingScaleFactor ?? 2,
+                        mark: SpaceOverviewDropMark(paint),
+                        opacity: swapShare
+                    )
+            }
+        )
+        return slot.box
+    }
+
+    func layer(of id: WindowID) -> SpaceOverviewWindowLayer {
         if let layer = windowLayers[id] { return layer }
         let layer = SpaceOverviewWindowLayer()
         windowLayers[id] = layer
         return layer
     }
 
-    private func draw(
+    func draw(
         _ window: SpaceOverviewSpace.Window,
         _ layer: SpaceOverviewWindowLayer,
         _ rect: CGRect,
         _ radius: CGFloat,
         room: SpaceOverviewRoom?,
         geometry: SpaceOverviewGeometry,
+        isPanel: Bool? = nil,
         lifted: Bool = false
     ) {
         let panels = art.mode == .panels
-        let solid = panels || window.isPlate
+        let solid = isPanel ?? (panels || window.isPlate)
         layer.draw(
             rect,
             picture: art.pictures[window.id],
@@ -127,7 +245,7 @@ extension SpaceOverviewView {
                 radius: radius,
                 fades: model.fades(window.id),
                 isLifted: lifted,
-                isPlate: window.isPlate,
+                isPlate: window.isPlate || solid && !panels,
                 fill: solid ? surface.fill : paint.ground,
                 edge: solid ? surface.edge : paint.edge,
                 edgeWidth: solid ? 1 : 0.5,
@@ -143,40 +261,5 @@ extension SpaceOverviewView {
             ),
             paint: paint
         )
-    }
-
-    /// The window in the hand, on every screen it reaches.
-    func drawLift(_ geometry: SpaceOverviewGeometry) {
-        guard let lift = model.lift, let place = model.place(of: lift.window)
-        else { return }
-        let space = place.column.spaces[place.index]
-        guard
-            let index = space.windows.firstIndex(where: {
-                $0.id == lift.window
-            })
-        else { return }
-        let rect = lift.rect.offsetBy(
-            dx: -column.frame.minX,
-            dy: -column.frame.minY
-        )
-        let layer = layer(of: lift.window)
-        layer.box.opacity = 1
-        draw(
-            space.windows[index],
-            layer,
-            rect,
-            radius(geometry),
-            // Nothing covers it, whatever did where it came from.
-            room: space.windows[index].frame.map {
-                SpaceOverviewRoom(
-                    size: place.column.geometry.local($0, pan: 0).size
-                )
-            },
-            geometry: place.column.geometry,
-            lifted: true
-        )
-        if layer.box.superlayer !== front.layer {
-            front.layer?.addSublayer(layer.box)
-        }
     }
 }

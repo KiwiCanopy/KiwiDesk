@@ -123,10 +123,15 @@ final class SpaceOverviewController: NSObject {
         SpaceOverviewModel.Doors(
             overview: { [core] in core.desktopOverview(on: hub) },
             desk: { [core] in core.spaceDesk(of: $0, focusing: $1) },
-            refusal: { [core] in
-                core.overviewMoveRefusal($0, into: $1, follow: false)
+            landing: { [core] in core.overviewLanding($0, at: $1, in: $2) },
+            preview: { [core] in
+                core.overviewPreview(of: $0, at: $1, in: $2, focusing: $3)
             },
-            move: { [core] in core.overviewMove($0, into: $1, follow: false) },
+            drop: { [core] in
+                core.overviewDrop($0, at: $1, in: $2, follow: false)
+            },
+            swapRefusal: { [core] in core.overviewSwapRefusal($0, $1) },
+            swap: { [core] in core.overviewSwap($0, $1) },
             newSpace: { [core] in core.newSpaceInPlace(beside: $0) },
             newSpaceSymbol: { [core] in core.temporarySymbol }
         )

@@ -95,7 +95,9 @@ family's shared rules and its index.
   through `recordMonocleShown`, from that branch and from
   `KiwiCore.retile`'s gate-held branch, so a held pass files the
   focus before a float can take the anchor; and a new filing site
-  is a pass, never a read (`MonocleParkShownMemberHoldTests`).
+  is a pass, never a read (`MonocleParkShownMemberHoldTests`). The
+  exception is `settleAsRetiled`, which runs under `onProbe` alone,
+  and `onProbe` puts the member back (#4528, `OverviewPreviewTests`).
 - **A what-if placement hands its settings through, never swaps
   `tiler.settings` (#3719).** `layoutInput`, `layoutBounds(on:for:)`
   and `shelfInput` take an optional `settings:` that

@@ -25,6 +25,12 @@ struct WindowCarry: Equatable {
         }
     }
 
+    /// Lets go of the windows that are gone.
+    mutating func keep(_ stands: (WindowID) -> Bool) {
+        ids.removeAll { !stands($0) }
+        if ids.isEmpty { queryLeads = false }
+    }
+
     /// Puts every window back.
     mutating func cancel() { self = WindowCarry() }
 

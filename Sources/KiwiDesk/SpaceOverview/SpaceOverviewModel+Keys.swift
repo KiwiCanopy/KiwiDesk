@@ -4,6 +4,7 @@ import KiwiDeskCore
 /// Keys, the search and the lineups.
 extension SpaceOverviewModel {
     func press(_ key: SpaceOverviewKey, repeated: Bool = false) {
+        guard !repeated || key.repeats else { return }
         guard lift == nil else {
             // Esc puts the window back; no other key acts on it.
             return key == .escape ? drop(cancel: true) : onDeadKey()
@@ -12,6 +13,7 @@ extension SpaceOverviewModel {
             refusal = nil
             onChange()
         }
+        if carry.isActive, pressCarrying(key) { return }
         switch key {
         case .step(let way): step(way, repeated: repeated)
         case .match(let forward): stepMatch(forward, repeated: repeated)
@@ -27,20 +29,35 @@ extension SpaceOverviewModel {
             else { return onDeadKey() }
             pick(lineup: choice.name)
         case .newSpace:
-            if !repeated { makeSpace() }
+            makeSpace()
         case .pictures:
             offersPictures ? onPictures() : onDeadKey()
         case .escape:
             query.isEmpty ? onClose() : search("")
-        case .dead: onDeadKey()
+        case .pickUp: togglePick()
+        case .dead, .dropFollow, .swap: onDeadKey()
         }
+    }
+
+    /// The keys that mean another thing while windows are picked up;
+    /// whether this was one.
+    private func pressCarrying(_ key: SpaceOverviewKey) -> Bool {
+        switch key {
+        case .jump: dropCarry()
+        case .dropFollow: dropCarry(follow: true)
+        case .swap: swapCarry()
+        case .jumpWithLineup, .lineup: onDeadKey()
+        case .escape where query.isEmpty: cancelCarry()
+        default: return false
+        }
+        return true
     }
 
     /// Whether the line shows its keys, and the way to pictures with
     /// them.
     var offersPictures: Bool {
         lacksPictures && lift == nil && refusal == nil && query.isEmpty
-            && !showsLineups
+            && !showsLineups && !carry.isActive
     }
 
     /// Makes a Space below the selected one and goes to it, in the
@@ -69,6 +86,8 @@ extension SpaceOverviewModel {
         guard let selection, let column = column(of: selection.display),
             let index = column.index(of: selection.space)
         else { return onDeadKey() }
+        // The windows that stand in a gap are no step.
+        closeCarryRoom()
         let next = selection.window.flatMap {
             SpaceOverviewStep.next(from: $0, way, in: column.spaces[index])
         }
@@ -111,6 +130,9 @@ extension SpaceOverviewModel {
 
     func search(_ text: String) {
         guard text != query else { return }
+        // The field takes its text back.
+        guard lift == nil else { return onChange() }
+        closeCarryRoom()
         query = JumpSearch.isBlank(text) ? "" : text
         matches = found()
         guard !query.isEmpty else {
@@ -179,12 +201,13 @@ extension SpaceOverviewModel {
     ) {
         guard !isOver, let index = column.index(of: space) else { return }
         refusal = nil
+        if dropsCarry(column.spaces[index], window) { return }
         if let window {
             select(window, in: index, of: column)
         } else {
             land(on: index, in: column)
         }
-        pick(lineup: nil)
+        carry.isActive ? dropCarry() : pick(lineup: nil)
     }
 
     func pick(lineup: String?) {
@@ -221,7 +244,7 @@ extension SpaceOverviewModel {
 
     /// Whether the held keys ask for the lineups.
     var showsLineups: Bool {
-        modifiers == [.control, .command] && lineup != nil
+        modifiers == [.control, .command] && lineup != nil && !carry.isActive
     }
 
     // MARK: modifiers

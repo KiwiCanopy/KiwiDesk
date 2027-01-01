@@ -9885,7 +9885,16 @@ order.
   Space, goes there.
 - Typing finds windows by app and title and shows how many match. The
   arrows, **Tab** and **⇧Tab** then go through the matches.
-- Dragging a window onto another Space moves it there.
+- **⌘Return**, or a click with **⌘**, picks up a window, or puts it back.
+  **Return** then drops all you picked up behind the selected window, or
+  into an empty Space, in the order you picked them; **⌃Return** drops
+  them and goes there; **⌥Return** swaps a single one with the selected
+  window. [`move_to_window`](#move_to_window) and [`swap`](#swap) do the
+  same by command.
+- Dragging a window to another one's edge puts it beside that window,
+  onto its middle swaps the two, and beside the windows of a Space moves
+  it into that Space. Hold it still for a moment and the Space makes room
+  to show the result. Nothing moves before you let go.
 - **⌘N** makes a temporary Space below the selected one and stays in the
   overview, where [`new_space`](#new_space) goes there.
 - **⌃⌘Return** goes to the selected Space and shows a
@@ -9893,8 +9902,9 @@ order.
   [`focus_space_and_show_lineup`](#focus_space_and_show_lineup) does.
   Where several hold it, holding **⌃⌘** shows their KiwiHub numbers,
   and **⌃⌘1**–**⌃⌘9** pick one.
-- **Escape** clears the typing, then closes the overview, as the same
-  shortcut or a click beside the Spaces does.
+- **Escape** clears the typing, then puts back what you picked up, then
+  closes the overview, as the same shortcut or a click beside the Spaces
+  does.
 
 Each window shows its app's icon and title, as far as the part of it in
 sight has room, or a live preview of the window once KiwiDesk has

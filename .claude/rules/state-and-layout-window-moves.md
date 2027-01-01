@@ -10,6 +10,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/FilingSlot.swift"
   - "Sources/KiwiDeskCore/Models/Space+Place.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+OverviewDrop.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+OverviewPreview.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+StateProbe.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceMoveBlock.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+StickyCommands.swift"
@@ -185,3 +187,9 @@ family's shared rules and its index.
   any one of them leaves `FollowFocusIntentTests` fully green
   while the follow silently stops carrying focus. The ruling is
   `docs/design-decisions.md`'s.
+- **Preview a move with the code that makes it** (#4528): the same
+  `place(…by:)`, its leaf on a copy of the state under `onProbe`.
+  Write nothing there that `onProbe` does not put back: no log, no
+  undo history, no event (`SpaceOverviewSeamTests` ▸
+  `oneStateSwap`), and compare the preview with the act per layout
+  (`OverviewPreviewTests` ▸ `sameAsTheDrop`).

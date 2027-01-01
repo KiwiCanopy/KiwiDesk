@@ -164,3 +164,9 @@ of something other than the draft goes is
   left undrawn at `.tile`; the argument for the trade lives on
   `SchematicScale`, whose doc comment says what a thumbnail is
   *for*, and `LayoutSchematicScaleTests` holds both halves.
+- **Ask where a window is, or what a pointer is over, of the
+  overview's Space `atRest`**, never of the room it makes for a held
+  window, where that window is drawn a second time (#4528,
+  `SpaceOverviewCarryRoomTests`). Every way out of a hold ends the
+  preview: a drop, Esc, another selection, a search and the close
+  (`SpaceOverviewHoldTests` ▸ `ends`).

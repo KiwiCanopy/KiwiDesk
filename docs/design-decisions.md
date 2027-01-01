@@ -19830,6 +19830,28 @@ window redraws its Space around it and leaves the desk alone.
   copy.** Opening any other file can make macOS ask for a folder, a
   question nobody could place. Every other wallpaper, and a centred
   one, gives way to a plain ground.
+- **A held window shows the result, not itself (owner, 2027-01-01).**
+  After 250 ms at rest over a place the Space lays itself out as after
+  the drop, and the held windows stand in their gaps in their final
+  shape, with a line in the focus colour and a light tint. The hand keeps
+  the app's icon, which says that nothing is dropped yet. A large held
+  window would hide the very gap it opens. The runner-up, a see-through
+  window in the hand over a green area, comes back only if the filling
+  feels restless when many places are crossed quickly.
+- **The place is judged on the layout at rest.** Making room moves the
+  target away from the pointer, so the room stays while the pointer is
+  where it was opened from or in a gap it opened; asking the windows as
+  drawn would open and close it in turn.
+- **A swap moves nothing beforehand.** Its two places are marked, and the
+  old one names the window that will come. Letting the two trade places
+  while held was the runner-up: it looks like a move, and loses a target
+  whose new place is off the screen.
+- **Windows picked up by key stay where they are** until a target has been
+  selected for 400 ms, since someone collecting windows pauses on each.
+  A stack far from any pointer would explain nothing. Their outline is
+  dashed and never in the focus colour, which is the selection's.
+- **Picking up ends the search**, or the empty Spaces a drop can go to
+  would stay out of reach; what is typed then looks for a target.
 - **A click on a "+n" reaches the window beneath.** On the desk it opens
   a list; a step here would be a second meaning for one mark.
 - **The size has no row in Settings.** Half the screen suits nearly

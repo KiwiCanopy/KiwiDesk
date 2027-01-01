@@ -27,7 +27,14 @@ final class SpaceOverviewView: NSView {
     let ring = CALayer()
     let ringGap = CALayer()
     let hover = CALayer()
-    let slot = CALayer()
+    /// The held windows' places, and what the hand shows.
+    var slots: [WindowID: SpaceOverviewSlotLayer] = [:]
+    var handIcons: [CALayer] = []
+    let badge = SpaceOverviewBadge()
+    let edgeFrame = CALayer()
+    let edgeGap = CALayer()
+    let edge = CALayer()
+    private let drops = CALayer()
     private var plateLayers: [SpaceID: CALayer] = [:]
     var windowLayers: [WindowID: SpaceOverviewWindowLayer] = [:]
     var names: [SpaceID: ShelfChipView] = [:]
@@ -71,7 +78,7 @@ final class SpaceOverviewView: NSView {
             addSubview(view)
         }
         for chip in [line, entry] { chips.addSubview(chip) }
-        for layer in [ground, blur, scrim, plates, windows, marks] {
+        for layer in [ground, blur, scrim, plates, windows, marks, drops] {
             layer.frame = bounds
             base.layer?.addSublayer(layer)
         }
@@ -79,7 +86,7 @@ final class SpaceOverviewView: NSView {
         ringGap.borderWidth = 2.5
         ring.borderWidth = 3
         hover.borderWidth = 1.5
-        slot.borderWidth = 1
+        for layer in [edgeFrame, edgeGap, edge] { drops.addSublayer(layer) }
         for layer in [ground, blur] { layer.contentsGravity = .resize }
         track()
         repaint()
@@ -128,6 +135,7 @@ final class SpaceOverviewView: NSView {
         // First, since a panel's title keeps clear of the counts.
         drawChips(geometry)
         drawWindows(geometry)
+        drawEdge(geometry)
         drawLift(geometry)
         drawRing(geometry)
         drawLine()
@@ -183,14 +191,20 @@ final class SpaceOverviewView: NSView {
             let wash = layer.sublayers?.first
             wash?.frame = layer.bounds
             wash?.backgroundColor =
-                model.lift?.target == space.id
-                    && model.lift?.refusal == nil
+                takesDrop(space.id)
                 ? paint.ring.copy(alpha: 0.2) : paint.ground
             wash?.opacity =
-                model.lift?.target == space.id
+                takesDrop(space.id)
+                    || model.lift?.answer.refusal != nil
+                        && model.lift?.target == space.id
                 ? 1 : isLeftOut(space) ? 0.65 : 0
             layer.isHidden = !layer.frame.intersects(bounds)
         }
+    }
+
+    /// Whether a drop goes into the Space beside no window of it.
+    func takesDrop(_ space: SpaceID) -> Bool {
+        model.lift?.landing == .space(space)
     }
 
     private func makePlate(_ id: SpaceID) -> CALayer {
