@@ -10,6 +10,8 @@ paths:
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDesk/Settings/SettingsModel.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LayerPass.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+*Revert.swift"
+  - "Sources/KiwiDesk/Settings/SettingsRevertRegister+Rules.swift"
   - "Sources/KiwiDesk/Settings/SettingsDraftDiff.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+KeptLayout.swift"
 ---
@@ -109,6 +111,13 @@ A row pick is keyed `layer␟lua`, so a layer renamed, deleted or
 narrowed moves, drops or trims its picks through the one
 `LayerRowPicks` (`LayerReachLifecycleTests` ▸ `renameMovesRowPicks`,
 `deleteDropsRowPicks`, `untickTrimsRowPick`).
+
+**Put a saved shortcut row back from `revertBaseline`, never from
+`cleanConfig` or `diffBaseline.layers` (#4581).** It has the names
+the draft gives layers and lenses. A row with the old name is still
+the shared row, so a Save writes that name for every profile. A door
+that brings a whole layer back puts it through `RenameRecord.take`,
+which records the Spaces and lineups too (`LayerRevertRenameTests`).
 
 **The loaded profile's page holds its RESOLVED rules, so the
 draft is not the sidecar.** On the live target the draft's app
