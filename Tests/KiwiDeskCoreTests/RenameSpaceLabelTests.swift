@@ -138,5 +138,6 @@ struct RenameSpaceLabelTests {
         let back = record.takingSpacesBack(page, names: PageRenames())
         #expect(back.layers == was.layers)
         #expect(back.layers[0].bindings[0].label == "Go to Space 3")
+        #expect(record.unrenaming(page).layers == was.layers)
     }
 }
