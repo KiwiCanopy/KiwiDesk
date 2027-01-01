@@ -155,6 +155,24 @@ struct SpaceOverviewActTests {
         #expect(rig.model.acts.isIdle)
     }
 
+    @Test("an app still there does not take the carry's line")
+    func staysWhileCarrying() {
+        LocalizationManager.shared.select("en")
+        let before = JumpActs.uptime
+        defer { JumpActs.uptime = before }
+        var now: TimeInterval = 100
+        JumpActs.uptime = { now }
+        let rig = rig(Log())
+        rig.model.press(.act(.quit))
+        rig.model.press(.pickUp)
+        let carrying = line(rig)
+        now += 3
+        rig.model.settleActs()
+        #expect(rig.spoken.last == "App 1: Hasn't quit yet")
+        #expect(rig.model.acts.notice == nil)
+        #expect(line(rig) == carrying)
+    }
+
     @Test("a press on a window gone meanwhile only reads again")
     func gone() {
         let log = Log()
