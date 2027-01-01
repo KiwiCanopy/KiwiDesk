@@ -115,20 +115,84 @@ extension LayerRevertRenameTests {
     /// The draft's other names and base say nothing of who loses it.
     @Test(
         "a trashed switch is found under the draft's names and base",
-        arguments: Trashed.allCases
+        arguments: Trashed.allCases,
+        [false, true]
     )
-    func trashThenDeleteRenamed(what: Trashed) throws {
-        func edit(_ model: SettingsModel, deletes: Bool) throws {
-            try trash(what, .everywhere, in: model)
+    func trashThenDeleteRenamed(what: Trashed, back: Bool) throws {
+        func edited(trashes: Bool, deletes: Bool) throws
+            -> (rows: [String], gestures: [String: GestureAction])
+        {
+            let model = try makeTrashModel()
+            if trashes { try trash(what, .everywhere, in: model) }
             if deletes { model.deleteLayer("Other", .here) }
             model.renameLayer("Coding", to: "Code")
             model.setShortcutBase(.hyper)
+            if back { model.setShortcutBase(.standard) }
+            return try savedHome(model)
         }
-        let alone = try makeTrashModel()
-        try edit(alone, deletes: false)
+        let saved = try edited(trashes: true, deletes: true)
+        let want = try edited(trashes: true, deletes: false)
+        let whole = try edited(trashes: false, deletes: false)
+        #expect(saved.rows == want.rows)
+        #expect(saved.gestures == want.gestures)
+        #expect(want.rows != whole.rows || want.gestures != whole.gestures)
+    }
+
+    /// The row added again is the files' row, so nobody loses it.
+    @Test(
+        "a switch added again after its trash stays with the others",
+        arguments: Trashed.allCases
+    )
+    func trashTakenBack(what: Trashed) throws {
         let model = try makeTrashModel()
-        try edit(model, deletes: true)
-        let (saved, want) = (try savedHome(model), try savedHome(alone))
+        let whole = try home(model)
+        let page = model.config
+        try trash(what, .everywhere, in: model)
+        let left = Set(model.config.layers.flatMap(\.bindings).map(\.id))
+        model.config = page
+        for at in model.config.layers.indices {
+            for row in model.config.layers[at].bindings.indices
+            where !left.contains(model.config.layers[at].bindings[row].id) {
+                model.config.layers[at].bindings[row].id = UUID()
+            }
+        }
+        model.deleteLayer("Other", .here)
+        let saved = try savedHome(model)
+        #expect(saved.rows == whole.rows)
+        #expect(saved.gestures == whole.gestures)
+    }
+
+    /// The edit is for everyone, with the delete or without it.
+    @Test(
+        "a switch given another action reaches whom it would alone",
+        arguments: [Trashed.gesture, .key]
+    )
+    func changeThenDelete(what: Trashed) throws {
+        func edited(deletes: Bool) throws
+            -> (rows: [String], gestures: [String: GestureAction])
+        {
+            let model = try makeTrashModel()
+            let right = "KiwiDesk.focus(\"right\")"
+            if what == .gesture {
+                model.config.gesture["Coding"][standard] = .bound(
+                    .run(LuaAction(lua: right, kind: .navigation))
+                )
+            } else {
+                let at = try #require(
+                    model.config.layers.firstIndex { $0.name == "Coding" }
+                )
+                let index = try #require(
+                    model.config.layers[at].bindings.firstIndex {
+                        $0.lua == KeyLayerEdits.switchLua("Other")
+                    }
+                )
+                model.config.layers[at].bindings[index].lua = right
+            }
+            if deletes { model.deleteLayer("Other", .here) }
+            return try savedHome(model)
+        }
+        let saved = try edited(deletes: true)
+        let want = try edited(deletes: false)
         #expect(saved.rows == want.rows)
         #expect(saved.gestures == want.gestures)
     }
@@ -141,8 +205,10 @@ extension LayerRevertRenameTests {
     )
     func deleteThenTrash(deleteFirst: Bool) throws {
         let model = try makeTrashModel()
-        if deleteFirst { model.deleteLayer("Other", .here) }
-        #expect(model.config.gesture["Coding"][hyper] == nil || !deleteFirst)
+        if deleteFirst {
+            model.deleteLayer("Other", .here)
+            #expect(model.config.gesture["Coding"][hyper] == nil)
+        }
         model.recordRemoval(
             .gesture,
             LayerGestureKey("Coding", held).spelling,
