@@ -236,7 +236,8 @@ up)
     # own folders, never into the fixture; then set the machine
     # folder's aside, which the link does not separate.
     if [ -n "$PREV" ]; then
-        record_sizes "$PREV" "$DIR/state"
+        record_sizes "$PREV" "$DIR/state" \
+            || { rm -f "$DIR/state"; exit 1; }
         stop "$PREV" || exit 1
     fi
     mkdir -p "$DIR/aside"

@@ -109,9 +109,10 @@ def tiles(app, space):
 
 
 def axis_of(at):
-    """0 where the row runs across, 1 where it runs down, None where
-    fewer than two tiles show. `resize` takes any size along that axis,
-    whichever one it is given."""
+    """0 where the row runs across, 1 where it runs down. None where
+    fewer than two tiles show, or where tiles as wide as the screen
+    share one place: there a size stays owed. `resize` takes any size
+    along that axis, whichever one it is given."""
     across = len({round(f["x"]) for f in at}) > 1
     down = len({round(f["y"]) for f in at}) > 1
     return None if across == down else int(down)
@@ -195,6 +196,9 @@ class Desk:
                 io("release")
             except Failed as why:
                 say(str(why))
+        # The switch itself counts as input to `idle`, never to this.
+        if float(io("pointer")) < time.time() - self.since:
+            raise Somebody("somebody is at the Mac")
         self.since = time.time()
         for _ in tries(5, 0.25):
             if desktop in desktops().values():
@@ -203,8 +207,7 @@ class Desk:
             raise Failed(f"Desktop {desktop} did not come")
         wait(1.5)  # its windows return, and a Space follows them
 
-    def members(self, id):
-        now = self.state()
+    def members(self, now, id):
         floats = {w["id"] for w in now["windows"] if w.get("floating")}
         space = next((s for s in now["spaces"] if s["id"] == id), None)
         if not space or space["mode"] != "scrolling":
@@ -212,15 +215,21 @@ class Desk:
         return ([str(i) for i in space["windows"] if i not in floats],
                 space.get("focused"))
 
-    def known(self, id, want):
-        """The recorded windows the Space has, once none is missing
-        that is still open."""
+    def known(self, row):
+        """The recorded windows the Space has, once none is on its way:
+        open, and not taken in yet or still away on this very Desktop.
+        One that KiwiDesk has elsewhere was moved."""
+        want = row["sizes"]
         for _ in tries(10, 0.5):
-            members, focused = self.members(id)
+            now = self.state()
+            members, focused = self.members(now, row["space"])
             if members is None:
                 return [], None, True
             known = [w for w in members if w in want]
-            whole = not (want.keys() & frames().keys()) - set(members)
+            placed = {str(w["id"]) for w in now["windows"]}
+            placed |= {str(w["id"]) for w in now.get("away_windows") or []
+                       if w.get("desktop") not in (row["desktop"], None)}
+            whole = not (want.keys() & frames().keys()) - placed
             if whole:
                 break
         return known, focused, whole
@@ -249,10 +258,12 @@ class Desk:
         id, want = row["space"], row["sizes"]
         if self.state().get("active_space") != id:
             self.do("focus_space", id)
-        known, focused, whole = self.known(id, want)
+        known, focused, whole = self.known(row)
+        if not whole:
+            return False
         # A lone window may fill the screen, which says nothing.
         if len(known) < 2:
-            return None if whole else False
+            return None
         at = list(tiles(self.app, id).values())
         axis = axis_of(at)
         if axis is None:
@@ -338,7 +349,7 @@ def restore(app, file):
         return True
     with open(file) as f:
         owed = json.load(f)
-    left = list(owed)
+    left, back = list(owed), True
     desk = Desk(app)
     try:
         start, home = answering(app, owed), desktops()
@@ -361,7 +372,8 @@ def restore(app, file):
                 if desktops().get(display) != desktop:
                     desk.go(desktop)
             except Failed as why:
-                say(str(why))
+                say(f"not back on Desktop {desktop}:", str(why))
+                back = False
         desk.show([s["id"] for s in start["spaces"] if s.get("shown")],
                   start.get("active_space"))
     finally:
@@ -369,7 +381,7 @@ def restore(app, file):
             keep(file, left)
         else:
             os.remove(file)
-    return not left
+    return back and not left
 
 
 if len(sys.argv) != 4 or sys.argv[1] not in ("record", "restore"):

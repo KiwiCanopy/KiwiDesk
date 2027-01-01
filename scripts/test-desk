@@ -207,7 +207,8 @@ up)
     printf 'prev=%s\nmine=%s\n' "$PREV" "$MINE" > "$ROOT/state"
     echo "$ROOT" > "$POINTER"
     if [ -n "$PREV" ]; then
-        record_sizes "$PREV" "$ROOT/state"
+        record_sizes "$PREV" "$ROOT/state" \
+            || { rm -rf "$ROOT" "$POINTER"; exit 1; }
         stop pids_of "$PREV"
     fi
     seed_defaults "$MINE"

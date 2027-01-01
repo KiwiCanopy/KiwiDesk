@@ -27,15 +27,24 @@ swapped_out() {  # the state file of a swap under which the KiwiDesk
     echo "$state"
 }
 
-record_sizes() {  # of the KiwiDesk at $1, for the swap with state $2
+record_sizes() {  # of the KiwiDesk at $1, for the swap with state $2.
+                  # Where it fails the caller must not quit that
+                  # KiwiDesk: the sizes would be gone
     local out
     out=$(swapped_out "$1")
     if [ -n "$out" ]; then
         echo "sizes: not recorded, the swap in $out is still up"
         return 0
     fi
+    if ! "$TOOLS/desk-sizes" record "$1" "$SIZES"; then
+        if [ "${KIWIDESK_LOSE_SIZES:-}" != 1 ]; then
+            echo "sizes: not recorded, so $1 keeps running; to quit it" \
+                "and lose them, set KIWIDESK_LOSE_SIZES=1" >&2
+            return 1
+        fi
+        echo "sizes: not recorded; going on, as KIWIDESK_LOSE_SIZES asks"
+    fi
     echo "$2" > "$HELD"
-    "$TOOLS/desk-sizes" record "$1" "$SIZES"
 }
 
 give_back_sizes() {  # to the owner's KiwiDesk at $1, reopened by the
@@ -55,7 +64,7 @@ give_back_sizes() {  # to the owner's KiwiDesk at $1, reopened by the
         return 0
     fi
     "$TOOLS/desk-sizes" restore "$1" "$SIZES" && return 0
-    echo "sizes: still owed; run scripts/test-desk sizes" \
-        "while nobody is at the Mac"
+    [ ! -f "$SIZES" ] || echo "sizes: still owed;" \
+        "run scripts/test-desk sizes while nobody is at the Mac"
     return 1
 }

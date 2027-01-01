@@ -14,7 +14,8 @@ import Foundation
 /// that was quit and opened again draws 1439 everywhere. `secondScreen`
 /// moves Desktop 2 to a second screen with Spaces 4 and 5. What
 /// `desk-io` measures is `drawn` where that is set, as of windows that
-/// trail their layout, and `most` is what an app allows its window.
+/// trail their layout, `blocked` the Desktops no switch reaches, and
+/// `most` what an app allows its window.
 struct DeskSizesStub {
     let root: URL
     let file: URL
@@ -64,7 +65,8 @@ struct DeskSizesStub {
         try set([
             "screens": [["display": 1, "numbers": [1, 2], "shown": 1]],
             "spaceOn": ["1": "1"], "active": "1", "focus": 7,
-            "idle": 9999, "control": false, "calls": [String](),
+            "idle": 9999, "pointer": 9999, "blocked": [Int](),
+            "control": false, "calls": [String](),
             "sticks": false, "refuses": false, "vertical": false,
             "height": 1000, "closed": [Int](), "late": [Int](),
             "most": [String: Int](),
@@ -248,12 +250,14 @@ struct DeskSizesStub {
             out({str(i): size(k, i) for k, v in rows.items() for i in v})
         elif verb == "desktops":
             out(w["screens"])
-        elif verb == "idle":
-            print(w["idle"])
+        elif verb in ("idle", "pointer"):
+            print(w[verb])
         elif verb == "control":
             print("held" if w["control"] else "")
         else:
             w["calls"].append(" ".join([verb, *args]))
+            if verb == "focus_desktop" and int(args[0]) in w["blocked"]:
+                sys.exit("focus_desktop: refused")
             if verb == "focus_desktop":
                 for s in w["screens"]:
                     if int(args[0]) in s["numbers"]:

@@ -90,6 +90,7 @@ those Spaces and Desktops for a moment ([test-desk](../test-desk/SKILL.md)
 says what it can and cannot record). It returns only when that is done:
 start no measurement beside it. In a run with several swaps, pass
 `--more` to every `restore` but the last, so the sizes come back once.
+When `start` cannot record them it quits nothing and says how to go on.
 When it says "still owed", run `scripts/test-desk sizes` with nobody at
 the Mac.
 

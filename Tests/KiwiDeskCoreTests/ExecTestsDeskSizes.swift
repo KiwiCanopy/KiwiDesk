@@ -161,6 +161,33 @@ struct ExecTestsDeskSizes {
         #expect(try desk.slots()["1/1"] == 748)
     }
 
+    /// The switch's own keys reset `idle`, a hand's mouse does not.
+    @Test("a mouse used during a Desktop switch stops it there")
+    func mouseDuringASwitch() throws {
+        let desk = try relaunched()
+        defer { desk.remove() }
+        try desk.set(["pointer": 0])
+        let run = try desk.run("restore")
+        #expect(run.status != 0)
+        #expect(run.stdout.contains("somebody is at the Mac"))
+        #expect(try desk.calls().last == "focus_desktop 2")
+        #expect(try desk.slots()["2/1"] == 1439)
+        #expect(isOwed(desk))
+    }
+
+    /// The sizes are back, so nothing is owed a second time.
+    @Test("a Desktop it cannot go back to fails the run")
+    func stuckAwayFails() throws {
+        let desk = try relaunched()
+        defer { desk.remove() }
+        try desk.set(["blocked": [1]])
+        let run = try desk.run("restore")
+        #expect(run.status != 0)
+        #expect(run.stdout.contains("not back on Desktop 1"), "\(run.stdout)")
+        #expect(try desk.slots()["2/1"] == 500)
+        #expect(!isOwed(desk))
+    }
+
     /// KiwiDesk 6.4.0 leaves Control held after `focus_desktop`
     /// (#4522); one held before it is a hand's.
     @Test(
@@ -199,6 +226,24 @@ struct ExecTestsDeskSizes {
         try desk.set(["late": [Int]()])
         #expect(try desk.run("restore").status == 0)
         #expect(try desk.slots()["1/2"] == 600)
+    }
+
+    /// Two of three are there, and 800 is only the one's minimum.
+    @Test("the Space waits for its last window before it is measured")
+    func lastWindowDecides() throws {
+        let desk = try relaunched()
+        defer { desk.remove() }
+        try desk.set(["late": [9]])
+        #expect(try desk.run("restore").status != 0)
+        #expect(try desk.slots()["1/1"] == 1439)
+        #expect(isOwed(desk))
+        // Moved to Space 2 by hand, it holds nothing up.
+        var rows = try #require(desk.read()["rows"] as? [String: [Int]])
+        rows["1/1"] = [7, 8, 5]
+        rows["1/2"] = [20, 21, 9]
+        try desk.set(["late": [Int](), "rows": rows])
+        #expect(try desk.run("restore").status == 0)
+        #expect(try desk.slots()["1/1"] == 748)
     }
 
     /// A lone window may fill the screen, so its width says nothing.
