@@ -7,7 +7,9 @@ extension ClipboardStore {
     /// whether it dropped anything.
     @discardableResult
     func cleanUp(now: Date, settings: ClipboardSettings) throws -> Bool {
-        try change { try trim(&$0, now: now, settings: settings) }
+        guard var next = opened?.index else { throw NotOpen() }
+        try trim(&next, now: now, settings: settings)
+        return try commitDeleting(next, forgetting: false)
     }
 
     /// The one rule for what the settings no longer keep.
@@ -91,14 +93,14 @@ extension ClipboardStore {
         }
         deleted.removeLast()
         let kept = self.opened?.index.blobNames ?? []
-        vault.deleteBlobs(Set(item.blobs.map(\.name)).subtracting(kept))
+        erase(Set(item.blobs.map(\.name)).subtracting(kept))
         return twin?.id ?? item.id
     }
 
     /// Erases the files of what was deleted; no undo from here.
     func forgetDeleted() {
         guard !deleted.isEmpty else { return }
-        vault.deleteBlobs(ClipboardIndex(items: deleted).blobNames)
+        erase(ClipboardIndex(items: deleted).blobNames)
         deleted = []
     }
 
@@ -118,22 +120,21 @@ extension ClipboardStore {
         )
     }
 
-    /// False where nothing was in those dates.
+    /// False where nothing was in those dates. Throws `Incomplete`
+    /// where some of it is still on the disk.
     @discardableResult
     func clear(
         _ dates: ClosedRange<Date>,
         includingFavorites: Bool
     ) throws -> Bool {
-        let cleared = try change {
-            let found = $0.matching(
-                dates,
-                includingFavorites: includingFavorites
-            )
-            $0.remove(Set(found.map(\.id)))
-        }
+        guard var next = opened?.index else { throw NotOpen() }
+        let found = next.matching(
+            dates,
+            includingFavorites: includingFavorites
+        )
+        next.remove(Set(found.map(\.id)))
         // Nobody clears a history to keep what they just deleted.
-        forgetDeleted()
-        return cleared
+        return try commitDeleting(next, forgetting: true)
     }
 
     @discardableResult
