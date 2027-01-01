@@ -117,19 +117,11 @@ final class SpaceOverviewWindowLayer {
         _ size: CGSize,
         _ look: Look
     ) {
-        let back = CGAffineTransform(
-            scaleX: 1 / look.grow,
-            y: 1 / look.grow
-        )
-        let rest = (look.isLifted ? content.room.size : size)
-            .applying(back)
-        let place = picture?.frame(
-            on: rest,
-            clearOf: standIn.block.applying(back)
-        )
+        let rest = content.room.size
+        let place = picture?.frame(on: rest, clearOf: standIn.parts)
         buttons.isHidden = place == nil
         guard let picture, let place, rest.width > 0 else { return }
-        let share = size.width / rest.width
+        let share = look.isLifted ? size.width / rest.width : look.grow
         buttons.frame = place.applying(
             CGAffineTransform(scaleX: share, y: share)
         )

@@ -165,6 +165,26 @@ struct SpaceOverviewClearanceTests {
         #expect(seen > 100)
     }
 
+    /// The Spaces grow about the one opened or closed.
+    @Test("nothing of a panel moves over as the Spaces grow")
+    func whileGrowing() throws {
+        let (_, view) = covered(hidden: [2, 3])
+        let rest = try room(view)
+        let part = try parts(view, 1)
+        let places = (part.icon.frame, part.text.frame)
+        #expect(rest.free.height < rest.size.height)
+        for step in 0...100 {
+            view.column.zoom.jump(to: Double(step) / 100)
+            view.draw()
+            try #require(room(view) == rest, "at step \(step)")
+            #expect(part.icon.frame == places.0)
+            #expect(part.text.frame == places.1)
+        }
+        #expect(
+            view.column.geometry.drawnScale > view.column.geometry.scale * 1.1
+        )
+    }
+
     /// Windows of 400, the last with a count. At half size the screen
     /// shows 2000, from 500 left of the Space, so a fourth sticks out.
     private func row(_ count: UInt32 = 5) -> SpaceOverviewView {

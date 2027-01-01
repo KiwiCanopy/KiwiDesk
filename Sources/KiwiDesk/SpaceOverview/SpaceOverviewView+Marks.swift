@@ -114,11 +114,11 @@ extension SpaceOverviewView {
     private func drawCounts(_ geometry: SpaceOverviewGeometry) {
         var keep = Set<String>()
         countRests = [:]
-        let scale = geometry.drawnScale
-        let depth = max(14, 18 * scale)
+        let depth = Self.depth(geometry.drawnScale)
         for (index, space) in column.spaces.enumerated()
         where geometry.rect(index).intersects(bounds) {
             let area = geometry.rect(index)
+            let own = geometry.restSize(index)
             for mark in space.marks {
                 guard let frame = space.drawn[mark.anchor] else { continue }
                 let key = "\(space.id.raw)|\(mark.key)"
@@ -136,10 +136,10 @@ extension SpaceOverviewView {
                 let rest = space.window(mark.anchor)?.frame.map {
                     SpaceOverviewGeometry.cut(
                         geometry.local($0, pan: space.pan.target),
-                        to: CGRect(origin: .zero, size: area.size)
+                        to: CGRect(origin: .zero, size: own)
                     )
                 }
-                noteRest(rest, size, in: area.size, mark.end, space)
+                noteRest(rest, size, in: own, mark.end, space)
             }
             let behind = space.stackedBehind
             if behind > 0,
@@ -162,10 +162,15 @@ extension SpaceOverviewView {
                 let rest = shown.frame.map {
                     geometry.local($0, pan: space.pan.target)
                 }
-                noteRest(rest, size, in: area.size, .top, space)
+                noteRest(rest, size, in: own, .top, space)
             }
         }
         prune(&counts, keep: keep)
+    }
+
+    /// How high a count is at `scale`.
+    private static func depth(_ scale: CGFloat) -> CGFloat {
+        max(14, 18 * scale)
     }
 
     /// Where a count goes once its window stands at `anchor`.
@@ -177,7 +182,7 @@ extension SpaceOverviewView {
         _ space: SpaceOverviewSpace
     ) {
         guard let anchor else { return }
-        let slid = -space.pan.target * column.geometry.drawnScale
+        let slid = -space.pan.target * column.geometry.scale
         countRests[space.id, default: []].append(
             OverflowMark.frame(
                 end: end,
@@ -193,7 +198,7 @@ extension SpaceOverviewView {
         art.mode == .panels || window?.isPlate == true
     }
 
-    /// Draws a count; its size.
+    /// Draws a count; its size at rest.
     private func count(
         _ number: Int,
         _ key: String,
@@ -204,17 +209,18 @@ extension SpaceOverviewView {
         _ space: SpaceOverviewSpace,
         isOnFill: Bool
     ) -> CGSize {
-        let face = ShelfChipView.Face(
-            [.text("+\(number)")],
-            textSize: max(9, depth * 11 / 18),
-            height: depth
-        )
         let chip = chip(key, in: &counts)
+        func made(_ depth: CGFloat) -> (ShelfChipView.Face, CGSize) {
+            let face = ShelfChipView.Face(
+                [.text("+\(number)")],
+                textSize: max(9, depth * 11 / 18),
+                height: depth
+            )
+            let width = max(depth, chip.width(face, in: look))
+            return (face, CGSize(width: width, height: depth))
+        }
         chip.outline = isOnFill ? .init(surface.edge) : nil
-        let size = CGSize(
-            width: max(depth, chip.width(face, in: look)),
-            height: depth
-        )
+        let (face, size) = made(depth)
         place(
             chip,
             face,
@@ -231,6 +237,6 @@ extension SpaceOverviewView {
             ),
             model.chrome.x * space.grow.x
         )
-        return size
+        return made(Self.depth(column.geometry.scale)).1
     }
 }

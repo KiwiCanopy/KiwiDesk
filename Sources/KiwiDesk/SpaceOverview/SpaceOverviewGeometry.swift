@@ -150,15 +150,21 @@ struct SpaceOverviewGeometry: Equatable {
         )
     }
 
-    /// `rect(_:in:pan:)` from the Space's own top left: the same to
-    /// the last bit wherever the stack is scrolled.
+    /// `frame` at rest from the Space's own top left: the same to the
+    /// last bit wherever the stack is scrolled and as it grows.
     func local(_ frame: CGRect, pan: Double) -> CGRect {
         CGRect(
-            x: (frame.minX - pan) * drawnScale,
-            y: frame.minY * drawnScale,
-            width: frame.width * drawnScale,
-            height: frame.height * drawnScale
+            x: (frame.minX - pan) * scale,
+            y: frame.minY * scale,
+            width: frame.width * scale,
+            height: frame.height * scale
         )
+    }
+
+    /// The size of Space `index` at rest.
+    func restSize(_ index: Int) -> CGSize {
+        let size = slots[index].area.size
+        return CGSize(width: size.width * scale, height: size.height * scale)
     }
 
     /// The desk frame a drawn `rect` stands for in Space `index`.

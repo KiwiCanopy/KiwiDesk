@@ -42,6 +42,49 @@ extension SpaceOverviewSurfaceTests {
         #expect(try !look(1) && look(2))
     }
 
+    /// The icon stands beside them, the title under them.
+    @Test("a wide title takes no buttons away that it does not touch")
+    func besideIcon() throws {
+        let view = view(.init(id: "1", windows: [1], isShown: true))
+        let layer = SpaceOverviewWindowLayer()
+        let size = CGSize(width: 200, height: 100)
+        layer.draw(
+            CGRect(origin: .zero, size: size),
+            picture: nil,
+            standIn: .init(
+                icon: nil,
+                title: "A title of many words that takes two whole lines",
+                ink: view.surface.ink,
+                room: SpaceOverviewRoom(size: size),
+                scale: 2
+            ),
+            look: .init(
+                radius: 5,
+                fades: false,
+                isLifted: false,
+                isPlate: false,
+                fill: view.surface.fill,
+                edge: view.surface.edge,
+                edgeWidth: 1,
+                buttons: CellPlateButtonsPicture(
+                    scale: 0.5,
+                    lightInk: true,
+                    isSelected: true
+                ),
+                grow: 1,
+                isRaised: false,
+                showsPlaceholder: true
+            ),
+            paint: view.paint
+        )
+        let parts = try #require(layer.box.sublayers?.first?.sublayers)
+        let pair = parts[1]
+        let stand = try #require(parts[0].sublayers)
+        #expect(!pair.isHidden)
+        #expect(stand[0].frame.union(stand[1].frame).intersects(pair.frame))
+        #expect(!stand.contains { $0.frame.intersects(pair.frame) })
+    }
+
     @Test("a panel with no room for them has none")
     func narrow() throws {
         let view = view(

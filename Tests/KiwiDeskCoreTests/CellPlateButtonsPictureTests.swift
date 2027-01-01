@@ -20,19 +20,22 @@ struct CellPlateButtonsPictureTests {
         let half = try #require(picture(0.5))
         let icon = CGRect(x: 50, y: 30, width: 20, height: 20)
         #expect(
-            half.frame(on: CGSize(width: 116, height: 80), clearOf: icon)
+            half.frame(on: CGSize(width: 116, height: 80), clearOf: [icon])
                 == CGRect(x: 4.5, y: 4.5, width: 30, height: 7)
         )
         // The desk's own rule, on the panel as it is there.
         let near = CGRect(x: 36, y: 10, width: 20, height: 20)
         #expect(
-            half.frame(on: CGSize(width: 116, height: 80), clearOf: near)
+            half.frame(
+                on: CGSize(width: 116, height: 80),
+                clearOf: [icon, near]
+            )
                 == nil
         )
         func fits(_ width: CGFloat) -> Bool {
             half.frame(
                 on: CGSize(width: width, height: 80),
-                clearOf: .null
+                clearOf: []
             ) != nil
         }
         #expect(fits(39))
@@ -51,14 +54,31 @@ struct CellPlateButtonsPictureTests {
     ) throws -> [(middle: NSColor, rim: NSColor)] {
         let image = try #require(picture).image()
         #expect(image.size == CGSize(width: 240, height: 56))
-        let made = try #require(
-            image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        // At 2x whatever screen the machine has.
+        let pixels = try #require(
+            NSBitmapImageRep(
+                bitmapDataPlanes: nil,
+                pixelsWide: 480,
+                pixelsHigh: 112,
+                bitsPerSample: 8,
+                samplesPerPixel: 4,
+                hasAlpha: true,
+                isPlanar: false,
+                colorSpaceName: .deviceRGB,
+                bytesPerRow: 0,
+                bitsPerPixel: 0
+            )
         )
-        let pixels = NSBitmapImageRep(cgImage: made)
-        let scale = CGFloat(pixels.pixelsWide) / 240
+        pixels.size = image.size
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = NSGraphicsContext(
+            bitmapImageRep: pixels
+        )
+        image.draw(in: CGRect(origin: .zero, size: image.size))
         func at(_ x: CGFloat, _ y: CGFloat) throws -> NSColor {
             try #require(
-                pixels.colorAt(x: Int(x * scale), y: Int(y * scale))?
+                pixels.colorAt(x: Int(x * 2), y: Int(y * 2))?
                     .usingColorSpace(.sRGB)
             )
         }

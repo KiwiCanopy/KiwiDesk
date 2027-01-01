@@ -58,8 +58,8 @@ extension SpaceOverviewView {
     /// Where a panel's icon and title may stand: what its Space, the
     /// screen's sides, the windows in front and the counts leave of it,
     /// all at rest and from the Space's top left, so nothing jumps
-    /// while a window, a row or the stack slides on its own. Under the
-    /// fingers a row's rest goes with them.
+    /// while a window, a row or the stack slides on its own, or the
+    /// Spaces grow. Under the fingers a row's rest goes with them.
     func room(
         of place: Int,
         in space: SpaceOverviewSpace,
@@ -76,8 +76,8 @@ extension SpaceOverviewView {
             .filter { $0.id != model.lift?.window }
             .compactMap(\.frame).map(rect)
         let whole = rect(own)
-        let area = geometry.rect(index)
-        let left = bounds.minX - area.minX
+        let area = geometry.restSize(index)
+        let left = (area.width - bounds.width) / 2
         // One that comes to rest out of sight is still seen leaving.
         let stays =
             whole.maxX > left && whole.minX < left + bounds.width
@@ -168,12 +168,9 @@ extension SpaceOverviewView {
             radius(geometry),
             // Nothing covers it, whatever did where it came from.
             room: space.windows[index].frame.map {
-                let own = place.column.geometry.rect(
-                    $0,
-                    in: place.index,
-                    pan: 0
+                SpaceOverviewRoom(
+                    size: place.column.geometry.local($0, pan: 0).size
                 )
-                return SpaceOverviewRoom(size: own.size)
             },
             geometry: place.column.geometry,
             lifted: true

@@ -88,6 +88,10 @@ final class SpaceOverviewStandIn {
     private var spot: Spot?
     /// What the icon and the title take of the panel at rest.
     private(set) var block = CGRect.null
+    /// The icon and the title, each at its place on the panel at rest.
+    var parts: [CGRect] {
+        [icon, text].filter { !$0.isHidden }.map(\.frame)
+    }
 
     init() {
         icon.contentsGravity = .resizeAspect

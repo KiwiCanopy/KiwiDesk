@@ -35,16 +35,24 @@ public struct CellPlateButtonsPicture: Equatable {
         outlined = LiquidGlassGate.increasesContrast
     }
 
-    /// Where they stand on a panel of `size`, clear of `content`; nil
-    /// where the desk's own rule leaves them out.
+    /// Where they stand on a panel of `size`, clear of each of
+    /// `content`; nil where the desk's own rule leaves them out.
     @MainActor
-    public func frame(on size: CGSize, clearOf content: CGRect) -> CGRect? {
-        let grow = CGAffineTransform(scaleX: 1 / scale, y: 1 / scale)
-        return CellPlateButtons.frame(
-            on: size.applying(grow),
-            icon: content.applying(grow),
-            count: Self.count
-        )?.applying(CGAffineTransform(scaleX: scale, y: scale))
+    public func frame(
+        on size: CGSize,
+        clearOf content: [CGRect]
+    ) -> CGRect? {
+        let back = CGAffineTransform(scaleX: 1 / scale, y: 1 / scale)
+        let places = (content.isEmpty ? [.null] : content).map {
+            CellPlateButtons.frame(
+                on: size.applying(back),
+                icon: $0.applying(back),
+                count: Self.count
+            )
+        }
+        guard !places.contains(nil) else { return nil }
+        return places.first??
+            .applying(CGAffineTransform(scaleX: scale, y: scale))
     }
 
     @MainActor
