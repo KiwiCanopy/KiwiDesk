@@ -92,7 +92,7 @@ extension LayerRevertRenameTests {
             ]
             model.config.layers[at].bindings[last - 1].combo = gone.combo
             if deletes { model.deleteLayer("Other", .here) }
-            return try savedHome(model).rows.filter { $0.contains("alt+x") }
+            return try savedHome(model).rows.filter { $0.contains("option+x") }
         }
         // The move of the other key is the edit of a row that went.
         #expect(try edited(deletes: false).count == 1)
