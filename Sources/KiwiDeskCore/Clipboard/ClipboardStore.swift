@@ -29,6 +29,11 @@ actor ClipboardStore {
     /// files stay until `forgetDeleted`; a crash leaves them to the
     /// next open, which sweeps every file the list does not name.
     var deleted: [ClipboardItem] = []
+    /// Files that stayed when they were to go; the next delete tries
+    /// again, and so does an open.
+    var leftovers: Set<String> = []
+    /// Whether the stored list still names what was deleted (#4355).
+    var owesIndex = false
 
     init(
         vault: ClipboardVault,
@@ -63,6 +68,8 @@ actor ClipboardStore {
     func open() throws(Unavailable) -> FreshStart? {
         opened = nil
         deleted = []
+        leftovers = []
+        owesIndex = false
         if let newer = vault.newerFormat() {
             throw .newerFormat(newer.format)
         }
@@ -104,6 +111,8 @@ actor ClipboardStore {
 
     /// Matches the list and the files, each way. A fresh start
     /// writes its empty index first, so no crash leaves the old one.
+    /// Any other open only owes the list where the disk is full, or a
+    /// clear cut short would close the history (#4355).
     private func settle(
         _ stored: ClipboardIndex,
         seal: ClipboardSeal,
@@ -112,8 +121,14 @@ actor ClipboardStore {
         var index = stored
         let present = try vault.blobNames()
         index.settle(present: present)
-        if fresh || index != stored { try write(index, seal: seal) }
-        vault.deleteBlobs(present.subtracting(index.blobNames))
+        if fresh || index != stored {
+            do {
+                try write(index, seal: seal)
+            } catch let error where !fresh && OutOfSpace.caused(error) {
+                owesIndex = true
+            }
+        }
+        erase(present.subtracting(index.blobNames))
         return index
     }
 

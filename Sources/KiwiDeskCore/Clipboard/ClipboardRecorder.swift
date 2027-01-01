@@ -75,6 +75,9 @@ final class ClipboardRecorder {
     /// written: false, it is only the defaults, and storing it could
     /// delete what a longer time or a larger limit kept.
     var knowsStored = false
+    /// The user turned it off and the full disk took no "off"; ask
+    /// `isOffOwed`.
+    var owesOff = false
     var loads = ClipboardOverrideLoads()
     /// The Lua code that runs a verb right now, nil where none does:
     /// the command line, an AI app or KiwiDesk itself.
@@ -239,6 +242,8 @@ final class ClipboardRecorder {
                 self.refusal = .favoritesFillLimit
             } catch is ClipboardStore.NotOpen {
             } catch {
+                let left = error as? ClipboardStore.Incomplete
+                if left?.changed == true { self?.onChange() }
                 guard let self, run == self.run else { return }
                 self.noteFailure("a cleanup could not be written")
             }

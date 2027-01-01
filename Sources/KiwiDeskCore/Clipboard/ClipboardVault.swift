@@ -11,6 +11,12 @@ struct ClipboardVault: Sendable {
     /// `clipboard/`, the `ConfigArtifact`.
     let directory: URL
 
+    /// Asked before each file is written; a test throws here what a
+    /// full disk answers.
+    var beforeWrite: @Sendable () throws -> Void = {}
+    /// Leaves a folder out of Time Machine.
+    var exclude: @Sendable (URL) throws -> Void = Self.excludeFromBackup
+
     init(machineDirectory: URL) {
         directory = machineDirectory.appendingPathComponent(
             Self.folderName,
@@ -46,10 +52,28 @@ struct ClipboardVault: Sendable {
     /// leaves it out of Time Machine. `hasHistory` stays as it was.
     func prepareDirectory() throws {
         try create(directory)
+        do {
+            try exclude(directory)
+        } catch {
+            // On a full disk macOS says only that this failed (Cocoa 512
+            // over OSStatus -20), so a write tells (#4355).
+            try tryWriting()
+            throw error
+        }
+    }
+
+    private static func excludeFromBackup(_ folder: URL) throws {
         var excluded = URLResourceValues()
         excluded.isExcludedFromBackup = true
-        var folder = directory
+        var folder = folder
         try folder.setResourceValues(excluded)
+    }
+
+    private func tryWriting() throws {
+        let probe = directory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: probe) }
+        try beforeWrite()
+        try Data(count: 4_096).write(to: probe)
     }
 
     /// The sealed index, nil where there is none. A file that is
@@ -77,14 +101,22 @@ struct ClipboardVault: Sendable {
     /// history it says a delete was cut short.
     var hasHistory: Bool { exists(history) }
 
-    /// Deletes the blobs `names`; one that stays is swept by the
-    /// next open.
-    func deleteBlobs(_ names: Set<String>) {
-        for name in names {
-            try? FileManager.default.removeItem(
-                at: blobs.appendingPathComponent(name)
-            )
+    /// Deletes the blobs `names` and answers those that stay; the
+    /// next open sweeps them.
+    func deleteBlobs(_ names: Set<String>) -> Set<String> {
+        let left = names.filter {
+            let url = blobs.appendingPathComponent($0)
+            try? FileManager.default.removeItem(at: url)
+            return exists(url)
         }
+        stampFolders()
+        return left
+    }
+
+    /// Deletes the list alone; the history then opens as empty.
+    func deleteIndex() throws {
+        guard exists(index) else { return }
+        try FileManager.default.removeItem(at: index)
         stampFolders()
     }
 
@@ -135,6 +167,7 @@ struct ClipboardVault: Sendable {
     private func write(_ sealed: Data, to url: URL) throws {
         let temporary = blobs.appendingPathComponent(UUID().uuidString)
         do {
+            try beforeWrite()
             try sealed.write(to: temporary)
             try FileManager.default.setAttributes(
                 [
@@ -145,7 +178,7 @@ struct ClipboardVault: Sendable {
                 ofItemAtPath: temporary.path
             )
             guard rename(temporary.path, url.path) == 0 else {
-                throw CocoaError(.fileWriteUnknown)
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
             }
         } catch {
             try? FileManager.default.removeItem(at: temporary)
