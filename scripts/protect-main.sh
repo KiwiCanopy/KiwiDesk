@@ -16,9 +16,8 @@
 #   does not let you approve your own PR, so on a solo repo a
 #   required approval either deadlocks every merge or gets bypassed
 #   on every merge — protecting nothing either way. Merge rights come
-#   from repo role, so an outside contributor still cannot merge with
-#   0. Flip to 1 the day a second collaborator with Write access
-#   exists.
+#   from MERGERS below, so nobody else can merge with 0. Flip to 1
+#   the day a second account joins it.
 #
 #   require_code_owner_reviews = FALSE for the same reason: a code
 #   owner's review is required whenever an owned path changes, the
@@ -58,8 +57,8 @@
 #   fail — the ff-merge convention retires here, by enforcement
 #   rather than by agreement. Squash-via-PR becomes the one path.
 #
-# restrictions = MERGERS alone may push to or merge into main (owner,
-# 2027-01-01). Needing no approval, main would otherwise take a pull
+# restrictions = besides an administrator, MERGERS alone may push to
+# or merge into main (owner, 2027-01-01). Needing no approval, main would otherwise take a pull
 # request from any app or account with write access. The account
 # RELEASE_SYNC_TOKEN acts as must be on the list, or changelog.yml's
 # armed merge is refused. GitHub offers the setting only for a
@@ -140,10 +139,20 @@ echo "If the names above disagree, fix CONTEXTS and re-run."
 # scripts/check-automation-secrets reads this line.
 MERGERS='["hajiboy95"]'
 RESTRICTIONS="{\"users\": $MERGERS, \"teams\": [], \"apps\": []}"
-if [ "$(gh api "repos/$REPO" --jq .owner.type)" != "Organization" ]; then
-    echo "No organization owns $REPO: who may merge stays unrestricted."
-    RESTRICTIONS=null
-fi
+# On a line of its own, so a failed call stops the script here: null
+# would take the limit off.
+OWNER_TYPE="$(gh api "repos/$REPO" --jq .owner.type)"
+case "$OWNER_TYPE" in
+    Organization) ;;
+    User)
+        echo "A person owns $REPO: who may merge stays unrestricted."
+        RESTRICTIONS=null
+        ;;
+    *)
+        echo "ERROR: $REPO has the unknown owner type '$OWNER_TYPE'."
+        exit 1
+        ;;
+esac
 
 echo "Applying protection to $REPO main..."
 gh api -X PUT "repos/$REPO/branches/main/protection" \

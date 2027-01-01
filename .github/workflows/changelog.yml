@@ -379,11 +379,11 @@ jobs:
               "chore(site): sync release notes and feed for ${LABEL}" \
               --body "$BODY"
           fi
-          # On the fallback the merge is the bot's, and its push
-          # fires no workflow, so the post cannot follow it.
+          # On the fallback the owner merges by hand, which can drop
+          # the line the post is read from.
           if [ -n "$ASK" ] && [ "$SYNC_TOKEN_IS_PAT" != "true" ]; then
-            echo "::notice::this PR's merge starts no workflow —" \
-                 "once it lands, dispatch release-announce.yml" \
+            echo "::notice::if this PR's merge commit has no line" \
+                 "'$ASK', dispatch release-announce.yml" \
                  "with tag=$TAG to announce it."
           fi
 
@@ -400,10 +400,6 @@ jobs:
           if [ "$SYNC_TOKEN_IS_PAT" != "true" ]; then
             gh workflow run ci.yml --ref "$BRANCH" \
               -f filter_paths=true
-            # The merge fires no push either, so main gets no CI
-            # run of its own for the swept docs (#4105).
-            echo "::notice::this PR's merge starts no CI on main —" \
-                 "once it lands, dispatch ci.yml there."
             # A fork has no token; here one went missing.
             if [ "$GITHUB_REPOSITORY" = "KiwiCanopy/KiwiDesk" ]; then
               echo "::warning::RELEASE_SYNC_TOKEN is missing, so" \

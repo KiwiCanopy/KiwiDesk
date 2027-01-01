@@ -90,7 +90,8 @@ workflow file.
 step, and so by the PR and the arming alike). A real actor's
 token fires `pull_request` normally, is not held for approval,
 and arms an auto-merge GitHub honours, while its account is one of
-`scripts/protect-main.sh`'s `MERGERS`, the only ones `main` lets merge:
+`scripts/protect-main.sh`'s `MERGERS`, whom alone `main` lets merge
+besides an administrator:
 after the token or that list changes, run
 `automation-secrets-check.yml`, which compares the two. It **falls
 back** to

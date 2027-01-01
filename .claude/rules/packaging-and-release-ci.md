@@ -226,5 +226,7 @@ so GitHub's own settings hold it: `main` takes a push or a merge only
 from `scripts/protect-main.sh`'s `MERGERS` (`ProtectMainTests`), and
 the tag ruleset refuses its `v*` tag. **No app and no other account
 joins `MERGERS`, the tag ruleset's bypass or an environment without the
-owner's word.** Its open threads hold a merge back, since `main`
+owner's word.** One way in stays open: a pull request already armed
+merges what an app with write access then pushes to its branch, so arm
+only a finished one. Its open threads hold a merge back, since `main`
 requires conversations to be resolved.

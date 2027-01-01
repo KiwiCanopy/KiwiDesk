@@ -78,8 +78,8 @@ match the tag's test jobs are the first full suite run a stamp's cut
 waits for, which is why the tag tests itself. While the sweep skips,
 **`Build site` must stay a required check on `main`, and main's push
 CI must keep running the full suite on the sweep's merge**, which no
-pull request passed in full; a merge that fires no push (the
-`github.token` fallback) owes `main` a dispatch of `ci.yml`.
+pull request passed in full. A merge made with `github.token` would
+fire no push; `main` lets that account merge nothing.
 
 The `changes` job runs the script from the BASE commit and only
 for this repository's own branches, so neither a PR nor a fork
