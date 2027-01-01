@@ -187,7 +187,8 @@ Never keep it as a repository secret too: any branch can read that one,
 and it hides a value missing from the environment. `automation` admits
 `main` and `v*` tags, matched against `GITHUB_REF`: a `pull_request` job
 is refused, while `pull_request_target` and `issue_comment` run as
-`main` whatever the PR's base or fork. The signing keys stay in
+`main` whatever the PR's base or fork. Give it no reviewer and no wait
+timer: the required CLA check runs in it. The signing keys stay in
 `release`, which no other job enters.
 Declare such a secret on the job or the step, never in a workflow-level
 `env:`. The owner enters and deletes the values.

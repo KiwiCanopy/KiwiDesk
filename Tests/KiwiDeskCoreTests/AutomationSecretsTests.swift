@@ -37,12 +37,18 @@ struct AutomationSecretsTests {
         // What `release` holds; any other read there is a repository
         // secret's.
         let signing = #/^(MACOS_CERT|NOTARY_|SPARKLE_PRIVATE)/#
+        // An index or `toJSON(secrets)`, which hands a job every secret.
+        let unnamed = #/\$\{\{(?:(?!\}\}).)*\bsecrets\b(?!\.\w)/#
         var release: [String] = []
         var behind: [String: Set<String>] = [:]
         var open: Set<String> = []
         for file in try workflowFileNames() {
             let yaml = try workflowSource(file)
-            #expect(!yaml.contains("secrets["), "\(file)")
+            #expect(!yaml.contains("secrets: inherit"), "\(file)")
+            #expect(
+                yaml.firstMatch(of: unnamed) == nil,
+                "\(file) reads a secret without naming it"
+            )
             var inJobs = 0
             for job in CiPathFilterTests.jobIDs(in: yaml) {
                 let block = try #require(

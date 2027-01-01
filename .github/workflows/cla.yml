@@ -6,11 +6,12 @@
 # KiwiCanopy/cla-signatures repository and turns the check green.
 # scripts/protect-main.sh is where the check is required.
 #
-# `pull_request_target` runs on the BASE branch's workflow with
-# the base's secrets, so the fork's code never executes here —
-# this job checks out nothing. Keep it that way. The same rule
-# means the check first reports on the PR AFTER the one that
-# lands a change to this file, never on that PR itself.
+# `pull_request_target` runs the DEFAULT branch's workflow with
+# its secrets, whatever the PR's base, so the fork's code never
+# executes here — this job checks out nothing. Keep it that way.
+# The same rule means the check first reports on the PR AFTER
+# the one that lands a change to this file, never on that PR
+# itself.
 #
 # Out-of-repo setup, both owner-provisioned: the secret below,
 # and `signatures/v1/cla.json` seeded as
@@ -46,8 +47,7 @@ jobs:
          github.event.comment.body ==
            'I have read the CLA Document and I hereby sign the CLA'))
     runs-on: ubuntu-latest
-    # Both events run as the default branch, a fork's or another
-    # base's PR included, so the environment admits every one.
+    # It admits every PR: a comment too runs as the default branch.
     environment:
       name: automation
       deployment: false
