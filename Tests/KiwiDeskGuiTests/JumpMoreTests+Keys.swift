@@ -64,6 +64,37 @@ extension JumpMoreTests {
         #expect(log.closed == 0 && log.picks.isEmpty)
     }
 
+    /// Nothing selected is for the extra window alone, never for the
+    /// rows a re-read brings.
+    @Test("a re-read that brings an open window selects it")
+    func withheldEnds() {
+        let alone = [Self.row(3, more: true)]
+        var joined = JumpList(snapshot: Self.snapshot(alone))
+        joined.pickLastApp()
+        #expect(joined.selection == nil)
+        joined.refresh(
+            Self.snapshot([Self.row(1)] + alone),
+            candidates: []
+        )
+        #expect(joined.selected?.entry.target == .window(WindowID(1)))
+
+        // Your app quits on its tile, and the strip moves on.
+        let other = Self.row(1, pid: 20)
+        var left = JumpList(
+            snapshot: JumpSnapshot(
+                entries: [other] + alone,
+                here: "1",
+                hereIcon: nil,
+                yours: Self.row(2)
+            )
+        )
+        left.stepTile(1, wrap: true)
+        left.withholdExtra()
+        #expect(left.stripApp?.pid == 10 && left.selection == nil)
+        left.refresh(Self.snapshot([other]), candidates: [])
+        #expect(left.selected?.entry.target == .window(WindowID(1)))
+    }
+
     private func openedOnLastApp(
         _ rows: [JumpEntry]
     ) -> (JumpModel, Log) {
@@ -111,9 +142,17 @@ extension JumpMoreTests {
             hereIcon: nil,
             yours: Self.row(2)
         )
-        func stepped(held: Bool) -> JumpModel {
+        func stepped(held: Bool, extra: Bool = false) -> JumpModel {
             let (model, _) = model([])
-            model.moveStrip { $0.refresh(snapshot, candidates: []) }
+            let listed = JumpSnapshot(
+                entries: [Self.row(3, extra: true)],
+                here: "1",
+                hereIcon: nil,
+                yours: Self.row(2)
+            )
+            model.moveStrip {
+                $0.refresh(extra ? listed : snapshot, candidates: [])
+            }
             if held { model.release = JumpRelease(KeyCombo.parse("opt+tab")) }
             model.stepTile(1, wrap: true)
             return model
@@ -122,6 +161,12 @@ extension JumpMoreTests {
         #expect(held.list.tile == 1 && held.list.isMoreOpen)
         #expect(held.list.selection == nil)
         #expect(stepped(held: false).list.selection == 1)
+        #expect(stepped(held: true, extra: true).list.selection == nil)
+        // One reached with an arrow key stays through a step that
+        // finds no other tile.
+        held.handle(.step(1), repeated: false)
+        held.stepTile(1, wrap: false)
+        #expect(held.list.tile == 1 && held.list.selection == 1)
     }
 
     @Test("↩ on the closed line opens it though the rest just left")

@@ -11,7 +11,7 @@ struct JumpList {
     /// Every row the keys reach, in the order drawn.
     private(set) var rows: [Row] = []
     /// Index into `rows`; nil while there are none, and where
-    /// the held shortcut may not pick one (`deselectMore`).
+    /// `withholdExtra` took it from an extra window.
     private(set) var selection: Int?
     /// Whether the user opened or closed More windows (#4539); nil
     /// until they do, which leaves it to `isMoreOpen`'s default.
@@ -144,8 +144,8 @@ struct JumpList {
         }
         stripShown = before.stripShown
         guard before.selection != nil else {
-            // None though there were rows is `pickLastApp`'s answer.
-            selection = before.rows.isEmpty ? preselected : nil
+            selection = preselected
+            withholdExtra()
             return
         }
         selection = Self.settled(
@@ -186,8 +186,12 @@ struct JumpList {
         return min(max(next, 0), count - 1)
     }
 
-    /// Selects nothing until a step or a pick.
-    mutating func deselect() { selection = nil }
+    /// Selects no extra window unasked while the last-app shortcut is
+    /// held: a let-go can come before the list is drawn (#4539).
+    mutating func withholdExtra() {
+        guard let entry = selected?.entry else { return }
+        if entry.isExtra || isInMore(entry) { selection = nil }
+    }
 
     /// Selects row `index` where one exists.
     mutating func select(_ index: Int) {

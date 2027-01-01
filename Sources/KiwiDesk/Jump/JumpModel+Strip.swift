@@ -41,13 +41,12 @@ extension JumpModel {
     }
 
     /// One tile along the strip, wrapping on a fresh press (#2897).
-    /// While the shortcut is held, letting go would pick.
     func stepTile(_ delta: Int, wrap: Bool) {
         let before = list.tile
         let held = release != nil
         moveStrip {
             $0.stepTile(delta, wrap: wrap)
-            if held { $0.deselectMore() }
+            if held, $0.tile != before { $0.withholdExtra() }
         }
         if list.tile != before { announceTile() }
     }
@@ -75,6 +74,8 @@ extension JumpModel {
         let row =
             list.selection.map { _ in selectionSpoken }
             ?? list.yours.map(JumpStripText.yoursSpoken)
+        // Rows with none selected: an extra window was withheld.
+        if row == nil, list.pickCount > 0 { return onAnnounce(name) }
         onAnnounce(JumpStripText.moved(tile: name, row: row ?? emptyText))
     }
 }
