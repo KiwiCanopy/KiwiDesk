@@ -65,7 +65,7 @@ public enum ShortcutBaseSwitch {
     /// `layer` with its rows moved onto `base` — `staying` rows left
     /// where they are, holding their chords — and then deduplicated
     /// against `liveSpaces`, with each moved row the dedupe kept by
-    /// its old chord, and each one that stayed for a holder.
+    /// its old chord.
     /// The draft's switch and the shared keymap's move (#2460) both
     /// take it, so the two cannot write different rows.
     public static func move(
@@ -73,8 +73,8 @@ public enum ShortcutBaseSwitch {
         onto base: ShortcutBase,
         liveSpaces: Set<SpaceID>,
         staying: (KeyBinding) -> Bool
-    ) -> (layer: KeyLayer, moves: [String: KeyBinding], blocked: [Kept]) {
-        let (rows, stuck) = moved(layer, onto: base, staying: staying)
+    ) -> (layer: KeyLayer, moves: [String: KeyBinding]) {
+        let rows = moved(layer, onto: base, staying: staying).rows
         let kept = NavigationChords.deduplicated(
             rows,
             liveSpaces: liveSpaces
@@ -86,7 +86,7 @@ public enum ShortcutBaseSwitch {
         }
         var layer = layer
         layer.bindings = kept
-        return (layer, moves, stuck.filter { kept.contains($0.row) })
+        return (layer, moves)
     }
 
     private static func moved(

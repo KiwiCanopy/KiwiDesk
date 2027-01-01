@@ -35,7 +35,7 @@ struct KeySequenceReaderCensusTests {
         "KiwiDeskCore/Commands/KiwiCore+ShortcutBaseCommand.swift":
             (2, "the answer's rows moved, a sequence by its leader's chord"),
         "KiwiDeskCore/Commands/KiwiCore+ShortcutBaseLeft.swift":
-            (3, "the answer's rows left, a sequence by its leader's chord"),
+            (5, "the answer's rows left, a sequence by its leader's chord"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+BaseSwitch.swift":
             (1, "the base pass keeps rows by chord: a sequence whole"),
         "KiwiDeskCore/Config/DesktopBindingsFile.swift":
@@ -91,6 +91,8 @@ struct KeySequenceReaderCensusTests {
                 "a lineup rename keeps one press row; its end keys"
                     + " follow through mappingActions (#3821)"
             ),
+        "KiwiDeskCore/Config/HeldChords.swift":
+            (4, "a chord is held by its row, a sequence by its leader"),
         "KiwiDeskCore/Config/ShortcutBaseSwitch.swift":
             (3, "the base switch moves a leader's chord with the rest"),
         "KiwiDeskCore/Config/SpaceShortcutRemoval.swift":
@@ -117,7 +119,7 @@ struct KeySequenceReaderCensusTests {
         "KiwiDeskCore/Profiles/KiwiCore+SpaceShortcutDrop.swift":
             (1, "names(_:) walks a sequence's end keys"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+ShortcutBase.swift":
-            (4, "a profile following the base switch, by chord"),
+            (2, "a profile following the base switch, by chord"),
         "KiwiDeskCore/Config/KeyPageLink.swift":
             (5, "rows by id, a sequence whole (KeyRowSequenceTests)"),
         "KiwiDeskCore/Config/RenameRecord.swift":

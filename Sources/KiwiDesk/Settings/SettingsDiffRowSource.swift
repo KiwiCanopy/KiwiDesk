@@ -14,6 +14,7 @@ enum SettingsDiffRowSource {
         // never over an edge the live rows narrate.
         let liveApart = Set(liveKeys(for: model))
             .subtracting(diff.changedSettings)
+        let held = model.storedHeldChords
         for key in SettingKey.summarized(
             diff.changedSettings,
             in: model.config,
@@ -29,7 +30,8 @@ enum SettingsDiffRowSource {
                 screenOrder: model.screenOrder,
                 baseScreenOrder: model.baseScreenOrder,
                 lineupRenames: model.lineupRenames,
-                spaceRenames: model.replayedSpaces
+                spaceRenames: model.replayedSpaces,
+                held: held
             ).map {
                 var row = $0
                 if case .spaceName(let stored, _) = row.revert {

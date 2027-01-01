@@ -53,6 +53,7 @@ extension SettingsModel {
     /// The saved gestures with a switch to the page's layer `name`.
     func savedSwitches(to name: String) -> [SavedSwitch] {
         let saved = savedGestures()
+        let held = storedHeldChords.gestures
         var found: [SavedSwitch] = []
         for layer in cleanConfig.gesture.layers {
             let map = cleanConfig.gesture[layer]
@@ -60,7 +61,12 @@ extension SettingsModel {
                 map,
                 from: cleanConfig.shortcutBase,
                 onto: config.shortcutBase,
-                layer: layer
+                layer: layer,
+                staying: {
+                    ShortcutBase.moved($0, to: config.shortcutBase).map {
+                        held[LayerGestureKey(layer, $0)] != nil
+                    } ?? false
+                }
             ).moves
             let page =
                 reachEdits.layers.first { $0.value.stored == layer }?.key

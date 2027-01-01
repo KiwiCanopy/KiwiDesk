@@ -22,7 +22,7 @@ extension SettingsModel {
             .filter { edits.deletedLayers[$0] != nil }
         let shared = joined.isEmpty ? LayerGestures() : sharedGestures
         for name in joined { clean.gesture[name] = shared[name] }
-        clean = clean.onShortcutBase(config.shortcutBase)
+        clean = onPageBase(clean)
         let whole = clean.gesture
         func without(_ names: [String]) -> LayerGestures {
             names.reduce(whole) {
@@ -212,7 +212,7 @@ extension SettingsModel {
                 config.gesture[$0.layer][$0.key] == followed[$0.layer][$0.key]
             })
         else { return nil }
-        let was = diffBaseline.onShortcutBase(config.shortcutBase).gesture
+        let was = onPageBase(diffBaseline).gesture
         for key in keys {
             var names = [key.layer]
             for maps in [config.gesture, was] {
@@ -230,7 +230,7 @@ extension SettingsModel {
     /// edit is as saved, one of its own change names the saved layers.
     /// A layer the draft made goes through `turnOffGestures` first.
     func gesturesWithoutLayerEdits() -> LayerGestures {
-        let was = diffBaseline.onShortcutBase(config.shortcutBase).gesture
+        let was = onPageBase(diffBaseline).gesture
         let followed = savedGestures()
         let stored = reachEdits.layers.compactMapValues(\.stored)
         let pages = Dictionary(stored.map { ($1, $0) }) { first, _ in first }

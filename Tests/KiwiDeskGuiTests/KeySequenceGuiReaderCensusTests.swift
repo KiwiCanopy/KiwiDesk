@@ -108,7 +108,7 @@ struct KeySequenceGuiReaderCensusTests {
                     + "sequence is neither"
             ),
         "Settings/SettingsModel+ShortcutBase.swift":
-            (4, "a leader left on ⌃⌥ is listed by its chord"),
+            (5, "a leader left on ⌃⌥ is listed by its chord"),
         "Settings/SettingsRevertRegister+Rules.swift":
             (3, "the base revert takes a leader's saved spelling alone"),
         "Settings/SettingsModel+ShortcutRevert.swift":

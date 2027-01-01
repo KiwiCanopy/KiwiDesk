@@ -132,7 +132,6 @@ struct LayerReachSnapshotTests {
             try snapshot.moveShortcutBase(
                 onto: .hyper,
                 liveSpaces: [],
-                editing: nil,
                 staying: { _, _ in false }
             )
         }

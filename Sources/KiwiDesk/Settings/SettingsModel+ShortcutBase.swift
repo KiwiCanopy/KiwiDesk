@@ -7,14 +7,16 @@ import KiwiDeskCore
 /// profiles, each with its reason.
 extension SettingsModel {
     /// Moves every row the mapping covers onto `base` and sets the
-    /// base, in one draft write (`ShortcutBaseSwitch`). A chord that only
-    /// a delete of this draft freed is not taken (`HeldChords`).
+    /// base, in one draft write (`ShortcutBaseSwitch`). Nothing takes
+    /// one of `heldChords`.
     func setShortcutBase(_ base: ShortcutBase) {
         guard base != config.shortcutBase else { return }
         let was =
             reachEdits.hasGestures || !pageRenames.isEmpty
             ? encodedGestures : nil
-        config = heldChords.move(config, onto: base)
+        var page = config
+        ShortcutBaseSwitch.apply(base, to: &page, holding: heldChords)
+        config = page
         if let was { carryGestures(onto: base, from: was) }
     }
 
@@ -63,8 +65,7 @@ extension SettingsModel {
     }
 
     /// `layer`'s rows `listed` names that are still on `⌃⌥`, each
-    /// with its reason; `held` are rows a delete of this draft took,
-    /// which keep their chords until the Save.
+    /// with its reason; `held` are the rows of `heldChords`.
     private func leftRows(
         of layer: KeyLayer,
         holding held: [KeyBinding] = [],

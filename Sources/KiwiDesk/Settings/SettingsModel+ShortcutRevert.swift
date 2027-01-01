@@ -18,7 +18,7 @@ extension SettingsModel {
     /// whichever of the two came first. A layer deleted and added again
     /// stays: the page has it.
     func drafted(_ saved: GuiConfig, _ edits: RuleReachEdits) -> [KeyLayer] {
-        var saved = saved.onShortcutBase(config.shortcutBase)
+        var saved = onPageBase(saved)
         if let lenses = edits.lenses {
             saved.layers = lenses.drafted(saved.layers)
         }
@@ -291,17 +291,5 @@ extension SettingsModel {
             return .layer(stored: name, page: nil)
         }
         return nil
-    }
-}
-
-extension GuiConfig {
-    /// This config with its rows moved onto `base` as the switch
-    /// moves them (#2460) — the baseline the shortcut rows and their
-    /// ↺ are read against.
-    func onShortcutBase(_ base: ShortcutBase) -> GuiConfig {
-        guard shortcutBase != base else { return self }
-        var config = self
-        ShortcutBaseSwitch.apply(base, to: &config)
-        return config
     }
 }

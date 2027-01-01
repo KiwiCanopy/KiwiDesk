@@ -94,7 +94,6 @@ extension SettingsModel {
                 let renames = pageRenames
                 try snapshot.moveBases(
                     with: config,
-                    for: reachProfile,
                     moved: renames.touchedSpaces,
                     stored: renames.unrenamed
                 )

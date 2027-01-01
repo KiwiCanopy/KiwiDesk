@@ -12,8 +12,6 @@ extension RuleReachSnapshot {
     /// base the maps already sit on moves nothing.
     public mutating func moveGestureBase(
         onto base: ShortcutBase,
-        editing: String?,
-        pageMoved: (LayerGestureKey) -> Bool = { _ in false },
         staying: (LayerGestureKey) -> Bool
     ) throws {
         guard gestures.baseTouched.isEmpty,
@@ -27,7 +25,6 @@ extension RuleReachSnapshot {
         )
         var movedBase = LayerGestures()
         var moves: [String: [GestureKey: GestureBaseSwitch.Move]] = [:]
-        var blocked = moves
         for layer in layers.union([KeyLayer.defaultName]) {
             let moved = GestureBaseSwitch.move(
                 storedGestureBase[layer],
@@ -38,7 +35,6 @@ extension RuleReachSnapshot {
             )
             movedBase[layer] = moved.map
             moves[layer] = moved.moves
-            blocked[layer] = moved.blocked
         }
         var overrides: [(profile: String, override: LayerGestures?)] = []
         // A gesture equal to the shared one follows it (#4299).
@@ -47,13 +43,7 @@ extension RuleReachSnapshot {
             let old = gestures.gestureOverride(for: profile)
             let own = following.gestureOverride(for: profile)
             let new = own?.mapLayers { layer, map in
-                map.following(
-                    moves[layer] ?? [:],
-                    blocked: profile == editing
-                        ? (blocked[layer] ?? [:]).filter {
-                            pageMoved(LayerGestureKey(layer, $0.value.to))
-                        } : [:]
-                )
+                map.following(moves[layer] ?? [:])
             }
             if new != old { movedGestureProfiles.insert(profile) }
             overrides.append((profile, new.flatMap { $0.isEmpty ? nil : $0 }))

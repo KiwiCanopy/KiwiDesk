@@ -12,26 +12,12 @@ extension RuleReachSnapshot {
     /// still have it (#4441).
     public mutating func moveBases(
         with page: GuiConfig,
-        for editing: String?,
         moved: Set<SpaceID> = [],
         stored: (KeyBinding) -> KeyBinding = { $0 }
     ) throws {
         try moveShortcutBase(
             onto: page.shortcutBase,
-            liveSpaces: Set(page.spaces).union(moved),
-            editing: editing,
-            pageMoved: { stuck in
-                page.layers.contains { held in
-                    held.name == stuck.layer
-                        && held.bindings.contains {
-                            stored($0).lua == stuck.row.lua
-                                && KeyCombo.equivalent(
-                                    $0.combo,
-                                    stuck.target
-                                )
-                        }
-                }
-            }
+            liveSpaces: Set(page.spaces).union(moved)
         ) { layer, row in
             page.layers.contains { held in
                 held.name == layer
@@ -40,11 +26,7 @@ extension RuleReachSnapshot {
                     }
             }
         }
-        try moveGestureBase(
-            onto: page.shortcutBase,
-            editing: editing,
-            pageMoved: { page.gesture[$0.layer][$0.key]?.action != nil }
-        ) {
+        try moveGestureBase(onto: page.shortcutBase) {
             page.gesture[$0.layer][$0.key]?.action != nil
         }
     }

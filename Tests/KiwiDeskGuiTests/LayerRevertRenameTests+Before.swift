@@ -131,4 +131,23 @@ extension LayerRevertRenameTests {
         #expect(model.addLayer("Other"))
         try expectSame(model, kept)
     }
+
+    /// The add leaves the switch off the page, and Home has it still.
+    @Test("a switch trashed before its layer's delete keeps its chord")
+    func trashedBeforeTheDelete() throws {
+        let kept = try makeModel()
+        kept.setShortcutBase(.hyper)
+        let model = try makeModel()
+        let at = try #require(
+            model.config.layers.firstIndex { $0.name == "Coding" }
+        )
+        let row = model.config.layers[at].bindings.remove(at: 0)
+        try #require(row.lua == KeyLayerEdits.switchLua("Other"))
+        model.reachEdits.removal = [.key: [row.id.uuidString: .here]]
+        model.deleteLayer("Other", .here)
+        model.setShortcutBase(.hyper)
+        #expect(model.addLayer("Other"))
+        #expect(try state(model)[1] == state(kept)[1])
+        #expect(try state(model)[3] == state(kept)[3])
+    }
 }
