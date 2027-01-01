@@ -13,6 +13,7 @@ extension SettingsModel {
             removal == .everywhere || reachProfile != nil
         else { return }
         takeOpenedIDs(ofSwitchesTo: name)
+        endTrash(ofGesturesTo: name)
         let stored = storedLayer(name)
         let delete = layerDelete(of: name, removal)
         turnOffGestures(to: name)

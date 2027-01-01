@@ -88,6 +88,16 @@ extension SettingsModel {
         config.layers = layers
         reachEdits = edits
     }
+
+    /// Ends the trash of each saved gesture that switches to layer `name`
+    /// and is on the page again, ahead of the layer's delete: the layer's
+    /// way back would take the gesture for one still trashed.
+    func endTrash(ofGesturesTo name: String) {
+        for saved in savedSwitches(to: name)
+        where config.gesture[saved.now.layer][saved.now.key] == saved.entry {
+            reachEdits.removal[.gesture]?[saved.now.spelling] = nil
+        }
+    }
 }
 
 extension KeyBinding {
