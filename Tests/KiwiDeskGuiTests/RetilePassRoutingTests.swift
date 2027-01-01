@@ -194,11 +194,7 @@ struct RetilePassRoutingTests {
         _ pattern: String,
         in source: String
     ) -> Int {
-        guard let regex = try? NSRegularExpression(pattern: pattern)
-        else { return 0 }
-        return regex.numberOfMatches(
-            in: source,
-            range: NSRange(source.startIndex..., in: source)
-        )
+        SourceScan.allMatchGroups(in: source, pattern: pattern, groups: [0])
+            .count
     }
 }

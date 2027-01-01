@@ -108,17 +108,12 @@ struct OverlayPanelDeinitCensusTests {
         _ pattern: String,
         in text: String
     ) -> [(String, String)] {
-        let regex = try! NSRegularExpression(pattern: pattern)
-        let ns = text as NSString
-        return regex.matches(
-            in: text,
-            range: NSRange(location: 0, length: ns.length)
-        ).map {
-            (
-                ns.substring(with: $0.range(at: 1)),
-                ns.substring(with: $0.range(at: 2))
-            )
-        }
+        SourceScan.allMatchGroups(in: text, pattern: pattern, groups: [1, 2])
+            .compactMap { found in
+                guard let first = found[1], let second = found[2]
+                else { return nil }
+                return (first, second)
+            }
     }
 
     @Test("every class storing a panel orders it out in its deinit")

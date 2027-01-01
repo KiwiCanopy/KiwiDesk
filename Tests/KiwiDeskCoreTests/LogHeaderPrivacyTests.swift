@@ -251,6 +251,8 @@ struct LogHeaderPrivacyTests {
         var withheld: Set<String> = []
         var refused: Set<String> = []
         var byScreen: Set<String> = []
+        // Setters that changed a value and no line of the header.
+        var silent: Set<String> = []
         // Pins and screen numbers, which the header only counts.
         let counted = Set(KeepSetterSamples.savedWithProfile.map(\.verb))
         for verb in APIReference.dispatchable
@@ -270,9 +272,22 @@ struct LogHeaderPrivacyTests {
                 }
             }
             var ran = false
+            var changed = false
+            var said = false
+            var document = core.keepDocument
+            var header = headerLines(core)
             for args in calls {
                 ran = core.execute(verb, args: args).isSuccess || ran
-                for line in core.changedSettingsLines {
+                let before = header
+                header = headerLines(core)
+                said = said || header != before
+                // The dear read, and moot once the header said it.
+                if !said {
+                    let now = core.keepDocument
+                    changed = changed || now != document
+                    document = now
+                }
+                for line in header {
                     let name = line.components(separatedBy: " = ")[0]
                     if let slot = name.range(
                         of: "/[12]~1[12]",
@@ -286,10 +301,16 @@ struct LogHeaderPrivacyTests {
                 }
             }
             if !ran { refused.insert(verb) }
+            if changed, !said { silent.insert(verb) }
         }
         #expect(refused == [], "a setter that never ran proves nothing")
+        #expect(silent == [], "the header says nothing of these")
         #expect(withheld == Self.withheld)
         #expect(byScreen == Self.byScreen)
+    }
+
+    private func headerLines(_ core: KiwiCore) -> [String] {
+        core.changedSettingsLines + core.spaceLayoutLines
     }
 
     /// Each map keyed by screen; one missing was never checked.
