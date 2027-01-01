@@ -314,7 +314,8 @@ public enum APIReference {
         "kiwivision": kiwivisionActions,
         "kiwihub": kiwihubActions,
         "space_overview": [
-            "show", "set_space_size", "set_show_names", "set_screens",
+            "show", "open_permission", "set_space_size", "set_show_names",
+            "set_screens",
         ],
         "clipboard": [
             "switch_history", "clear_history", "set_remove_after",

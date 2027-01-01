@@ -61,16 +61,26 @@ final class SpaceOverviewModel {
 
     var onPick: (Pick) -> Void = { _ in }
     var onClose: () -> Void = {}
+    /// The way to macOS's permission for window pictures.
+    var onPictures: () -> Void = {}
+    /// Whether that way is needed: the windows are panels.
+    let lacksPictures: Bool
     /// A key or a drop that does nothing.
     var onDeadKey: () -> Void = {}
     var onAnnounce: (String) -> Void = { _ in }
     /// Something changed: draw, and keep drawing while it moves.
     var onChange: () -> Void = {}
 
-    init(doors: Doors, options: SpaceOverviewOptions, still: Bool) {
+    init(
+        doors: Doors,
+        options: SpaceOverviewOptions,
+        still: Bool,
+        lacksPictures: Bool = false
+    ) {
         self.doors = doors
         self.options = options
         self.still = still
+        self.lacksPictures = lacksPictures
     }
 
     // MARK: reading
@@ -113,6 +123,7 @@ final class SpaceOverviewModel {
         lift = nil
         onPick = { _ in }
         onClose = {}
+        onPictures = {}
         onDeadKey = {}
         onAnnounce = { _ in }
         onChange = {}

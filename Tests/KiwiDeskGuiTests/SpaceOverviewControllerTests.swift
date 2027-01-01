@@ -34,35 +34,6 @@ struct SpaceOverviewControllerTests {
         }
     }
 
-    @Test("without the permission the card stands in, asking once")
-    func permission() {
-        let card = SpaceOverviewPermission(core: makeTestCore())
-        var asked = 0
-        var settings = 0
-        var granted = 0
-        card.defaults = makeScratchDefaults()
-        card.access = ScreenCaptureAccess(
-            isGranted: { false },
-            request: { false }
-        )
-        card.openSettings = { settings += 1 }
-        card.access.request = {
-            asked += 1
-            return false
-        }
-        card.allow()
-        #expect(card.hasAsked)
-        #expect((asked, settings) == (1, 0))
-        card.allow()
-        #expect((asked, settings) == (1, 1))
-        card.access.isGranted = { true }
-        card.present { granted += 1 }
-        #expect(card.window?.title == SpaceOverviewPermissionView.title)
-        card.allow()
-        #expect(granted == 1)
-        #expect(card.window == nil)
-    }
-
     @Test("Core's hooks reach it, each wired once")
     func wiring() throws {
         let root = SourceScan.repoRoot(from: #filePath)
@@ -74,6 +45,7 @@ struct SpaceOverviewControllerTests {
         }
         let own = try source("AppDelegate+SpaceOverview.swift")
         #expect(own.contains("core.onRetile ="))
+        #expect(own.contains("core.onTitleChange ="))
         #expect(own.contains("sleepWake.onScreensRest ="))
         #expect(own.contains("overview?.closeAtOnce()"))
         let shared = try source("AppDelegate+SettingsReaders.swift")
@@ -93,7 +65,7 @@ struct SpaceOverviewControllerTests {
                     + "SpaceOverviewController+Closing.swift"
             )
         let source = try SourceScan.strippedSource(at: file)
-        let stop = try #require(source.range(of: "pictures.want([])"))
+        let stop = try #require(source.range(of: "pictures?.want([])"))
         let out = try #require(source.range(of: "orderOut(nil)"))
         #expect(stop.lowerBound < out.lowerBound)
     }

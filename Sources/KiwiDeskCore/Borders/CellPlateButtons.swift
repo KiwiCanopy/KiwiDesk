@@ -23,13 +23,17 @@ final class CellPlateButtons: NSView {
 
     /// The pair's frame on a plate of `size` whose icon sits at
     /// `icon`, nil where the pair would not fit or would touch the
-    /// icon: about 60 pt of width (ruling, 2026-12-11).
-    static func frame(on size: CGSize, icon: CGRect) -> CGRect? {
-        let count = CGFloat(Button.allCases.count)
+    /// icon: about 60 pt of width (ruling, 2026-12-11). `count` is
+    /// three for a picture of a window (#4528).
+    static func frame(
+        on size: CGSize,
+        icon: CGRect,
+        count: Int = Button.allCases.count
+    ) -> CGRect? {
         let pair = CGRect(
             x: inset,
             y: inset,
-            width: diameter + (count - 1) * pitch,
+            width: diameter + CGFloat(count - 1) * pitch,
             height: diameter
         )
         guard pair.maxX + inset <= size.width,

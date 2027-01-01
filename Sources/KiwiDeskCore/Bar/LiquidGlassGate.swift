@@ -146,7 +146,7 @@ public enum LiquidGlassGate {
     /// Fires `onChange` on the main actor whenever the
     /// accessibility display options move; the caller owns the
     /// token.
-    static func observe(
+    public static func observe(
         _ onChange: @escaping @MainActor () -> Void
     ) -> NSObjectProtocol {
         NSWorkspace.shared.notificationCenter.addObserver(

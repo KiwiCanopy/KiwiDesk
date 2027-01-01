@@ -28,7 +28,7 @@ struct CellPlateButtonsDrawTests {
     private func plate(_ size: CGSize, fill: NSColor) -> CellPlateView {
         let view = CellPlateView()
         view.frame = CGRect(origin: .zero, size: size)
-        view.dress(title: "Liked Songs", image: nil, fill: fill)
+        view.dress(title: "Liked Songs", image: nil, fill: CellPlateFill(fill))
         view.layoutSubtreeIfNeeded()
         return view
     }

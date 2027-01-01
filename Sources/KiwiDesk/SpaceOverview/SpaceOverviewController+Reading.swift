@@ -51,7 +51,7 @@ extension SpaceOverviewController {
     }
 
     /// A layout pass ended, or an event came. A title alone changes
-    /// neither, so it shows from the next read on.
+    /// neither (`titleChanged`).
     func oweRead() {
         guard isOpen, !owesRead else { return }
         owesRead = true

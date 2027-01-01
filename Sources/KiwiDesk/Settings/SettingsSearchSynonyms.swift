@@ -129,6 +129,10 @@ enum SettingsSearchSynonyms {
             return ["copy with wallpaper"]
         case .colours(.lookUseCurrentWallpaper):
             return ["copy with current wallpaper"]
+        case .spaceOverview(.windowPreviews):
+            return [
+                "screen recording", "permission", "thumbnails", "pictures",
+            ]
         case .clipboard(.recordRemoteCopies):
             return ["universal clipboard", "iphone", "handoff"]
         case .clipboard(.clear):

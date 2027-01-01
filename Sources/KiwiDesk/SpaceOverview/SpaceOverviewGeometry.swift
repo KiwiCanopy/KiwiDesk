@@ -108,8 +108,10 @@ struct SpaceOverviewGeometry: Equatable {
     /// `rect(_:in:pan:)` cut at the Space's top and bottom, as a
     /// vertical Scrolling row's end window is drawn.
     func cut(_ frame: CGRect, in index: Int, pan: Double) -> CGRect {
-        let whole = rect(frame, in: index, pan: pan)
-        let area = rect(index)
+        Self.cut(rect(frame, in: index, pan: pan), to: rect(index))
+    }
+
+    static func cut(_ whole: CGRect, to area: CGRect) -> CGRect {
         let top = min(max(whole.minY, area.minY), area.maxY)
         let bottom = max(min(whole.maxY, area.maxY), top)
         return CGRect(
@@ -146,6 +148,23 @@ struct SpaceOverviewGeometry: Equatable {
             width: frame.width * drawnScale,
             height: frame.height * drawnScale
         )
+    }
+
+    /// `frame` at rest from the Space's own top left: the same to the
+    /// last bit wherever the stack is scrolled and as it grows.
+    func local(_ frame: CGRect, pan: Double) -> CGRect {
+        CGRect(
+            x: (frame.minX - pan) * scale,
+            y: frame.minY * scale,
+            width: frame.width * scale,
+            height: frame.height * scale
+        )
+    }
+
+    /// The size of Space `index` at rest.
+    func restSize(_ index: Int) -> CGSize {
+        let size = slots[index].area.size
+        return CGSize(width: size.width * scale, height: size.height * scale)
     }
 
     /// The desk frame a drawn `rect` stands for in Space `index`.

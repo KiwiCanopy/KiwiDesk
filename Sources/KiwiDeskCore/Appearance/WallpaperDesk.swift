@@ -13,6 +13,8 @@ struct WallpaperDesk {
     /// Sets `url` on `display`'s current Desktop; whether macOS took
     /// the call (the read-back is its confirmation).
     var set: @MainActor (URL, DisplayID) -> Bool
+    /// How `display`'s picture is laid on it, nil for no screen.
+    var fit: @MainActor (DisplayID) -> WallpaperFit? = { _ in nil }
 
     static let live = WallpaperDesk(
         current: { display in
@@ -38,6 +40,13 @@ struct WallpaperDesk {
                 return true
             } catch {
                 return false
+            }
+        },
+        fit: { display in
+            TilingEngine.screen(for: display).map {
+                WallpaperFit(
+                    NSWorkspace.shared.desktopImageOptions(for: $0) ?? [:]
+                )
             }
         }
     )
@@ -169,6 +178,9 @@ final class LookWallpaperSeams {
             ScreenCanvas(points: $0.frame.size, scale: $0.backingScaleFactor)
         }
     }
+    /// Reads a wallpaper's file, off the main actor (#4528).
+    var read: @Sendable (URL, WallpaperFit, CGSize) -> WindowPicture? =
+        WindowPicture.wallpaper
     /// Draws shipped look `name`'s background in the settings'
     /// colours (#3925); the app installs it, so Core never draws.
     var draw: LookDrawer = { _, _, _ in nil }

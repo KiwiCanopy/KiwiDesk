@@ -199,7 +199,8 @@ extension APIReference {
                 + "and windows."
         ),
         "get_config_status": APIRecord(
-            "Returns the Config Issues and the sync folder's status."
+            "Returns the Config Issues, the sync folder's status and "
+                + "whether live previews are allowed."
         ),
         KiwiCore.getSettingsCommand: APIRecord(
             "Returns the live settings or one leaf by JSON Pointer, "
