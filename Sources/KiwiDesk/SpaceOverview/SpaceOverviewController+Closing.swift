@@ -84,13 +84,15 @@ extension SpaceOverviewController {
             .contains(space) == true
     }
 
-    /// The camera needs the Space on its screen and its pictures.
+    /// The camera needs the Space on its screen and its pictures: a
+    /// panel growing to the screen would read as a flash.
     private func canGrow(
         into window: SpaceOverviewSpace.Window?,
         _ index: Int?,
         of column: SpaceOverviewColumn?
     ) -> Bool {
-        guard let opening, !opening.model.still, let column, let index,
+        guard let opening, opening.art.mode == .pictures,
+            !opening.model.still, let column, let index,
             opening.art.wallpapers[column.display] != nil,
             column.geometry.inView(at: column.offset.x).contains(index)
         else { return false }
@@ -120,11 +122,12 @@ extension SpaceOverviewController {
     /// panels still standing.
     private func end(distrusting: Bool) {
         guard let opening else { return }
-        opening.pictures.want([])
+        opening.pictures?.want([])
         opening.model.end()
         self.opening = nil
         number += 1
         owesRead = false
+        owesTitles = false
         clock?.invalidate()
         clock = nil
         if let sink = opening.sink { core.bus.removeSink(sink) }

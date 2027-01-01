@@ -9,10 +9,13 @@ struct SpaceOverviewPress {
     let window: WindowID?
     /// Beside every Space and no chip: a click there closes.
     let isGround: Bool
+    /// On "Show live previews…", which acts on the release.
+    var isEntry = false
 }
 
-/// The pointer and the fingers. The counts and the names take no
-/// press: it acts on what is beneath, and beside a Space on nothing.
+/// The pointer and the fingers. "Show live previews…" takes its press; the
+/// counts and the names take none: it acts on what is beneath, and
+/// beside a Space on nothing.
 /// The line at the bottom belongs to no Space and covers any window.
 extension SpaceOverviewView {
     override func hitTest(_ point: NSPoint) -> NSView? { self }
@@ -45,10 +48,21 @@ extension SpaceOverviewView {
     }
 
     override func mouseMoved(with event: NSEvent) {
-        hover(hit(points(event).local)?.window)
+        let point = points(event).local
+        hover(hit(point)?.window)
+        hoverEntry(isOn(entry, point))
     }
 
-    override func mouseExited(with event: NSEvent) { hover(nil) }
+    override func mouseExited(with event: NSEvent) {
+        hover(nil)
+        hoverEntry(false)
+    }
+
+    private func hoverEntry(_ isOn: Bool) {
+        guard isOnEntry != isOn else { return }
+        isOnEntry = isOn
+        draw()
+    }
 
     private func hover(_ id: WindowID?) {
         guard model.lift == nil, model.hover != id else { return }
@@ -63,12 +77,13 @@ extension SpaceOverviewView {
             at: point.global,
             space: hit.map { column.spaces[$0.space].id },
             window: hit?.window,
-            isGround: hit == nil && !isOnChip(point.local)
+            isGround: hit == nil && !isOnChip(point.local),
+            isEntry: isOn(entry, point.local)
         )
     }
 
     func hit(_ point: CGPoint) -> (space: Int, window: WindowID?)? {
-        isOn(line, point) ? nil : column.hit(point)
+        isOn(line, point) || isOn(entry, point) ? nil : column.hit(point)
     }
 
     private func isOn(_ chip: NSView, _ point: CGPoint) -> Bool {
@@ -98,7 +113,11 @@ extension SpaceOverviewView {
         defer { press = nil }
         if model.lift != nil { return model.drop() }
         guard let press else { return }
-        let point = points(event).global
+        let (local, point) = points(event)
+        if press.isEntry {
+            if isOn(entry, local) { model.onPictures() }
+            return
+        }
         guard
             hypot(point.x - press.at.x, point.y - press.at.y)
                 <= PressDrag.threshold

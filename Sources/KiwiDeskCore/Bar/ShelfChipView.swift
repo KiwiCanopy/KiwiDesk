@@ -42,6 +42,20 @@ public final class ShelfChipView: NSView {
     private let words = ShelfChipWords()
     private let accentClip = NSView()
     private let accent = SheenRimView()
+    public struct Outline: Equatable {
+        let color: CGColor
+        let width: CGFloat
+
+        public init(_ color: CGColor, width: CGFloat = 1) {
+            self.color = color
+            self.width = width
+        }
+    }
+    /// Outlines it, for one that takes a press or stands on its own
+    /// Fill (#4528).
+    public var outline: Outline? {
+        didSet { if outline != oldValue { needsLayout = true } }
+    }
     private var gateToken: NSObjectProtocol?
     /// Readable already, so the gate has the last word on its Fill.
     private(set) var stored = SpaceBarLook()
@@ -112,6 +126,12 @@ public final class ShelfChipView: NSView {
         )
     }
 
+    /// Its plate's, for an outline round it.
+    public var cornerRadius: CGFloat {
+        LiquidGlassGate.rendered(stored)
+            .resolvedCornerRadius(forThickness: bounds.height)
+    }
+
     private static func padding(_ face: Face) -> CGFloat {
         max(6, face.height * 0.5)
     }
@@ -123,6 +143,10 @@ public final class ShelfChipView: NSView {
         defer { CATransaction.commit() }
         let look = LiquidGlassGate.rendered(stored)
         let radius = look.resolvedCornerRadius(forThickness: bounds.height)
+        // A layer's own border draws over all it holds.
+        layer?.cornerRadius = radius
+        layer?.borderColor = outline?.color
+        layer?.borderWidth = outline?.width ?? 0
         plate.frame = bounds
         plate.paint(look.shelf, radius: radius, sheen: look.sheen)
         words.frame = bounds.insetBy(dx: Self.padding(face), dy: 0)

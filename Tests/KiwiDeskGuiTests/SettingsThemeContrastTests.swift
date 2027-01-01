@@ -110,6 +110,11 @@ struct SettingsThemeContrastTests {
             on: SettingsTheme.panel
         ),
         Pairing(
+            "ink on an overview panel",
+            SettingsTheme.ink,
+            on: SettingsTheme.overviewPanel
+        ),
+        Pairing(
             "ink on sunken",
             SettingsTheme.ink,
             on: SettingsTheme.sunken

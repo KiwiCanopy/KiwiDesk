@@ -236,6 +236,7 @@ extension KiwiCore {
             noteReturningDeparture(of: id)  // #4451
         case .windowTitleChanged(let id, _):
             noteVisionTitleChanged(id)
+            onTitleChange()
             // A late titled filing retiles, which rebuilds the bars.
             let filed = effects.lateTitledRule.map(payLateTitledRule)
             if filed == true {

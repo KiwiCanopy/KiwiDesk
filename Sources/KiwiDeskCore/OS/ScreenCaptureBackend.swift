@@ -12,17 +12,26 @@ actor ScreenCaptureBackend: WindowPictureBackend {
     struct NotListed: Error {}
 
     private var listed: [CGWindowID: SCWindow] = [:]
-    private var listing: Task<Void, Never>?
+    private var listing: Task<Void, any Error>?
 
-    func still(of want: WindowPictures.Want) async -> WindowPicture? {
-        guard let window = await window(want.window) else { return nil }
-        let sample = try? await SCScreenshotManager.captureSampleBuffer(
-            contentFilter: SCContentFilter(
-                desktopIndependentWindow: window
-            ),
-            configuration: Self.configuration(want)
-        )
-        return sample?.imageBuffer.map(WindowPicture.init)
+    func still(
+        of want: WindowPictures.Want
+    ) async throws(WindowPicturesDenied) -> WindowPicture? {
+        do {
+            guard let window = try await window(want.window) else {
+                return nil
+            }
+            return try await SCScreenshotManager.captureSampleBuffer(
+                contentFilter: SCContentFilter(
+                    desktopIndependentWindow: window
+                ),
+                configuration: Self.configuration(want)
+            )
+            .imageBuffer.map(WindowPicture.init)
+        } catch {
+            guard WindowPictureStop(error) == .denied else { return nil }
+            throw WindowPicturesDenied()
+        }
     }
 
     func start(
@@ -30,7 +39,14 @@ actor ScreenCaptureBackend: WindowPictureBackend {
         deliver: @escaping @Sendable (WindowPicture) -> Void,
         stopped: @escaping @Sendable (WindowPictureStop) -> Void
     ) async throws -> any WindowPictureStream {
-        guard let window = await window(want.window) else {
+        let listed: SCWindow?
+        do {
+            listed = try await window(want.window)
+        } catch {
+            stopped(.denied)
+            throw error
+        }
+        guard let window = listed else {
             throw NotListed()
         }
         let output = ScreenCaptureOutput(deliver: deliver, stopped: stopped)
@@ -47,7 +63,8 @@ actor ScreenCaptureBackend: WindowPictureBackend {
         do {
             try await stream.startCapture()
         } catch {
-            if WindowPictureStop(error) == .byUser { stopped(.byUser) }
+            let reason = WindowPictureStop(error)
+            if reason != .failed { stopped(reason) }
             throw error
         }
         return ScreenCaptureStream(stream: stream, output: output)
@@ -55,27 +72,34 @@ actor ScreenCaptureBackend: WindowPictureBackend {
 
     /// Listed once for the opening, the first starts sharing one
     /// list, and again for a window that came since.
-    private func window(_ id: WindowID) async -> SCWindow? {
-        if listed[id.raw] == nil, let listing { await listing.value }
-        if listed[id.raw] == nil { await list() }
+    /// Throws where macOS refuses the list.
+    private func window(_ id: WindowID) async throws -> SCWindow? {
+        if listed[id.raw] == nil, let listing { try await listing.value }
+        if listed[id.raw] == nil { try await list() }
         return listed[id.raw]
     }
 
-    private func list() async {
-        let current = listing ?? Task { await readList() }
+    private func list() async throws {
+        let current = listing ?? Task { try await readList() }
         listing = current
-        await current.value
+        try await current.value
     }
 
-    private func readList() async {
+    private func readList() async throws {
         defer { listing = nil }
-        let content =
-            try? await SCShareableContent.excludingDesktopWindows(
-                false,
-                onScreenWindowsOnly: false
-            )
-        for window in content?.windows ?? [] {
-            listed[window.windowID] = window
+        do {
+            let content =
+                try await SCShareableContent.excludingDesktopWindows(
+                    false,
+                    onScreenWindowsOnly: false
+                )
+            for window in content.windows {
+                listed[window.windowID] = window
+            }
+        } catch  where WindowPictureStop(error) == .denied {
+            throw WindowPicturesDenied()
+        } catch {
+            // One failed read: its windows go without a picture.
         }
     }
 
@@ -98,8 +122,13 @@ actor ScreenCaptureBackend: WindowPictureBackend {
 
 extension WindowPictureStop {
     init(_ error: any Error) {
+        if error is WindowPicturesDenied {
+            self = .denied
+            return
+        }
         switch (error as? SCStreamError)?.code {
-        case .userStopped, .userDeclined: self = .byUser
+        case .userStopped: self = .byUser
+        case .userDeclined: self = .denied
         default: self = .failed
         }
     }

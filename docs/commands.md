@@ -147,6 +147,7 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 | Action | What it does |
 |---|---|
 | [`space_overview.show`](lua-reference.md#space_overviewshow) | Opens the Space overview, a picture of every Space, or closes it if it is open. |
+| [`space_overview.open_permission`](lua-reference.md#space_overviewopen_permission) | Opens macOS's step to allow live window previews in the Space overview. |
 
 ## stack
 

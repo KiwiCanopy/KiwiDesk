@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import KiwiDeskCore
 
 /// One macOS setting the checklist reads (#1365): where it is
 /// stored, what "done" is, and what an ABSENT key means — the
@@ -152,14 +153,6 @@ enum MacSettingRead {
     /// Opens System Settings at `pane`, plainly if the pane URL is
     /// refused.
     @MainActor static func openPane(_ pane: URL) {
-        if NSWorkspace.shared.open(pane) { return }
-        if let app = NSWorkspace.shared.urlForApplication(
-            withBundleIdentifier: "com.apple.systempreferences"
-        ) {
-            NSWorkspace.shared.openApplication(
-                at: app,
-                configuration: .init()
-            )
-        }
+        SystemSettingsPane.open(pane)
     }
 }

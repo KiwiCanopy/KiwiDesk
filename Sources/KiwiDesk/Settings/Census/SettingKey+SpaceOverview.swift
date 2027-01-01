@@ -3,6 +3,8 @@
 enum SpaceOverviewSettingKey: String, CaseIterable, Hashable {
     case screens = "appWide.spaceOverviewScreens"
     case showNames = "appWide.spaceOverviewShowNames"
+    /// macOS's own permission, shown and never stored.
+    case windowPreviews = "space_overview.window_previews"
     /// Lua and the CLI alone, by the owner's word.
     case size = "appWide.spaceOverviewSize"
 }
@@ -17,6 +19,9 @@ extension SpaceOverviewSettingKey {
                 .atRest,
                 gate: .runtime(.luaOwnsConfig)
             )
+        case .windowPreviews:
+            // No gate: init.lua cannot decide it.
+            return .row(.kiwiHub, .spaceOverview, .atRest)
         case .size:
             return .luaOnly
         }
@@ -33,6 +38,11 @@ extension SpaceOverviewSettingKey {
             return .text(
                 "space_overview.settings.names",
                 help: "space_overview.settings.names.help"
+            )
+        case .windowPreviews:
+            return .text(
+                "space_overview.settings.previews",
+                help: "space_overview.settings.previews.help"
             )
         case .size:
             return .none

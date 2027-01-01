@@ -122,6 +122,9 @@ Override** on macOS 27.3 and later, with the − button; macOS keeps
 that entry until you do.
 
 :::unreleased
+If you allowed live window previews in the Space overview, remove it from
+**Screen & System Audio Recording** there too.
+
 If you use KiwiHub's clipboard history, turn it off in Settings ▸
 KiwiHub before you uninstall: that deletes the history and its key.
 If KiwiDesk is already gone, step 4 removes the history; delete its

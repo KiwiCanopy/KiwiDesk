@@ -40,15 +40,22 @@ struct ScreenCaptureSeamTests {
     @Test("No test makes the live picture source")
     func testsStayOffTheScreen() throws {
         let live = "WindowPictures" + "()"
-        #expect(try files(spelling: live, under: "Tests").isEmpty)
+        let tests = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Tests")
+        // A whole name: a core's own reads end in the same words.
+        for tree in SourceScan.targetTrees(under: tests) {
+            #expect(
+                try SourceScan.identifierSites(of: live, under: tree).isEmpty
+            )
+        }
         #expect(
             try files(spelling: "WindowPictures(", under: "Tests")
                 .contains("WindowPicturesTests.swift")
         )
     }
 
-    /// The overview shows a wallpaper by its window: opening the file
-    /// can make macOS ask for a folder.
+    /// Opening a wallpaper's file can make macOS ask for a folder, so
+    /// `WallpaperMachineCopies.readable` judges every URL first.
     @Test("One file reads where a wallpaper's file is")
     func oneWallpaperFile() throws {
         #expect(
@@ -60,8 +67,16 @@ struct ScreenCaptureSeamTests {
     @Test("One file asks macOS for the permission")
     func oneAsker() throws {
         #expect(
-            try files(spelling: "ScreenCaptureAccess()")
+            try files(spelling: "CaptureAccess()")
                 == ["ScreenCaptureAccess.swift"]
+        )
+        // Spelled short or in full, the live pair is taken twice: by
+        // the permission's home, and by the pictures' own last check.
+        #expect(
+            try files(spelling: "ScreenCaptureAccess = .live")
+                .union(files(spelling: "ScreenCaptureAccess.live"))
+                .union(files(spelling: "access: .live"))
+                == ["PicturePermission.swift", "WindowPictures.swift"]
         )
     }
 }
