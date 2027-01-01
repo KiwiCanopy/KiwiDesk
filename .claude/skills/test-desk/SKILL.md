@@ -72,8 +72,8 @@ of their Scrolling Spaces, on every Desktop, before it stops their
 KiwiDesk, and `down` gives them back once it runs again, one resize a
 Space: it shows each of those Spaces and Desktops for a moment, then
 puts back the Desktop and Space each screen showed. At the first input
-it stops where it is, and it leaves a screen with a full-screen app in
-front alone. When it says "sizes still owed", run
+it stops where it is, and with a full-screen app in front it does not
+start. When it says "sizes still owed", run
 `scripts/test-desk sizes` once nobody is at the Mac, and before the
 next `up`, which records anew. Sizes set by hand in another layout, or
 in a Space with one window, are not recorded: note them yourself.

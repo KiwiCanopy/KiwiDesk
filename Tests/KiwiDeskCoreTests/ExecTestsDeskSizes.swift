@@ -110,8 +110,19 @@ struct ExecTestsDeskSizes {
         #expect(try resizes(desk).count == 3)
     }
 
+    /// KiwiDesk counts a resize from the focused window's own size.
+    @Test("a window its app keeps small is measured by itself")
+    func cappedWindow() throws {
+        let desk = try relaunched()
+        defer { desk.remove() }
+        try desk.set(["most": ["7": 1000]])
+        #expect(try desk.run("restore").status == 0)
+        #expect(try desk.slots()["1/1"] == 748)
+        #expect(try resizes(desk).first == "resize x -252")
+    }
+
     /// No command brings a full-screen app back to the front.
-    @Test("a screen with a full-screen app in front is left alone")
+    @Test("a full-screen app in front leaves every size owed")
     func fullScreenIsLeft() throws {
         let desk = try relaunched()
         defer { desk.remove() }

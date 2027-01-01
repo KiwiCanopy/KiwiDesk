@@ -11,7 +11,7 @@ import Foundation
 /// that was quit and opened again draws 1439 everywhere. `secondScreen`
 /// moves Desktop 2 to a second screen with Spaces 4 and 5. What
 /// `desk-io` measures is `drawn` where that is set, as of windows that
-/// trail their layout.
+/// trail their layout, and `most` is what an app allows its window.
 struct DeskSizesStub {
     let root: URL
     let file: URL
@@ -42,6 +42,7 @@ struct DeskSizesStub {
             "idle": 9999, "control": false, "calls": [String](),
             "sticks": false, "refuses": false, "vertical": false,
             "height": 1000, "closed": [Int](), "late": [Int](),
+            "most": [String: Int](),
             "slots": ["1/1": 748, "1/2": 600, "2/1": 500, "2/3": 900],
             "rows": [
                 "1/1": [7, 8, 9, 5], "1/2": [20, 21], "2/1": [30, 31],
@@ -137,6 +138,7 @@ struct DeskSizesStub {
         def size(key, id):
             along = 300 if id == 5 else max(w["slots"][key],
                                             800 if id == 8 else 0)
+            along = min(along, w["most"].get(str(id), along))
             return [1600, along] if w["vertical"] else [along, w["height"]]
 
         def shown(s):
@@ -199,7 +201,8 @@ struct DeskSizesStub {
             elif verb == "resize" and not w["refuses"]:
                 # Along the scroll axis, whichever one it is given.
                 key = f"{front[place(w['active'])]}/{w['active']}"
-                w["slots"][key] += int(args[1])
+                was = size(key, w["focus"])[1 if w["vertical"] else 0]
+                w["slots"][key] = was + int(args[1])
             json.dump(w, open(PATH, "w"))
             if verb == "resize" and w["refuses"]:
                 sys.exit("resize: refused")

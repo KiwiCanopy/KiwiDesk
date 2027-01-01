@@ -76,14 +76,11 @@ def frames():
     return json.loads(io("frames"))
 
 
-def screens():
-    return json.loads(io("desktops"))
-
-
 def desktops():
     """The Desktop each screen shows, by the screen's number; macOS
     names no screen where all of them switch Desktops together."""
-    return {row["display"]: row["shown"] for row in screens()}
+    return {row["display"]: row["shown"]
+            for row in json.loads(io("desktops"))}
 
 
 def shown_on(front, display):
@@ -91,10 +88,11 @@ def shown_on(front, display):
 
 
 def tiles(app, space):
-    """Where KiwiDesk's layout has the Space's tiles that show, as
-    frames. Their windows follow it late, so they are never measured."""
-    return [w["frame"] for w in query(app, "list_windows", space)
-            if w.get("frame") and not w.get("effective_float")]
+    """Where KiwiDesk's layout has the Space's tiles that show, by
+    window. Their windows follow it late, so they are never measured."""
+    return {str(w["id"]): w["frame"]
+            for w in query(app, "list_windows", space)
+            if w.get("frame") and not w.get("effective_float")}
 
 
 def axis_of(at):
@@ -202,8 +200,9 @@ class Desk:
             wait(0.5)
         return known, focused, whole
 
-    def resize(self, space, window, axis, off):
-        """Only where the keys would land on `window`."""
+    def resize(self, space, window, axis, size):
+        """Once `window` has the focus. KiwiDesk counts from its own
+        drawn size, which its app may keep smaller than the others'."""
         self.do("focus_window", window)
         for _ in range(10):
             wait(0.3)
@@ -211,9 +210,13 @@ class Desk:
             row = next((s for s in now["spaces"] if s["id"] == space), {})
             if now.get("active_space") == space \
                     and str(row.get("focused")) == window:
-                self.do("resize", "xy"[axis], off)
+                at = tiles(self.app, space).get(window)
+                if at is None:
+                    break
+                self.do("resize", "xy"[axis],
+                        round(size - at[("width", "height")[axis]]))
                 return
-        raise Failed(f"Space {space}: window {window} did not get the focus")
+        raise Failed(f"Space {space}: window {window} did not come forward")
 
     def give_back(self, row):
         """Draws the Space at its recorded size. False while it is still
@@ -225,7 +228,7 @@ class Desk:
         # A lone window may fill the screen, which says nothing.
         if len(known) < 2:
             return None if whole else False
-        at = tiles(self.app, id)
+        at = list(tiles(self.app, id).values())
         axis = axis_of(at)
         if axis is None:
             # One tile shows: right only where it has a recorded size.
@@ -241,9 +244,10 @@ class Desk:
         window = known[sizes.index(size)]
         # Once: KiwiDesk counts each resize from the last one's result.
         try:
-            self.resize(id, window, axis, round(size - now))
+            self.resize(id, window, axis, size)
             for _ in range(10):
-                got = shared([f[side] for f in tiles(self.app, id)] or [now])
+                got = shared([f[side] for f in tiles(self.app, id).values()]
+                             or [now])
                 if abs(size - got) <= NEAR:
                     break
                 wait(0.3)
@@ -315,16 +319,13 @@ def restore(app, file):
     desk = Desk(app)
     try:
         start, home = answering(app, owed), desktops()
-        # No command brings a full-screen app back to the front.
-        covered = {n for row in screens() if row["shown"] is None
-                   for n in row["numbers"]}
+        # No command brings a full-screen app back to the front, and it
+        # may have the focus.
+        if None in home.values():
+            raise Failed("a full-screen app is in front; the sizes wait")
         # The Desktops in front first, then each other one once.
         for desktop in sorted({r["desktop"] for r in owed},
                               key=lambda d: (d not in home.values(), d)):
-            if desktop in covered:
-                say(f"Desktop {desktop}: a full-screen app is in front of",
-                    "its screen; its sizes stay owed")
-                continue
             try:
                 if desktop not in desktops().values():
                     desk.go(desktop)
@@ -334,8 +335,7 @@ def restore(app, file):
         # Each screen back to its own Desktop, then the Space in front.
         for display, desktop in home.items():
             try:
-                if desktop is not None \
-                        and desktops().get(display) != desktop:
+                if desktops().get(display) != desktop:
                     desk.go(desktop)
             except Failed as why:
                 say(str(why))
