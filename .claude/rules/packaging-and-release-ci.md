@@ -8,6 +8,7 @@ paths:
   - "scripts/warning-gate"
   - "scripts/test-halves"
   - "scripts/rerun-lost-jobs"
+  - "scripts/check-automation-secrets"
   - ".claude/skills/verify-gate/SKILL.md"
 ---
 
@@ -179,3 +180,22 @@ diagnostic's head
 `WarningGateTests` holds the behaviour and the wiring, and
 the release step refuses the gate as it refuses the flag
 (`WarningRatchetWorkflowTests` ▸ `releaseStepIsExempt`).
+
+**A workflow's own secret lives in the `automation` environment alone
+and is read only by a job that names it** (`AutomationSecretsTests`,
+whose `outside` names the exceptions and why). Never keep it as a
+repository secret too: any branch can read that one, and it hides a
+value missing from the environment. `automation` admits `main` and `v*`
+tags; the signing keys stay in `release`, which no other job enters.
+Declare such a secret on the job or the step, never in a workflow-level
+`env:`. The owner enters and deletes the values.
+
+**After one changes, run `gh workflow run automation-secrets-check.yml`
+on `main`**: it tries each for the access it needs, publishes nothing
+and rebuilds the site once. Also list the names with `gh api
+repos/{owner}/{repo}/environments/automation/secrets --jq
+'.secrets[].name'`, since a job cannot tell which copy it got. A new
+secret joins that check in the same change. A release event runs the
+workflow as it stood at the tag, so a tag cut before its workflows named
+the environment reads no secret: dispatch them on `main`, never "Re-run"
+them.

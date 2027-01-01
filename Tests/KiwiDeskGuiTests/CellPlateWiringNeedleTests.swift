@@ -135,6 +135,28 @@ struct CellPlateWiringNeedleTests {
         #expect(play.contains("letid=motion.windowcancelSlide(id)"))
     }
 
+    /// A repaint without a pass hands the plates the spring, since
+    /// a sync without one places a sliding plate at its cell, and
+    /// runs ahead of the bars, whose overflow marks stack above a
+    /// plate (#4359).
+    @Test("A repaint without a pass keeps a plate's slide")
+    func repaintKeepsTheSlide() throws {
+        let redress = try flat(
+            "redressCellPlates",
+            in: "KiwiCore+CellPlates.swift",
+            under: "App"
+        )
+        #expect(redress.contains("slide:tiler.animation.windowSpring)"))
+        let repaint = try flat(
+            "repaintWithoutPass",
+            in: "KiwiCore+LayoutCommands.swift",
+            under: "Commands"
+        )
+        #expect(
+            repaint.contains("redressCellPlates()repaintBarsAndFloatNet(")
+        )
+    }
+
     /// A plate placed instead of slid, or dropped, drops its slide,
     /// or the next tick drags it back onto the stale flight; so
     /// does a plate no clock can step, and a stop or a screen

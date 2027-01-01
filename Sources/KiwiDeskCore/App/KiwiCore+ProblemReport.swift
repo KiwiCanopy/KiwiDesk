@@ -36,7 +36,11 @@ extension KiwiCore {
         KeepRoot.spaceHistory: .string(
             SpaceHistoryKind.defaultKind.rawValue
         ),
-        KeepRoot.scrollGesture: KeepFamily.fields(of: .defaults),
+        KeepRoot.scrollGesture: KeepPointer.setting(
+            .number(ScrollGestureBase.defaults.stepLength),
+            at: [KeepFamily.stepLength],
+            in: KeepFamily.fields(of: .defaults)
+        ),
     ]
     /// Listed whole under its own heading: a Space's layout has no
     /// default to differ from.
@@ -50,7 +54,8 @@ extension KiwiCore {
         KeepArrangement.lineups, KeepArrangement.pins,
     ]
     /// The shared values are in effect above, or hidden by the
-    /// profile's own. The screen order is always there, and the facts
+    /// profile's own; one that is neither joins them
+    /// (`withSharedAlone`). The screen order is always there, and the facts
     /// give its length.
     static let headerLeftOut: [[String]] = [
         [KeepRoot.shared], KeepArrangement.screenOrder,
@@ -72,7 +77,7 @@ extension KiwiCore {
     /// Every live value that differs from its built-in default, then
     /// how many rules, gestures, lineups and Screen pins there are.
     var changedSettingsLines: [String] {
-        let live = keepDocument
+        let live = Self.withSharedAlone(keepDocument)
         let writer = ChangedSettings(spaces: spaceLabels)
         return Self.headerDefaults.keys.sorted().flatMap { root in
             writer.lines(
@@ -82,6 +87,34 @@ extension KiwiCore {
                 schema: Self.headerSchemas[root]
             )
         } + fallbackSpaceLine(live) + Self.countLines(live)
+    }
+
+    /// `document` with each shared value that has no value in effect
+    /// beside it at that one's place: no profile can hold its own, so
+    /// it is the one in effect (#4561).
+    static func withSharedAlone(_ document: JSONValue) -> JSONValue {
+        let shared = JSONValue.object([
+            KeepRoot.shared: KeepPointer.value(
+                at: [KeepRoot.shared],
+                in: document
+            ) ?? .object([:])
+        ])
+        let alone = KeepFamily.inEffect(
+            KeepFamily.diff(.object([:]), shared),
+            in: [document]
+        )
+        return alone.reduce(document) { out, path in
+            let place = Array(path.dropFirst())
+            // A rule or gesture without one is switched off, and the
+            // counts below say how many are in effect.
+            guard let root = place.first, headerDefaults[root] != nil
+            else { return out }
+            return KeepPointer.setting(
+                KeepPointer.value(at: path, in: document),
+                at: place,
+                in: out
+            )
+        }
     }
 
     private func fallbackSpaceLine(_ live: JSONValue) -> [String] {

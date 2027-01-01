@@ -24,6 +24,8 @@ final class SpaceOverviewRig {
         var plated: Set<UInt32> = []
         /// How wide a window is; nil shares the Space among them.
         var width: CGFloat?
+        /// The real windows that have another size than their place.
+        var sizes: [UInt32: CGSize] = [:]
     }
 
     static let screen = CGSize(width: 1000, height: 800)
@@ -166,6 +168,7 @@ final class SpaceOverviewRig {
                     id: WindowID(raw),
                     place: isPlate ? .plate(frame) : .shown(frame),
                     floating: false,
+                    size: space.sizes[raw] ?? frame.size,
                     focused: WindowID(raw) == focus
                 )
             }
@@ -196,6 +199,7 @@ final class SpaceOverviewRig {
                                 )
                             ),
                             floating: true,
+                            size: space.floatFrame.size,
                             focused: false
                         )
                     }
@@ -204,6 +208,7 @@ final class SpaceOverviewRig {
                             id: WindowID($0),
                             place: .behind,
                             floating: false,
+                            size: .zero,
                             focused: false
                         )
                     },

@@ -48,7 +48,28 @@ final class SpaceOverviewWindowLayer {
         guard picture != nil else { return false }
         picture = next
         art.contents = next.contents
+        art.contentsRect = Self.part(of: next, in: art.bounds.size)
         return true
+    }
+
+    /// What of `picture` fills `size` unstretched, from its top left,
+    /// where the window's title and buttons are (#4576).
+    private static func part(
+        of picture: WindowPicture,
+        in size: CGSize
+    ) -> CGRect {
+        let whole = picture.size
+        let scale = max(
+            size.width / max(whole.width, 1),
+            size.height / max(whole.height, 1)
+        )
+        guard scale > 0 else { return CGRect(x: 0, y: 0, width: 1, height: 1) }
+        return CGRect(
+            x: 0,
+            y: 0,
+            width: min(size.width / (whole.width * scale), 1),
+            height: min(size.height / (whole.height * scale), 1)
+        )
     }
 
     /// Cuts what `draw` placed at the top and bottom of its Space: a
@@ -85,6 +106,9 @@ final class SpaceOverviewWindowLayer {
         picture = shown
         // A stream hands over another surface each time.
         art.contents = shown?.contents
+        if let shown {
+            art.contentsRect = Self.part(of: shown, in: rect.size)
+        }
         let isEmpty = shown == nil
         let draws = !isEmpty || look.isPlate || look.showsPlaceholder
         box.isHidden = !draws
