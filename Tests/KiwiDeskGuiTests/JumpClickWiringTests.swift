@@ -106,7 +106,8 @@ struct JumpClickWiringTests {
     @Test("leaving an item reaches the model")
     func hoverEndIsWired() throws {
         for file in [
-            "JumpRowView.swift", "JumpLayoutTile.swift", "ViewChip.swift",
+            "JumpRowView.swift", "JumpMoreRowView.swift",
+            "JumpLayoutTile.swift", "ViewChip.swift",
         ] {
             let source = try Self.squashed(file)
             #expect(

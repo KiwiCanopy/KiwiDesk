@@ -164,8 +164,9 @@ final class JumpModel: ObservableObject {
     var onClose: () -> Void = {}
     var onAnnounce: (String) -> Void = { _ in }
     var onResultsChange: () -> Void = {}
-    /// The app strip appeared or left: the panel's height slides
-    /// to it, at once under Reduce Motion (#3168).
+    /// The app strip appeared or left, or More windows opened or
+    /// closed: the panel's height slides to it, at once under Reduce
+    /// Motion (#3168).
     var onStripToggle: () -> Void = {}
     /// The panel's height glides to the new scope.
     var onScopeChange: () -> Void = {}
@@ -320,12 +321,17 @@ final class JumpModel: ObservableObject {
 
     /// The app strip's one door into the list (#3135): a tile slides
     /// rows under a still pointer, as a key does.
-    func moveStrip(_ move: (inout JumpList) -> Void) {
+    /// With `slides` the panel's height glides to the change.
+    func moveStrip(
+        slides: Bool = false,
+        _ move: (inout JumpList) -> Void
+    ) {
         // Read again under another side (#3951), it draws nothing.
         guard scope == .windows else { return move(&list) }
         restPointer()
         let stripWas = list.stripShown
         move(&list)
+        if slides { return onStripToggle() }
         listChanged(stripWas: stripWas)
     }
 
@@ -333,10 +339,6 @@ final class JumpModel: ObservableObject {
         let before = list.selection
         list.step(delta, wrap: wrap)
         guard list.selection != before else { return }
-        if let match = list.selected {
-            onAnnounce(JumpRowText.spoken(match.entry))
-        } else if let app = list.selectedApp {
-            onAnnounce(JumpAppText.spoken(app.app))
-        }
+        onAnnounce(selectionSpoken)
     }
 }

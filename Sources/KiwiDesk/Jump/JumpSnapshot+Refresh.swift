@@ -13,7 +13,11 @@ extension JumpSnapshot {
             now.map { ($0.target, $0) },
             uniquingKeysWith: { first, _ in first }
         )
-        let mine = yours.flatMap { byTarget[$0.target] }
+        // A window on `never` you left stays the one drawn greyed.
+        let mine = yours.flatMap { mine in
+            byTarget[mine.target]
+                ?? fresh.leftOut.first { $0.target == mine.target }
+        }
         let kept = entries.compactMap { byTarget[$0.target] }
         let known = Set((kept + [mine].compactMap { $0 }).map(\.target))
         let joined = fresh.entries.filter { !known.contains($0.target) }
@@ -27,6 +31,7 @@ extension JumpSnapshot {
         }
         return JumpSnapshot(
             entries: rows,
+            leftOut: fresh.leftOut,
             here: fresh.here,
             hereIcon: fresh.hereIcon,
             swapsInHere: fresh.swapsInHere,
@@ -48,6 +53,7 @@ extension JumpSnapshot {
         let pids = Set(JumpApp.listed(in: rows, first: yours).map(\.pid))
         return JumpSnapshot(
             entries: rows,
+            leftOut: leftOut,
             here: here,
             hereIcon: hereIcon,
             swapsInHere: swapsInHere,
@@ -63,12 +69,19 @@ extension JumpSnapshot {
 enum JumpRowID: Hashable {
     case entry(JumpEntry.Target)
     case app(String)
+    /// The line of More windows (#4539).
+    case more
 }
 
 extension JumpList {
     var rowIDs: [JumpRowID] {
-        results.map { .entry($0.entry.target) }
-            + appResults.map { .app($0.app.bundleID) }
+        rows.map {
+            switch $0 {
+            case .window(let match): .entry(match.entry.target)
+            case .more: .more
+            case .app(let app): .app(app.app.bundleID)
+            }
+        }
     }
 
     var selectedID: JumpRowID? {

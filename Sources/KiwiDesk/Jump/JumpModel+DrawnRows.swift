@@ -1,10 +1,12 @@
 import AppKit
 import KiwiDeskCore
 
-/// One list row's drawn value: a window row or an Applications row.
+/// One list row's drawn value: a window row, an Applications row or
+/// the line of More windows.
 enum JumpRowDrawing: Equatable {
     case window(JumpRowDrawn)
     case app(JumpAppRowDrawn)
+    case more(JumpMoreRowDrawn)
 }
 
 extension JumpModel {
@@ -17,18 +19,25 @@ extension JumpModel {
             selection: list.selection
         )
         let here = JumpRowText.here(of: list.snapshot)
-        return (0..<list.rowCount).map { index in
-            if let app = list.appRow(index) {
+        let open = list.isMoreOpen
+        return list.rows.enumerated().map { index, row in
+            switch row {
+            case .app(let app):
                 return .app(appRowDrawn(index, app, acted: acted))
+            case .more:
+                return .more(
+                    JumpMoreRowDrawn(
+                        count: list.moreCount,
+                        isOpen: open,
+                        isSelected: index == list.selection,
+                        isLifted: lifts(index)
+                    )
+                )
+            case .window(let match):
+                return .window(
+                    rowFacts(index, match, here: here, acted: acted).drawn
+                )
             }
-            return .window(
-                rowFacts(
-                    index,
-                    list.results[index],
-                    here: here,
-                    acted: acted
-                ).drawn
-            )
         }
     }
 
@@ -48,6 +57,7 @@ extension JumpModel {
         return JumpRowFacts(
             match: match,
             icon: icons[entry.pid],
+            inMore: list.isInMore(entry),
             isSelected: index == list.selection,
             isLifted: lifts(index),
             ownsShift: index == acted,
@@ -98,7 +108,7 @@ extension JumpModel {
     private func number(ofRow index: Int) -> Int? {
         guard input.number(on: .windows) != nil else { return nil }
         return layerKeys.shown(
-            JumpList.number(ofRow: index),
+            JumpList.number(ofRow: list.place(ofRow: index)),
             under: pressedModifiers
         )
     }
