@@ -145,6 +145,32 @@ extension ReachTickDirtyTests {
         #expect(rows.last?.newValue == RuleReachWords.allProfiles)
     }
 
+    /// A moved rule can join one profile and pass another by.
+    @Test("profiles that changed ground opposite ways get a row each")
+    func oppositeGrounds() throws {
+        func values(own: String) -> ReachValues<SpaceID> {
+            ReachValues(
+                RuleReachTable(
+                    base: [Self.mail: "1"],
+                    entries: [own: [Self.mail: "1"]],
+                    profiles: ["Work", "Home", "Away"]
+                )
+            )
+        }
+        let rows = try mailModel(base: "1").reachRows(
+            .appRules(.appRules),
+            .space,
+            values(own: "Away"),
+            values(own: "Home"),
+            editing: "Work"
+        ) { $0.raw }
+        #expect(Set(rows.map(\.id)).count == 2)
+        let joined = rows.first { $0.label.contains("Away") }
+        #expect(joined?.newValue == RuleReachWords.allProfiles)
+        let passed = rows.first { $0.label.contains("Home") }
+        #expect(passed?.oldValue == RuleReachWords.allProfiles)
+    }
+
     @Test("an equal own value is no different one")
     func equalOwnIsNotWarned() throws {
         let model = try mailModel(base: "1", home: "1", away: "2")
