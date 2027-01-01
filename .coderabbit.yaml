@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 #
-# CodeRabbit reviews other people's pull requests and only ever
+# CodeRabbit reviews every pull request but the bots' and only ever
 # comments. packaging-and-release-ci.md says what must stay off.
 # A key that is missing here takes CodeRabbit's default, and many
 # defaults are on.
@@ -14,10 +14,13 @@ verify:
 reviews:
   auto_review:
     enabled: true
-    drafts: false
+    # Ours are drafts until they land, and CI runs meanwhile.
+    drafts: true
+    # Once per pull request: every push would use up the hourly
+    # limit, a merge of main included. AGENTS.md says when to ask.
+    auto_incremental_review: false
     # The PR's author, exact and case-sensitive.
     ignore_usernames:
-      - "hajiboy95"
       - "dependabot[bot]"
       - "github-actions[bot]"
 
