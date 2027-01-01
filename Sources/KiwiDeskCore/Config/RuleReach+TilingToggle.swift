@@ -89,17 +89,4 @@ extension RuleReachTable where Value == Bool {
     public func tilingBase(_ key: String, fallback: Bool) -> Bool {
         base[key] ?? fallback
     }
-
-    /// `profile`'s own value for `key` against the table's base;
-    /// nil where it follows.
-    public func tilingOverride(
-        _ key: String,
-        for profile: String,
-        fallback: Bool
-    ) -> Bool? {
-        let shared = tilingBase(key, fallback: fallback)
-        return resolved(key, for: profile).flatMap {
-            $0 == shared ? nil : $0
-        }
-    }
 }

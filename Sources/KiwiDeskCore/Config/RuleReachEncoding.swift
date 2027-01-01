@@ -16,6 +16,23 @@ extension RuleRemoval {
         if named == [editing] { return .here }
         return named.isSuperset(of: profiles) ? .everywhere : .from(named)
     }
+
+    /// `naming` for a rule table, whose files may have the rule on
+    /// another ground than the ticks (#4448): a shared tick goes with
+    /// the removal (#4590), and a ticked list of every profile names
+    /// them, since some may follow the base and others own the value.
+    public static func namingRule(
+        ticked: RuleReach?,
+        editing: String,
+        of profiles: [String]
+    ) -> Self {
+        if case .shared(let joining)? = ticked {
+            return .shared(joining: joining)
+        }
+        let removal = naming(ticked: ticked, editing: editing, of: profiles)
+        guard removal == .everywhere, ticked != nil else { return removal }
+        return .from(Set(profiles))
+    }
 }
 
 /// Pure encoding of a draft onto the stored table: every app the
@@ -79,7 +96,7 @@ public enum RuleReachDraft {
                         key
                     ),
                 removal: removal[key]
-                    ?? .naming(
+                    ?? .namingRule(
                         ticked: picked,
                         editing: editing,
                         of: stored.profiles

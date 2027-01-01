@@ -121,7 +121,33 @@ struct ShortcutBaseGestureTests {
         let base = try #require(core.guiConfigStore.load()).gesture
         #expect(base[KeyLayer.defaultName][new] == .bound(.family(.space)))
         #expect(base[KeyLayer.defaultName][old] == nil)
-        #expect(try core.profiles.read(name: "Home").gesture == nil)
+        // Home's own still, on the new key alone (#4448).
+        let home = try core.profiles.read(name: "Home").gesture
+        #expect(home?[KeyLayer.defaultName][new] == .bound(.family(.space)))
+        #expect(home?[KeyLayer.defaultName][old] == nil)
+    }
+
+    /// Home's own gesture already sits on the new key, so its equal one
+    /// has nowhere to go and stays (#4448).
+    @Test("a profile's gesture on the new key outlives the switch")
+    func copyYieldsToAnOwnGesture() throws {
+        let old = GestureKey(.wheel, pan.union(.shift))
+        let new = GestureKey(.wheel, hyper.union(.shift))
+        let mine = GestureEntry.bound(
+            .run(LuaAction(lua: "mine()", kind: .custom))
+        )
+        var shared = GestureMap()
+        shared[old] = .bound(.family(.space))
+        var own = shared
+        own[new] = mine
+        let (model, core) = try model(base: shared, home: own)
+        model.setShortcutBase(.hyper)
+        model.updateActiveProfile()
+        let home = try core.profiles.read(name: "Home").gesture
+        #expect(home?[KeyLayer.defaultName][new] == mine)
+        #expect(
+            home?[KeyLayer.defaultName][old] == .bound(.family(.space))
+        )
     }
 
     @Test("a seed whose ✦ key a row holds stays and is listed")

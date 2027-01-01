@@ -112,6 +112,83 @@ struct ProfileCopyOwnValueTests {
     }
 }
 
+/// "Save copy as…" of a page that edited own values to equal the
+/// shared ones: still the copy's own (#4448).
+@Suite("A copy owns a value edited to equal the shared one", .serialized)
+@MainActor
+struct ProfileCopyEqualEditTests {
+    private let click = GestureKey(.rightClick, [.control])
+
+    private func run(_ lua: String) -> GestureEntry {
+        .bound(.run(LuaAction(lua: lua, kind: .custom)))
+    }
+
+    @Test("every family keeps it")
+    func equalEditStaysOwn() throws {
+        let core = makeTestCore()
+        var shared = GuiConfig()
+        shared.spaces = ["1", "2"]
+        shared.appRules = ["mail": "1"]
+        shared.titledAppRules = ["mail:Inbox": "1"]
+        shared.floatRules = ["zoom"]
+        shared.tileRules = ["notes"]
+        shared.gesture[KeyLayer.defaultName][click] = run("KiwiDesk.a()")
+        try core.guiConfigStore.save(shared)
+        var work = Profile(
+            name: "Work",
+            monitorSets: [MonitorSet(monitors: [])],
+            spaces: ["1", "2"],
+            spaceModes: [:],
+            settings: TilingSettings()
+        )
+        work.appRules = AppRuleOverride(rules: ["mail": "2"])
+        work.titledAppRules = AppRuleOverride(rules: ["mail:Inbox": "2"])
+        work.floatRules = RuleListOverride(rules: ["zoom:Share": true])
+        work.tileRules = RuleListOverride(rules: ["notes": nil])
+        work.scrollGesture = ScrollGestureOverride(
+            longSwipes: !shared.scrollGesture.longSwipes
+        )
+        work.gesture = LayerGestures(
+            defaultLayer: GestureMap([click: run("KiwiDesk.b()")])
+        )
+        work.spaceHistory =
+            shared.spaceHistory == .perScreen ? .allScreens : .perScreen
+        work.modeCycle = [.stack, .monocle]
+        work.focusWrap =
+            shared.focusWrap == .allScreens ? .thisScreen : .allScreens
+        work.floatAutomatically = !shared.floatAutomatically
+        try core.profiles.write(work)
+
+        var page = try core.loadGuiConfig(editing: "Work")
+        page.appRules = shared.appRules
+        page.titledAppRules = shared.titledAppRules
+        page.floatRules = shared.floatRules
+        page.tileRules = shared.tileRules
+        page.scrollGesture = shared.scrollGesture
+        page.gesture = shared.gesture
+        page.spaceHistory = shared.spaceHistory
+        page.modeCycle = shared.modeCycle
+        page.focusWrap = shared.focusWrap
+        page.floatAutomatically = shared.floatAutomatically
+        let name = try core.copyProfile(named: "Work", to: "New", with: page)
+        let copy = try core.profiles.read(name: name)
+        #expect(copy.appRules?.rules == ["mail": "1"])
+        #expect(copy.titledAppRules?.rules.values.first == .some("1"))
+        #expect(copy.floatRules == RuleListOverride(rules: ["zoom": true]))
+        #expect(copy.tileRules == RuleListOverride(rules: ["notes": true]))
+        #expect(
+            copy.scrollGesture?.longSwipes == shared.scrollGesture.longSwipes
+        )
+        #expect(
+            copy.gesture?[KeyLayer.defaultName][click] == run("KiwiDesk.a()")
+        )
+        #expect(copy.spaceHistory == shared.spaceHistory)
+        #expect(copy.modeCycle == shared.modeCycle)
+        #expect(copy.focusWrap == shared.focusWrap)
+        #expect(copy.floatAutomatically == shared.floatAutomatically)
+    }
+}
+
 @Suite("A float rule's own values on a Save (#4417)")
 struct FloatOwnValueTests {
     /// Two rules of one app are one value to the table (#4417).

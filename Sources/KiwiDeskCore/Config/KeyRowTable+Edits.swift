@@ -168,7 +168,7 @@ struct KeyPageEdit {
     /// Whether a row that left the page leaves `profile` with it.
     func removes(_ gone: KeyPageLink.Gone, from profile: String) -> Bool {
         switch removal(of: gone) {
-        case .everywhere?: true
+        case .everywhere?, .shared?: true
         case .here?: false
         case .from(let names)?: names.contains(profile)
         case nil: isDropped(gone)

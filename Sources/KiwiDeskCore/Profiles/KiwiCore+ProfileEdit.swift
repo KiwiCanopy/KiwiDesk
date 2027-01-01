@@ -90,20 +90,24 @@ extension KiwiCore {
     /// defaults per count would be ambiguous).
     /// Built on `profiles.read` — deliberately NOT
     /// `buildProfile`, which snapshots live tiling and would
-    /// drop its behavior overrides. Returns the name actually
+    /// drop its behavior overrides. `reach` is the draft's checklist,
+    /// whose ticks for this page decide which values are the copy's
+    /// own (#4448). Returns the name actually
     /// used (`_1`, `_2`, … when `requested` is taken).
     @discardableResult
     public func copyProfile(
         named name: String,
         to requested: String,
         with config: GuiConfig,
-        keysLeftOut: [String: [String]]? = nil
+        keysLeftOut: [String: [String]]? = nil,
+        reach: RuleReachSnapshot? = nil
     ) throws -> String {
         var copy = try profiles.read(name: name)
         applyProfileEdits(
             from: config,
             onto: &copy,
             keysLeftOut: keysLeftOut,
+            reach: reach,
             isCopy: true
         )
         return try writeCopy(&copy, requested: requested)
@@ -147,10 +151,12 @@ extension KiwiCore {
         from config: GuiConfig,
         onto profile: inout Profile,
         keysLeftOut: [String: [String]]? = nil,
+        reach: RuleReachSnapshot? = nil,
         isCopy: Bool = false
     ) {
-        let source = profile
+        let source = reach?.drafted(profile) ?? profile
         profile.settings = config.settings
+        reach?.draftToggle(of: profile.name, into: &profile.settings.tiling)
         // Capture the display order from the GUI model (#75):
         // the config's `spaces` list is the profile's new
         // authoritative order.

@@ -8,7 +8,7 @@ import Testing
 struct RuleReachRemoveFromTests {
     /// Travel, not named, keeps a shared rule and one of its own
     /// (#4393).
-    @Test("Remove from a list takes the named holders alone")
+    @Test("Remove from a list takes the named profiles alone")
     func removeFromAList() {
         var t = RuleReachTable<SpaceID>.appRules(
             base: ["slack": 2, "mail": 1],
@@ -30,8 +30,8 @@ struct RuleReachRemoveFromTests {
         #expect(t.base == ["slack": 2, "mail": 1])
         #expect(t.resolved(for: "Work").isEmpty)
         #expect(t.entries["Work"]?["figma"] == nil)
-        // Home's own value for Mail is another rule.
-        #expect(t.resolved(for: "Home") == ["mail": 4])
+        // Home was ticked, so its own value for Mail goes too (#4590).
+        #expect(t.resolved(for: "Home").isEmpty)
         #expect(t.resolved("figma", for: "Travel") == 3)
         #expect(t.touched["Travel"] == nil)
     }

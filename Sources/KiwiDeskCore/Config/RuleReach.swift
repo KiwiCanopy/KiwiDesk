@@ -27,11 +27,19 @@ public enum RuleWriteOrigin: Sendable {
 public enum RuleRemoval: Hashable, Sendable {
     /// The edited profile alone; the others keep theirs.
     case here
-    /// Every profile holding this rule's value, and the base.
+    /// The rule as the files have it for the edited profile, no tick
+    /// of the page's saying otherwise (#4448): a shared one
+    /// goes with the base, an own one from each profile with an equal
+    /// own value, and with the base where that is every profile.
     case everywhere
-    /// The named profiles that hold it, the edited one among them; the
-    /// others and the base keep theirs (#4393).
+    /// The profiles ticked on the page, the edited one among them,
+    /// shared or their own (#4393); the others keep theirs, and the
+    /// base goes only where that is every profile.
     case from(Set<String>)
+    /// The shared rule, where "All profiles" was ticked on the page:
+    /// gone for the edited profile, those `joining` it and every
+    /// follower. An own value the tick did not join stays (#4590).
+    case shared(joining: Set<String>)
 }
 
 /// One rule family across the shared base and every profile's
@@ -88,23 +96,31 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         return result
     }
 
-    /// Whether `profile` inherits `key` from the base.
+    /// Whether `profile` inherits `key` from the base: an entry makes
+    /// the value its own, equal to the base or not (#4448).
     public func follows(_ key: String, _ profile: String) -> Bool {
-        guard let base = base[key] else { return false }
-        guard let entry = entries[profile]?[key] else { return true }
-        return entry == base
+        base[key] != nil && entries[profile]?[key] == nil
+    }
+
+    /// The profiles with `editing`'s value on the same ground, `editing`
+    /// too: those that follow where it follows, else those that own it.
+    public func sharers(of key: String, editing: String) -> Set<String> {
+        let value = resolved(key, for: editing)
+        let following = follows(key, editing)
+        return Set(
+            profiles.filter {
+                value != nil && resolved(key, for: $0) == value
+                    && follows(key, $0) == following
+            }
+        ).union([editing])
     }
 
     /// The reach a stored rule has from `editing`'s page: shared
-    /// when it follows the base, otherwise the profiles that
-    /// resolve the same value.
+    /// when it follows the base, otherwise the profiles that own the
+    /// same value.
     public func reach(of key: String, editing: String) -> RuleReach {
         if follows(key, editing) { return .shared(joining: []) }
-        let value = resolved(key, for: editing)
-        return .listed(
-            Set(profiles.filter { resolved(key, for: $0) == value })
-                .union([editing])
-        )
+        return .listed(sharers(of: key, editing: editing))
     }
 
     /// Profiles that leave an inherited `key` out — they resolve
@@ -114,14 +130,13 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         return profiles.filter { entries[$0]?[key] == .some(nil) }
     }
 
-    /// Profiles other than `editing` that resolve a DIFFERENT
-    /// value for `key` — the ⚠ on the row.
+    /// The profiles with a value for `key` that is not `editing`'s:
+    /// another one, or an equal one that is the shared value to one of
+    /// the two and its own to the other (#4448).
     public func differing(_ key: String, editing: String) -> [String] {
-        let value = resolved(key, for: editing)
+        let sharers = sharers(of: key, editing: editing)
         return profiles.filter {
-            guard $0 != editing, let other = resolved(key, for: $0)
-            else { return false }
-            return other != value
+            resolved(key, for: $0) != nil && !sharers.contains($0)
         }
     }
 
@@ -141,8 +156,9 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         return isLoaded ? .shared(joining: []) : .listed([editing])
     }
 
-    /// Profiles whose resolved `keys` differ between `old` and this
-    /// table — every profile a write of these keys reached.
+    /// Profiles whose `keys` differ between `old` and this table, in
+    /// value or in whether they follow the base (#4448) — every profile
+    /// a write of these keys reached.
     public func profilesChanged(
         from old: Self,
         keys: Set<String>
@@ -150,14 +166,16 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         profiles.filter { profile in
             keys.contains {
                 old.resolved($0, for: profile) != resolved($0, for: profile)
+                    || old.follows($0, profile) != follows($0, profile)
             }
         }
     }
 
     /// Writes `value` for `key` from `editing`'s page at `reach`,
-    /// or removes it (`value == nil`) per `removal`. A listed
-    /// profile that already holds `value` as its own keeps it, equal
-    /// to the base or not (#4398); a shared pick drops it.
+    /// or removes it (`value == nil`) per `removal`. A listed profile
+    /// gets `value` as its own, equal to the base or not, and a later
+    /// shared one leaves it; only a shared pick that names the profile
+    /// has it follow again (#4398, #4448).
     public mutating func apply(
         _ key: String,
         value: Value?,
@@ -172,14 +190,6 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         }
         switch reach {
         case .shared(let joining):
-            // An entry equal to the old base READ as following it,
-            // so it follows the new one too.
-            if let oldBase = base[key] {
-                for profile in profiles
-                where entries[profile]?[key] == .some(oldBase) {
-                    setEntry(key, for: profile, .none)
-                }
-            }
             setBase(key, value)
             setEntry(key, for: editing, .none)
             for profile in joining { setEntry(key, for: profile, .none) }
@@ -188,13 +198,7 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
             // what it resolved — taking a rule away is the removal's.
             for profile in profiles {
                 if members.contains(profile) || profile == editing {
-                    guard entries[profile]?[key] != .some(value)
-                    else { continue }
-                    setEntry(
-                        key,
-                        for: profile,
-                        base[key] == value ? .none : .some(value)
-                    )
+                    setEntry(key, for: profile, .some(value))
                 } else if entries[profile]?[key] == .some(nil)
                     && base[key] == nil
                 {
@@ -223,6 +227,19 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         for profile in left { setEntry(key, for: profile, .some(nil)) }
     }
 
+    /// The ticks say who loses the rule, whatever value the files have
+    /// for it there (#4590). Nothing goes where the files gave the page
+    /// none: the ticked rule was the draft's own.
+    private mutating func release(
+        _ key: String,
+        old: Value?,
+        reach: RuleReach,
+        editing: String
+    ) {
+        guard old != nil else { return }
+        _ = release(key, reach: reach, editing: editing)
+    }
+
     private mutating func remove(
         _ key: String,
         old: Value?,
@@ -237,34 +254,39 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
                 leaveOut(key, [editing])
             }
         case .from(let names):
-            for profile in profiles
-            where names.contains(profile)
-                && resolved(key, for: profile) == old
-            {
-                if base[key] == nil {
-                    setEntry(key, for: profile, .none)
-                } else {
-                    leaveOut(key, [profile])
-                }
-            }
+            release(key, old: old, reach: .listed(names), editing: editing)
+        case .shared(let joining):
+            release(
+                key,
+                old: old,
+                reach: .shared(joining: joining),
+                editing: editing
+            )
         case .everywhere:
-            if base[key] == old { setBase(key, nil) }
+            // An own value takes an equal shared one with it only where
+            // every profile owns it: the trash names its owners (#4448).
+            let sharers = sharers(of: key, editing: editing)
+            if follows(key, editing)
+                || base[key] == old && sharers.isSuperset(of: profiles)
+            {
+                setBase(key, nil)
+                // An own value equal to the shared one stays.
+                for profile in sharers { setEntry(key, for: profile, .none) }
+                dropIdleMarks(key)
+                return
+            }
             // Where another shared value survives, a holder of this
             // one is left out of it rather than handed it.
             var holders: Set<String> = []
             for profile in profiles {
-                let entry = entries[profile]?[key]
-                if entry == .some(old) {
-                    if base[key] == nil {
-                        setEntry(key, for: profile, .none)
-                    } else {
-                        holders.insert(profile)
-                    }
-                } else if entry == .some(nil) && base[key] == nil {
-                    // A left-out mark goes with the rule it left out.
+                guard entries[profile]?[key] == .some(old) else { continue }
+                if base[key] == nil {
                     setEntry(key, for: profile, .none)
+                } else {
+                    holders.insert(profile)
                 }
             }
+            dropIdleMarks(key)
             if !holders.isEmpty { leaveOut(key, holders) }
         }
     }

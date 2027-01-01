@@ -18,7 +18,8 @@ extension SettingsModel {
                 named: source,
                 to: trimmed,
                 with: page.config,
-                keysLeftOut: page.leftOut
+                keysLeftOut: page.leftOut,
+                reach: encodedReach
             )
             target = .storedProfile(created)
             reload()

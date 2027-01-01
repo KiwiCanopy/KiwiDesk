@@ -23,10 +23,9 @@ struct RuleMoveOracleTests {
         }
 
         /// Whether `name` has an entry of its own that a shared rule
-        /// passes by.
+        /// passes by: an equal one too (#4448).
         func passes(_ key: String, _ name: String) -> Bool {
-            guard let entry = own[name]?[key] else { return false }
-            return entry == nil || entry != base[key]
+            own[name]?[key] != nil
         }
     }
 
@@ -81,7 +80,10 @@ struct RuleMoveOracleTests {
             )
         case nil where c.own["Work"]?[old] == nil:
             return Set(names.filter { !c.passes(old, $0) })
-        case nil: return Set(names.filter { c.held(old, $0) == value })
+        case nil:
+            return Set(
+                names.filter { c.passes(old, $0) && c.held(old, $0) == value }
+            )
         }
     }
 

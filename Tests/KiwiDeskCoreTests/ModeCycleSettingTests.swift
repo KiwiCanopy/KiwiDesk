@@ -120,7 +120,7 @@ struct ModeCycleSettingTests {
         #expect(core.modeCycle.list == [.grid, .track])
     }
 
-    @Test("a stored page resolves the override and diffs it back")
+    @Test("a stored page resolves the override and keeps it its own")
     func storedPageRoundTrips() throws {
         let core = try makeCore()
         var work = try core.profiles.read(name: "Work")
@@ -134,8 +134,11 @@ struct ModeCycleSettingTests {
             with: page,
             writingRules: true
         )
-        // Back on the base: the key leaves the file.
-        #expect(try core.profiles.read(name: "Work").modeCycle == nil)
+        // Equal to the base, and still the profile's own (#4448).
+        #expect(
+            try core.profiles.read(name: "Work").modeCycle
+                == ModeCycle.defaultList
+        )
     }
 
     @Test("a checklist Save leaves the stored override to the table")
