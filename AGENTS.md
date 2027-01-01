@@ -193,12 +193,13 @@ its `mergeStateStatus` reads `BEHIND`, never on a branch already
 up to date.
 
 **CodeRabbit reviews a PR once, when it opens, draft or not** (owner,
-2027-01-01). After a later push that changes code, comment
-`@coderabbitai review` once; never for a merge of `main`, since each
-review counts against an hourly limit. Its comments are advice: fix a
-real defect, answer anything else with a one-line reason, and resolve
-every thread, since an open one blocks the merge. It replaces no lane
-of `review-change`, and a PR never waits for a review it skipped.
+2027-01-01). Comment `@coderabbitai review` only after a later push
+that is a big code change, not after every push and never for a merge
+of `main`, since each review counts against an hourly limit. Its
+comments are advice: fix a real defect, answer anything else with a
+one-line reason, and resolve every thread, since an open one blocks the
+merge. It replaces no lane of `review-change`, and a PR never waits for
+a review it skipped.
 
 **File issues through the `file-issue` skill**
 ([.claude/skills/file-issue](.claude/skills/file-issue/SKILL.md)).
