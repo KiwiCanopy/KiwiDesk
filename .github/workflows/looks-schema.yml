@@ -25,6 +25,9 @@ jobs:
   dispatch:
     name: Dispatch the schema sync
     runs-on: ubuntu-latest
+    environment:
+      name: automation
+      deployment: false
     steps:
       - name: Check the tag
         env:

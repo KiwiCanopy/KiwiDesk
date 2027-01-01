@@ -31,6 +31,9 @@ jobs:
   sync:
     name: Sync plugin
     runs-on: ubuntu-latest
+    environment:
+      name: automation
+      deployment: false
     steps:
       - name: Check the tag
         id: tag
