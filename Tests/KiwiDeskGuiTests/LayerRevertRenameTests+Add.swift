@@ -108,6 +108,13 @@ extension LayerRevertRenameTests {
         #expect(!rows.contains { $0.lua == coding })
         #expect(try state(model)[3] == home)
         #expect(try state(model)[2] == state(model)[0])
+        // Home's switch does not hang on what covers it here.
+        let at = try #require(
+            model.config.layers[0].bindings.firstIndex { $0.id == mine.id }
+        )
+        model.config.layers[0].bindings[at].combo = "ctrl+alt+j"
+        #expect(try state(model)[3] == home)
+        #expect(try state(model)[2] == state(model)[0])
     }
 
     @Test(
