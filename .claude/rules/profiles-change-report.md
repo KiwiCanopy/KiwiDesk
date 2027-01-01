@@ -118,7 +118,10 @@ fact about its command*. The obligations:
   (`LogHeaderPrivacyTests` ▸ `settersPrintInFull`); a string the user
   or another author writes joins as `ChangedSettings.userText`, never
   as an example of itself, and takes a row in `userTextIsMarked`,
-  since nothing finds a new one left unmarked; a map keyed by Space
+  since nothing finds a new one left unmarked; a value only the shared
+  side can hold takes its default in `KiwiCore.headerDefaults`, or the
+  header never prints it (`ProblemReportRootsTests` ▸
+  `sharedValuesReachTheHeader`); a map keyed by Space
   takes the sample key `anySpace` and one keyed by screen
   `anyScreen`, never each other's. A new keep root of rules or names, or a new member of
   `arrangement`, joins `KiwiCore.headerCounted`
