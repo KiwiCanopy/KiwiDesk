@@ -144,7 +144,9 @@ struct MoveToWindowTests {
             core.state.workspaces.withSpace(Self.one) {
                 $0.trackBreaks = []
             }
-            core.execute("set_min_window_size", args: [.number(800)])
+            // Wider than the area: the one pile a scrolled run leaves
+            // (#2235).
+            core.execute("set_min_window_size", args: [.number(1500)])
         }
         core.tiler.animation.cancelAll(snapToTargets: true)
         // Holds a scheduled restore pending instead of firing it.

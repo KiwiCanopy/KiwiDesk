@@ -80,6 +80,11 @@ struct SpaceDeskTests {
     @Test("a window says which way its order runs, a visitor nothing")
     func flow() throws {
         let core = makeCore("bsp", count: 2)
+        #expect(
+            try desk(core).windows.allSatisfy {
+                $0.flow == DropFlow(horizontal: $0.id == WindowID(1))
+            }
+        )
         core.state.windows.upsert(
             ManagedWindow(
                 id: WindowID(9),
@@ -93,7 +98,8 @@ struct SpaceDeskTests {
         func flow(_ id: UInt32) throws -> DropFlow? {
             try #require(desk.windows.first { $0.id == WindowID(id) }).flow
         }
-        #expect(try flow(1) == DropFlow(horizontal: true))
+        // It stands first, as in its own Space, and takes the first cut.
+        #expect(try flow(1) == DropFlow(horizontal: false))
         #expect(try flow(9) == nil)
     }
 
