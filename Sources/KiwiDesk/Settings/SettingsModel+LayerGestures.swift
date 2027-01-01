@@ -6,16 +6,29 @@ import KiwiDeskCore
 extension SettingsModel {
     /// The page's saved gestures on the draft's shortcut base, in the
     /// page's layer names, in the layer pass's order: a deleted layer's,
-    /// and the switches to it, are gone. Never go back to the saved maps
-    /// themselves, which may name a layer the page no longer has.
+    /// and the switches to it, are gone. One the draft joined again has
+    /// the shared gestures, as its shortcut rows are the shared ones
+    /// (#4575). Never go back to the saved maps themselves, which may
+    /// name a layer the page no longer has.
     func savedGestures(_ edits: RuleReachEdits? = nil) -> LayerGestures {
         let edits = edits ?? reachEdits
         var clean = diffBaseline
-        for name in edits.deletedLayers.keys {
+        let deleted = edits.deletedLayers.keys
+        let joined = edits.layers.values.compactMap(\.stored)
+            .filter { edits.deletedLayers[$0] != nil }
+        let shared = joined.isEmpty ? LayerGestures() : sharedGestures
+        for name in deleted {
             clean.gesture = clean.gesture.removing(
                 name,
                 over: clean.shortcutBase
             )
+        }
+        for name in joined {
+            clean.gesture[name] =
+                deleted.filter { $0 != name }
+                .reduce(shared) {
+                    $0.removing($1, over: clean.shortcutBase)
+                }[name]
         }
         var names: [String: String] = [:]
         for (page, edit) in edits.layers {
@@ -25,10 +38,58 @@ extension SettingsModel {
         return clean.onShortcutBase(config.shortcutBase).gesture
     }
 
+    /// The files' shared maps under the page's names, as
+    /// `takeStoredGestures` gives the page its own.
+    private var sharedGestures: LayerGestures {
+        guard let stored = ruleReachStored else { return LayerGestures() }
+        var names = draftLog.renames
+        return Self.taking(
+            RuleReachTable<GestureAction>.gestureMap(
+                over: stored.gestures.base,
+                shortcutBase: stored.gestureShortcutBase
+            ),
+            renames: &names
+        )
+    }
+
+    /// `files`, each gesture under the page's names and recorded.
+    private static func taking(
+        _ files: LayerGestures,
+        renames: inout RenameRecord
+    ) -> LayerGestures {
+        var page = files
+        for layer in files.layers {
+            for (key, entry) in files[layer].entries {
+                page[layer][key] = renames.take(
+                    entry,
+                    at: LayerGestureKey(layer, key)
+                )
+            }
+        }
+        return page
+    }
+
+    /// Layer `name`, added again after its delete here, gets what the
+    /// layer pass left this profile of its gestures: a row the page
+    /// lacked would be trashed for every profile at the Save (#4575).
+    func takeStoredGestures(of name: String) {
+        guard let editing = reachProfile, let files = layeredReach
+        else { return }
+        let map = RuleReachTable<GestureAction>.gestureMap(
+            over: files.gestures.resolved(for: editing),
+            shortcutBase: files.gestureShortcutBase
+        )[name]
+        let page = Self.taking(
+            LayerGestures([name: map]),
+            renames: &draftLog.renames
+        )
+        config.gesture[name] = page[name]
+    }
+
     /// Layer `name` goes out of the draft's gestures, its map and every
     /// switch to it. What that turns off is off in this profile alone:
     /// the files drop the saved switches with the layer
-    /// (`RuleReachSnapshot.dropGestureLayer`), and where the draft gave
+    /// (`RuleReachSnapshot.dropGestureLayers`), and where the draft gave
     /// a gesture a switch they still have the action before it, which no
     /// other profile loses.
     func turnOffGestures(to name: String) {
@@ -67,19 +128,17 @@ extension SettingsModel {
     private func keepHere(_ row: String, isOff: Bool) {
         guard let editing = reachProfile else { return }
         let subject = ReachSubject(family: .gesture, key: row)
-        let stored = storedRule(of: subject)
-        let origin = stored?.key ?? row
-        if !isOff {
-            // One direction went; the others stay, here alone too. A row
-            // no file has keeps its ticks.
-            guard stored != nil else { return }
-            reachEdits.reach[.gesture, default: [:]][row] =
-                ReachPick(reach: .listed([editing]))
-        } else if reachEdits.removal[.gesture]?[origin] == nil {
-            // A trash the user answered stands; on a moved row's new key
-            // it is another rule's.
+        guard !isOff else {
+            // A trash the user answered stands, as the row is no longer
+            // the stored rule (`storedRule`).
             recordRemoval(.gesture, row, .here)
+            return
         }
+        // One direction went; the others stay, here alone too. A row no
+        // file has keeps its ticks.
+        guard storedRule(of: subject) != nil else { return }
+        reachEdits.reach[.gesture, default: [:]][row] =
+            ReachPick(reach: .listed([editing]))
     }
 
     /// Each saved switch to `stored`, a layer whose delete is taken
@@ -143,11 +202,14 @@ extension SettingsModel {
         let stored = reachEdits.layers.compactMapValues(\.stored)
         let pages = Dictionary(stored.map { ($1, $0) }) { first, _ in first }
         var out = config.gesture.renaming(stored)
-        for layer in was.layers {
+        let layers = followed.layers.map { stored[$0] ?? $0 }
+        for layer in Set(was.layers + layers) {
             let page = pages[layer] ?? layer
-            for (key, entry) in was[layer].entries
+            let keys = Set(was[layer].entries.keys)
+                .union(followed[page].entries.keys)
+            for key in keys
             where config.gesture[page][key] == followed[page][key] {
-                out[layer][key] = entry
+                out[layer][key] = was[layer][key]
             }
         }
         return out

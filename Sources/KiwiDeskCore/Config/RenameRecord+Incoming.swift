@@ -37,6 +37,35 @@ extension RenameRecord {
         row.mappingEndKeys { taken($0) } ?? row
     }
 
+    /// `layer`, new from the files, as `page`, which has no layer of its
+    /// name, gets it. A row that only the renames give another row's
+    /// action stays off the page, recorded as one a rename took off it.
+    public mutating func take(
+        _ layer: KeyLayer,
+        onto page: GuiConfig
+    ) -> KeyLayer {
+        var layer = layer.mappingRows { take($0) }
+        let second = NavigationChords.deduplicated(
+            layer.bindings,
+            liveSpaces: Set(page.spaces)
+        ).dropped.filter {
+            !$0.dropped.combo.isEmpty && !$0.kept.combo.isEmpty
+                && !NavigationChords.sameAction(
+                    unrenamed($0.dropped),
+                    unrenamed($0.kept)
+                )
+        }.map(\.dropped.id)
+        guard !second.isEmpty else { return layer }
+        var before = page
+        before.layers.append(layer)
+        layer.bindings.removeAll { second.contains($0.id) }
+        var after = page
+        after.layers.append(layer)
+        prune(to: before)
+        _ = drop(PageRenames(), from: before, to: after)
+        return layer
+    }
+
     private mutating func taken(_ end: KeyBinding) -> KeyBinding {
         let lua = keyHalf.pageNames.renamed(end.lua)
         keyHalf.texts[Place(end)] = Text(was: end.lua, now: lua)

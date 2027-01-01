@@ -16,8 +16,11 @@ struct LayerSwitchGestureDraftTests {
     let other = GestureAction.run(LuaAction(lua: "x()"))
 
     /// Two shared layers, "Coding" and "Other", and `gesture` in the
-    /// shared maps.
-    func model(_ gesture: LayerGestures) throws -> SettingsModel {
+    /// shared maps, with Work's `own` over them.
+    func model(
+        _ gesture: LayerGestures,
+        own: LayerGestures? = nil
+    ) throws -> SettingsModel {
         let core = makeTestCore()
         var config = GuiConfig()
         config.spaces = [SpaceID("1")]
@@ -27,7 +30,9 @@ struct LayerSwitchGestureDraftTests {
         ]
         config.gesture = gesture
         try core.guiConfigStore.save(config)
-        try core.profiles.save(profile("Work"))
+        var work = profile("Work")
+        work.gesture = own
+        try core.profiles.save(work)
         try core.profiles.write(profile("Home"))
         let model = makeTestModel(core: core)
         model.reload()
