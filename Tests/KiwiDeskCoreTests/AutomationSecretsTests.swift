@@ -23,8 +23,8 @@ struct AutomationSecretsTests {
                 !$0.trimmingCharacters(in: .whitespaces).hasPrefix("#")
             }
             .joined(separator: "\n")
-            .matches(of: #/secrets\.(\w+)/#)
-            .map { String($0.output.1) }
+            .matches(of: #/secrets\.(\w+)/#.ignoresCase())
+            .map { $0.output.1.uppercased() }
             .filter { $0 != "GITHUB_TOKEN" }
     }
 
@@ -39,6 +39,7 @@ struct AutomationSecretsTests {
         let signing = #/^(MACOS_CERT|NOTARY_|SPARKLE_PRIVATE)/#
         // An index or `toJSON(secrets)`, which hands a job every secret.
         let unnamed = #/\$\{\{(?:(?!\}\}).)*\bsecrets\b(?!\.\w)/#
+            .dotMatchesNewlines().ignoresCase()
         var release: [String] = []
         var behind: [String: Set<String>] = [:]
         var open: Set<String> = []
