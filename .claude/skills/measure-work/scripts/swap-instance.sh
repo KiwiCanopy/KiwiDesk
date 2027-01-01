@@ -60,6 +60,11 @@ start)
     STATE="$(cd "$(dirname "$STATE")" && pwd -P)/$(basename "$STATE")"
     PREV="$(running)"
     PREV="${PREV%/$EXE}"
+    # Its state file is the only word on what the owner was running.
+    if [ "$(swapped_out "$PREV")" = "$STATE" ]; then
+        echo "the swap in $STATE is up; run restore first" >&2
+        exit 1
+    fi
     printf 'prev=%s\nmine=%s\n' "$PREV" "$MINE" > "$STATE"
     if [ -n "$PREV" ]; then
         record_sizes "$PREV" "$STATE"

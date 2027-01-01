@@ -6,8 +6,8 @@ Usage: scripts/desk-sizes record <KiwiDesk.app> <file>
 
 KiwiDesk drops a size set by hand when it quits, by design. `record`
 files the windows' sizes of every Scrolling Space with at least two
-windows, on every Desktop. A size the file still owes from the last half
-day wins over the one drawn now, which that quit already reset.
+windows, on every Desktop. A size still owed from a record of the last
+half day stays as it is, since a quit has reset the one drawn now.
 `restore` shows each of those Spaces, resizes one window
 where the size differs, and goes back. One window is enough: a whole
 Scrolling Space shares one size. A window its app keeps larger says
@@ -117,8 +117,8 @@ def record(app, file):
     sizes, front = frames(), desktops()
     floats = {w["id"] for w in now["windows"] if w.get("floating")}
     away = {w["id"]: w.get("desktop") for w in now.get("away_windows") or []}
-    last = still_owed(file)
-    owed = []
+    owed = still_owed(file, sizes)
+    had = {(row["desktop"], row["space"]) for row in owed}
     for space in now["spaces"]:
         if space["mode"] != "scrolling":
             continue
@@ -132,28 +132,26 @@ def record(app, file):
             tiled = {str(i): sizes[str(i)] for i in ids
                      if i not in floats and str(i) in sizes}
             # No number: on a full-screen Space, which no command shows.
-            if desktop is not None and len(tiled) > 1:
-                old = last.get((desktop, space["id"]), {})
-                if len(old.keys() & tiled.keys()) > 1:
-                    tiled = old
+            if desktop is not None and len(tiled) > 1 \
+                    and (desktop, space["id"]) not in had:
                 owed.append({"desktop": desktop, "space": space["id"],
-                             "sizes": tiled})
+                             "sizes": tiled, "at": time.time()})
     if owed:
         keep(file, owed)
     elif os.path.exists(file):
         os.remove(file)
 
 
-def still_owed(file):
-    """The sizes a restore left in `file`, by Desktop and Space."""
+def still_owed(file, open_now):
+    """What a restore left in `file` and a run may still give back,
+    whether or not KiwiDesk has taken those windows in again yet."""
     try:
-        if time.time() - os.path.getmtime(file) > RUN:
-            return {}
         with open(file) as f:
-            return {(r["desktop"], r["space"]): r["sizes"]
-                    for r in json.load(f)}
+            return [row for row in json.load(f)
+                    if time.time() - row.get("at", 0) < RUN
+                    and len(row["sizes"].keys() & open_now.keys()) > 1]
     except (OSError, ValueError):
-        return {}
+        return []
 
 
 def keep(file, owed):

@@ -46,16 +46,33 @@ struct ExecTestsOwnerSizes {
     func oldRecordGivesWay() throws {
         let desk = try DeskSizesStub()
         defer { desk.remove() }
-        _ = try desk.run("record")
+        let then = Date(timeIntervalSinceNow: -13 * 3600)
+        let old = """
+            [{"desktop": 1, "space": "1",
+              "sizes": {"7": [748, 1000], "9": [748, 1000]},
+              "at": \(then.timeIntervalSince1970)}]
+            """
+        try Data(old.utf8).write(to: desk.file)
         try desk.set(["slots": ["1/1": 900, "1/2": 600, "2/1": 500]])
-        try FileManager.default.setAttributes(
-            [.modificationDate: Date(timeIntervalSinceNow: -13 * 3600)],
-            ofItemAtPath: desk.file.path
-        )
         _ = try desk.run("record")
         try desk.relaunch()
         #expect(try desk.run("restore").status == 0)
         #expect(try desk.slots()["1/1"] == 900)
+    }
+
+    /// A reopened KiwiDesk answers before it has every window.
+    @Test("a second record with windows on their way drops nothing")
+    func lateWindowsStayOwed() throws {
+        let desk = try DeskSizesStub()
+        defer { desk.remove() }
+        _ = try desk.run("record")
+        try desk.relaunch()
+        try desk.set(["late": [7, 8, 9, 20, 21]])
+        #expect(try desk.run("record").status == 0)
+        try desk.set(["late": [Int]()])
+        #expect(try desk.run("restore").status == 0)
+        #expect(try desk.slots()["1/1"] == 748)
+        #expect(try desk.slots()["1/2"] == 600)
     }
 
     /// Here the KiwiDesk running is a build another swap opened.
@@ -68,15 +85,34 @@ struct ExecTestsOwnerSizes {
         let run = try desk.swapping(
             #"""
             record_sizes "$APP" "$STATE.second"
-            [ -f "$SIZES" ] && echo recorded
+            [ -f "$SIZES" ] && echo filed
             echo '[]' > "$SIZES"
             give_back_sizes "$APP" "$STATE.second"
             """#
         )
         #expect(run.status == 0, "\(run.stderr)")
-        #expect(!run.stdout.contains("recorded"))
+        #expect(!run.stdout.contains("filed"))
+        #expect(run.stdout.contains("still up"), "\(run.stdout)")
         #expect(try desk.calls().isEmpty)
         #expect(isOwed(desk))
+    }
+
+    /// The measured build may be the very bundle the owner runs.
+    @Test("a measured build at the owner's own path is a stand-in")
+    func sameBundleIsAStandIn() throws {
+        let desk = try DeskSizesStub()
+        defer { desk.remove() }
+        let app = desk.app.path
+        try Data("prev=\(app)\nmine=\(app)\n".utf8).write(to: desk.swap)
+        let run = try desk.swapping(
+            #"""
+            record_sizes "$APP" "$STATE"
+            swapped_out "$APP"
+            touch -t 200001010000 "$HELD"
+            echo "then $(swapped_out "$APP")."
+            """#
+        )
+        #expect(run.stdout == "\(desk.swap.path)\nthen .\n")
     }
 
     /// Its script died, and the owner opened their KiwiDesk by hand.
