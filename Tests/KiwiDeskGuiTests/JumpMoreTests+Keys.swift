@@ -80,7 +80,7 @@ extension JumpMoreTests {
         let alone = [Self.row(3, more: true)]
         let (model, log) = openedOnLastApp(alone)
         #expect(model.list.selection == nil && model.list.isMoreOpen)
-        // A row that leaves meanwhile selects none either.
+        // A re-read selects none either.
         model.moveStrip { $0.refresh(Self.snapshot(alone), candidates: []) }
         #expect(model.list.selection == nil)
         #expect(model.noteRelease([]))
@@ -90,6 +90,38 @@ extension JumpMoreTests {
         let (held, _) = openedOnLastApp(alone)
         held.handle(.step(1), repeated: false)
         #expect(held.list.selection == 1)
+    }
+
+    @Test("nor an extra window a rule put in the list")
+    func lastAppListedExtra() {
+        let (model, log) = openedOnLastApp([Self.row(3, extra: true)])
+        #expect(model.list.selection == nil)
+        #expect(model.noteRelease([]))
+        model.landRelease()
+        #expect(log.closed == 1 && log.picks.isEmpty)
+    }
+
+    /// A second press steps to your own app's tile, which may hold its
+    /// video alone, before KiwiHub is drawn.
+    @Test("a held step to a tile with only the section picks nothing")
+    func heldStep() {
+        let snapshot = JumpSnapshot(
+            entries: [Self.row(3, more: true)],
+            here: "1",
+            hereIcon: nil,
+            yours: Self.row(2)
+        )
+        func stepped(held: Bool) -> JumpModel {
+            let (model, _) = model([])
+            model.moveStrip { $0.refresh(snapshot, candidates: []) }
+            if held { model.release = JumpRelease(KeyCombo.parse("opt+tab")) }
+            model.stepTile(1, wrap: true)
+            return model
+        }
+        let held = stepped(held: true)
+        #expect(held.list.tile == 1 && held.list.isMoreOpen)
+        #expect(held.list.selection == nil)
+        #expect(stepped(held: false).list.selection == 1)
     }
 
     @Test("↩ on the closed line opens it though the rest just left")

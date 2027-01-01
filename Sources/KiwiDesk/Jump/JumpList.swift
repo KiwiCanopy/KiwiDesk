@@ -10,7 +10,8 @@ struct JumpList {
     private(set) var query = ""
     /// Every row the keys reach, in the order drawn.
     private(set) var rows: [Row] = []
-    /// Index into `rows`; nil only while there are none.
+    /// Index into `rows`; nil while there are none, and where
+    /// the held shortcut may not pick one (`deselectMore`).
     private(set) var selection: Int?
     /// Whether the user opened or closed More windows (#4539); nil
     /// until they do, which leaves it to `isMoreOpen`'s default.

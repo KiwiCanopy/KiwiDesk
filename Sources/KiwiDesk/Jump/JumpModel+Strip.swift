@@ -41,9 +41,14 @@ extension JumpModel {
     }
 
     /// One tile along the strip, wrapping on a fresh press (#2897).
+    /// While the shortcut is held, letting go would pick.
     func stepTile(_ delta: Int, wrap: Bool) {
         let before = list.tile
-        moveStrip { $0.stepTile(delta, wrap: wrap) }
+        let held = release != nil
+        moveStrip {
+            $0.stepTile(delta, wrap: wrap)
+            if held { $0.deselectMore() }
+        }
         if list.tile != before { announceTile() }
     }
 

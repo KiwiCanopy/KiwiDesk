@@ -13,6 +13,7 @@ struct JumpMoreTests {
         _ id: UInt32,
         pid: pid_t = 10,
         more: Bool = false,
+        extra: Bool = false,
         status: JumpEntry.Status = .shown,
         other: Bool = false
     ) -> JumpEntry {
@@ -25,6 +26,7 @@ struct JumpMoreTests {
             spaceIcon: nil,
             status: status,
             isOtherApp: other,
+            isExtra: extra,
             place: more ? .more : .list
         )
     }
