@@ -41,8 +41,9 @@ struct LaunchSeamGuardTests {
         }
     }
 
-    /// The one Core file that may LAUNCH an app — the
-    /// `OpenOrFocusSeams` defaults.
+    /// The Core files that may LAUNCH an app: the `OpenOrFocusSeams`
+    /// defaults, and System Settings alone behind
+    /// `PicturePermission`'s `openPane` (#4528).
     ///
     /// Deliberately only the launch surface, not every
     /// `NSWorkspace` reach: enumerating running apps has several
@@ -50,8 +51,9 @@ struct LaunchSeamGuardTests {
     /// (`EventLoop`'s descriptors, the desktop-focus yield), and
     /// pinning those wants its own allowed map. Starting a
     /// process is the one touch no later event undoes.
-    private static let launchAllowed =
-        "KiwiCore+LaunchRestore.swift"
+    private static let launchAllowed = [
+        "KiwiCore+LaunchRestore.swift", "SystemSettingsPane.swift",
+    ]
 
     @Test("starting an app stays behind its seam")
     func appLaunchBehindSeam() throws {
@@ -60,18 +62,19 @@ struct LaunchSeamGuardTests {
                 of: needle,
                 under: Self.coreTree
             )
-            // Exactly the seam's one default site, and for
+            // Exactly one site in each allowed file, and for
             // `statusBarBehindSeam`'s reason: zero means the
             // needle rotted against a rename and the scan passes
-            // for having found nothing, two means a second touch
-            // grew beside the seam *inside* the allowed file,
+            // for having found nothing, more means a second touch
+            // grew beside the seam *inside* an allowed file,
             // where the stray filter cannot see it.
             #expect(
-                sites.count == 1,
-                "\(needle): expected 1 site, got \(sites.count)"
+                sites.map(\.file.lastPathComponent).sorted()
+                    == Self.launchAllowed,
+                "\(needle): \(sites.map(\.site))"
             )
             let strays = sites.filter {
-                $0.file.lastPathComponent != Self.launchAllowed
+                !Self.launchAllowed.contains($0.file.lastPathComponent)
             }
             let listed = strays.map(\.site)
                 .joined(separator: ", ")

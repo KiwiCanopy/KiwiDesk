@@ -235,7 +235,7 @@ final class CellPlateOverlay {
         view.dress(
             title: spec.title,
             image: icon(spec.pid),
-            fill: NSColor(kiwiFill: spec.fill).withAlphaComponent(1)
+            fill: CellPlateFill(hex: spec.fill) ?? CellPlateFill(.black)
         )
     }
 

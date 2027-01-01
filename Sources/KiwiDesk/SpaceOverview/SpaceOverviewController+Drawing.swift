@@ -8,11 +8,11 @@ extension SpaceOverviewController {
     /// The windows on the screens now, as large as they stand there, so
     /// the overview can start as a picture of the desk.
     func askFirstPictures() {
-        guard let opening else { return }
-        opening.pictures.onPicture = { [weak self] in
+        guard let opening, let pictures = opening.pictures else { return }
+        pictures.onPicture = { [weak self] in
             self?.take($1, of: $0)
         }
-        opening.pictures.onEnded = { [weak self] in self?.lostAccess() }
+        pictures.onEnded = { [weak self] in self?.ended($0) }
         findWallpapers()
         var wants = wallpaperWants()
         for column in opening.model.columns
@@ -29,7 +29,7 @@ extension SpaceOverviewController {
                 )
             }
         }
-        opening.pictures.want(wants)
+        pictures.want(wants)
     }
 
     /// The windows of the Space a screen shows that stand on it now.
@@ -53,6 +53,7 @@ extension SpaceOverviewController {
     /// Asked again after a Desktop switch: each has its own wallpaper.
     func findWallpapers() {
         guard var opening else { return }
+        guard opening.art.mode == .pictures else { return readWallpapers() }
         opening.wallpapers = [:]
         for column in opening.model.columns {
             if let id = core.wallpaperWindow(on: column.display) {
@@ -109,7 +110,8 @@ extension SpaceOverviewController {
 
     /// The Spaces in view stream, the selection's screen first.
     func askPictures() {
-        guard var opening, opening.isDrawn else { return }
+        guard var opening, opening.isDrawn, let pictures = opening.pictures
+        else { return }
         let here = opening.model.selection?.display
         let columns = opening.model.columns.sorted {
             $0.display == here && $1.display != here
@@ -128,15 +130,18 @@ extension SpaceOverviewController {
         guard wants != opening.wants else { return }
         opening.wants = wants
         self.opening = opening
-        opening.pictures.want(wants)
+        pictures.want(wants)
     }
 
-    /// The user ended the capture from macOS: the card explains, where
-    /// the permission is gone.
-    private func lostAccess() {
+    /// Stopped from macOS, or refused: it closes, and an opening after
+    /// a refusal shows panels. One nobody has seen yet starts over so
+    /// at once, or the shortcut would seem dead.
+    private func ended(_ why: WindowPictures.End) {
+        let isSeen = opening?.isDrawn ?? true
+        if why == .denied { core.noteWindowPicturesDenied() }
         close()
-        guard !access.isGranted() else { return }
-        permission.present { [weak self] in self?.show() }
+        guard why == .denied, !isSeen else { return }
+        after(0) { [weak self] in self?.show() }
     }
 
     // MARK: the first draw
@@ -150,7 +155,9 @@ extension SpaceOverviewController {
         let model = opening.model
         var zooms = false
         for (column, view) in zip(model.columns, opening.views) {
-            let camera = !model.still && isComplete(column)
+            let camera =
+                opening.art.mode == .pictures && !model.still
+                && isComplete(column)
             if camera {
                 zooms = true
                 column.zoom.jump(to: 1)

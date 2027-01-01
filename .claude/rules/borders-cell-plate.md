@@ -1,6 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Borders/CellPlate*.swift"
+  - "Sources/KiwiDesk/SpaceOverview/SpaceOverviewSurface.swift"
   - "Sources/KiwiDeskCore/Borders/OverlayStandIn*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+OverlayLeads.swift"
 ---
@@ -35,6 +36,18 @@ opening and the plate-motion hold; it does not load under
   view: a face drawn otherwise — a glass view, a face cached at
   `dress` — owes the same solid stand-down and trigger
   (`CellPlateButtonsGlassTests` ▸ `solidFallback`, `flipRedraws`).
+- **The Space overview draws a window without a picture as a cell
+  plate** (#4528). Both take the fill and its ink from
+  `CellPlateFill`, never deriving either beside it; for a Fill of no
+  colour each names its own ground, black on the desk and the
+  overview's panel colour there. Both take the buttons' size and
+  place from `CellPlateButtons` and the red and yellow from
+  `CellPlateButtonFace`. `CellPlateButtonsPicture` owns the rest, the
+  zoom button's green, the grey and the rim, and draws a window's
+  three for the overview, never pressable, in colour on the selected
+  panel alone;
+  the desk plate stays at the two it can press (#3854,
+  `SpaceOverviewSurfaceTests`, `CellPlateButtonsPictureTests`).
 - **Play an opening at `BarPanel.belowShelf`**, above every
   window and under the shelf, since a raise landing mid-flight
   out-orders any order, and drop it to `.normal` at its landing.

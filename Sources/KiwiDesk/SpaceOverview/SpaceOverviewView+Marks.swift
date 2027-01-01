@@ -1,80 +1,8 @@
 import AppKit
 import KiwiDeskCore
-import SwiftUI
 
-/// The ring, the names, the "+n" counts and the line at the bottom.
+/// The names and the "+n" counts.
 extension SpaceOverviewView {
-    /// A cell plate's colour, as on the desk: the shelf's Fill, solid.
-    var plateFill: CGColor {
-        KiwiShelf.hasColour(look.fillColor)
-            ? NSColor(Color(kiwiHex: look.fillColor))
-                .withAlphaComponent(1).cgColor
-            : paint.ground
-    }
-
-    // MARK: the ring
-
-    func drawRing(_ geometry: SpaceOverviewGeometry) {
-        let round = ringed(geometry)
-        for (layer, out) in [(ringGap, 2.5), (ring, 5.0)] {
-            layer.isHidden = round == nil
-            layer.opacity = Float(model.chrome.x)
-            guard let round else { continue }
-            layer.frame = round.rect.insetBy(dx: -out, dy: -out)
-            layer.cornerRadius = round.radius + out
-        }
-        ring.borderColor = paint.ring
-        ringGap.borderColor = paint.ringGap
-        hover.borderColor = paint.hover
-        hover.isHidden = true
-        guard model.lift == nil, let id = model.hover,
-            id != model.selection?.window,
-            let place = model.place(of: id), place.column === column,
-            let frame = column.spaces[place.index].drawn[id]
-        else { return }
-        hover.isHidden = false
-        hover.opacity = Float(model.chrome.x)
-        hover.frame = geometry.cut(
-            frame,
-            in: place.index,
-            pan: column.spaces[place.index].pan.x
-        ).insetBy(dx: -1.5, dy: -1.5)
-        hover.cornerRadius = radius(geometry) + 1.5
-    }
-
-    /// The one ring: round the Space a drop goes into, else the
-    /// selected window, else its empty Space.
-    private func ringed(
-        _ geometry: SpaceOverviewGeometry
-    ) -> (rect: CGRect, radius: CGFloat)? {
-        if let lift = model.lift {
-            guard lift.refusal == nil, let target = lift.target,
-                let index = column.index(of: target)
-            else { return nil }
-            return (
-                geometry.rect(index),
-                plateRadius(column.spaces[index], geometry)
-            )
-        }
-        guard let selection = model.selection,
-            selection.display == column.display,
-            let index = column.index(of: selection.space)
-        else { return nil }
-        let space = column.spaces[index]
-        guard let id = selection.window else {
-            return model.query.isEmpty
-                ? (geometry.rect(index), plateRadius(space, geometry)) : nil
-        }
-        return space.drawn[id].map {
-            (
-                id == space.flying
-                    ? geometry.rect($0, in: index, pan: space.pan.x)
-                    : geometry.cut($0, in: index, pan: space.pan.x),
-                radius(geometry)
-            )
-        }
-    }
-
     // MARK: the chips
 
     func drawChips(_ geometry: SpaceOverviewGeometry) {
@@ -90,7 +18,7 @@ extension SpaceOverviewView {
                     areaNames[space.id]?.isHidden = true
                     continue
                 }
-                drawNames(space, over: rect)
+                drawNames(space, index, geometry)
             }
         }
         drawCounts(geometry)
@@ -119,7 +47,12 @@ extension SpaceOverviewView {
 
     private static let nameHeight: CGFloat = 18
 
-    private func drawNames(_ space: SpaceOverviewSpace, over rect: CGRect) {
+    private func drawNames(
+        _ space: SpaceOverviewSpace,
+        _ index: Int,
+        _ geometry: SpaceOverviewGeometry
+    ) {
+        let rect = geometry.rect(index)
         var parts = [ShelfChipView.Part.text(space.id.raw)]
         if space.line.marker == .temporary {
             parts.append(.symbol("hourglass"))
@@ -148,28 +81,40 @@ extension SpaceOverviewView {
             ),
             rect.maxY - Self.nameHeight - 10
         )
-        let alpha = model.chrome.x * space.grow.x
-        place(
-            name,
-            face,
-            CGRect(x: rect.minX, y: y, width: width, height: Self.nameHeight),
-            alpha
-        )
+        let fills = space.windows.filter(isOnFill).compactMap {
+            space.drawn[$0.id].map {
+                geometry.cut($0, in: index, pan: space.pan.x)
+            }
+        }
+        func put(
+            _ chip: ShelfChipView,
+            _ face: ShelfChipView.Face,
+            x: CGFloat,
+            _ width: CGFloat
+        ) {
+            let frame = CGRect(
+                x: x,
+                y: y,
+                width: width,
+                height: Self.nameHeight
+            )
+            // As a count: its plate is the Fill below it.
+            chip.outline =
+                fills.contains(where: frame.intersects)
+                ? .init(surface.edge) : nil
+            place(chip, face, frame, model.chrome.x * space.grow.x)
+        }
+        put(name, face, x: rect.minX, width)
         guard let area else { return }
-        place(
+        put(
             chip(space.id, in: &areaNames),
             area,
-            CGRect(
-                x: rect.maxX - areaWidth,
-                y: y,
-                width: areaWidth,
-                height: Self.nameHeight
-            ),
-            alpha
+            x: rect.maxX - areaWidth,
+            areaWidth
         )
     }
 
-    private func place(
+    func place(
         _ chip: ShelfChipView,
         _ face: ShelfChipView.Face,
         _ rect: CGRect,
@@ -185,25 +130,33 @@ extension SpaceOverviewView {
     /// The "+n" at each end that hides windows, and Monocle's.
     private func drawCounts(_ geometry: SpaceOverviewGeometry) {
         var keep = Set<String>()
-        let scale = geometry.drawnScale
-        let depth = max(14, 18 * scale)
+        countRests = [:]
+        let depth = Self.depth(geometry.drawnScale)
         for (index, space) in column.spaces.enumerated()
         where geometry.rect(index).intersects(bounds) {
             let area = geometry.rect(index)
+            let own = geometry.restSize(index)
             for mark in space.marks {
                 guard let frame = space.drawn[mark.anchor] else { continue }
                 let key = "\(space.id.raw)|\(mark.key)"
                 keep.insert(key)
-                let rect = geometry.cut(frame, in: index, pan: space.pan.x)
-                count(
+                let size = count(
                     mark.count,
                     key,
-                    on: rect,
+                    on: geometry.cut(frame, in: index, pan: space.pan.x),
                     in: area,
                     mark.end,
                     depth,
-                    space
+                    space,
+                    isOnFill: isOnFill(space.window(mark.anchor))
                 )
+                let rest = space.window(mark.anchor)?.frame.map {
+                    SpaceOverviewGeometry.cut(
+                        geometry.local($0, pan: space.pan.target),
+                        to: CGRect(origin: .zero, size: own)
+                    )
+                }
+                noteRest(rest, size, in: own, mark.end, space)
             }
             let behind = space.stackedBehind
             if behind > 0,
@@ -213,12 +166,56 @@ extension SpaceOverviewView {
                 let key = "\(space.id.raw)|stack"
                 keep.insert(key)
                 let rect = geometry.rect(frame, in: index, pan: space.pan.x)
-                count(behind, key, on: rect, in: area, .top, depth, space)
+                let size = count(
+                    behind,
+                    key,
+                    on: rect,
+                    in: area,
+                    .top,
+                    depth,
+                    space,
+                    isOnFill: isOnFill(shown)
+                )
+                let rest = shown.frame.map {
+                    geometry.local($0, pan: space.pan.target)
+                }
+                noteRest(rest, size, in: own, .top, space)
             }
         }
         prune(&counts, keep: keep)
     }
 
+    /// How high a count is at `scale`.
+    private static func depth(_ scale: CGFloat) -> CGFloat {
+        max(14, 18 * scale)
+    }
+
+    /// Where a count goes once its window stands at `anchor`.
+    private func noteRest(
+        _ anchor: CGRect?,
+        _ size: CGSize,
+        in area: CGSize,
+        _ end: OverflowMark.End,
+        _ space: SpaceOverviewSpace
+    ) {
+        guard let anchor else { return }
+        let slid = -space.pan.target * column.geometry.scale
+        countRests[space.id, default: []].append(
+            OverflowMark.frame(
+                end: end,
+                size: size,
+                anchor: anchor,
+                bounds: CGRect(origin: CGPoint(x: slid, y: 0), size: area)
+            )
+        )
+    }
+
+    /// Whether `window` is drawn on the Fill a chip wears too.
+    private func isOnFill(_ window: SpaceOverviewSpace.Window?) -> Bool {
+        art.mode == .panels || window?.isPlate == true
+    }
+
+    /// Draws a count; its size at rest.
     private func count(
         _ number: Int,
         _ key: String,
@@ -226,15 +223,21 @@ extension SpaceOverviewView {
         in area: CGRect,
         _ end: OverflowMark.End,
         _ depth: CGFloat,
-        _ space: SpaceOverviewSpace
-    ) {
-        let face = ShelfChipView.Face(
-            [.text("+\(number)")],
-            textSize: max(9, depth * 11 / 18),
-            height: depth
-        )
+        _ space: SpaceOverviewSpace,
+        isOnFill: Bool
+    ) -> CGSize {
         let chip = chip(key, in: &counts)
-        let wide = max(depth, chip.width(face, in: look))
+        func made(_ depth: CGFloat) -> (ShelfChipView.Face, CGSize) {
+            let face = ShelfChipView.Face(
+                [.text("+\(number)")],
+                textSize: max(9, depth * 11 / 18),
+                height: depth
+            )
+            let width = max(depth, chip.width(face, in: look))
+            return (face, CGSize(width: width, height: depth))
+        }
+        chip.outline = isOnFill ? .init(surface.edge) : nil
+        let (face, size) = made(depth)
         place(
             chip,
             face,
@@ -242,7 +245,7 @@ extension SpaceOverviewView {
             // window where the row is scrolled.
             OverflowMark.frame(
                 end: end,
-                size: CGSize(width: wide, height: depth),
+                size: size,
                 anchor: rect,
                 bounds: area.offsetBy(
                     dx: -space.pan.x * column.geometry.drawnScale,
@@ -251,32 +254,6 @@ extension SpaceOverviewView {
             ),
             model.chrome.x * space.grow.x
         )
-    }
-
-    // MARK: the line
-
-    func drawLine() {
-        let face = ShelfChipView.Face(
-            SpaceOverviewLine.parts(model),
-            isBold: false,
-            height: 22
-        )
-        let hides =
-            !showsLine || face.parts.isEmpty
-        let width = min(
-            line.width(face, in: look),
-            bounds.width - 40
-        )
-        place(
-            line,
-            face,
-            CGRect(
-                x: (bounds.width - width) / 2,
-                y: bounds.height - 16 - 22,
-                width: width,
-                height: 22
-            ),
-            hides ? 0 : model.chrome.x
-        )
+        return made(Self.depth(column.geometry.scale)).1
     }
 }

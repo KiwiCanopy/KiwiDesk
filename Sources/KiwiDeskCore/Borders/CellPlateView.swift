@@ -56,11 +56,10 @@ final class CellPlateView: NSView {
     required init?(coder: NSCoder) { nil }
 
     /// Dresses the face: `fill` behind, `image` and `title` on it.
-    func dress(title: String, image: NSImage?, fill: NSColor) {
-        layer?.backgroundColor = fill.cgColor
-        let light = fill.usingColorSpace(.sRGB)?.wantsLightInk == true
-        label.textColor = light ? .white : .black
-        buttons.lightInk = light
+    func dress(title: String, image: NSImage?, fill: CellPlateFill) {
+        layer?.backgroundColor = fill.color.cgColor
+        label.textColor = fill.ink
+        buttons.lightInk = fill.wantsLightInk
         label.stringValue = title
         icon.image = image
         setAccessibilityLabel(title)

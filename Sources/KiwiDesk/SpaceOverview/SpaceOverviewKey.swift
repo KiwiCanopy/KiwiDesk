@@ -13,6 +13,8 @@ enum SpaceOverviewKey: Equatable {
     case lineup(Int)
     /// ⌘N.
     case newSpace
+    /// ⌘P.
+    case pictures
     case escape
     /// Taken and refused: it would type or beep elsewhere.
     case dead
@@ -40,8 +42,9 @@ enum SpaceOverviewKey: Equatable {
             guard flags.isEmpty else { return nil }
             return .step(ways[keyCode] ?? .down)
         default:
-            if flags == .command, isN(keyCode, character) {
-                return .newSpace
+            if flags == .command {
+                if types("n", 45, keyCode, character) { return .newSpace }
+                if types("p", 35, keyCode, character) { return .pictures }
             }
             guard flags == [.control, .command],
                 let digit = JumpKey.digit(keyCode)
@@ -50,13 +53,18 @@ enum SpaceOverviewKey: Equatable {
         }
     }
 
-    /// The layout's own N, else the key where a US keyboard has it, for
-    /// a layout that types no Latin letters.
-    private static func isN(_ keyCode: UInt16, _ character: String?) -> Bool {
+    /// The layout's own `letter`, else the key where a US keyboard has
+    /// it, for a layout that types no Latin letters.
+    private static func types(
+        _ letter: String,
+        _ american: UInt16,
+        _ keyCode: UInt16,
+        _ character: String?
+    ) -> Bool {
         guard let character, !character.isEmpty,
             character.allSatisfy(\.isASCII)
-        else { return keyCode == 45 }
-        return character.lowercased() == "n"
+        else { return keyCode == american }
+        return character.lowercased() == letter
     }
 
     private static let ways: [UInt16: SpaceOverviewStep.Way] = [

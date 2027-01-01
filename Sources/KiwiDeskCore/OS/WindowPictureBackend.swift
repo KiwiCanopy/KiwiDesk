@@ -18,16 +18,20 @@ public struct WindowPicture: @unchecked Sendable {
 
 /// Why a stream stopped on its own.
 enum WindowPictureStop: Sendable, Equatable {
-    /// The user ended the capture from macOS, or took the
-    /// permission back.
+    /// The user ended the capture from macOS.
     case byUser
+    /// macOS refuses it: the permission is gone.
+    case denied
     case failed
 }
 
 /// What `WindowPictures` needs from macOS; the seam its suite fakes.
 protocol WindowPictureBackend: Sendable {
-    /// Nil where the window cannot be read.
-    func still(of want: WindowPictures.Want) async -> WindowPicture?
+    /// Nil where the window cannot be read. Throws where macOS
+    /// refuses every picture.
+    func still(
+        of want: WindowPictures.Want
+    ) async throws(WindowPicturesDenied) -> WindowPicture?
     /// Throws where the stream does not start. `deliver` and
     /// `stopped` may be called on any thread, before this returns
     /// included.
@@ -37,6 +41,9 @@ protocol WindowPictureBackend: Sendable {
         stopped: @escaping @Sendable (WindowPictureStop) -> Void
     ) async throws -> any WindowPictureStream
 }
+
+/// macOS refuses pictures, whatever its check says (#4528).
+struct WindowPicturesDenied: Error {}
 
 protocol WindowPictureStream: Sendable {
     func stop() async

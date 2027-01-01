@@ -133,6 +133,7 @@ struct FocusedCommandPolicyTests {
         "look.delete",
         "look.show_picker",
         "space_overview.show",
+        "space_overview.open_permission",
         "shortcut.restore_defaults",
         "gesture.restore_defaults",
         "layer.add",

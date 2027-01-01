@@ -28,10 +28,19 @@ extension SpaceOverviewModel {
             pick(lineup: choice.name)
         case .newSpace:
             if !repeated { makeSpace() }
+        case .pictures:
+            offersPictures ? onPictures() : onDeadKey()
         case .escape:
             query.isEmpty ? onClose() : search("")
         case .dead: onDeadKey()
         }
+    }
+
+    /// Whether the line shows its keys, and the way to pictures with
+    /// them.
+    var offersPictures: Bool {
+        lacksPictures && lift == nil && refusal == nil && query.isEmpty
+            && !showsLineups
     }
 
     /// Makes a Space below the selected one and goes to it, in the

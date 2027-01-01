@@ -300,3 +300,4 @@ settings.track.axis
 settings.track.limit
 settings.track.newWindow
 settings.track.newWindowPosition
+space_overview.window_previews

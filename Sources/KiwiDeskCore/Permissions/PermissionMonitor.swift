@@ -51,7 +51,7 @@ public final class PermissionMonitor {
             + "com.apple.preference.security"
             + "?Privacy_Accessibility"
         guard let target = URL(string: url) else { return }
-        NSWorkspace.shared.open(target)
+        SystemSettingsPane.open(target)
     }
 
     func poll() {

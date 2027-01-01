@@ -230,6 +230,9 @@ final class SettingsModel: ObservableObject {
     /// seeded at init and written beside the store
     /// (`setMacChecklistTick`), the `appearance` shape.
     @Published var macChecklistTicks: Set<MacSetting> = []
+    /// macOS's word on window pictures (#4528, `+SpaceOverview`).
+    /// What the window pictures' button does; `.none` where they are on.
+    @Published var picturePermissionStep = PicturePermission.Step.request
     /// The boxed-in offer's live state (#2756, `+ScreenShift`).
     @Published var screenShift = ScreenShiftState()
 

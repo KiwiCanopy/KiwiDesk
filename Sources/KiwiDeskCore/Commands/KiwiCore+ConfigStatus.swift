@@ -1,9 +1,10 @@
 import Foundation
 
-/// `get_config_status` (#2490): the Config Issues and the sync
-/// status as structure, so a CLI or MCP caller can check before it
-/// writes and say why a write was refused. Core names each case and
-/// its fields, never a sentence (#96).
+/// `get_config_status` (#2490): the Config Issues, the sync status
+/// and the window pictures' permission (#4528) as structure, so a
+/// CLI or MCP caller can check before it writes and say why a write
+/// was refused. Core names each case and its fields, never a
+/// sentence (#96).
 extension KiwiCore {
     public nonisolated static let configStatusCommand = "get_config_status"
 
@@ -11,7 +12,13 @@ extension KiwiCore {
         .object([
             "issues": .array(configIssues.map(Self.issueJSON)),
             "sync": syncStatusJSON(),
+            "window_previews": windowPreviewsJSON(),
         ])
+    }
+
+    /// One shape for each reply that tells it.
+    func windowPreviewsJSON() -> JSONValue {
+        .object(["allowed": .bool(allowsWindowPictures)])
     }
 
     static func issueJSON(_ issue: ConfigIssue) -> JSONValue {

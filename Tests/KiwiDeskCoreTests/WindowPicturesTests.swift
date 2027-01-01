@@ -1,4 +1,3 @@
-import CoreVideo
 import Foundation
 import ScreenCaptureKit
 import Testing
@@ -14,88 +13,6 @@ private func want(
     side: CGFloat = 8
 ) -> WindowPictures.Want {
     .init(window: id, size: CGSize(width: side, height: side), live: live)
-}
-
-private func picture() -> WindowPicture {
-    var buffer: CVPixelBuffer?
-    CVPixelBufferCreate(
-        nil,
-        8,
-        8,
-        kCVPixelFormatType_32BGRA,
-        nil,
-        &buffer
-    )
-    return WindowPicture(buffer!)
-}
-
-/// ScreenCaptureKit stood in for: every start waits until the test
-/// lets it go, so an act can land inside it.
-@MainActor
-private final class FakeCapture: WindowPictureBackend {
-    struct Refused: Error {}
-
-    final class Stream: WindowPictureStream {
-        let stopped: @Sendable () async -> Void
-        init(_ stopped: @escaping @Sendable () async -> Void) {
-            self.stopped = stopped
-        }
-        func stop() async { await stopped() }
-    }
-
-    private(set) var stills: [WindowID] = []
-    private(set) var starts: [WindowID] = []
-    private(set) var sizes: [CGFloat] = []
-    private(set) var stops: [WindowID] = []
-    /// Running from the system's side: started and not stopped.
-    private(set) var running: [WindowID] = []
-    var deliver: [WindowID: @Sendable (WindowPicture) -> Void] = [:]
-    var stoppedItself: [WindowID: @Sendable (WindowPictureStop) -> Void] =
-        [:]
-    /// Each window's first start's report, which may come late.
-    private(set) var firstStopped:
-        [WindowID: @Sendable (WindowPictureStop) -> Void] = [:]
-    var refuses: Set<WindowID> = []
-    var holds = false
-    var holdsStills = false
-    private var held: [WindowID: CheckedContinuation<Void, Never>] = [:]
-
-    var calls: Int { stills.count + starts.count }
-
-    func isHeld(_ id: WindowID) -> Bool { held[id] != nil }
-    func release(_ id: WindowID) { held.removeValue(forKey: id)?.resume() }
-
-    @MainActor
-    func still(of want: WindowPictures.Want) async -> WindowPicture? {
-        stills.append(want.window)
-        if holdsStills {
-            await withCheckedContinuation { held[want.window] = $0 }
-        }
-        return picture()
-    }
-
-    @MainActor
-    func start(
-        _ want: WindowPictures.Want,
-        deliver: @escaping @Sendable (WindowPicture) -> Void,
-        stopped: @escaping @Sendable (WindowPictureStop) -> Void
-    ) async throws -> any WindowPictureStream {
-        let id = want.window
-        starts.append(id)
-        sizes.append(want.size.width)
-        self.deliver[id] = deliver
-        stoppedItself[id] = stopped
-        firstStopped[id] = firstStopped[id] ?? stopped
-        if holds { await withCheckedContinuation { held[id] = $0 } }
-        if refuses.contains(id) { throw Refused() }
-        running.append(id)
-        return Stream { [weak self] in await self?.stop(id) }
-    }
-
-    private func stop(_ id: WindowID) {
-        stops.append(id)
-        running.removeAll { $0 == id }
-    }
 }
 
 /// The picture source of the Space overview (#4528): asks for the
@@ -124,12 +41,27 @@ struct WindowPicturesTests {
     @Test("Without the permission nothing is asked of macOS")
     func deniedCallsNothing() async {
         let pictures = makePictures(granted: false)
-        var ended = 0
-        pictures.onEnded = { ended += 1 }
+        var ended: [WindowPictures.End] = []
+        pictures.onEnded = { ended.append($0) }
         pictures.want([want(w1)])
         await drain()
         #expect(capture.calls == 0)
-        #expect(ended == 1)
+        #expect(ended == [.denied])
+    }
+
+    /// macOS's check can go on saying yes after the user took the
+    /// permission back.
+    @Test("Refused by macOS itself, the opening ends as denied")
+    func refusedStill() async {
+        let pictures = makePictures()
+        var ended: [WindowPictures.End] = []
+        pictures.onEnded = { ended.append($0) }
+        capture.deniesStills = true
+        pictures.want([want(w1), want(w2)])
+        #expect(await pollUntil { !ended.isEmpty })
+        await drain()
+        #expect(ended == [.denied])
+        #expect(capture.starts.isEmpty)
     }
 
     @Test("A window gets its still, then its stream")
@@ -140,7 +72,7 @@ struct WindowPicturesTests {
         pictures.want([want(w1)])
         #expect(await pollUntil { capture.running == [w1] })
         #expect(seen == [w1])
-        capture.deliver[w1]?(picture())
+        capture.deliver[w1]?(FakeCapture.picture())
         #expect(await pollUntil { seen == [w1, w1] })
         pictures.want([])
     }
@@ -289,8 +221,8 @@ struct WindowPicturesTests {
     @Test("Stopped by the user, the opening gets nothing more")
     func userStopEnds() async {
         let pictures = makePictures()
-        var ended = 0
-        pictures.onEnded = { ended += 1 }
+        var ended: [WindowPictures.End] = []
+        pictures.onEnded = { ended.append($0) }
         pictures.want([want(w1), want(w2)])
         #expect(await pollUntil { capture.running.count == 2 })
         await drain()
@@ -300,19 +232,20 @@ struct WindowPicturesTests {
         pictures.want([want(w1)])
         await drain()
         #expect(capture.calls == calls)
-        #expect(ended == 1)
+        #expect(ended == [.stopped])
     }
 
-    /// Taken back, the permission ends the opening as a stop does.
+    /// A refusal outlives the opening, a stop does not.
     @Test("macOS's own errors are told from a lost stream")
     func stopReasons() {
         let stop = { (code: SCStreamError.Code) in
             WindowPictureStop(SCStreamError(code))
         }
         #expect(stop(.userStopped) == .byUser)
-        #expect(stop(.userDeclined) == .byUser)
+        #expect(stop(.userDeclined) == .denied)
         #expect(stop(.internalError) == .failed)
         #expect(WindowPictureStop(CancellationError()) == .failed)
+        #expect(WindowPictureStop(WindowPicturesDenied()) == .denied)
     }
 
     @Test("Only a few starts are under way, in the order asked")
@@ -337,10 +270,10 @@ struct WindowPicturesTests {
     @Test("A stalled main actor gets the newest picture once")
     func mailboxKeepsTheNewest() {
         let mailbox = WindowPictureMailbox()
-        #expect(mailbox.put(picture()))
-        #expect(!mailbox.put(picture()))
+        #expect(mailbox.put(FakeCapture.picture()))
+        #expect(!mailbox.put(FakeCapture.picture()))
         #expect(mailbox.take() != nil)
         #expect(mailbox.take() == nil)
-        #expect(mailbox.put(picture()))
+        #expect(mailbox.put(FakeCapture.picture()))
     }
 }

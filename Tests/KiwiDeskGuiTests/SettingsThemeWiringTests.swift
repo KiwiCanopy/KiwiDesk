@@ -58,6 +58,8 @@ struct SettingsThemeWiringTests {
         "overviewGround": "SpaceOverviewArt.swift",
         "overviewEdge": "SpaceOverviewArt.swift",
         "overviewStrongEdge": "SpaceOverviewArt.swift",
+        "overviewPanel": "SpaceOverviewArt.swift",
+        "overviewPanelEdge": "SpaceOverviewArt.swift",
         "overviewHover": "SpaceOverviewArt.swift",
         "overviewRingGap": "SpaceOverviewArt.swift",
         "lookGround": "LookCardScene.swift",

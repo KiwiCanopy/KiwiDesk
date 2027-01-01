@@ -144,13 +144,16 @@ struct ShelfBorderSeamTests {
     /// The App Bar item's width count includes its own layer's
     /// reset to 0, which draws nothing. The front chip's and the
     /// lineup cell's indicator share one painter (#1856, #4230).
+    /// A chip outside the bars takes an outline from its caller (#4528).
     private static let allowedColor: [String: Int] = [
+        "ShelfChipView.swift": 1,
         "BarBadgeFace.swift": 1,
         "AppBarItemView+Paint.swift": 1,
         "SpaceBarItemView+Style.swift": 1,
         "BarAccent+Indicator.swift": 1,
     ]
     private static let allowedWidth: [String: Int] = [
+        "ShelfChipView.swift": 1,
         "BarBadgeFace.swift": 1,
         "AppBarItemView+Paint.swift": 3,
         "SpaceBarItemView+Style.swift": 2,

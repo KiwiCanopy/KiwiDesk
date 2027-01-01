@@ -37,6 +37,11 @@ enum SpaceOverviewLine {
         return joined(groups)
     }
 
+    /// Beside the line, a press of its own.
+    static var entry: [ShelfChipView.Part] {
+        [.text("⌘P"), .text(SpaceOverviewText.showPreviews)]
+    }
+
     private static func lineups(
         _ model: SpaceOverviewModel
     ) -> [ShelfChipView.Part] {

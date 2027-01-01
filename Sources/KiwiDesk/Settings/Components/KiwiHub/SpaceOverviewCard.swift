@@ -13,13 +13,17 @@ struct SpaceOverviewCard: View {
             caption: SpaceOverviewCardWords.caption,
             liveNote: luaOwned ? nil : LiveSettingNote.text
         ) {
-            ForEach(KiwiHubRowOrder.spaceOverview, id: \.id) { row($0) }
-            if luaOwned {
-                Text(GeneralGateHelp.sentence(for: .luaOwned))
-                    .font(.caption)
-                    .foregroundStyle(SettingsTheme.ink3)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
+            ForEach(KiwiHubRowOrder.spaceOverview, id: \.id) { key in
+                // Over the one row it does not speak of.
+                if luaOwned, key == .spaceOverview(.windowPreviews) {
+                    Text(GeneralGateHelp.sentence(for: .luaOwned))
+                        .font(.caption)
+                        .foregroundStyle(SettingsTheme.ink3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                row(key)
+            }
+            if !luaOwned {
                 CrossReferenceRow(
                     prose: SpaceOverviewCardWords.foot,
                     linkTitle: SpaceOverviewCardWords.footLink,
@@ -49,10 +53,33 @@ struct SpaceOverviewCard: View {
                 disabled: isInert(key)
             )
             .searchAnchored(SettingsCatalog.kiwiHub.spaceOverviewNames)
+        case .spaceOverview(.windowPreviews):
+            pictures
         default:
             let _ = assertionFailure("unrendered census key: \(key.id)")
             EmptyView()
         }
+    }
+
+    /// macOS's switch: its state, and a button where it is off.
+    private var pictures: some View {
+        let next = model.picturePermissionStep
+        return SettingsActionRow(
+            title: SettingsCatalog.kiwiHub.spaceOverviewPreviews.text,
+            caption: SpaceOverviewCardWords.pictures(next),
+            help: SpaceOverviewCardWords.picturesHelp
+        ) {
+            if next != .none {
+                Button(SpaceOverviewCardWords.picturesButton(next)) {
+                    model.openPicturePermission()
+                }
+                .settingsActionButton()
+                .accessibilityHint(
+                    SettingsCatalog.kiwiHub.spaceOverviewPreviews.text
+                )
+            }
+        }
+        .searchAnchored(SettingsCatalog.kiwiHub.spaceOverviewPreviews)
     }
 
     /// Live with one screen too: the value outlives a docking, as
@@ -82,13 +109,16 @@ struct SpaceOverviewCard: View {
     }
 }
 
-/// Resolves the card's one gate. KiwiHub's Spaces side being off
+/// Resolves the card's one gate, which the pictures row stands outside:
+/// macOS decides it, whoever owns the config. KiwiHub's Spaces side being off
 /// changes nothing here: the overview opens without KiwiHub.
 struct SpaceOverviewGates {
     /// Whether `gui.json` owns the config.
     let guiManaged: Bool
 
-    static let resolved: Set<SettingKey> = Set(KiwiHubRowOrder.spaceOverview)
+    static let resolved: Set<SettingKey> = Set(
+        KiwiHubRowOrder.spaceOverview
+    ).subtracting([.spaceOverview(.windowPreviews)])
 
     func isInert(_ key: SettingKey) -> Bool {
         assert(Self.resolved.contains(key), "not this card's: \(key.id)")
@@ -101,9 +131,9 @@ struct SpaceOverviewGates {
 enum SpaceOverviewCardWords {
     static var caption: String {
         L(
-            "space_overview.settings.caption",
-            "See your Spaces in full screen, with live pictures of "
-                + "their windows. It opens on its own, apart from KiwiHub."
+            "space_overview.settings.card.caption",
+            "See your Spaces and their windows in full screen. It opens on "
+                + "its own, apart from KiwiHub."
         )
     }
 
@@ -125,6 +155,35 @@ enum SpaceOverviewCardWords {
             "Shows each Space's name above it, with the current Space "
                 + "highlighted. Without names, the Spaces stand closer "
                 + "together."
+        )
+    }
+
+    static func pictures(_ next: PicturePermission.Step) -> String {
+        next == .none
+            ? L(
+                "space_overview.settings.previews.on",
+                "On. You can turn this off in System Settings."
+            )
+            : L(
+                "space_overview.settings.previews.off",
+                "Off. The overview shows each window's app icon and title."
+            )
+    }
+
+    /// macOS asks once; after that only its own page helps.
+    static func picturesButton(_ next: PicturePermission.Step) -> String {
+        next == .systemSettings
+            ? L("common.open_system_settings", "Open System Settings")
+            : SpaceOverviewPermissionView.allowTitle
+    }
+
+    static var picturesHelp: String {
+        L(
+            "space_overview.settings.previews.help",
+            "macOS asks about recording your screen and audio. KiwiDesk "
+                + "never stores or sends the previews, and records no "
+                + "audio. Once you give permission, macOS may ask you to "
+                + "quit and reopen KiwiDesk."
         )
     }
 
