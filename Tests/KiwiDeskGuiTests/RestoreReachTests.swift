@@ -144,6 +144,46 @@ struct RestoreReachTests {
         )
     }
 
+    /// Work owns the second seed's own default beside a moved seed.
+    private func ownDefaultModel() throws -> SettingsModel {
+        let key = try second
+        let model = try gestureModel()
+        var work = try model.core.profiles.read(name: "Work")
+        let seed = try #require(GestureSeeds.seeds(on: .standard)[key])
+        work.gesture?[KeyLayer.defaultName][key] = .bound(seed)
+        try model.core.profiles.write(work)
+        model.reload()
+        return model
+    }
+
+    @Test("a default Work held as its own follows again too")
+    func ownDefaultFollows() throws {
+        let key = try second
+        let model = try ownDefaultModel()
+        #expect(
+            !(try #require(model.reading(.gesture, key.spelling)).shared)
+        )
+        model.restoreGestureDefaults(on: .mouse, reach: .here)
+        #expect(try #require(model.reading(.gesture, key.spelling)).shared)
+        model.updateActiveProfile()
+        #expect(try gesture(model, "Work")?[key] == nil)
+        #expect(try gesture(model, "Home")?[key] == .bound(.run(other)))
+    }
+
+    /// The row stays where it is, so a tick made on it stands.
+    @Test("a restore here keeps a tick on a row already at its default")
+    func tickOnADefaultStands() throws {
+        let key = try second
+        let model = try ownDefaultModel()
+        let tick = ReachPick.shared(joining: ["Work", "Home"])
+        model.reachEdits.reach[.gesture, default: [:]][key.spelling] = tick
+        model.restoreGestureDefaults(on: .mouse, reach: .here)
+        #expect(
+            model.reachEdits.reach[.gesture]?[key.spelling]?.reach
+                == tick.reach
+        )
+    }
+
     /// The copy follows the restored seed, as the page does (#4448).
     @Test("a copy of a restored page follows too")
     func restoredCopyFollows() throws {

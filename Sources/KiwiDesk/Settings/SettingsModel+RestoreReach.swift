@@ -35,15 +35,15 @@ extension SettingsModel {
     /// Stages a restore's reach on the draft (#3248) over `stored`,
     /// the family's table before any row edit. `.here` keeps each
     /// moved key on the edited profile, following the shared value
-    /// where that is the default, and leaves each dropped one out
-    /// there. `.everyProfile` shares every shared seed with all
-    /// profiles, and keeps a moved row no seed shares on the edited
-    /// profile, as `.here` does. A pick the stored reach already
-    /// answers is cleared rather than staged, and one that only has
-    /// the page follow again holds no copy up (`copyWaitsOnReach`). A dropped
-    /// row is the edited profile's under both answers: a seed taking
-    /// its chord elsewhere is the encoder's take-over. Nothing is
-    /// staged without a checklist.
+    /// where that is the default, as a seed it held unmoved does, and
+    /// leaves each dropped one out there. `.everyProfile` shares every
+    /// shared seed with all profiles, and keeps a moved row no seed
+    /// shares on the edited profile, as `.here` does. A pick the stored
+    /// reach already answers is cleared rather than staged, and one that
+    /// only has the page follow again holds no copy up
+    /// (`copyWaitsOnReach`). A dropped row is the edited profile's under
+    /// both answers: a seed taking its chord elsewhere is the encoder's
+    /// take-over. Nothing is staged without a checklist.
     func stageRestore<Value>(
         _ family: RuleFamily,
         _ restore: RestoreSeeds<Value>,
@@ -70,7 +70,20 @@ extension SettingsModel {
                     ReachPick(reach: alone)
             }
         }
-        for key in restore.moved where sharing[key] == nil {
+        // A seed the page already holds as its own follows again too.
+        let owned = restore.seeds.keys.filter { key in
+            let picked =
+                reachEdits.reach[family]?[key]?.reach
+                ?? stored.defaultReach(
+                    of: key,
+                    editing: editing,
+                    isLoaded: reachIsLoaded
+                )
+            return !picked.isShared
+                && restore.after[key] == restore.seeds[key]
+                && restore.after[key] == stored.base[key]
+        }
+        for key in restore.moved.union(owned) where sharing[key] == nil {
             // Back on the shared value, the page follows it again; any
             // other default is its own (#4448).
             let pick =

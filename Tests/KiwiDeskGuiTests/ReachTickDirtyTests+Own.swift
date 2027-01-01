@@ -131,6 +131,20 @@ extension ReachTickDirtyTests {
         #expect(rows.first?.oldValue == RuleReachWords.allProfiles)
     }
 
+    /// Away gives up a value equal to the shared one while Home's moves.
+    @Test("a profile that changed ground beside a moved one is listed")
+    func groundBesideAMovedValue() throws {
+        let model = try mailModel(base: "1", home: "2", away: "1")
+        for name in ["Home", "Away"] {
+            model.setProfile(.space, Self.mail, name, true)
+        }
+        let rows = model.reachDiffRows()
+        #expect(rows.count == 2, "\(rows.map(\.label))")
+        #expect(rows.first?.label.contains("Home") == true)
+        #expect(rows.last?.label.contains("Away") == true)
+        #expect(rows.last?.newValue == RuleReachWords.allProfiles)
+    }
+
     @Test("an equal own value is no different one")
     func equalOwnIsNotWarned() throws {
         let model = try mailModel(base: "1", home: "1", away: "2")

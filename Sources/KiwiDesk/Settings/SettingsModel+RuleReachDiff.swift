@@ -194,7 +194,8 @@ extension SettingsModel {
                     encoded.shared[app] ?? [],
                     by: explained
                 )
-            if wasShared != isShared || baseAlone {
+            let isNoted = wasShared != isShared || baseAlone
+            if isNoted {
                 appRows.append(
                     .note(
                         key,
@@ -204,7 +205,7 @@ extension SettingsModel {
                     )
                 )
             }
-            if appRows.isEmpty,
+            if !isNoted,
                 let row = regroundedRow(
                     key,
                     app,
