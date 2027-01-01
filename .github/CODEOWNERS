@@ -3,7 +3,7 @@
 # "Require review from Code Owners" would deadlock every owner PR to
 # an owned path on a solo repo with enforce_admins on, so
 # scripts/protect-main.sh keeps it off and ties the flip to a second
-# Write collaborator, together with the approval count (#1521). What
+# account that may merge, together with the approval count (#1521). What
 # stops an outsider changing an owned path is that only the owner
 # can merge; this file makes sure the owner is asked to look.
 #
