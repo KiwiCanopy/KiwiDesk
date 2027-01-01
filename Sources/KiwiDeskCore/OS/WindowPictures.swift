@@ -116,10 +116,12 @@ public final class WindowPictures {
         wanted.contains { $0.window == id && $0.live }
     }
 
-    /// Whether a stream begun with `size` is the one `id` needs now.
+    /// Whether a stream begun with `size` is the one `id` needs now:
+    /// drawn much larger than it began, it would be soft.
     private func keepsStream(_ id: WindowID, of size: CGSize) -> Bool {
         wanted.contains {
             $0.window == id && $0.live && $0.hasShape(of: size)
+                && $0.size.width <= size.width * 1.5
         }
     }
 

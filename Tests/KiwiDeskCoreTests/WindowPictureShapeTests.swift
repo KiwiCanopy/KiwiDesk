@@ -58,9 +58,21 @@ struct WindowPictureShapeTests {
         pictures.want([])
     }
 
+    @Test("Twice as large, it streams anew to stay sharp")
+    func muchLarger() async {
+        let pictures = makePictures()
+        pictures.want([want(400, 250)])
+        #expect(await pollUntil { capture.running == [window] })
+        await drain()
+        pictures.want([want(800, 500)])
+        #expect(await pollUntil { capture.sizes == [400, 800] })
+        #expect(await pollUntil { capture.running == [window] })
+        pictures.want([])
+    }
+
     /// The numbers are whole pixels, so equal shapes differ a little.
     @Test(
-        "One that only grows keeps its stream",
+        "One that grows or shrinks a little keeps its stream",
         arguments: [
             CGSize(width: 800, height: 500), CGSize(width: 1200, height: 750),
             CGSize(width: 533, height: 333), CGSize(width: 267, height: 167),
