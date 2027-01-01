@@ -118,9 +118,9 @@ row its doors fall under, and add the file to each sibling's
   connected screen — the whole input
   `layoutBounds(from:mode:on:pocketAtRest:)` reads — unchanged (#1524, #1948,
   `BarReserveCoreTests` ▸ `unchangedReservationSkipsTheRetile`).
-  A door outside `layoutCommand` that changes a drawn setting and runs
-  no pass, as `palette.apply` does, calls that one repaint, which is
-  review's (#4359, `CellPlateRedressTests`).
+  A door outside `layoutCommand` that writes a colour or look several
+  surfaces wear and runs no pass, as `palette.apply` does, calls that
+  one repaint, which is review's (#4359, `CellPlateRedressTests`).
   A setter that moves no window runs no pass, since one probes past
   learned size bounds (#4003): dispatch it through
   `quietSettingCommand` where its value is read later, and have
