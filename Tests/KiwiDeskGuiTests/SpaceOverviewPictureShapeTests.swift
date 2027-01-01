@@ -206,10 +206,14 @@ struct SpaceOverviewPictureShapeTests {
         window.contentView = view
         view.draw()
         let root = try #require(view.layer)
-        // Says which end of the bitmap is the view's top.
+        // A surface is drawn only once its layer is committed.
+        CATransaction.flush()
+        // Says which end of the bitmap is the view's top. After the
+        // commit, whose layout pass may cover it.
         let top = CALayer()
         top.backgroundColor = CGColor(srgbRed: 1, green: 0, blue: 1, alpha: 1)
         top.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: 4)
+        top.zPosition = 1_000
         root.addSublayer(top)
         let (width, height) = (Int(view.bounds.width), Int(view.bounds.height))
         let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
@@ -227,8 +231,6 @@ struct SpaceOverviewPictureShapeTests {
         // The view counts from the top, a bitmap context from the bottom.
         context.translateBy(x: 0, y: CGFloat(height))
         context.scaleBy(x: 1, y: -1)
-        // A surface is drawn only once its layer is committed.
-        CATransaction.flush()
         root.render(in: context)
         let bytes = try #require(context.data)
             .assumingMemoryBound(to: UInt8.self)
