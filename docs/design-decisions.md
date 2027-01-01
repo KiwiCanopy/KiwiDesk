@@ -23822,6 +23822,12 @@ bar draws OR announces the title (#937) — so a vertical bar,
 which draws icons alone but announces the title, still
 schedules.
 
+:::unreleased
+A cell plate on screen shows its window's title as well, so it
+schedules the same refresh, which dresses the plate
+([#4586](https://github.com/KiwiCanopy/KiwiDesk/issues/4586)).
+:::
+
 **[Principle] One shelf holds both bars on one plate, and a
 field both bars read is stored once, on it.**
 ([#1517](https://github.com/KiwiCanopy/KiwiDesk/issues/1517).)
