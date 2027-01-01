@@ -103,6 +103,11 @@ final class SpaceOverviewColumn {
         return nil
     }
 
+    /// Whether a cell plate stands in a Space here.
+    var showsPlate: Bool {
+        spaces.contains { $0.windows.contains(where: \.isPlate) }
+    }
+
     /// Moves on by `dt`; whether anything still moves.
     func step(_ dt: Double, still: Bool, held: Bool) -> Bool {
         var busy = held

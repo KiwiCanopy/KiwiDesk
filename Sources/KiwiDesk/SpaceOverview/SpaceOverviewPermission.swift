@@ -2,48 +2,52 @@ import AppKit
 import KiwiDeskCore
 import SwiftUI
 
-/// The card that says why the Space overview needs Screen Recording
-/// (#4528). macOS shows its own request once per app, so a later ask
-/// sends the user to System Settings instead.
+/// The card that offers window pictures in the Space overview, once,
+/// ahead of its first opening without them (#4528). Later the line at
+/// the bottom and the overview's Settings card lead there.
 @MainActor
 final class SpaceOverviewPermission: NSObject, NSWindowDelegate {
     private let core: KiwiCore
     private(set) var window: NSWindow?
-    private var granted: () -> Void = {}
+    private var open: () -> Void = {}
 
     // Seams.
-    var access = ScreenCaptureAccess.live
     var defaults = AppDefaults.store
-    var openSettings: () -> Void = { MacSettingRead.openPane(pane) }
+    var front: (NSWindow) -> Void = { NSApp.forceFront($0) }
 
-    /// macOS cannot tell a refusal from never having asked.
-    static let askedKey = "spaceOverviewAskedScreenRecording"
-    static let pane = URL(
-        string: "x-apple.systempreferences:"
-            + "com.apple.preference.security?Privacy_ScreenCapture"
-    )!
+    static let shownKey = "spaceOverviewShownPermissionCard"
 
     init(core: KiwiCore) { self.core = core }
 
-    var hasAsked: Bool { defaults.bool(forKey: Self.askedKey) }
+    /// Whether the card stands in for the overview now: it is up, or it
+    /// was never shown and macOS never asked. `open` opens the overview
+    /// once the card is answered.
+    func standsFirst(_ open: @escaping () -> Void) -> Bool {
+        guard core.nextPicturePermissionStep == .request else { return false }
+        self.open = open
+        if let window {
+            front(window)
+            return true
+        }
+        guard !defaults.bool(forKey: Self.shownKey) else { return false }
+        present()
+        return true
+    }
 
-    /// Shows the card; `granted` runs where Allow finds the permission
-    /// given.
-    func present(granted: @escaping () -> Void) {
-        self.granted = granted
-        close()
+    private func present() {
+        // As it is shown, so a quit under it asks no second time.
+        defaults.set(true, forKey: Self.shownKey)
         let window = UpdateWindowChrome.alertWindow(
             root: SpaceOverviewPermissionView(
-                hasAsked: hasAsked,
                 allow: { [weak self] in self?.allow() },
-                notNow: { [weak self] in self?.close() }
+                notNow: { [weak self] in self?.notNow() }
             )
         )
         window.title = SpaceOverviewPermissionView.title
         window.delegate = self
         self.window = window
         window.center()
-        NSApp.forceFront(window)
+        front(window)
     }
 
     func close() {
@@ -52,43 +56,40 @@ final class SpaceOverviewPermission: NSObject, NSWindowDelegate {
         window = nil
     }
 
+    /// The overview would cover macOS's request, so it opens only
+    /// where there is none.
     func allow() {
-        let asked = hasAsked
         close()
-        if access.isGranted() { return granted() }
-        guard !asked else { return openSettings() }
-        defaults.set(true, forKey: Self.askedKey)
-        if access.request() { granted() }
+        if core.openPicturePermission() == .none { open() }
+    }
+
+    func notNow() {
+        close()
+        open()
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        close()
+        notNow()
         return false
     }
 }
 
 struct SpaceOverviewPermissionView: View {
-    let hasAsked: Bool
     let allow: () -> Void
     let notNow: () -> Void
     @FocusState private var primaryFocused: Bool
 
     var body: some View {
         UpdateAlertLayout(title: Self.title) {
-            Text(hasAsked ? Self.switchOn : Self.why)
+            Text(Self.why)
                 .font(.system(size: 13))
                 .foregroundStyle(SettingsTheme.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         } buttons: {
-            Button(
-                hasAsked
-                    ? L("common.open_system_settings", "Open System Settings")
-                    : L("space_overview.permission.allow", "Allow…"),
-                action: allow
-            )
-            .buttonStyle(UpdateAlertButtonStyle(prominent: true))
-            .keyboardShortcut(.defaultAction)
-            .focused($primaryFocused)
+            Button(Self.allowTitle, action: allow)
+                .buttonStyle(UpdateAlertButtonStyle(prominent: true))
+                .keyboardShortcut(.defaultAction)
+                .focused($primaryFocused)
             Button(
                 L("space_overview.permission.not_now", "Not Now"),
                 action: notNow
@@ -99,28 +100,26 @@ struct SpaceOverviewPermissionView: View {
         .onAppear { primaryFocused = true }
     }
 
+    static var allowTitle: String {
+        L("space_overview.permission.allow", "Allow…")
+    }
+
     static var title: String {
         L(
-            "space_overview.permission.title",
-            "The Space overview needs Screen Recording"
+            "space_overview.permission.offer.title",
+            "Show live previews of your windows?"
         )
     }
 
     static var why: String {
         L(
-            "space_overview.permission.why",
-            "macOS lets an app show pictures of your windows only once you "
-                + "allow it. The pictures last only while the overview is "
-                + "open, and KiwiDesk never stores or sends them."
-        )
-    }
-
-    static var switchOn: String {
-        L(
-            "space_overview.permission.switch_on",
-            "Switch KiwiDesk on in Privacy & Security ▸ Screen & System "
-                + "Audio Recording. macOS may then ask you to quit and "
-                + "reopen KiwiDesk."
+            "space_overview.permission.offer.why",
+            "Without live previews, the Space overview shows each "
+                + "window's app icon and title. If you allow them, macOS "
+                + "asks about recording your screen and audio, but "
+                + "KiwiDesk records no audio. The previews last only "
+                + "while the overview is open, and KiwiDesk never stores "
+                + "or sends them."
         )
     }
 }

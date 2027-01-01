@@ -23,6 +23,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+LaunchReach.swift"
   # The Screen Recording check ahead of a capture (#4528).
   - "Sources/KiwiDeskCore/Permissions/ScreenCaptureAccess.swift"
+  - "Sources/KiwiDeskCore/Permissions/PicturePermission.swift"
+  - "Sources/KiwiDeskCore/Appearance/WallpaperPicture.swift"
 ---
 
 # OS layer — private SkyLight/CGS APIs
@@ -94,7 +96,12 @@ row its doors fall under, and add the file to each sibling's
   the wallpaper's window included (`KiwiCore.wallpaperWindow(on:)`),
   which asks `ScreenCaptureAccess` ahead of any capture call, since
   the first may make macOS prompt (`WindowPicturesTests` ▸
-  `deniedCallsNothing`). A further reader is a ruling of its own. A
+  `deniedCallsNothing`). Ask for the permission only through
+  `KiwiCore.openPicturePermission()` (`ScreenCaptureSeamTests` ▸
+  `oneAsker`). The overview opens a wallpaper's file only past
+  `WallpaperMachineCopies.readable`, since another file can make macOS
+  ask for a folder (`WallpaperPictureTests` ▸ `readable`). A further
+  reader of another app's pixels is a ruling of its own. A
   feature that animates a real window's pixels starts from that, not
   a re-probe.
 - **A SkyLight C-symbol write is verified the WMBridge way too:

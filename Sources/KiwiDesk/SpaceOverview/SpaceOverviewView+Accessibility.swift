@@ -27,6 +27,13 @@ extension SpaceOverviewView {
                     element($0, in: space, index, geometry)
                 }
         }
+        if !entry.isHidden {
+            elements.append(
+                element(SpaceOverviewText.showPreviews, entry.frame) {
+                    [weak self] in self?.model.onPictures()
+                }
+            )
+        }
         return elements
     }
 

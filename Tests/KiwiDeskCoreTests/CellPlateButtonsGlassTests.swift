@@ -21,7 +21,9 @@ struct CellPlateButtonsGlassTests {
         view.dress(
             title: "Liked Songs",
             image: nil,
-            fill: NSColor(srgbRed: 0.1, green: 0.1, blue: 0.16, alpha: 1)
+            fill: CellPlateFill(
+                NSColor(srgbRed: 0.1, green: 0.1, blue: 0.16, alpha: 1)
+            )
         )
         view.layoutSubtreeIfNeeded()
         return view

@@ -48,11 +48,13 @@ extension SettingsShellSurfacingTests {
             // again on every screen change; its alert is the
             // shell's, so Screens and both checklists ask one.
             ".onAppear{model.refreshMacChecklist()"
+                + "model.refreshPicturePermission()"
                 + "model.refreshScreenOffer()"
                 + "firstRunVisible=FirstRunState.shouldShow(",
             ".onReceive(NotificationCenter.default.publisher("
                 + "for:NSApplication.didBecomeActiveNotification"
                 + ")){_inmodel.refreshMacChecklist()"
+                + "model.refreshPicturePermission()"
                 + "model.refreshScreenOffer()}",
             ".onReceive(NotificationCenter.default.publisher("
                 + "for:NSApplication.didChangeScreenParametersNotification"

@@ -10,13 +10,18 @@ final class SpaceOverviewController: NSObject {
     struct Opening {
         let model: SpaceOverviewModel
         let art: SpaceOverviewArt
-        let pictures: WindowPictures
+        /// Nil for an opening with panels.
+        let pictures: WindowPictures?
         let panels: [SpaceOverviewPanel]
         let views: [SpaceOverviewView]
         let keys: SpaceOverviewKeyPanel
         let field: SpaceOverviewField
         /// Which window shows each screen's wallpaper.
         var wallpapers: [WindowID: DisplayID] = [:]
+        /// The screens whose wallpaper file is being read, and which
+        /// read it is: an earlier one's answer is dropped.
+        var readsWallpapers: Set<DisplayID> = []
+        var wallpaperRead = 0
         /// Drawn at least once: its pictures came or the wait ended.
         var isDrawn = false
         var sink: UUID?
@@ -31,12 +36,15 @@ final class SpaceOverviewController: NSObject {
     /// This opening's number; a timer of an earlier one finds another.
     var number = 0
     var owesRead = false
+    var owesTitles = false
     var clock: DisplayLinkDriver?
     lazy var permission = SpaceOverviewPermission(core: core)
 
     // Seams.
-    var access = ScreenCaptureAccess.live
     var makePictures: () -> WindowPictures = { WindowPictures() }
+    lazy var readWallpaper: (DisplayID) -> Task<WindowPicture?, Never>? = {
+        [core] in core.wallpaperPicture(on: $0)
+    }
     var reduceMotion: () -> Bool = { ReduceMotion.isOn }
     var heldModifiers: () -> NSEvent.ModifierFlags = {
         NSEvent.modifierFlags
@@ -67,28 +75,19 @@ final class SpaceOverviewController: NSObject {
 
     func show() {
         guard opening == nil else { return }
-        guard access.isGranted() else {
-            permission.present { [weak self] in self?.show() }
-            return
-        }
+        if permission.standsFirst({ [weak self] in self?.show() }) { return }
         permission.close()
         clearLeaving()
         number += 1
-        let still = reduceMotion()
         let hub = core.jumpArea()
-        let options = SpaceOverviewOptions(core.appWide)
-        let model = SpaceOverviewModel(
-            doors: doors(on: hub),
-            options: options,
-            still: still
-        )
-        model.open(on: screens(on: hub, options))
+        let model = makeModel(on: hub)
+        model.open(on: screens(on: hub, model.options))
         guard !model.columns.isEmpty else { return }
         let opening = makeOpening(model)
         self.opening = opening
         wire(opening)
         model.latchOpener(heldModifiers())
-        askFirstPictures()
+        askFirst()
         for panel in opening.panels { panel.orderFrontRegardless() }
         let current = number
         handBack.present(opening.keys) { [weak self] in
@@ -110,6 +109,15 @@ final class SpaceOverviewController: NSObject {
     /// without them, and when a window without one shows a plate.
     static let pictureWait: TimeInterval = 0.2
     static let placeholderWait: TimeInterval = 0.35
+
+    func makeModel(on hub: PlacementID?) -> SpaceOverviewModel {
+        SpaceOverviewModel(
+            doors: doors(on: hub),
+            options: SpaceOverviewOptions(core.appWide),
+            still: reduceMotion(),
+            lacksPictures: !core.triesWindowPictures()
+        )
+    }
 
     private func doors(on hub: PlacementID?) -> SpaceOverviewModel.Doors {
         SpaceOverviewModel.Doors(
@@ -146,8 +154,10 @@ final class SpaceOverviewController: NSObject {
 
     // MARK: the panels
 
-    private func makeOpening(_ model: SpaceOverviewModel) -> Opening {
-        let art = SpaceOverviewArt()
+    func makeOpening(_ model: SpaceOverviewModel) -> Opening {
+        let art = SpaceOverviewArt(
+            mode: model.lacksPictures ? .panels : .pictures
+        )
         let here = model.selection?.display ?? model.columns[0].display
         var panels: [SpaceOverviewPanel] = []
         var views: [SpaceOverviewView] = []
@@ -186,7 +196,7 @@ final class SpaceOverviewController: NSObject {
         return Opening(
             model: model,
             art: art,
-            pictures: makePictures(),
+            pictures: art.mode == .pictures ? makePictures() : nil,
             panels: panels,
             views: views,
             keys: keys,
@@ -205,6 +215,9 @@ final class SpaceOverviewController: NSObject {
         let model = opening.model
         model.onChange = { [weak self] in self?.changed() }
         model.onClose = { [weak self] in self?.close() }
+        model.onPictures = { [weak self] in
+            self?.core.openPicturePermission()
+        }
         model.onDeadKey = { NSSound.beep() }
         model.onAnnounce = { [weak self] in self?.announce($0) }
         model.onPick = { [weak self] in self?.pick($0) }

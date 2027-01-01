@@ -42,9 +42,15 @@ public final class WindowPictures {
 
     public var onPicture: @MainActor (WindowID, WindowPicture) -> Void =
         { _, _ in }
-    /// The user stopped the capture from macOS, or the permission
-    /// is gone: this opening gets no further picture.
-    public var onEnded: @MainActor () -> Void = {}
+    /// Why an opening gets no further picture.
+    public enum End: Sendable, Equatable {
+        /// The user stopped the capture from macOS.
+        case stopped
+        /// The permission is gone.
+        case denied
+    }
+
+    public var onEnded: @MainActor (End) -> Void = { _ in }
 
     private let access: ScreenCaptureAccess
     private let backend: any WindowPictureBackend
@@ -72,7 +78,7 @@ public final class WindowPictures {
         guard !ended else { return }
         // Ahead of any capture call, whose first may prompt.
         guard windows.isEmpty || access.isGranted() else {
-            end()
+            end(.denied)
             return
         }
         wanted = windows
@@ -129,8 +135,13 @@ public final class WindowPictures {
         }
         // Weak across each wait: a close must not wait for a start.
         Task { [weak self] in
-            if needsStill, let still = await backend.still(of: want) {
-                self?.receive(still, of: id)
+            do {
+                if needsStill, let still = try await backend.still(of: want) {
+                    self?.receive(still, of: id)
+                }
+            } catch {
+                self?.end(.denied)
+                return
             }
             guard let now = self?.goesLive(id) else { return }
             let stream = try? await backend.start(
@@ -206,7 +217,8 @@ public final class WindowPictures {
     ) {
         if isCurrent(number, of: id) { phases[id] = .failed }
         switch reason {
-        case .byUser: end()
+        case .byUser: end(.stopped)
+        case .denied: end(.denied)
         case .failed: startNext()
         }
     }
@@ -218,12 +230,12 @@ public final class WindowPictures {
         }
     }
 
-    private func end() {
+    private func end(_ why: End) {
         guard !ended else { return }
         ended = true
         wanted = []
         stopAll()
-        onEnded()
+        onEnded(why)
     }
 
     private func stopAll() {

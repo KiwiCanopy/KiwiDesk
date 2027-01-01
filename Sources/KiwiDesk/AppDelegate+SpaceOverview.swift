@@ -22,6 +22,7 @@ extension AppDelegate {
             return true
         }
         core.onRetile = { [weak overview] in overview?.oweRead() }
+        core.onTitleChange = { [weak overview] in overview?.titleChanged() }
         core.sleepWake.onScreensRest = { [weak overview] in
             overview?.closeAtOnce()
         }

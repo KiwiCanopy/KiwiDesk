@@ -68,6 +68,10 @@ enum ActionRoutes {
 
         .shortcuts(.restoreDefaults): .verb("shortcut.restore_defaults"),
 
+        .spaceOverview(.windowPreviews): .verb(
+            "space_overview.open_permission"
+        ),
+
         .spaces(.spacesDelete): .verb("delete_space"),
         .spaces(.spacesAddToProfile): .verb("create_space"),
         .spaces(.spaceOverrideResetActive): .verb("reset_space_overrides"),

@@ -30,6 +30,10 @@ struct KiwiHubControls: Sendable {
         "space_overview.settings.names",
         "Space names"
     )
+    let spaceOverviewPreviews = SettingsControl(
+        "space_overview.settings.previews",
+        "Live window previews"
+    )
     let clipboardHistory = SettingsControl(
         "clipboard.settings.title",
         "Clipboard history"

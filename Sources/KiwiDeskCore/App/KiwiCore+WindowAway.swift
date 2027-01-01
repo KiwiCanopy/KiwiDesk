@@ -39,6 +39,13 @@ extension KiwiCore {
         set { jump.onRetile = newValue }
     }
 
+    /// Raised at every window title change, many times a second in a
+    /// terminal, so its reader gathers them (#4528).
+    public var onTitleChange: @MainActor () -> Void {
+        get { jump.onTitleChange }
+        set { jump.onTitleChange = newValue }
+    }
+
     /// Why Move here leaves `id` where it is, whatever its kind of
     /// row: its Desktop, or its own full-screen Space (#2930). A
     /// filed window answers until it is tracked again, there being

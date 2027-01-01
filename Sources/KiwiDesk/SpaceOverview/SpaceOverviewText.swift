@@ -26,6 +26,11 @@ enum SpaceOverviewText {
     /// The bar menu's words for the same act.
     static var newSpace: String { L("bar.menu.new_space", "New Space") }
 
+    /// Leads to macOS's permission, never allows it itself.
+    static var showPreviews: String {
+        L("space_overview.line.show_previews", "Show live previews…")
+    }
+
     /// After ⌃⌘↩, which also shows the lineup named.
     static func jumpShowing(_ lineup: String) -> String {
         L("space_overview.line.jump_lineup", "Jump & show %1$@", lineup)

@@ -68,10 +68,17 @@ struct KiwiHubCensusRenderTests {
         let drawn: [SettingKey: SettingsControl] = [
             .spaceOverview(.screens): controls.spaceOverviewScreens,
             .spaceOverview(.showNames): controls.spaceOverviewNames,
+            .spaceOverview(.windowPreviews): controls.spaceOverviewPreviews,
         ]
         #expect(Set(drawn.keys) == Set(KiwiHubRowOrder.spaceOverview))
         for (key, control) in drawn {
             #expect(key.text.label == control.key.map(SettingLabel.key))
+            // macOS decides it, so init.lua greys it no more than Settings.
+            guard key != .spaceOverview(.windowPreviews) else {
+                #expect(!SpaceOverviewGates.resolved.contains(key))
+                #expect(key.placement.gate == nil)
+                continue
+            }
             #expect(!SpaceOverviewGates(guiManaged: true).isInert(key))
             #expect(SpaceOverviewGates(guiManaged: false).isInert(key))
             #expect(

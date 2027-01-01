@@ -29,6 +29,8 @@ struct AppVerbState {
     var writeLoginItem: (Bool) async -> AutoStartStatus =
         AutoStartManager.setLoginItem
     var onTestDesk = TestDesk.isActive
+    /// Screen Recording; the live one can make macOS ask (#4528).
+    var pictures = PicturePermission()
     /// The `init.lua` the last load ran, nil before one, so an
     /// adoption sees an edit since (#4372).
     var ranInitLua: Data?
