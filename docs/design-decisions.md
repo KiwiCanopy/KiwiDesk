@@ -19818,7 +19818,8 @@ window redraws its Space around it and leaves the desk alone.
   show the edges beneath it. Panels overlap here where plates do not, so
   each has a thin edge and a floating one a soft shadow; a Fill of no
   colour gives way to the overview's own panel colour. The buttons take
-  no press: closing is no part of finding a window.
+  no press: the overview closes a window by key (⌘W), never by a
+  button on its picture.
 - **It offers live previews once, then waits to be asked.** One card,
   ahead of the first opening, says in KiwiDesk's own words what macOS's
   prompt cannot: nothing is stored or sent, and no audio is recorded. After
@@ -20184,8 +20185,20 @@ side and inside a Space on the Spaces side, ⌘Q quits the selected row's app,
 ⌘H hides it, or shows a hidden one without going there, and ⌘W
 closes the selected window. They are the keys every Mac user already
 has under the hand from ⌘⇥, and the macOS App Switcher answers ⌘Q and ⌘H
-the same way. Fixed keys, with no setting and no Lua or CLI verb:
-they are the Mac's own chords, and a quit is never a pick.
+the same way. Fixed keys, with no setting: they are the Mac's own
+chords, and a quit is never a pick.
+
+:::unreleased
+
+*Amended (#4528):* this entry first gave them no Lua or CLI verb. Since
+the owner's ruling of 2026-12-25 every act on screen has one, a
+destructive one marked as such for AI apps, so `close_window`,
+`quit_app`, `hide_app`, `unhide_app`, `minimize_window` and
+`unminimize_window` do the same. The app verbs take a bundle id and
+never the focus, so a bare `quit_app` ends nothing, and KiwiDesk's own
+quit is `quit_kiwidesk`.
+
+:::
 
 - **They act at once, ⌘ still held from ⌘⇥ included.** This
   amends #3168's latch for these three, and #4353 for ⌘1–9: a ⌘ held
@@ -20236,6 +20249,28 @@ they are the Mac's own chords, and a quit is never a pick.
   ⌘Q and ⌘H as it refuses ⌘W, and a config that set one, in
   `init.lua` or adopted into `gui.json`, gets a Config Issues entry,
   since its key would otherwise stop working without a word.
+
+:::unreleased
+
+*Amended (#4528, owner 2027-01-01): ⌘M minimizes the selected window,
+and the Space overview answers the same four keys.* One code does both
+(`JumpActHost`), so the refusals, the two seconds before "Hasn't quit
+yet" and the keyboard taken back are the same in each. On a minimized
+row ⌘M brings the window back and stays, as ⌘H does on a hidden app; to
+refuse it there was the runner-up. It refuses a full-screen window,
+which macOS does not minimize, and one on a Desktop no screen shows,
+where only a close was measured to reach. The overview has no rows, so
+its bottom line says a refusal and what is still there, and shows the
+four keys only while ⌘ is held. They do nothing while windows are
+picked up. `kiwihub.set_key` refuses ⌘M as well. Where KiwiHub's ⌘ line
+runs short, ⌘↩ goes first, then ⌘M, ⌘W, ⌘H and ⌘Q fold to their keycaps
+in that order before any of them goes, so all four keys show in every
+shipped language, no longer always in words; dropping ⌘M whole was the
+runner-up (ui-designer, 2027-01-01).
+Wherever an entry here names ⌘Q, ⌘H and ⌘W as the panel's own, as
+keeping KiwiHub open or as reading the list again, ⌘M joins them.
+
+:::
 
 :::unreleased
 

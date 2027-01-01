@@ -64,7 +64,7 @@ struct JumpFooter: View {
     /// Whether the Spaces side draws ⌃↩'s hint as its keycap
     /// where the line runs short (#3769).
     var followFolded = false
-    /// What ⌘Q, ⌘H and ⌘W would do, where they act (#3951).
+    /// What ⌘Q, ⌘H, ⌘W and ⌘M would do, where they act (#3951).
     var acts: JumpFooterActs?
     /// What is still there after one of them, in place of the hints.
     var notice: String?

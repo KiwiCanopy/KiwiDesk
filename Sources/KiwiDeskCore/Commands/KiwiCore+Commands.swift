@@ -79,8 +79,7 @@ extension KiwiCore {
             return pinSpaceToDisplay(args)
         case "unpin_space":
             return unpinSpace(args)
-        case Self.renumberScreenCommand:
-            return renumberScreen(args)
+        case Self.renumberScreenCommand: return renumberScreen(args)
         case "set_display_areas":
             return setDisplayAreas(args)
         case "set_display_area_name":
@@ -111,10 +110,12 @@ extension KiwiCore {
             return setFloating(command, args, false)
         case "toggle_floating":
             return toggleFloating(command, args)
-        case "new_window":
-            return newWindow(args)
-        case "close_window":
-            return closeWindow(args)
+        case "new_window", "close_window", Self.minimizeWindowCommand,
+            Self.unminimizeWindowCommand:
+            return windowAction(command, args)
+        case Self.quitAppCommand, Self.hideAppCommand,
+            Self.unhideAppCommand:
+            return namingBundleID(appAct(command, args), args)
         case "make_sticky":
             return setFocusedSticky(.global)
         case "make_display_sticky":
@@ -155,14 +156,13 @@ extension KiwiCore {
             // so it self-retiles under `on_window_swap`, the
             // same policy as its sibling `move_to_track`.
             return trackSwap(args)
-        case "focus_or_spawn":
-            return namingBundleID(launch(args, newInstance: false), args)
+        case "focus_or_spawn", "spawn_new":
+            let isNew = command == "spawn_new"
+            return namingBundleID(launch(args, newInstance: isNew), args)
         case "focus_app_window":
             return focusAppWindow(args)
         case "focus_space_window":
             return focusSpaceWindow(args)
-        case "spawn_new":
-            return namingBundleID(launch(args, newInstance: true), args)
         case "open_in_background":
             return namingBundleID(openInBackground(args), args)
         case "gather":

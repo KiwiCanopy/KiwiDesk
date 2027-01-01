@@ -9,7 +9,7 @@ import AppKit
 /// instead (#3168, `docs/design-decisions.md`). An extra window,
 /// such as picture-in-picture, sits under More windows (#4525), and a
 /// dialog, panel or popup is listed where a titled rule puts it (#4539).
-/// Read once when the panel opens. A ⌘Q, ⌘H or ⌘W reads it again
+/// Read once when the panel opens. A ⌘Q, ⌘H, ⌘W or ⌘M reads it again
 /// (#3951), and a gone extra row can drop out of it (#4539).
 extension KiwiCore {
     /// `area` is the area the panel opened over: "here" is the

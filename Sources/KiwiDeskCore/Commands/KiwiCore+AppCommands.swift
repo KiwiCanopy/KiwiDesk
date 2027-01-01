@@ -1,6 +1,6 @@
 import Foundation
 
-/// The GUI's answer to `quit_app` (#4365); Core words it.
+/// The GUI's answer to `quit_kiwidesk` (#4365); Core words it.
 public enum QuitAnswer {
     /// Nothing asks; the act quits KiwiDesk.
     case ready(@MainActor () -> Void)
@@ -19,7 +19,7 @@ extension KiwiCore {
     private static let appCommands: Set<String> = [
         "open_settings", "open_whats_new", "check_for_updates",
         "open_config_issues", openTourCommand, reportProblemCommand,
-        quitAppCommand, exportLogCommand, setLanguageCommand,
+        quitKiwiDeskCommand, exportLogCommand, setLanguageCommand,
         setAppAppearanceCommand, setOpenAtLoginCommand,
         setAutoInstallCommand, shiftScreensCommand,
         adoptConfigCommand,
@@ -45,8 +45,8 @@ extension KiwiCore {
         case Self.reportProblemCommand:
             uiBridge.onReportProblem(problemReport.formURL)
             return .ok()
-        case Self.quitAppCommand:
-            return quitApp()
+        case Self.quitKiwiDeskCommand:
+            return quitKiwiDesk()
         case Self.exportLogCommand:
             return runExportLog(args)
         case Self.setLanguageCommand:
@@ -68,7 +68,7 @@ extension KiwiCore {
 
     nonisolated static let openTourCommand = "open_tour"
     nonisolated static let reportProblemCommand = "report_problem"
-    nonisolated static let quitAppCommand = "quit_app"
+    nonisolated static let quitKiwiDeskCommand = "quit_kiwidesk"
 
     /// `open_settings [page]`: the GUI's own window; names no
     /// tracked window (#4184).
@@ -88,8 +88,8 @@ extension KiwiCore {
     }
 
     /// Answers first: the quit runs once the socket sent the reply.
-    private func quitApp() -> CommandResponse {
-        switch uiBridge.onQuitApp() {
+    private func quitKiwiDesk() -> CommandResponse {
+        switch uiBridge.onQuitKiwidesk() {
         case .ready(let quit):
             afterReply(quit)
             return .ok(.object(["result": .string("quitting")]))

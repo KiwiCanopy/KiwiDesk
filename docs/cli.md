@@ -813,7 +813,7 @@ the front. See [open_settings](lua-reference.md#open_settings).
 
 `open_tour` opens the setup tour. `report_problem` opens the problem
 report in your browser, filled in with your versions; it attaches no
-log and sends nothing. `quit_app` answers and then quits KiwiDesk, so
+log and sends nothing. `quit_kiwidesk` answers and then quits KiwiDesk, so
 unsaved live changes go; it refuses while the Settings window holds
 unsaved edits. All three are CLI only — Lua cannot call them.
 
@@ -1494,6 +1494,12 @@ reach another app through Accessibility, so `success` means the
 press was asked for: an app with no such item, or a window with no
 close button, is refused by a pill on screen, not in the reply —
 see [Opening and Closing Windows](lua-reference.md#opening-and-closing-windows).
+
+:::unreleased
+`minimize_window` takes the same optional id, `unminimize_window` needs
+one, and `quit_app`, `hide_app` and `unhide_app` take an app's bundle id:
+`kiwidesk quit_app com.apple.Music`.
+:::
 
 :::unreleased
 `set_mode_cycle`, `set_space_history`, `set_focus_wrap`,

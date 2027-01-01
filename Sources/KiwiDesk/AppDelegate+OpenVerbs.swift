@@ -18,7 +18,7 @@ extension AppDelegate {
         core.uiBridge.onReportProblem = { url in
             NSWorkspace.shared.open(url)
         }
-        core.uiBridge.onQuitApp = { [weak self] in
+        core.uiBridge.onQuitKiwidesk = { [weak self] in
             self?.quitAnswer() ?? .unavailable
         }
         core.uiBridge.onSetAppAppearance = { [weak self] choice in

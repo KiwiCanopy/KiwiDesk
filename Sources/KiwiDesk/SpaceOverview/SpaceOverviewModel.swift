@@ -72,12 +72,18 @@ final class SpaceOverviewModel {
     private(set) var isOver = false
     /// ⇧⌥⌘⌃ down now that are not the opener's.
     var modifiers: NSEvent.ModifierFlags = []
+    /// All of them down now, the opener's too.
+    var held: NSEvent.ModifierFlags = []
     /// Why the last drop did not move, until the next act.
     var refusal: String?
 
     /// The blurred ground's and the names' share of the opening.
     var ground = SpaceOverviewFade(1)
     var chrome = SpaceOverviewFade(1)
+
+    /// ⌘Q, ⌘H, ⌘W and ⌘M under way.
+    var acts = JumpActs()
+    var actDoors = JumpActDoors()
 
     var onPick: (Pick) -> Void = { _ in }
     var onClose: () -> Void = {}
@@ -153,7 +159,8 @@ final class SpaceOverviewModel {
     }
 
     /// Reads the desk again, and asks again for what the hand holds.
-    func reload() {
+    /// `quiet` where the caller selects, and speaks, right after.
+    func reload(quiet: Bool = false) {
         let stood = placedRects()
         let goes = carryAnswer.landing
         let centred = columns.map { column in
@@ -176,7 +183,14 @@ final class SpaceOverviewModel {
         }
         if !query.isEmpty { matches = found() }
         carryRoom = nil
+        let selected = selection
         settleSelection()
+        // Spoken, or a second ⌘W would close a window unheard.
+        if !quiet, selection != selected,
+            let words = SpaceOverviewText.spoken(self)
+        {
+            onAnnounce(words)
+        }
         reholdLift(from: stood)
         reholdCarry(goes, from: stood)
         onChange()
@@ -230,12 +244,14 @@ final class SpaceOverviewModel {
     // MARK: selecting
 
     /// Selects `id` and draws its Space as it would look with it
-    /// focused; `centring` brings the Space to the middle.
+    /// focused; `centring` brings the Space to the middle, `quiet`
+    /// leaves the speaking to the caller.
     func select(
         _ id: WindowID?,
         in index: Int,
         of column: SpaceOverviewColumn,
-        centring: Bool = true
+        centring: Bool = true,
+        quiet: Bool = false
     ) {
         guard column.spaces.indices.contains(index) else { return }
         closeCarryRoom()
@@ -258,8 +274,10 @@ final class SpaceOverviewModel {
         column.reveal(id, in: space)
         if centring { column.center(index) }
         if changed {
-            refusal = nil
-            if let words = SpaceOverviewText.spoken(self) { onAnnounce(words) }
+            clearLine()
+            if !quiet, let words = SpaceOverviewText.spoken(self) {
+                onAnnounce(words)
+            }
         }
         onChange()
     }
@@ -268,14 +286,16 @@ final class SpaceOverviewModel {
     func land(
         on index: Int,
         in column: SpaceOverviewColumn,
-        centring: Bool = true
+        centring: Bool = true,
+        quiet: Bool = false
     ) {
         guard column.spaces.indices.contains(index) else { return }
         select(
             column.spaces[index].landing,
             in: index,
             of: column,
-            centring: centring
+            centring: centring,
+            quiet: quiet
         )
     }
 

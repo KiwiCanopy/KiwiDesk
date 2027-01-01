@@ -162,7 +162,7 @@ extension ActionRoutes {
         "openUpdate": .verb("check_for_updates"),
         "openDesktopOverview": .verb("kiwihub.show"),
         "toggleTilingFromMenu": .verb("toggle_tiling"),
-        "terminate": .verb("quit_app"),
+        "terminate": .verb("quit_kiwidesk"),
         "showConfigIssues": .verb("open_config_issues"),
         "showSyncStatus": .verb("open_settings"),
         "startTiling": .exempt(

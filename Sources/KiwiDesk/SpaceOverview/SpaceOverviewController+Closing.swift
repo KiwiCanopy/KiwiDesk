@@ -123,6 +123,7 @@ extension SpaceOverviewController {
     private func end(distrusting: Bool) {
         guard let opening else { return }
         opening.pictures?.want([])
+        actWatch.end()
         opening.model.end()
         self.opening = nil
         number += 1

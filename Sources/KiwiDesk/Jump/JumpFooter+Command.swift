@@ -2,12 +2,12 @@ import AppKit
 import KiwiDeskCore
 import SwiftUI
 
-/// What the footer reads of ⌘Q, ⌘H and ⌘W (#3951).
+/// What the footer reads of ⌘Q, ⌘H, ⌘W and ⌘M (#3951).
 struct JumpFooterActs: Equatable {
     /// The ones that would act on the selection, which light.
     var live: Set<JumpAct> = []
-    /// Whether ⌘H shows a hidden app again.
-    var shows = false
+    /// The ones that undo themselves: ⌘H shows, ⌘M restores.
+    var reversed: Set<JumpAct> = []
 }
 
 /// The line while ⌘ alone is held (#3951, owner 2026-12-17): the ⌘
@@ -15,7 +15,7 @@ struct JumpFooterActs: Equatable {
 /// its own, so the one at rest keeps its widths.
 extension JumpFooter {
     struct CommandHint: Equatable {
-        let text: String
+        var text: String
         var keycap = false
         var lit = false
         var act: JumpAct?
@@ -29,11 +29,15 @@ extension JumpFooter {
     /// here. The opener's ⌘ still held counts, as for the keys.
     var commandLine: [CommandHint]? {
         guard let acts, now == .command, !naming else { return nil }
-        let three = JumpAct.allCases.map {
+        let worded = JumpAct.allCases.map {
             CommandHint(
-                text: JumpActText.hint($0, shows: acts.shows),
+                text: JumpActText.hint(
+                    $0,
+                    reversed: acts.reversed.contains($0)
+                ),
                 lit: acts.live.contains($0) && !isTaken($0),
-                act: $0
+                act: $0,
+                folded: JumpActText.keys($0)
             )
         }
         let opens = scope == .windows && openerActs
@@ -48,8 +52,8 @@ extension JumpFooter {
                 )
             ] : []
         switch scope {
-        case .windows: return windowsCommand + three + tab
-        case .spaces: return desktopsCommand + three + tab
+        case .windows: return windowsCommand + worded + tab
+        case .spaces: return desktopsCommand + worded + tab
         case .shortcuts, .view, .clipboard: return nil
         }
     }
@@ -92,28 +96,36 @@ extension JumpFooter {
         return nil
     }
 
-    /// The line with its last `shed` hints gone: ⌘↩ first, which a
-    /// row's VoiceOver action names too, then ⌘W, ⌘H and ⌘Q, then
-    /// the rest from the end. The let-go hint is the long one that
-    /// drops it, in three languages (#3964).
-    static func shedding(
-        _ line: [CommandHint],
-        _ shed: Int
-    ) -> [CommandHint] {
-        let acts = line.indices.filter { line[$0].act != nil }
-        let early = line.indices.filter { line[$0].first }
-        let others = line.indices.filter {
-            line[$0].act == nil && !line[$0].first
+    /// The line and what it gives up where it runs short, step by
+    /// step: ⌘↩, which a row's VoiceOver action names too; the words
+    /// of ⌘M, ⌘W, ⌘H and ⌘Q; then those keys; then the rest from the
+    /// end. So all four keys show in every language (#4528).
+    static func commandSteps(_ line: [CommandHint]) -> [[CommandHint]] {
+        var steps = [line]
+        var left = line
+        func drop(where isGone: (CommandHint) -> Bool) {
+            while let at = left.lastIndex(where: isGone) {
+                left.remove(at: at)
+                steps.append(left)
+            }
         }
-        let gone = Set((others + acts + early).suffix(shed))
-        return line.indices.filter { !gone.contains($0) }.map { line[$0] }
+        drop { $0.first }
+        for at in left.indices.reversed() {
+            guard left[at].act != nil, let keys = left[at].folded
+            else { continue }
+            left[at].text = keys
+            left[at].keycap = true
+            steps.append(left)
+        }
+        drop { $0.act != nil }
+        drop { _ in true }
+        return steps
     }
 
     func commandFitted(_ line: [CommandHint]) -> some View {
-        ViewThatFits(in: .horizontal) {
-            ForEach(0...line.count, id: \.self) { shed in
-                commandRow(Self.shedding(line, shed))
-            }
+        let steps = Self.commandSteps(line)
+        return ViewThatFits(in: .horizontal) {
+            ForEach(steps.indices, id: \.self) { commandRow(steps[$0]) }
         }
     }
 

@@ -3,7 +3,8 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// KiwiHub's ⌘Q, ⌘H and ⌘W in Core (#3951): what each refuses, the
+/// KiwiHub's ⌘Q, ⌘H and ⌘W in Core (#3951; ⌘M is
+/// `JumpMinimizeTests`'): what each refuses, the
 /// one seam each acts through, and when it counts as landed. The
 /// topology is `JumpListTests`'.
 @Suite("KiwiHub quit, hide and close (#3951)", .serialized)

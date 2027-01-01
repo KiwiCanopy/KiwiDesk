@@ -36,8 +36,8 @@ final class JumpPanelController: NSObject {
     var desktopSwitched = false
     /// The overview is read again on the next main turn (#4347).
     var owesDesktopRead = false
-    /// Watches ⌘Q, ⌘H and ⌘W land while the panel is open (#3951).
-    var actWatch: Task<Void, Never>?
+    /// Watches ⌘Q, ⌘H, ⌘W and ⌘M land while the panel is open (#3951).
+    let actWatch = JumpActWatch()
     /// Seam for KiwiDesk's Reduce Motion (#565, #3252), read once
     /// per opening into its `PanelPresence`.
     var reduceMotion: () -> Bool = { ReduceMotion.isOn }

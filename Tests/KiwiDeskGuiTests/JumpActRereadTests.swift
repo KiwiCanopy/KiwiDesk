@@ -31,7 +31,7 @@ struct JumpActRereadTests {
             return box.overview
         }
         model.actDoors.landed = { _, _ in box.gone }
-        model.actDoors.loadList = {
+        model.loadList = {
             let rest = old.entries.filter { $0.app != "Mail" || !box.gone }
             return (
                 JumpSnapshot(entries: rest, here: "1", hereIcon: nil),
@@ -147,11 +147,11 @@ struct JumpActRereadTests {
     func lateAnswer() {
         let box = Box()
         let model = model(box)
-        var answer: (@MainActor () -> Void)?
+        var answer: (@MainActor (JumpActBlock) -> Void)?
         model.actDoors.run = { _, _, refused in answer = refused }
         model.handle(.act(.close), repeated: false)
         model.leave()
-        answer?()
+        answer?(.noCloseButton)
         #expect(box.refused == 0)
     }
 }

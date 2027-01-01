@@ -71,7 +71,10 @@ struct CellPlateButtonsWiringTests {
             "windowActions.closeUntracked(": 1,
             "windowActions.closeAway(": 1,
             "windowActions.closeOwn(": 1,
-            "windowActions.minimize": 1,
+            // The plate's and the verb's door, and the two keys'.
+            "windowActions.minimize": 3,
+            "windowActions.minimize(": 1,
+            "windowActions.minimizeOwn(": 1,
             // One per close seam that presses through AX.
             "AXWindowActions.pressClose": 3,
             "AXWindowActions.pressMinimize": 1,

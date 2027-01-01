@@ -18,14 +18,20 @@ struct JumpActWiringTests {
 
     @Test("each act reaches its own Core door, and is then watched")
     func doors() throws {
-        let source = try squashed("JumpPanelController+Act.swift")
+        let source =
+            try squashed("JumpActDoors.swift")
+            + squashed("JumpPanelController+Act.swift")
         for needle in [
-            "case.quit:core.jumpQuit(target)",
-            "case.hide:core.jumpHide(target)",
-            "case.close:core.jumpClose(target,refused:refused)}"
-                + "watchActs(model)",
-            "core.jumpActRefusal($0,on:$1)",
-            "core.jumpActLanded($0,on:$1)",
+            "case.quit:core?.jumpQuit(target)",
+            "case.hide:core?.jumpHide(target)",
+            "case.close:core?.jumpClose(target){refused(.noCloseButton)}",
+            "case.minimize:core?.jumpMinimize(target)"
+                + "{refused(.noMinimizeButton)}}ran()",
+            "core?.jumpActStands($0,on:$1)",
+            "core?.jumpActRefusal($0,on:$1)",
+            "core?.jumpActLanded($0,on:$1)",
+            "model.actDoors=.core(core){",
+            "{self?.actWatch.start(model)}",
             "core.jumpSnapshot(on:hubArea)",
         ] {
             #expect(source.contains(needle), "\(needle)")
@@ -43,15 +49,15 @@ struct JumpActWiringTests {
         )
         #expect(delegate.contains("{iftakesKeysBack(){return}"))
         let act = try squashed("JumpPanelController+Act.swift")
+        #expect(act.contains("JumpActWatch.takesKeysBack(model)"))
+        let watch = try squashed("JumpActWatch.swift")
         #expect(
-            act.contains(
-                "NSEvent.pressedMouseButtons==0,!Self.clickedJustNow,"
+            watch.contains(
+                "NSEvent.pressedMouseButtons==0,!clickedJustNow"
             )
         )
         #expect(
-            act.contains(
-                "core.jumpActRefusal(.quit,on:$0.target)==.notOpen"
-            )
+            watch.contains("doors.refusal(.quit,$0.target)==.notOpen")
         )
         // What was let go meanwhile is read afresh.
         #expect(

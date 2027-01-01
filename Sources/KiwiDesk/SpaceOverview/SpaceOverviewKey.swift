@@ -1,4 +1,5 @@
 import AppKit
+import KiwiDeskCore
 
 /// What a key press means in the Space overview (#4528); nil hands it
 /// on, so the hidden field takes the letters and the input methods
@@ -20,6 +21,8 @@ enum SpaceOverviewKey: Equatable {
     case newSpace
     /// ⌘P.
     case pictures
+    /// ⌘Q, ⌘H, ⌘W and ⌘M, `JumpAct.of`'s.
+    case act(JumpAct)
     case escape
     /// Taken and refused: it would type or beep elsewhere.
     case dead

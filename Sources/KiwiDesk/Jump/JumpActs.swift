@@ -1,7 +1,8 @@
 import Foundation
 import KiwiDeskCore
 
-/// KiwiHub's ⌘Q, ⌘H and ⌘W under way (#3951): the presses waiting
+/// ⌘Q, ⌘H, ⌘W and ⌘M under way in KiwiHub (#3951) or the Space
+/// overview (#4528): the presses waiting
 /// for their app, and what had not gone after `patience`. KiwiDesk
 /// cannot tell a save question from a slow quit, so it says only that
 /// the app is still there, and never forces one.
@@ -19,7 +20,7 @@ struct JumpActs: Equatable {
 
         func isSame(_ other: Press) -> Bool {
             guard act == other.act else { return false }
-            if target == other.target { return true }
+            if target.isSame(as: other.target) { return true }
             // A quit asks the app, whichever of its rows was pressed.
             return act == .quit && target.pid != nil
                 && target.pid == other.target.pid
@@ -89,7 +90,7 @@ struct JumpActs: Equatable {
     }
 
     mutating func drop(_ act: JumpAct, _ target: JumpActTarget) {
-        pending.removeAll { $0.act == act && $0.target == target }
+        pending.removeAll { $0.act == act && $0.target.isSame(as: target) }
     }
 
     /// Files each press by whether it `landed`; the ones that now
@@ -105,8 +106,9 @@ struct JumpActs: Equatable {
         if gone { lastLanding = now }
         let late = pending.filter { $0.deadline <= now }
         pending.removeAll { $0.deadline <= now }
-        // A hide asks nothing: one that did not land is dropped.
-        let staying = late.filter { $0.act != .hide }
+        // Neither a hide nor a minimize asks anything: one that did
+        // not land is dropped.
+        let staying = late.filter { $0.act == .quit || $0.act == .close }
         for press in staying {
             stuck.removeAll(where: press.isSame)
             stuck.append(press)
@@ -118,24 +120,9 @@ struct JumpActs: Equatable {
     /// The stuck press a window or app row of `target` shows.
     func stuck(on target: JumpActTarget) -> Press? {
         stuck.first {
-            $0.target == target
+            $0.target.isSame(as: target)
                 || ($0.act == .quit && $0.target.pid != nil
                     && $0.target.pid == target.pid)
         }
     }
-}
-
-/// What ⌘Q, ⌘H and ⌘W ask of Core, wired by the controller; a
-/// test's acts on nothing.
-@MainActor
-struct JumpActDoors {
-    /// Core's refusal, asked at the press.
-    var refusal: (JumpAct, JumpActTarget) -> JumpActBlock? = { _, _ in nil }
-    /// Runs the act; the closure hears a window with no close button.
-    var run:
-        (JumpAct, JumpActTarget, @escaping @MainActor () -> Void) -> Void =
-            { _, _, _ in }
-    var landed: (JumpAct, JumpActTarget) -> Bool = { _, _ in true }
-    /// Reads the Windows list now.
-    var loadList: () -> (JumpSnapshot, [JumpAppCandidate])? = { nil }
 }

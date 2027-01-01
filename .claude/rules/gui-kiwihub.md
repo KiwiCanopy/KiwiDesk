@@ -175,7 +175,7 @@ through `JumpModel.latchOpener`** (#3168): a modifier still held
 from the opener counts for nothing until it is let go, so ↩ under
 the ⌥ of ⌥⇥ jumps. The built-in ← → take the same read, so they
 step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`).
-⌘Q, ⌘H and ⌘W, ⌘1–9 on every side (#4353, `JumpOpenerCommandTests`),
+⌘Q, ⌘H, ⌘W and ⌘M, ⌘1–9 on every side (#4353, `JumpOpenerCommandTests`),
 the overview's ⌘← ⌘→ (#4229), ⌘S (#4234), ⌃⌘↩ and ⌃⌘1–9
 (#4472, `DesktopsMoveLineupKeyTests` ▸ `afterAStep`,
 `DesktopsChooseLineupTests` ▸ `keys`), and the
@@ -241,9 +241,11 @@ its light. A line fits on every state in
 Windows line sheds by `JumpFooterSlot.Role`, never by position
 (`JumpFooterLitTests`). **Under ⌘ alone, Windows and an opened
 Desktops Space draw `JumpFooter.commandLine` instead: light a hint
-for ⌘Q, ⌘H or ⌘W where Core's `jumpActRefusal` lets it act, and
-keep the line fitting in every shipped language** (#3951,
-`JumpFooterActTests` ▸ `lighting`, `fits`). **Where the held keys
+for ⌘Q, ⌘H, ⌘W or ⌘M where Core's `jumpActRefusal` lets it act, and
+keep all four keys in the line in every shipped language, folding
+their words before one goes** (#3951, #4528, `JumpFooterActTests` ▸
+`lighting`, `shedding`, `fits`, `JumpFooterReleaseTests` ▸
+`commandLineFits`). **Where the held keys
 press a follow on Desktops and a lineup can show, draw
 `JumpFooter.moveLineupLine`: take its lineup from
 `DesktopOverview.moveLineups`, Core's own pick, and shed neither

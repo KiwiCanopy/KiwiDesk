@@ -59,6 +59,8 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.windowActions.closeUntracked = { _, _, _ in }
     core.windowActions.closeAway = { _, _, _ in }
     core.windowActions.closeOwn = { _, _ in }
+    core.windowActions.minimizeOwn = { _, _ in }
+    core.windowActions.unminimizeOwn = { _ in }
     core.windowActions.setHidden = { _, _ in }
     core.windowIsOnShownDesktop = { _ in nil }
     core.vision.listWindows = { [] }

@@ -40,7 +40,7 @@ struct JumpActKeyTests {
         return panel
     }
 
-    @Test("the three act on Windows and Spaces, ⌘ alone held")
+    @Test("the four act on Windows and Spaces, ⌘ alone held")
     func scopes() {
         for scope in JumpScope.allCases {
             let panel = panel(scope)
@@ -53,6 +53,10 @@ struct JumpActKeyTests {
             )
             #expect(
                 panel.key(for: press("w", 13)) == (acts ? .act(.close) : nil)
+            )
+            #expect(
+                panel.key(for: press("m", 46))
+                    == (acts ? .act(.minimize) : nil)
             )
             for extra in [
                 NSEvent.ModifierFlags.shift, .option, .control,

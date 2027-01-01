@@ -48,7 +48,7 @@ struct MouseButtonSeamGuardTests {
     /// panel on screen asks and no suite shows one.
     private static let allowed = [
         "ClickBornFocus.swift",
-        "JumpPanelController+Act.swift",
+        "JumpActWatch.swift",
         "MouseTracker.swift",
     ]
 

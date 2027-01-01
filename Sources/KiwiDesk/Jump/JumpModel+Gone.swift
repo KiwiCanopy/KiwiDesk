@@ -30,7 +30,7 @@ extension JumpModel {
         onAnnounce(selectionSpoken)
     }
 
-    /// A pick or ⌘W on a row whose window is gone: the list is read
+    /// A pick, ⌘W or ⌘M on a row whose window is gone: the list is read
     /// again, as after an act (#3951), so its app stays findable; the
     /// panel stays open and nothing else is picked in its place.
     func pickGone() {

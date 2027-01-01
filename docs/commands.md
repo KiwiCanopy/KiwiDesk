@@ -53,6 +53,11 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 | [`toggle_floating`](lua-reference.md#toggle_floating) | Flips the focused or named window between floating and tiled, refused as make_tiled is. |
 | [`new_window`](lua-reference.md#new_window) | Asks the focused or named window's app for a new window; success means asked. |
 | [`close_window`](lua-reference.md#close_window) | Presses the focused or named window's close button; success means asked. |
+| [`minimize_window`](lua-reference.md#minimize_window) | Minimizes the focused or named window; success means asked. |
+| [`unminimize_window`](lua-reference.md#unminimize_window) | Brings a minimized window back without going to it; success means asked. |
+| [`quit_app`](lua-reference.md#quit_app) | Asks an app to quit, never forcing it; success means asked. |
+| [`hide_app`](lua-reference.md#hide_app--unhide_app) | Hides an app; success means asked. |
+| [`unhide_app`](lua-reference.md#hide_app--unhide_app) | Shows a hidden app again without going to it; success means asked. |
 | [`make_sticky`](lua-reference.md#make_sticky) | Marks the focused window globally sticky across all screens. |
 | [`make_display_sticky`](lua-reference.md#make_display_sticky) | Marks the focused window sticky to its home screen. |
 | [`make_unsticky`](lua-reference.md#make_unsticky) | Clears the focused window's sticky state. |

@@ -90,9 +90,9 @@ struct JumpFooterReleaseTests {
         #expect(JumpKey.back(of: KeyCombo.parse("hyper+j")) == nil)
     }
 
-    /// ⌘⇥ holds ⌘ from the start, so it is the ⌘ line that shows;
-    /// German, French and Russian leave ⌘↩ out of it.
-    @Test("the ⌘ line keeps ⌘Q, ⌘H and ⌘W in every language")
+    /// ⌘⇥ holds ⌘ from the start, so it is the ⌘ line that shows; the
+    /// let-go hint is its long one.
+    @Test("⌘Q and ⌘H keep their words, ⌘W and ⌘M their keys at least")
     func commandLineFits() throws {
         defer { LocalizationManager.shared.select("en") }
         typealias Row = JumpFooterRow<EmptyView, EmptyView>
@@ -102,13 +102,17 @@ struct JumpFooterReleaseTests {
         for code in codes {
             LocalizationManager.shared.select(code)
             var footer = footer("cmd+tab", .command)
-            footer.acts = JumpFooterActs(live: [], shows: true)
-            let line = try #require(footer.commandLine)
-            let width = NSHostingController(
-                rootView: footer.commandRow(JumpFooter.shedding(line, 1))
-                    .font(.caption)
-            ).sizeThatFits(in: CGSize(width: 4000, height: 400)).width
-            #expect(width <= room, "\(code): \(width) of \(room)")
+            for reversed in [Set<JumpAct>(), [.hide], [.minimize]] {
+                footer.acts = JumpFooterActs(live: [], reversed: reversed)
+                let line = try #require(footer.commandLine)
+                // ⌘↩ gone, ⌘M and ⌘W folded.
+                let step = JumpFooter.commandSteps(line)[3]
+                #expect(step.count { $0.act != nil } == JumpAct.allCases.count)
+                let width = NSHostingController(
+                    rootView: footer.commandRow(step).font(.caption)
+                ).sizeThatFits(in: CGSize(width: 4000, height: 400)).width
+                #expect(width <= room, "\(code): \(width) of \(room)")
+            }
         }
     }
 
