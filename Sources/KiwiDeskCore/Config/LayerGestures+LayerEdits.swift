@@ -73,7 +73,7 @@ extension LayerGestures {
                 isGone($0.lua, from: name) ? nil : $0
             }
             for (key, entry) in held.entries
-            where kept[key] != entry && self[name][key] == nil {
+            where kept[key] != entry && out[name][key] == nil {
                 out[name][key] = kept[key] ?? .unbound
             }
         }

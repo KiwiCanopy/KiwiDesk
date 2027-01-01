@@ -149,4 +149,95 @@ extension LayerSwitchGestureDraftTests {
         #expect(page(model, "Coding") == other)
         try expectQuiet(model, gestures)
     }
+
+    /// What `savedGestures` says by hand is what the layer pass does to
+    /// the files, whatever Work had of its own on the gesture.
+    @Test(
+        "the saved page agrees with the files after a layer is added back",
+        arguments: [
+            nil, KiwiDeskCore.GestureEntry.unbound,
+            .bound(.run(LuaAction(lua: "y()"))),
+        ],
+        [nil, RuleRemoval.here, .everywhere]
+    )
+    func savedPageMatchesTheFiles(
+        mine: KiwiDeskCore.GestureEntry?,
+        other: RuleRemoval?
+    ) throws {
+        var gestures = LayerGestures([
+            "Coding": GestureMap([tap: .bound(switchTo("Other"))]),
+            "Other": GestureMap([tap: .bound(switchTo("Coding"))]),
+        ])
+        let own = mine.map { entry in
+            LayerGestures([
+                "Coding": GestureMap([tap: entry]),
+                "Other": GestureMap([tap: entry]),
+            ])
+        }
+        let model = try model(gestures, own: own)
+        model.deleteLayer("Coding", .here)
+        if let other { model.deleteLayer("Other", other) }
+        rejoin(model, "Coding")
+        if other == .everywhere {
+            gestures = gestures.removing("Other", over: .standard)
+        }
+        let kept = other == nil ? switchTo("Other") : nil
+        #expect(page(model, "Coding") == kept)
+        #expect(model.savedGestures() == model.config.gesture)
+        try expectQuiet(model, gestures)
+        model.renameLayer("Coding", to: "Code")
+        #expect(page(model, "Code") == kept)
+        #expect(model.savedGestures() == model.config.gesture)
+        try expectQuiet(model, gestures.renaming("Coding", to: "Code"))
+    }
+
+    /// Home still has a Space "1".
+    @Test(
+        "a layer added back follows a Space renamed in the same draft",
+        arguments: [false, true]
+    )
+    func rejoinedLayerFollowsASpaceRename(renamedFirst: Bool) throws {
+        func focus(_ space: String) -> LuaAction {
+            LuaAction(
+                lua: "KiwiDesk.focus_space(\"\(space)\")",
+                kind: .navigation
+            )
+        }
+        let gestures = onTap(.run(focus("1")), layer: "Coding")
+        let model = try model(gestures)
+        if renamedFirst { #expect(model.renameSpace(from: "1", to: "Web")) }
+        model.deleteLayer("Coding", .here)
+        rejoin(model, "Coding")
+        if !renamedFirst { #expect(model.renameSpace(from: "1", to: "Web")) }
+        #expect(page(model, "Coding") == .run(focus("Web")))
+        #expect(model.savedGestures() == model.config.gesture)
+        #expect(try stored(model, "Work", "Coding") == .run(focus("Web")))
+        #expect(try stored(model, "Home", "Coding") == .run(focus("1")))
+    }
+
+    @Test("a layer added back has its shortcuts on a renamed Space")
+    func rejoinedShortcutsFollowASpaceRename() throws {
+        func lua(_ space: String) -> String {
+            "KiwiDesk.focus_space(\"\(space)\")"
+        }
+        let model = try model(LayerGestures())
+        var config = try #require(model.core.guiConfigStore.load())
+        let at = try #require(
+            config.layers.firstIndex { $0.name == "Coding" }
+        )
+        config.layers[at].bindings = [
+            KeyBinding(combo: "ctrl+alt+1", lua: lua("1"), kind: .navigation)
+        ]
+        try model.core.guiConfigStore.save(config)
+        model.reload()
+        #expect(model.renameSpace(from: "1", to: "Web"))
+        model.deleteLayer("Coding", .here)
+        rejoin(model, "Coding")
+        let files = try #require(model.encodedReach)
+        func row(_ layers: [KeyLayer]) -> [String]? {
+            layers.first { $0.name == "Coding" }?.bindings.map(\.lua)
+        }
+        #expect(row(model.config.layers) == [lua("Web")])
+        #expect(row(files.keyBase) == [lua("1")])
+    }
 }

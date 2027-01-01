@@ -14,17 +14,19 @@ extension SettingsModel {
         let edits = edits ?? reachEdits
         var clean = diffBaseline
         let deleted = edits.deletedLayers.keys
+        let joined = edits.layers.values.compactMap(\.stored)
+            .filter { edits.deletedLayers[$0] != nil }
+        let shared = joined.isEmpty ? LayerGestures() : sharedGestures
         for name in deleted {
             clean.gesture = clean.gesture.removing(
                 name,
                 over: clean.shortcutBase
             )
         }
-        for name in edits.layers.values.compactMap(\.stored)
-        where edits.deletedLayers[name] != nil {
+        for name in joined {
             clean.gesture[name] =
                 deleted.filter { $0 != name }
-                .reduce(sharedGestures) {
+                .reduce(shared) {
                     $0.removing($1, over: clean.shortcutBase)
                 }[name]
         }
@@ -36,13 +38,36 @@ extension SettingsModel {
         return clean.onShortcutBase(config.shortcutBase).gesture
     }
 
-    /// The files' shared maps, as a page without its own would have them.
+    /// The files' shared maps in the page's Space names, as a page
+    /// without its own would have them.
     private var sharedGestures: LayerGestures {
         guard let stored = ruleReachStored else { return LayerGestures() }
-        return RuleReachTable<GestureAction>.gestureMap(
+        var clean = cleanConfig
+        clean.gesture = RuleReachTable<GestureAction>.gestureMap(
             over: stored.gestures.base,
             shortcutBase: stored.gestureShortcutBase
         )
+        return draftLog.replayed(clean, onto: config).gesture
+    }
+
+    /// Layer `name`, added again after its delete here, gets what the
+    /// layer pass left this profile of its gestures: a row the page
+    /// lacked would be trashed for every profile at the Save (#4575).
+    func takeStoredGestures(of name: String) {
+        guard let editing = reachProfile, let files = layeredReach
+        else { return }
+        let map = RuleReachTable<GestureAction>.gestureMap(
+            over: files.gestures.resolved(for: editing),
+            shortcutBase: files.gestureShortcutBase
+        )[name]
+        var page = GestureMap()
+        for (key, entry) in map.entries {
+            page[key] = draftLog.renames.take(
+                entry,
+                at: LayerGestureKey(name, key)
+            )
+        }
+        config.gesture[name] = page
     }
 
     /// Layer `name` goes out of the draft's gestures, its map and every

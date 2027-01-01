@@ -82,15 +82,19 @@ extension SettingsModel {
     func addLayer(_ name: String, icon: String? = nil) -> Bool {
         switch layerAdmission(name) {
         case .rejoin?:
-            guard let shared = storedSharedLayer(name) else { return false }
+            guard var shared = storedSharedLayer(name) else { return false }
+            shared.bindings = shared.bindings.map {
+                draftLog.renames.take($0)
+            }
             config.layers = KeyLayerEdits.insertLayer(
                 shared,
                 into: config.layers,
                 order: layeredReach?.storedKeyBase.map(\.name) ?? []
             )
             recordRejoined(name)
-            // Its gestures with it, or the Save reads each as trashed.
-            config.gesture[name] = savedGestures()[name]
+            if reachEdits.deletedLayers[name] != nil {
+                takeStoredGestures(of: name)
+            }
             return true
         case .new?:
             config.layers.append(
