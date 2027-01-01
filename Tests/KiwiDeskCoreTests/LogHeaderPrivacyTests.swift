@@ -274,12 +274,16 @@ struct LogHeaderPrivacyTests {
             var ran = false
             var changed = false
             var said = false
+            var document = core.keepDocument
+            var header = headerLines(core)
             for args in calls {
-                let before = (core.keepDocument, headerLines(core))
                 ran = core.execute(verb, args: args).isSuccess || ran
-                changed = changed || core.keepDocument != before.0
-                said = said || headerLines(core) != before.1
-                for line in core.changedSettingsLines {
+                let before = (document, header)
+                document = core.keepDocument
+                header = headerLines(core)
+                changed = changed || document != before.0
+                said = said || header != before.1
+                for line in header {
                     let name = line.components(separatedBy: " = ")[0]
                     if let slot = name.range(
                         of: "/[12]~1[12]",
