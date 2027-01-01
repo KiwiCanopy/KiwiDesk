@@ -10,6 +10,9 @@ extension JumpModel {
     /// 4, 7). A row the snapshot refused that now goes ahead reaches
     /// the verb, which stays the authority.
     func pick(_ index: Int, _ pick: JumpPick) {
+        if index == list.moreIndex {
+            return pick == .jump ? toggleMore() : onDeadKey()
+        }
         if pick == .newWindow {
             pickNewWindow(at: index)
             return
@@ -18,8 +21,7 @@ extension JumpModel {
             pickApp(index, app.app, pick)
             return
         }
-        guard list.results.indices.contains(index) else { return }
-        let entry = list.results[index].entry
+        guard let entry = list.windowRow(index)?.entry else { return }
         guard holds(entry.target) else { return pickGone() }
         guard let spoken = refusalSpoken(entry, pick) else {
             onPick(entry, pick)

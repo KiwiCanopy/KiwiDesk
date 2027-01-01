@@ -1382,16 +1382,13 @@ are on. Only the user can allow them there. See
 `space_overview.set_screens` takes `all` or `pointer`. See
 [space_overview.set_space_size](lua-reference.md#space_overviewset_space_size).
 
-`kiwihub.set_window_rule` takes an app, `search` or `list`, and
-optionally a part of a title, and sets which windows the window
-switcher lists before you type: `kiwidesk kiwihub.set_window_rule
-com.apple.finder search`. `kiwihub.remove_window_rule` takes the app
-and, for a titled rule, the same title. See
+`kiwihub.set_window_rule` takes an app, `list`, `more` or `never`,
+and optionally a part of a title, and puts the windows in the window
+switcher's list, under **More windows**, or leaves them out:
+`kiwidesk kiwihub.set_window_rule com.apple.finder more`.
+`kiwihub.remove_window_rule` takes the app and, for a titled rule, the
+same title. See
 [kiwihub.set_window_rule](lua-reference.md#kiwihubset_window_rule--kiwihubremove_window_rule).
-`kiwihub.set_extra_window_rule` takes `search` or `list` for every
-picture-in-picture video, mini player or other extra window without a
-rule of its own. See
-[kiwihub.set_extra_window_rule](lua-reference.md#kiwihubset_extra_window_rule).
 
 `clipboard.switch_history` takes `true` or `false` and turns the
 clipboard history on or off; **off deletes it, favorites and key

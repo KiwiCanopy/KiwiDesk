@@ -28,7 +28,11 @@ enum JumpRowText {
     /// screen KiwiHub opened on (#2792). A hidden app and a
     /// minimized window sit under their section's header, which
     /// says so; a minimized window names the Space it belongs to.
-    static func place(of entry: JumpEntry) -> Place? {
+    /// Under More windows no such header stands, so the row says it.
+    static func place(of entry: JumpEntry, inMore: Bool = false) -> Place? {
+        if inMore, let state = headedState(entry) {
+            return Place(glyph: nil, text: state)
+        }
         if entry.isHiddenApp { return nil }
         switch entry.status {
         case .minimized:
@@ -195,7 +199,8 @@ enum JumpRowText {
         return L("jump.row.ax.state_place", "%1$@, %2$@", state, place)
     }
 
-    private static func basePlace(_ entry: JumpEntry) -> String? {
+    /// The state a section's header names, in one row's words.
+    private static func headedState(_ entry: JumpEntry) -> String? {
         if entry.isHiddenApp {
             return L("jump.status.hidden", "Hidden")
         }
@@ -205,6 +210,11 @@ enum JumpRowText {
         if entry.isPocketed {
             return L("jump.status.pocketed", "In your pocket")
         }
+        return nil
+    }
+
+    private static func basePlace(_ entry: JumpEntry) -> String? {
+        if let state = headedState(entry) { return state }
         if let spoken = spokenScreenPlace(entry) { return spoken }
         guard case .away(let desktop?) = entry.status,
             !entry.isHiddenApp

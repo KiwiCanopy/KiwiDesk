@@ -20292,19 +20292,31 @@ because a spoken row names what it is before what it does, and
 ↩'s action is the row's default.
 
 :::unreleased
-**Typing finds picture-in-picture; the list without a query leaves it
-out (#4525, architect-reviewer and ui-designer advised, owner ruling
-2026-12-31).** [Rationale] The greyed current window names a
-picture-in-picture video while it has the focus, so a user who left
-it looked for it in the list and found nothing. Listing it at rest
-was refused, because an extra window is rarely where a user wants to
-go back to, and one clicked a moment ago would take row 1 from the
-previous window. A query names it, so it ranks after the open windows
-under no header and no label, the row's own marks saying it floats.
-It gives its app no strip tile and no count, since both are slices of
-the list at rest, and the last-app shortcut never lands on it. Move
-here and Swap here refuse it: it is no member of a layout to file or
-trade.
+**Picture-in-picture and other extra windows sit under More windows, a
+section that starts closed (#4525, owner ruling 2026-12-31; amended by
+owner ruling 2027-01-01, #4539; architect-reviewer and ui-designer).**
+[Rationale]
+The greyed current window names a picture-in-picture video while it has
+the focus, so a user who left it looked for it in the list and found
+nothing. Among the open windows it was refused, because an extra window
+is rarely where a user wants to go back to, and one clicked a moment ago
+would take row 1 from the previous window. Found by typing alone, it was
+no help to a user who does not know its name. A closed line shows that
+there is more, costs one row, and moves no window off its ⌘ number: the
+line itself takes none. The section is closed again at each opening,
+so the same key opens the same list, and it opens by itself only where
+there is nothing else to list.
+
+Its windows give their app no strip tile and no count, since both are
+slices of the list. Letting go of the last-app shortcut jumps to one
+only where an arrow key selected it, since a quick press lets go before
+the list is drawn. Under
+a query they rank after the open windows, under no header. Move here
+and Swap here refuse an extra window: it is no member of a layout to
+file or trade. On the section's line ↩ is the one key that acts; ⌘Q and
+the others are dead, since they would otherwise act on the strip's app. Letting go of
+the shortcut there opens the section and leaves KiwiHub up
+(ui-designer): a let-go never acts on a window the user did not see.
 
 What counts is read from facts alone: an overlay whose subrole is
 `AXStandardWindow` and whose title is not empty. The title's words are
@@ -20312,7 +20324,7 @@ localized, and the title-bar buttons do not tell, since Chrome's
 picture-in-picture has none. The recorded menus and popups fail the test
 (`ExtraWindowCorpusTests`).
 
-One the user minimized stays in the list at rest, under Minimized, as
+One the user minimized stays under Minimized, as
 before: it was put away on purpose. The Spaces side refuses to move
 an extra window too, so its Move here and a drop agree.
 
@@ -20320,24 +20332,27 @@ The Applications section keeps an app whose only window is such an
 extra one (ui-designer, 2026-12-31), amending #3704's "no row
 here": the user may be after a real window, and "Reopen" opens one.
 
-**A KiwiHub window rule decides what the list shows without a query:
-`search` or `list` (#4526, owner ruling 2026-12-31;
-architect-reviewer and ui-designer).** [Rationale] Which windows are never a target, and
-which extra one is wanted at all times, differs by user, so it is a
-rule per app and title. It is a command alone until more users ask
-for it, and app-wide, since a profile says nothing about which windows
-a user goes to. No rule hides a window from a query: a window nothing
-finds would look like a defect. The strip and its counts follow the
-list, being slices of it. An app whose normal windows are all on `search`
-gets no row under **Applications**, which would offer to open a window
-for an app that already has one.
-The last-app shortcut never lands on an extra window, on `list`
-too: it goes back to a window worked in.
-One more value decides for every extra window that no rule names
-(owner ruling 2026-12-31, after a user asked to see them all without
-knowing their names). It is a command of its own and no wildcard app
-(architect-reviewer): it speaks for extra windows alone, and any word
-reserved for "every app" could be a process's name.
+**A KiwiHub window rule says where a window is listed: `list`, `more` or
+`never` (#4526, owner ruling 2026-12-31; `more` and `never` #4539,
+2027-01-01; architect-reviewer and ui-designer).** [Rationale] Which windows are
+never a target, and which extra one is wanted at all times, differs by
+user, so it is a rule per app and title. It is a command alone until
+more users ask for it, and app-wide, since a profile says nothing about
+which windows a user goes to. The strip and its counts follow the list,
+being slices of it. An app whose normal windows are all under More
+windows gets no row under **Applications**, which would offer to open a
+window for an app that already has one. The last-app shortcut never
+goes back to an extra window, on `list` too: a single press returns to a
+window worked in. A further press onto the app's own tile asks for the
+app, so it reaches one the list holds.
+
+`never` hides a window from typing too, which amends the ruling of
+2026-12-31 that a query finds every window. A user who writes it does so
+to have less in the list, so KiwiHub shows no note about it. The greyed
+current window still shows, since it says where the user is, and the
+Spaces side and the commands do not ask the rules. The Applications
+section offers no "Reopen" for an app whose normal windows are all left
+out.
 
 **A titled window rule also lists a dialog, a panel or a popup (#4539,
 owner ruling 2026-12-31; architect-reviewer).** [Rationale] A title
@@ -20354,6 +20369,24 @@ touched, since ⌘1–9 would otherwise hit a row that moved up; after that it
 stays drawn until the user types, switches sides or picks it. ↩ on any row whose window is
 gone picks nothing and takes the row away. macOS's "on screen" flag is
 no filter: it says no of a dialog in plain view.
+
+**`kiwihub.set_window_rule` has no value for every small window that
+stays open, and More windows does not show them all (#4539, owner
+ruling 2027-01-01).** [Trade-off] The section answers a user who wants
+to see the extra windows without knowing their names: it shows each one
+that has a title. Without a rule, dialogs, panels, popups and untitled
+windows are not in it. A value listing those too was asked for, then checked with a test
+app and the recorded dumps. Most rows it adds carry the app's name
+alone, so a dialog, an untitled panel and a helper window nobody can see
+read the same, and a popup's row is often gone as KiwiHub opens. A size
+floor would drop a 1x1 helper, but nothing KiwiDesk reads tells a useful
+bar from a tooltip or a status sign: Chrome's sharing bar and Firefox's
+tooltip share their subrole, both have a title and both sit on a raised
+layer. A call toolbar at the screen-saver level would still be missing,
+since KiwiDesk ignores that level (#2069, above). A rule with the app
+and a title brings in the one window the user wants and none of the
+others. What is lost is a window without a title, or one whose title the
+user does not know.
 :::
 
 **⌘↩ opens a new window of the picked app (#3704, owner ruling

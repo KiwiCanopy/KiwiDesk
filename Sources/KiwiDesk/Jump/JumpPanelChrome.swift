@@ -27,6 +27,9 @@ struct JumpFooter: View {
     /// Whether the selection is an Applications row, whose ↩ opens
     /// the app: the first hint then reads "↩ Open" (#3704).
     var selectionOpens = false
+    /// Whether More windows is open, while its line is selected: ↩
+    /// then opens or closes it (#4539); nil on any other row.
+    var moreOpen: Bool?
     /// Whether ⌘↩ has an app to open a window of: a selected row, or
     /// the strip on an app's tile (#3704).
     var opensNewWindow = false

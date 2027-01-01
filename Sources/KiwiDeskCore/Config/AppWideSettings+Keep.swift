@@ -82,7 +82,6 @@ extension AppWideSettings {
             enabled: Dictionary(uniqueKeysWithValues: sides.map { ($0, true) })
         )
         settings.kiwiHubSpaceParts.set([.layout])
-        settings.kiwiHubWindowRules.setExtra(.list)
         settings.visionMaximize = .full
         return settings
     }()

@@ -10,6 +10,8 @@ extension JumpModel {
     var actTarget: (target: JumpActTarget, app: String)? {
         switch scope {
         case .windows:
+            // The line names no app, the strip's least of all.
+            if list.isOnMore { return nil }
             if let entry = list.selected?.entry {
                 return (JumpActTarget(entry), entry.app)
             }
@@ -79,10 +81,13 @@ extension JumpModel {
     }
 
     private func row(of target: JumpActTarget) -> Int? {
-        list.results.firstIndex { JumpActTarget($0.entry) == target }
-            ?? list.appResults.firstIndex {
-                .app($0.app.bundleID) == target
-            }.map { $0 + list.results.count }
+        list.rows.firstIndex {
+            switch $0 {
+            case .window(let match): JumpActTarget(match.entry) == target
+            case .app(let app): .app(app.app.bundleID) == target
+            case .more: false
+            }
+        }
     }
 
     /// Files the presses by what has landed, and says what is still
@@ -131,6 +136,9 @@ extension JumpModel {
     var selectionSpoken: String {
         if let match = list.selected { return JumpRowText.spoken(match.entry) }
         if let app = list.selectedApp { return JumpAppText.spoken(app.app) }
+        if list.isOnMore {
+            return JumpMoreText.spoken(list.moreCount, open: list.isMoreOpen)
+        }
         return emptyText
     }
 

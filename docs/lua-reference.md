@@ -9244,19 +9244,20 @@ lens's apps come first and every other app's follow under **Other
 apps**, while you type too. Moving the mouse over a row selects it.
 
 :::unreleased
-Typing also finds a picture-in-picture video, a mini player and other
-extra windows that have a title, by app name or title, after the open
-windows. The list leaves them out until you type, save a minimized
-one, and one on a macOS Desktop no screen shows is not found.
-**⇧Return** and **⌥Return** are refused on them, and the Spaces side
-moves none. An extra window that is not minimized gives its app no
-strip tile and no count, and
-[kiwihub.show_last_app](#kiwihubshow_last_app) never selects one. An
-app with no other window is still listed under **Applications**, marked
-**Reopen**. A [KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
-set to `"list"` lists such a window without typing, with its tile
-and count, and [kiwihub.set_extra_window_rule](#kiwihubset_extra_window_rule)
-does so for all of them.
+Picture-in-picture videos, mini players and other extra windows that
+have a title are under **More windows**, a closed section after the
+open windows. Each time KiwiHub opens the section is closed, unless there
+is nothing else to list. Typing finds its windows by app name or title,
+after the open windows. A minimized extra window is under
+**Minimized**, and one on a macOS Desktop no screen shows is not listed.
+**⇧Return** and **⌥Return** are refused on extra windows, and the
+Spaces side moves none.
+
+A window under **More windows** gives its app no strip tile and no
+count. An app whose only window is an extra one is still listed under
+**Applications**, marked **Reopen**. A
+[KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
+puts a window in the list or under **More windows**, or leaves it out.
 :::
 
 On a screen split into areas, KiwiHub opens centred over the area
@@ -9609,6 +9610,14 @@ window, as macOS's **⌘⇥** does; with several, once the last one is
 let go. With nothing selected it closes KiwiHub. A quick press
 switches without showing KiwiHub.
 
+:::unreleased
+On the line of **More windows** letting go opens the section instead,
+and KiwiHub stays open. On an extra window, or a dialog, panel or popup
+a rule lists, letting go closes KiwiHub, unless you typed to find it, an
+arrow key selected it, or the strip stands on its app and the window is
+not under **More windows**.
+:::
+
 KiwiHub stays open, and **Return** switches:
 
 - after **⌘Q**, **⌘H**, **⌘W**, a refused pick, a switch to another
@@ -9757,19 +9766,21 @@ kiwihub.set_space_parts({ "icon", "layout" })
 ### kiwihub.set_window_rule / kiwihub.remove_window_rule
 
 **Expects:** an app's bundle id, or its process name where it has
-none; for `set_window_rule` then `"search"` or `"list"`; optionally
-a text the window's title contains.
+none; for `set_window_rule` then `"list"`, `"more"` or
+`"never"`; optionally a text the window's title contains.
 
-**Does:** decides which windows the window switcher lists before you
-type.
+**Does:** decides where the window switcher lists a window, if at all.
 
-- `"search"` leaves the window out until typing finds it, and
-  [kiwihub.show_last_app](#kiwihubshow_last_app) never selects it. The
-  app strip does not count it, and an app with no other listed window
-  has no tile.
-- `"list"` lists it from the start, such as a picture-in-picture
-  video, and the app strip counts it. A picture-in-picture video comes
-  after the open windows.
+- `"list"` puts it in the list, such as a picture-in-picture video, and
+  the app strip counts it. An extra window comes after the open windows.
+- `"more"` puts it under **More windows**, the closed section, where
+  typing still finds it. The app strip does not count it, an app with no
+  other listed window has no tile, and letting go of
+  [kiwihub.show_last_app](#kiwihubshow_last_app) jumps to it only where
+  you typed to find it or an arrow key selected it.
+- `"never"` leaves it out of the window switcher, and typing does not
+  find it either. An app whose normal windows are all on `"never"` has
+  no row under **Applications**.
 
 Without a rule, the list is as [kiwihub.show](#kiwihubshow) describes.
 The app's case does not matter; the title's does. A
@@ -9779,7 +9790,8 @@ title, since KiwiDesk knows no titles there.
 
 A rule with a title also reaches a dialog, a floating panel or a popup
 whose title contains the text, such as a browser's screen sharing bar.
-Its row comes after the open windows. You can jump to it, but Move here
+On `"list"` its row comes after the open windows. On `"list"` and
+`"more"` you can jump to it, but Move here
 and Swap here are refused, and
 [kiwihub.show_last_app](#kiwihubshow_last_app) never takes it for the
 window you used last. A rule without a title does not add one. A window with no title cannot be
@@ -9803,35 +9815,9 @@ the running value only: from the CLI or an AI app,
 **Example:**
 
 ```lua
-kiwihub.set_window_rule("com.apple.finder", "search")
+kiwihub.set_window_rule("com.apple.finder", "more")
 kiwihub.set_window_rule("org.mozilla.firefox", "list", "Picture-in-Picture")
 kiwihub.remove_window_rule("com.apple.finder")
-```
-
-### kiwihub.set_extra_window_rule
-
-**Expects:** `"search"` (default) or `"list"`.
-
-**Does:** decides for every extra window whether the window switcher
-lists it only when typing finds it, or from the start, with a tile and a count
-in the app strip. An **extra window** is a picture-in-picture video, a
-mini player or another titled window an app floats above its others.
-This value does not list dialogs, menus or popups; a rule with a title
-does.
-
-A [KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
-for the app, with or without a title, beats this value. A minimized
-extra window is listed either way, and one on a macOS Desktop no screen
-shows is not found.
-
-The value is the Mac's, not a profile's, and Settings has no row for
-it. From the CLI or an AI app,
-[`keep_settings`](cli.md#raw-ipc-protocol) stores it.
-
-**Example:**
-
-```lua
-kiwihub.set_extra_window_rule("list")
 ```
 
 :::
