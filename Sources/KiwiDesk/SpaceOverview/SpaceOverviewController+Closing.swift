@@ -127,7 +127,7 @@ extension SpaceOverviewController {
         self.opening = nil
         number += 1
         owesRead = false
-        owesTitles = false
+        owesLateRead = false
         clock?.invalidate()
         clock = nil
         if let sink = opening.sink { core.bus.removeSink(sink) }

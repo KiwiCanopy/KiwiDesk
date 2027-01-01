@@ -21,9 +21,10 @@ extension SpaceOverviewController {
             wants += onScreen(column).map {
                 WindowPictures.Want(
                     window: $0.id,
-                    size: CGSize(
-                        width: ($0.frame.width * pixels).rounded(),
-                        height: ($0.frame.height * pixels).rounded()
+                    size: SpaceOverviewStreams.pictureSize(
+                        of: $0.size,
+                        filling: $0.frame.size,
+                        scale: pixels
                     ),
                     live: false
                 )
@@ -35,14 +36,14 @@ extension SpaceOverviewController {
     /// The windows of the Space a screen shows that stand on it now.
     private func onScreen(
         _ column: SpaceOverviewColumn
-    ) -> [(id: WindowID, frame: CGRect)] {
+    ) -> [(id: WindowID, frame: CGRect, size: CGSize)] {
         let space = column.spaces[column.zoomed]
         let area = CGRect(origin: .zero, size: space.bounds.size)
         return space.windows.reversed().compactMap { window in
             guard case .shown(let frame) = window.place,
                 frame.intersects(area)
             else { return nil }
-            return (window.id, frame)
+            return (window.id, frame, window.size)
         }
     }
 

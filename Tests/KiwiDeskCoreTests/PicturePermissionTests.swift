@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 
@@ -141,6 +142,20 @@ struct PicturePermissionTests {
         var told = 0
         core.onTitleChange = { told += 1 }
         core.handle(.windowTitleChanged(WindowID(7), "New"))
+        #expect(told == 1)
+    }
+
+    @Test("a window's new size is told (#4576)")
+    func resize() {
+        let core = makeTestCore()
+        var told = 0
+        core.onWindowResize = { told += 1 }
+        core.handle(
+            .windowResized(
+                WindowID(7),
+                CGRect(x: 0, y: 0, width: 300, height: 200)
+            )
+        )
         #expect(told == 1)
     }
 }
