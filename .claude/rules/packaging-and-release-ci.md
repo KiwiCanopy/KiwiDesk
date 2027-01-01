@@ -10,6 +10,7 @@ paths:
   - "scripts/rerun-lost-jobs"
   - "scripts/check-automation-secrets"
   - ".claude/skills/verify-gate/SKILL.md"
+  - ".coderabbit.yaml"
 ---
 
 # Packaging: CI jobs, the Xcode pin and the warning ratchet
@@ -202,3 +203,22 @@ secret joins that check in the same change. A release event runs the
 workflow as it stood at the tag, so a tag cut before its workflows named
 the environment reads no secret: dispatch them on `main`, never "Re-run"
 them.
+
+## The CodeRabbit app only comments
+
+**`.coderabbit.yaml` never lets CodeRabbit write anything but a
+comment** (owner, 2027-01-01): no approval or request for changes, no
+check or commit status, no label or reviewer, no edit of a pull
+request's title or description, no commit, no pull request and nothing
+on an issue. It reviews other people's pull requests alone, so an
+account that opens ours joins `ignore_usernames`. Turning any of that
+on is the owner's word. Many of its defaults are on: check a changed key
+against the schema the file names, and write each "off" out, since a
+missing key takes the default.
+
+The file is a setting, not a lock. CodeRabbit reads it from the head of
+a pull request whose author can write here, so such a change counts
+before it merges; a fork's is read from the base. The app itself holds
+write access to code and workflows: what keeps it off `main` and away
+from the secrets is the branch protection and the environments, so
+neither names CodeRabbit as an exception.
