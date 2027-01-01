@@ -104,7 +104,7 @@ extension ClipboardRecorder {
         }
         guard !owesDelete else { throw .deleteOwed }
         var next = isOn ? stored : ClipboardSettings()
-        switch file.readBesideHistory() {
+        switch readStored() {
         case .newer: throw .newerFormat
         case .corrupt: throw .unreadable
         case .absent: break
@@ -121,7 +121,7 @@ extension ClipboardRecorder {
     /// keychain may ask.
     func turnOnWithDefaults() throws(ClipboardSettingsFailure) {
         guard !isDeleting else { throw .deleting }
-        switch file.readBesideHistory() {
+        switch readStored() {
         case .newer: throw .newerFormat
         case .absent, .loaded: throw .notNeeded
         case .corrupt: break
@@ -173,7 +173,7 @@ extension ClipboardRecorder {
     private func applying(
         _ change: ClipboardSettingChange
     ) throws(ClipboardSettingsFailure) -> ClipboardSettings {
-        switch file.readBesideHistory() {
+        switch readStored() {
         case .newer: throw .newerFormat
         case .corrupt: throw .unreadable
         case .absent, .loaded: break
@@ -205,11 +205,22 @@ extension ClipboardRecorder {
     func write(
         _ settings: ClipboardSettings
     ) throws(ClipboardSettingsFailure) {
+        guard try writeIfRoom(settings) else { throw .notWritten }
+    }
+
+    /// `write`, answering false where the disk is full.
+    func writeIfRoom(
+        _ settings: ClipboardSettings
+    ) throws(ClipboardSettingsFailure) -> Bool {
         do {
             try file.write(settings)
             knowsStored = true
+            owesOff = false
+            return true
         } catch is NewerFormatOnDisk {
             throw .newerFormat
+        } catch let error where OutOfSpace.caused(error) {
+            return false
         } catch {
             throw .notWritten
         }
