@@ -27,6 +27,8 @@ struct LayerRowWriterCensusTests {
         "KiwiDesk/Settings/SettingsModel+OpenRow.swift":
             (1, "one open row, by id: a Lua well's fields (#4152)"),
         "KiwiDeskCore/Config/NavigationChords.swift": (1, "the dedupe itself"),
+        "KiwiDeskCore/Config/KeyRowTable+Chords.swift":
+            (1, "respells a row's chord in place, adds none (#4396)"),
         "KiwiDeskCore/Config/KeyBinding+Sequence.swift":
             (
                 1,
