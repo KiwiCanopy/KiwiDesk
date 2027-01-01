@@ -37,7 +37,11 @@ extension KeyPageEdit {
         }
         return page.released.contains(linked.row.id)
             && !was.runsAs(linked.row)
-            && !isTaken(was, from: reach.rows[linked.row.id]?.written)
+            && !isTaken(
+                was,
+                from: reach.rows[linked.row.id]?.written,
+                besides: linked.row.id
+            )
     }
 
     /// Whether a row that left the page did so here alone.
@@ -45,21 +49,40 @@ extension KeyPageEdit {
         guard let id = gone.openedID, page.released.contains(id),
             removal(of: gone) == nil
         else { return false }
-        return !isTaken(gone.row, from: .shared(joining: []))
+        let had: RuleReach =
+            gone.sharedID == nil
+            ? .listed(holders(of: gone.row)) : .shared(joining: [])
+        return !isTaken(gone.row, from: had)
+    }
+
+    /// The profiles that own `row` together, the page's among them.
+    private func holders(of row: KeyRow) -> Set<String> {
+        Set(before.twins(of: row, in: editing).keys).union([editing])
+    }
+
+    /// Whom a new row is for that stands for an own one Replace took off
+    /// the page: each profile that had it, since the taking row can take
+    /// the key from all of them (#4395). `settleReleased` keeps it here
+    /// where it did not.
+    func holdersOfReplaced(_ linked: KeyPageLink.Row) -> Set<String>? {
+        link.gone.first { gone in
+            gone.sharedID == nil && removal(of: gone) == nil
+                && gone.openedID.map(page.released.contains) == true
+                && gone.row.sharesAction(with: linked.asked)
+        }.map { holders(of: $0.row) }
     }
 
     /// Whether a row of the page has the chord of `was` in every
     /// profile `reached` names. The chord, not its spelling; a row of
     /// the same action takes nothing away.
-    private func isTaken(_ was: KeyRow, from reached: RuleReach?) -> Bool {
-        guard !was.binding.combo.isEmpty else { return false }
+    private func isTaken(
+        _ was: KeyRow,
+        from reached: RuleReach?,
+        besides id: UUID? = nil
+    ) -> Bool {
         return link.rows.contains { taker in
-            guard taker.row.layer == was.layer,
-                !Self.isSame(taker.asked, was),
-                KeyCombo.equivalent(
-                    taker.row.binding.combo,
-                    was.binding.combo
-                )
+            guard taker.row.id != id, !Self.isSame(taker.asked, was),
+                taker.row.sharesChord(with: was)
             else { return false }
             switch (reach.rows[taker.row.id]?.written, reached) {
             case (.shared, _): return true
