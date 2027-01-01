@@ -62,8 +62,8 @@ final class SpaceOverviewBadge {
             drawn = wanted
             let image = image(next, fill, ink)
             layer.contentsScale = scale
-            layer.contents = image.layerContents(forContentsScale: scale)
-            layer.bounds.size = image.size
+            layer.contents = image?.layerContents(forContentsScale: scale)
+            layer.bounds.size = image?.size ?? .zero
         }
         let size = layer.bounds.size
         layer.frame = CGRect(
@@ -75,14 +75,15 @@ final class SpaceOverviewBadge {
         )
     }
 
+    /// Nil for a fill AppKit cannot read: no badge, not a made-up one.
     private func image(
         _ face: Face,
         _ fill: CGColor,
         _ own: CGColor?
-    ) -> NSImage {
+    ) -> NSImage? {
         let (side, rim) = (side, rim)
-        let solid = (NSColor(cgColor: fill) ?? .black)
-            .withAlphaComponent(1)
+        guard let solid = NSColor(cgColor: fill)?.withAlphaComponent(1)
+        else { return nil }
         let ink = own.flatMap(NSColor.init(cgColor:)) ?? Self.ink(on: solid)
         let content = content(face, ink)
         let width = max(side, content.size.width + side / 2)
