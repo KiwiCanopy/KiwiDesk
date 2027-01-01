@@ -107,5 +107,8 @@ extension LayerSwitchGestureDraftTests {
         #expect(rows(encoded.keyBase) == had)
         #expect(rows(encoded.storedKeyLayers(for: "Home")) == had)
         #expect(rows(encoded.storedKeyLayers(for: "Work")).count == 1)
+        // The rename undone, the second key is on the page again.
+        model.takeTheirs(.spaces(.spaceList))
+        #expect(rows(model.config.layers) == had)
     }
 }
