@@ -175,11 +175,10 @@ final class SpaceOverviewModel {
             column.offset.target += by
         }
         if !query.isEmpty { matches = found() }
-        let hadRoom = carryRoom != nil
         carryRoom = nil
         settleSelection()
         reholdLift(from: stood)
-        reholdCarry(goes, from: stood, hadRoom: hadRoom)
+        reholdCarry(goes, from: stood)
         onChange()
     }
 
@@ -284,7 +283,8 @@ final class SpaceOverviewModel {
 
     /// Moves everything on by `dt`; whether anything still moves.
     func step(_ dt: Double) -> Bool {
-        var busy = stepLift(dt, scrolls: stepDragScroll(dt))
+        let scrolls = stepDragScroll(dt) || scrollsUnderHand
+        var busy = stepLift(dt, scrolls: scrolls)
         if stepCarry(dt) { busy = true }
         if ground.step(dt) { busy = true }
         if chrome.step(dt) { busy = true }
@@ -292,6 +292,9 @@ final class SpaceOverviewModel {
             let held = fingers.isTouching(column.display)
             if column.step(dt, still: still, held: held) { busy = true }
         }
+        // By where that step left them: without motion a row is there
+        // at once, and no later step asks again.
+        if scrolls { retarget() }
         return busy
     }
 }

@@ -119,6 +119,11 @@ struct SpaceOverviewCarryTests {
         let rig = rig()
         try carry(rig, [1], to: 4)
         rig.model.land(on: 2, in: rig.model.columns[0])
+        wait(rig, 1)
+        let space = rig.model.columns[0].spaces[2]
+        #expect(space.makesRoom)
+        let words = SpaceOverviewText.name(of: space, in: rig.model)
+        #expect(words.contains(DesktopsText.empty))
         rig.model.press(.jump)
         #expect(rig.desk[0][2].windows == [1])
         #expect(rig.drops.first?.slot == nil)

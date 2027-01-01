@@ -100,7 +100,8 @@ final class SpaceOverviewSpace {
         desk: SpaceDesk,
         focus: WindowID?
     ) {
-        let before = focus.flatMap(window)?.frame
+        // Making room moved the row too, which is no new layout.
+        let before = atRest.first { $0.id == focus }?.frame
         defer { if let before { keepStill(focus, from: before) } }
         self.line = line
         self.focus = focus

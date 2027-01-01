@@ -12,10 +12,8 @@ extension SpaceOverviewModel {
         if lift.room == nil, self.lift?.settled.x == 0 {
             self.lift?.swap = nil
         }
-        // What is under the pointer changes with every step of these.
-        if scrolls || isScrolling(under: lift.at) {
+        if scrolls {
             closeRoom()
-            retarget()
             self.lift?.rested = 0
             return true
         }
@@ -34,8 +32,9 @@ extension SpaceOverviewModel {
         return true
     }
 
-    private func isScrolling(under point: CGPoint) -> Bool {
-        guard let column = column(at: point) else { return false }
+    /// Whether what is under the hand moves with this step.
+    var scrollsUnderHand: Bool {
+        guard let lift, let column = column(at: lift.at) else { return false }
         return fingers.isTouching(column.display)
             || !column.offset.isResting
             || column.spaces.contains { !$0.pan.isResting }

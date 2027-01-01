@@ -30,6 +30,7 @@ extension SpaceOverviewModel {
             return say(DesktopsText.refusal(.carryBlocked(window.info, block)))
         }
         endSearch()
+        refusal = nil
         select(id, in: index, of: column)
         carry.toggle(id)
         carryRested = 0

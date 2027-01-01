@@ -28,7 +28,6 @@ extension KiwiCore {
                 follow: false,
                 by: fileUnseen
             )
-            state.retireEndedMaximize()
             return spaceDesk(of: space, focusing: focus)?
                 .replacing(
                     floats: arriving.reduce(into: [:]) {
@@ -46,7 +45,12 @@ extension KiwiCore {
         in space: SpaceID,
         follow: Bool
     ) -> Bool {
-        defer { settleAsRetiled(space) }
+        defer {
+            // At each window, as the verb's retile: a float after a
+            // tile would keep what the tile ended.
+            state.retireEndedMaximize()
+            settleAsRetiled(space)
+        }
         guard state.workspaces.space(of: window) == space else {
             addFocusedToSpace(
                 window,

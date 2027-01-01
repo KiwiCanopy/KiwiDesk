@@ -176,6 +176,59 @@ struct SpaceOverviewCarryRoomTests {
         #expect(target(rig).makesRoom)
     }
 
+    @Test("a place that showed no room before the read shows it after")
+    func showsAfterRead() throws {
+        let rig = try rig()
+        rig.desk[0][1].hidesArrivals = true
+        rig.model.reload()
+        wait(rig, 1)
+        #expect(!target(rig).makesRoom)
+        rig.desk[0][1].hidesArrivals = false
+        rig.model.reload()
+        #expect(target(rig).makesRoom)
+    }
+
+    @Test("picking the refused target up takes the reason away")
+    func clearsReason() throws {
+        let rig = try rig()
+        rig.refusal = .sticky
+        rig.model.press(.jump)
+        #expect(rig.model.refusal != nil)
+        rig.model.togglePick(WindowID(4))
+        #expect(rig.model.carry.ids == [WindowID(1), WindowID(4)])
+        #expect(rig.model.refusal == nil)
+    }
+
+    @Test("VoiceOver finds each window once, where it stands at rest")
+    func readsOnce() throws {
+        LocalizationManager.shared.select("en")
+        let rig = try rig()
+        let view = SpaceOverviewView(
+            model: rig.model,
+            column: rig.model.columns[0],
+            art: SpaceOverviewArt(mode: .panels),
+            look: SpaceBarLook(),
+            ringHex: "#4A9816",
+            showsLine: true
+        )
+        func frames(_ id: UInt32) -> [CGRect] {
+            (view.accessibilityChildren() ?? [])
+                .compactMap { $0 as? SpaceOverviewElement }
+                .filter {
+                    $0.accessibilityLabel()?.contains("Window \(id)") == true
+                }
+                .map { $0.accessibilityFrameInParentSpace() }
+        }
+        let held = frames(1)
+        let beside = frames(5)
+        #expect(held.count == 1)
+        #expect(beside.count == 1)
+        rig.model.cancelCarry()
+        wait(rig, 0.1)
+        #expect(frames(1) == held)
+        #expect(frames(5) == beside)
+    }
+
     @Test("a swap says Core's reason")
     func swapReason() throws {
         let rig = try rig()

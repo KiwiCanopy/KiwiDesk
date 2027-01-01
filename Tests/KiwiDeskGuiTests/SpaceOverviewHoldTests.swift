@@ -82,6 +82,60 @@ struct SpaceOverviewHoldTests {
         #expect(rig.model.lift?.gather.x == 0)
     }
 
+    /// The preview moves the Space's focused window to keep the one
+    /// under the pointer where it is.
+    @Test("a read that changed nothing leaves a row with room in place")
+    func rowStays() throws {
+        let rig = rig {
+            $0[0][1].mode = .scrolling
+            $0[0][1].width = 600
+        }
+        let column = rig.model.columns[0]
+        for id in [UInt32(5), 4] {
+            rig.model.select(WindowID(id), in: 1, of: column)
+        }
+        rig.rest()
+        #expect(target(rig).focus == WindowID(4))
+        try holdLeft(of: 5, rig)
+        wait(rig, 0.3)
+        #expect(target(rig).makesRoom)
+        let pan = target(rig).pan
+        rig.model.reload()
+        #expect(target(rig).makesRoom)
+        #expect(target(rig).pan == pan)
+    }
+
+    @Test("a row that snaps back lands the drop on what is there then")
+    func snapsBack() throws {
+        let rig = rig(still: true) {
+            $0[0][1].mode = .scrolling
+            $0[0][1].width = 600
+        }
+        target(rig).pan.jump(to: 400)
+        try holdLeft(of: 5, rig)
+        #expect(rig.model.lift?.over?.target == WindowID(5))
+        // The fingers let go of the row.
+        target(rig).pan.target = 0
+        _ = rig.model.step(0.01)
+        #expect(target(rig).pan.x == 0)
+        rig.model.drop()
+        let met = rig.swaps.last?.1 ?? rig.drops.last?.slot?.target
+        #expect(met == WindowID(4))
+    }
+
+    /// Holds window 1 over the left edge of `id` in Space 2.
+    private func holdLeft(of id: UInt32, _ rig: SpaceOverviewRig) throws {
+        let from = try #require(rig.middle(of: 1))
+        let frame = try #require(target(rig).window(WindowID(id))?.frame)
+        let rect = rig.model.global(
+            frame,
+            in: 1,
+            of: rig.model.columns[0]
+        )
+        #expect(rig.model.pickUp(WindowID(1), at: from))
+        rig.model.drag(to: CGPoint(x: rect.minX + 4, y: rect.midY))
+    }
+
     @Test("a read keeps the wait of the same landing")
     func keepsWait() throws {
         let rig = rig()

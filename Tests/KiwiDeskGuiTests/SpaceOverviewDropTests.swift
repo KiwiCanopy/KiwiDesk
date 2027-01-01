@@ -226,7 +226,7 @@ struct SpaceOverviewDropTests {
         #expect(column.spaces[1].makesRoom)
         let pan = column.spaces[1].pan
         column.spaces[1].pan.velocity = 50
-        _ = rig.model.stepLift(0.01, scrolls: false)
+        _ = rig.model.step(0.01)
         #expect(!column.spaces[1].makesRoom)
         #expect(rig.model.lift?.rested == 0)
         column.spaces[1].pan = pan

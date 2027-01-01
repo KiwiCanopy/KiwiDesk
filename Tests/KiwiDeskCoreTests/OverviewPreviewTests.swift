@@ -230,6 +230,26 @@ struct OverviewPreviewTests {
         #expect(ours == real)
     }
 
+    /// A float last, alone it would leave the Maximize standing.
+    @Test("a tile ends a Maximize in the preview as in the drop")
+    func endsMaximize() throws {
+        let core = makeCore("bsp")
+        func maximized() -> WindowID? {
+            core.state.workspaces[Self.one]?.maximized?.window
+        }
+        #expect(core.execute("toggle_maximized").isSuccess)
+        #expect(maximized() == WindowID(4))
+        let ids = [WindowID(21), WindowID(23)]
+        let preview = core.overviewPreview(of: ids, at: nil, in: Self.one)
+        #expect(maximized() == WindowID(4))
+        _ = core.overviewDrop(ids, at: nil, in: Self.one, follow: false)
+        #expect(maximized() != WindowID(4))
+        reportFloatHome(in: core)
+        let after = core.spaceDesk(of: Self.one)
+        let (ours, real) = (try seen(preview), try seen(after))
+        #expect(ours == real)
+    }
+
     @Test("a drop that changes nothing has no preview")
     func nothing() {
         let core = makeCore("bsp")

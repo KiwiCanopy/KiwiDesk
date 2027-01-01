@@ -78,16 +78,16 @@ extension SpaceOverviewModel {
         return true
     }
 
-    /// After a reading: the same place keeps its room and its wait.
+    /// After a reading: the same place keeps its room and its wait, and
+    /// one that had no room to show may have it now.
     /// `stood` is where the windows stood in their gaps.
     func reholdCarry(
         _ before: SpaceOverviewLanding?,
-        from stood: [WindowID: StoodRect],
-        hadRoom: Bool
+        from stood: [WindowID: StoodRect]
     ) {
         carry.keep { place(of: $0) != nil }
         carryAsked = nil
         guard carryAnswer.landing == before else { return carryRested = 0 }
-        if hadRoom { openCarryRoom(from: stood) }
+        if carryRested >= Self.carryWait { openCarryRoom(from: stood) }
     }
 }

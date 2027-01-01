@@ -23,7 +23,7 @@ extension SpaceOverviewView {
         let geometry = column.geometry
         elements = column.spaces.enumerated().flatMap { index, space in
             [element(space, index, geometry)]
-                + space.windows.compactMap {
+                + space.atRest.compactMap {
                     element($0, in: space, index, geometry)
                 }
         }
@@ -59,8 +59,10 @@ extension SpaceOverviewView {
         _ index: Int,
         _ geometry: SpaceOverviewGeometry
     ) -> SpaceOverviewElement? {
+        let frame =
+            space.makesRoom ? window.frame : space.drawn[window.id]
         let rect =
-            space.drawn[window.id].map {
+            frame.map {
                 geometry.cut($0, in: index, pan: space.pan.x)
             } ?? geometry.rect(index)
         let id = space.id

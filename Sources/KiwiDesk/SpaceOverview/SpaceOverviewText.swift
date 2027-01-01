@@ -99,7 +99,7 @@ enum SpaceOverviewText {
         if space.line.marker == .temporary {
             words.append(L("space_overview.ax.temporary", "temporary"))
         }
-        if space.windows.isEmpty { words.append(DesktopsText.empty) }
+        if space.atRest.isEmpty { words.append(DesktopsText.empty) }
         return words.joined(separator: ", ")
     }
 }
