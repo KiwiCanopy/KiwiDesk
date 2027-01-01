@@ -46,6 +46,14 @@ extension KiwiCore {
         set { jump.onTitleChange = newValue }
     }
 
+    /// Raised when a window reports a new size, which can be long
+    /// after the retile that asked for it, and many times in a drag
+    /// (#4576).
+    public var onWindowResize: @MainActor () -> Void {
+        get { jump.onWindowResize }
+        set { jump.onWindowResize = newValue }
+    }
+
     /// Why Move here leaves `id` where it is, whatever its kind of
     /// row: its Desktop, or its own full-screen Space (#2930). A
     /// filed window answers until it is tracked again, there being
