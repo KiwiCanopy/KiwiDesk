@@ -305,7 +305,8 @@ it, so a rename is its one `.spacesName` row and a ↺ beside it keeps the
 new name (`SpaceRenameDiffRowTests`). A diff taken from `cleanConfig`
 hands `SettingsDraftDiff.between` the `draftLog` with it. `cleanConfig`
 keeps the files' names, which is what a live row, a write and a sync
-arrival compare with. The other profiles' side of a rule or shortcut
+arrival compare with, and what a shortcut layer put back whole starts
+from ([profiles-drafts.md](profiles-drafts.md)). The other profiles' side of a rule or shortcut
 reach row is `reachBaseline`, for the same reason.
 
 **A diff row narrates its value through `SettingsValueReadout`**,

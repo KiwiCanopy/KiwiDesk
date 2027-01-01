@@ -13,7 +13,16 @@ import Testing
 struct LayerRevertRenameTests {
     enum Edit: CaseIterable {
         case none, layer, layerSwap, lens, lensDeleted, space, leftover
-        case lineup, otherDeleted
+        case lineup, otherDeleted, otherGone, base, baseOtherDeleted
+
+        /// Whether the whole-layers way back takes the edit with it.
+        var isOfLayers: Bool {
+            switch self {
+            case .layer, .layerSwap, .otherDeleted, .otherGone: true
+            case .base, .baseOtherDeleted: true
+            default: false
+            }
+        }
 
         @MainActor func apply(_ model: SettingsModel) {
             switch self {
@@ -29,12 +38,19 @@ struct LayerRevertRenameTests {
             case .leftover: model.renameSpace(from: "1", to: "Old")
             case .lineup: _ = model.renameLineup(from: "Desk", to: "Office")
             case .otherDeleted: model.deleteLayer("Other", .here)
+            case .otherGone: model.deleteLayer("Other", .everywhere)
+            case .base: model.setShortcutBase(.hyper)
+            case .baseOtherDeleted:
+                model.setShortcutBase(.hyper)
+                model.deleteLayer("Other", .here)
             }
         }
     }
 
     private let tap = GestureKey(.tap5)
-    private let triple = GestureKey(.tap4)
+    private let held = GestureKey(.tap4, [.control, .option])
+    private let hyper = GestureKey(.tap4, [.hyper])
+    private let left = "KiwiDesk.focus(\"left\")"
 
     private func row(_ key: String, _ lua: String) -> KeyBinding {
         KeyBinding(combo: "ctrl+alt+\(key)", lua: lua, kind: .navigation)
@@ -54,12 +70,19 @@ struct LayerRevertRenameTests {
                 bindings: [
                     row("c", KeyLayerEdits.switchLua("Coding")),
                     row("o", KeyLayerEdits.switchLua("Other")),
+                    row("s", space("1")),
                 ]
             ),
+            // The switch has the chord `⌃⌥O` would take on `✦`.
             KeyLayer(
                 name: "Coding",
                 bindings: [
-                    row("o", KeyLayerEdits.switchLua("Other")),
+                    KeyBinding(
+                        combo: "hyper+o",
+                        lua: KeyLayerEdits.switchLua("Other"),
+                        kind: .navigation
+                    ),
+                    row("o", left),
                     row("t", KeyLayerEdits.switchLua("Third")),
                     row("w", KeybindingCatalog.toggleLens("Writing").lua),
                     row("1", space("1")),
@@ -75,7 +98,8 @@ struct LayerRevertRenameTests {
         config.gesture = LayerGestures([
             "Coding": GestureMap([
                 tap: run(LineupLuaArg.focus("Desk")),
-                triple: run(KeyLayerEdits.switchLua("Other")),
+                held: run(left),
+                hyper: run(KeyLayerEdits.switchLua("Other")),
             ])
         ])
         try core.guiConfigStore.save(config)
@@ -104,7 +128,8 @@ struct LayerRevertRenameTests {
 
     private func rows(_ layers: [KeyLayer]) -> [String] {
         layers.flatMap { layer in
-            [layer.name] + layer.bindings.map { "  \($0.combo) \($0.lua)" }
+            [layer.name]
+                + layer.bindings.map { "  \($0.combo) \($0.lua)" }.sorted()
         }
     }
 
@@ -144,15 +169,59 @@ struct LayerRevertRenameTests {
         #expect(model.reachEdits == kept.reachEdits)
     }
 
-    /// The lens stays renamed: its row is not among the layers'.
-    @Test("the layers put back whole keep a renamed lens's name")
-    func wholeLayersKeepTheLens() throws {
+    /// The layers' own edits go with them; every other one stays.
+    @Test(
+        "the layers put back whole keep the draft's other names",
+        arguments: Edit.allCases
+    )
+    func wholeLayersKeepTheNames(edit: Edit) throws {
         let kept = try makeModel()
-        kept.renameLens("Writing", to: "Focus")
+        if !edit.isOfLayers { edit.apply(kept) }
         let model = try makeModel()
-        model.renameLens("Writing", to: "Focus")
+        edit.apply(model)
         model.deleteLayer("Coding", .here)
         model.takeTheirs(.shortcuts(.layers))
+        #expect(try state(model) == state(kept))
+        #expect(model.config.gesture == kept.config.gesture)
+    }
+
+    @Test("the second key a rename took off a deleted layer is recorded")
+    func wholeLayersRecordTheSecondKey() throws {
+        let model = try makeModel()
+        model.renameSpace(from: "1", to: "Old")
+        model.deleteLayer("Coding", .here)
+        model.takeTheirs(.shortcuts(.layers))
+        model.takeTheirs(.spaces(.spaceList))
+        #expect(try state(model) == state(makeModel()))
+    }
+
+    @Test("a lens's ↺ finds its rows in a renamed layer")
+    func lensRevertInRenamedLayer() throws {
+        let kept = try makeModel()
+        kept.renameLayer("Coding", to: "Code")
+        let model = try makeModel()
+        model.renameLayer("Coding", to: "Code")
+        model.deleteLens("Writing")
+        model.revertLens(stored: "Writing", page: nil)
+        #expect(try state(model) == state(kept))
+    }
+
+    /// The switch takes its chord back, and the row that had it returns
+    /// to its own under the Space's new name.
+    @Test("a row that took the switch's chord keeps its new name")
+    func companionKeepsTheName() throws {
+        let kept = try makeModel()
+        kept.renameSpace(from: "1", to: "Web")
+        let model = try makeModel()
+        model.renameSpace(from: "1", to: "Web")
+        model.deleteLayer("Coding", .here)
+        let at = try #require(
+            model.config.layers[0].bindings.firstIndex {
+                $0.lua == space("Web")
+            }
+        )
+        model.config.layers[0].bindings[at].combo = "ctrl+alt+c"
+        model.revertLayer(stored: "Coding", page: nil)
         #expect(try state(model) == state(kept))
     }
 
@@ -166,7 +235,12 @@ struct LayerRevertRenameTests {
         let at = try #require(
             model.config.layers.firstIndex { $0.name == "Coding" }
         )
-        model.config.layers[at].bindings[3].combo = "ctrl+alt+o"
+        let one = try #require(
+            model.config.layers[at].bindings.firstIndex {
+                $0.lua == space("1")
+            }
+        )
+        model.config.layers[at].bindings[one].combo = "hyper+o"
         model.config.layers[at].bindings[0].combo = "ctrl+alt+1"
         model.revertBinding(layer: "Coding", lua: space("1"))
         #expect(try state(model) == state(kept))

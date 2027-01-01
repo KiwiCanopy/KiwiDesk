@@ -17,29 +17,39 @@ extension SettingsModel {
     ) -> LayerGestures {
         let edits = edits ?? reachEdits
         var clean = saved ?? diffBaseline
-        let deleted = edits.deletedLayers.keys
+        let deleted = Array(edits.deletedLayers.keys)
         let joined = edits.layers.values.compactMap(\.stored)
             .filter { edits.deletedLayers[$0] != nil }
         let shared = joined.isEmpty ? LayerGestures() : sharedGestures
-        for name in deleted {
-            clean.gesture = clean.gesture.removing(
-                name,
-                over: clean.shortcutBase
-            )
+        let here = deleted.filter { edits.deletedLayers[$0] == .here }
+        func removing(
+            _ names: [String],
+            _ maps: LayerGestures
+        ) -> LayerGestures {
+            names.reduce(maps) {
+                $0.removing($1, over: clean.shortcutBase)
+            }
         }
+        let gone = deleted.filter { !here.contains($0) }
+        clean.gesture = removing(gone, clean.gesture)
         for name in joined {
             clean.gesture[name] =
-                deleted.filter { $0 != name }
-                .reduce(shared) {
-                    $0.removing($1, over: clean.shortcutBase)
-                }[name]
+                removing(gone.filter { $0 != name }, shared)[name]
+        }
+        // A layer deleted here alone goes after the base, as in
+        // `drafted`.
+        clean = clean.onShortcutBase(config.shortcutBase)
+        let based = clean.gesture
+        clean.gesture = removing(here, based)
+        for name in joined {
+            clean.gesture[name] =
+                removing(here.filter { $0 != name }, based)[name]
         }
         var names: [String: String] = [:]
         for (page, edit) in edits.layers {
             if let stored = edit.stored { names[stored] = page }
         }
-        clean.gesture = clean.gesture.renaming(names)
-        return clean.onShortcutBase(config.shortcutBase).gesture
+        return clean.gesture.renaming(names)
     }
 
     /// The files' shared maps under the page's names, as

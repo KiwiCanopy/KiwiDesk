@@ -10,6 +10,8 @@ paths:
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDesk/Settings/SettingsModel.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LayerPass.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+LayerGestures.swift"
+  - "Sources/KiwiDesk/Settings/LensEdits.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+*Revert.swift"
   - "Sources/KiwiDesk/Settings/SettingsRevertRegister+Rules.swift"
   - "Sources/KiwiDesk/Settings/SettingsDraftDiff.swift"
@@ -112,12 +114,15 @@ narrowed moves, drops or trims its picks through the one
 `LayerRowPicks` (`LayerReachLifecycleTests` ▸ `renameMovesRowPicks`,
 `deleteDropsRowPicks`, `untickTrimsRowPick`).
 
-**Put a saved shortcut row back from `revertBaseline`, never from
-`cleanConfig` or `diffBaseline.layers` (#4581).** It has the names
-the draft gives layers and lenses. A row with the old name is still
-the shared row, so a Save writes that name for every profile. A door
-that brings a whole layer back puts it through `RenameRecord.take`,
-which records the Spaces and lineups too (`LayerRevertRenameTests`).
+**A saved shortcut row goes back with the names the draft has now
+(#4581).** One with an old name is still the shared row, so a Save
+writes that name for every profile. Take one row from
+`revertBaseline`. Take a whole layer from `drafted(cleanConfig, …)`
+through `RenameRecord.take`, and its gestures through
+`takeSavedGestures`, which record the Spaces and lineups it follows
+(`LayerRevertRenameTests`). The `shortcutBase` writer alone reads
+`diffBaseline.layers`: it swaps only a row that is the same but for
+spelling.
 
 **The loaded profile's page holds its RESOLVED rules, so the
 draft is not the sidecar.** On the live target the draft's app

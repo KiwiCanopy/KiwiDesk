@@ -6,14 +6,17 @@ import KiwiDeskCore
 /// leave them, the rows' own baseline.
 extension SettingsModel {
     /// The saved layers on the draft's shortcut base (#2460), under the
-    /// page's names: a row put back with the name of a layer or a lens
-    /// the draft renamed would be an edit of the shared row, for every
-    /// profile (#4581).
+    /// page's names of Spaces, layers and lenses: a row put back with a
+    /// name the draft renamed would be an edit of the shared row, for
+    /// every profile (#4581). A lineup keeps its saved name, which the
+    /// shared row has too.
     var revertBaseline: [KeyLayer] { drafted(diffBaseline, reachEdits) }
 
     /// `saved`'s layers once `edits` are through, as the layer pass
-    /// leaves the files'. One deleted and added again stays: the page
-    /// has it.
+    /// leaves the shared rows. A layer deleted here alone goes after the
+    /// base: its switch is still in the shared rows, where it keeps its
+    /// chord from a row the base would move there. One deleted and added
+    /// again stays: the page has it.
     func drafted(_ saved: GuiConfig, _ edits: RuleReachEdits) -> [KeyLayer] {
         var saved = saved
         if let lenses = edits.lenses {
@@ -23,14 +26,38 @@ extension SettingsModel {
         for (page, edit) in edits.layers {
             if let stored = edit.stored { names[stored] = page }
         }
-        for name in edits.deletedLayers.keys where names[name] == nil {
-            saved.layers = KeyLayerEdits.deleteLayer(
-                in: saved.layers,
-                named: name
-            )
+        func delete(_ removal: RuleRemoval) {
+            for (name, its) in edits.deletedLayers
+            where its == removal && names[name] == nil {
+                saved.layers = KeyLayerEdits.deleteLayer(
+                    in: saved.layers,
+                    named: name
+                )
+            }
         }
-        saved.layers = KeyLayerEdits.renamingLayers(saved.layers, names)
-        return saved.onShortcutBase(config.shortcutBase).layers
+        delete(.everywhere)
+        saved = saved.onShortcutBase(config.shortcutBase)
+        delete(.here)
+        return KeyLayerEdits.renamingLayers(saved.layers, names)
+    }
+
+    /// Every layer as saved, the draft's layer edits gone and its other
+    /// renames kept and recorded (#4581).
+    func takeSavedLayers() {
+        var edits = reachEdits
+        let added = Set(edits.layers.values.compactMap(\.stored))
+        let deleted = edits.deletedLayers.keys.filter { !added.contains($0) }
+        edits.layers = [:]
+        edits.deletedLayers = [:]
+        for name in deleted { takeSavedGestures(of: name, edits) }
+        var page = config
+        page.layers = []
+        // One by one onto the page so far: a record of a row whose twin
+        // is not on it is dropped.
+        for layer in drafted(cleanConfig, edits) {
+            page.layers.append(draftLog.renames.take(layer, onto: page))
+        }
+        config.layers = page.layers
     }
 
     /// The name the baseline holds the page's layer `page` under.
@@ -152,6 +179,7 @@ extension SettingsModel {
             // to follow them.
             let files = drafted(cleanConfig, edits)
             if let saved = files.first(where: { $0.name == stored }) {
+                // A copy: only the returning layer's rows are new here.
                 var renames = draftLog.renames
                 var bare = config
                 bare.layers = []
