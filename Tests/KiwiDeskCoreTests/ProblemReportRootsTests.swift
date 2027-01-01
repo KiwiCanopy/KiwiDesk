@@ -64,6 +64,42 @@ struct ProblemReportRootsTests {
         )
     }
 
+    /// `shared` is one root to the test above, so each value in it is
+    /// asked for here (#4561).
+    @Test("a shared value is in effect somewhere, or in the header")
+    func sharedValuesReachTheHeader() throws {
+        let core = makeTestCore()
+        let call = core.execute(
+            "scroll_gesture.set_step_length",
+            args: [.number(14)]
+        )
+        #expect(call.isSuccess)
+        let document = core.keepDocument
+        let lines = core.changedSettingsLines
+        #expect(lines.contains("/scroll_gesture/step_length = 14"))
+        let shared = KeepFamily.diff(.object([:]), document)
+            .filter { $0.first == KeepRoot.shared }
+            .map { Array($0.dropFirst()) }
+        #expect(shared.count >= 5)
+        for path in shared
+        where KeepPointer.value(at: path, in: document) == nil {
+            let name = KeepPointer.string(path)
+            #expect(lines.contains { $0.hasPrefix("\(name) = ") }, "\(name)")
+        }
+    }
+
+    @Test("a shared value the profile hides stays out of the header")
+    func hiddenSharedValuesStayOut() throws {
+        let hidden = JSONValue.object([
+            KeepRoot.focusWrap: .string("own"),
+            KeepRoot.shared: .object([
+                KeepRoot.focusWrap: .string("shared"),
+                KeepRoot.floatRules: .object(["com.example": .bool(true)]),
+            ]),
+        ])
+        #expect(KiwiCore.withSharedAlone(hidden) == hidden)
+    }
+
     /// An app and a window title are the user's own, and a log may
     /// land in public (#4526).
     @Test("a KiwiHub window rule reaches the header as a count")

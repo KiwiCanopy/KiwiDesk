@@ -251,6 +251,8 @@ struct LogHeaderPrivacyTests {
         var withheld: Set<String> = []
         var refused: Set<String> = []
         var byScreen: Set<String> = []
+        // Setters that changed a value and no line of the header.
+        var silent: Set<String> = []
         // Pins and screen numbers, which the header only counts.
         let counted = Set(KeepSetterSamples.savedWithProfile.map(\.verb))
         for verb in APIReference.dispatchable
@@ -270,8 +272,13 @@ struct LogHeaderPrivacyTests {
                 }
             }
             var ran = false
+            var changed = false
+            var said = false
             for args in calls {
+                let before = (core.keepDocument, headerLines(core))
                 ran = core.execute(verb, args: args).isSuccess || ran
+                changed = changed || core.keepDocument != before.0
+                said = said || headerLines(core) != before.1
                 for line in core.changedSettingsLines {
                     let name = line.components(separatedBy: " = ")[0]
                     if let slot = name.range(
@@ -286,10 +293,16 @@ struct LogHeaderPrivacyTests {
                 }
             }
             if !ran { refused.insert(verb) }
+            if changed, !said { silent.insert(verb) }
         }
         #expect(refused == [], "a setter that never ran proves nothing")
+        #expect(silent == [], "the header says nothing of these")
         #expect(withheld == Self.withheld)
         #expect(byScreen == Self.byScreen)
+    }
+
+    private func headerLines(_ core: KiwiCore) -> [String] {
+        core.changedSettingsLines + core.spaceLayoutLines
     }
 
     /// Each map keyed by screen; one missing was never checked.
