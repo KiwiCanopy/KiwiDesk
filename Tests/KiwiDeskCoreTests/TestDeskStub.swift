@@ -38,7 +38,7 @@ struct TestDeskStub {
             ("open", Self.fakeOpen), ("defaults", "#!/bin/sh\nexit 0\n"),
             ("swiftc", "#!/bin/sh\nexit 1\n"),
             ("codesign", "#!/bin/sh\nexit 1\n"),
-            ("desk-io", Self.fakeIO),
+            ("desk-io", Self.fakeIO), ("sleep", Self.fakeSleep),
         ] {
             let tool = bin.appendingPathComponent(name)
             try Data(text.utf8).write(to: tool)
@@ -117,8 +117,9 @@ struct TestDeskStub {
 
     /// `scripts/test-desk down` with the fakes first on `PATH`.
     /// `open` is "run", "none" (it returns and starts nothing, as
-    /// beside a running instance) or "brief" (the app quits within a second,
-    /// as on the machine-wide lock). `exported` is a KIWIDESK_HOME
+    /// beside a running instance), "brief" (the app quits within a second,
+    /// as on the machine-wide lock) or "beside" (bundle `other` starts
+    /// right after it). `exported` is a KIWIDESK_HOME
     /// the calling shell exports.
     func down(
         open: String = "run",
@@ -335,5 +336,11 @@ struct TestDeskStub {
         sleep "$life" < /dev/null 2> /dev/null \
             | env "${envs[@]}" "$exe" "${args[@]}" > /dev/null 2>&1 &
         echo "$!" >> "$STUB_DIR/opened"
+        if [ "$STUB_OPEN" = beside ]; then
+            sleep "$life" < /dev/null 2> /dev/null \
+                | "$STUB_DIR/other/KiwiDesk.app/Contents/MacOS/KiwiDesk" \
+                    > /dev/null 2>&1 &
+            echo "$!" >> "$STUB_DIR/opened"
+        fi
         """#
 }

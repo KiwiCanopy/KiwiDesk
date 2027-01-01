@@ -35,6 +35,20 @@ extension TestDeskStub {
         }
     }
 
+    /// How often `down` let a reopened KiwiDesk settle.
+    var settles: Int {
+        let log = root.appendingPathComponent("settles")
+        let text = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
+        return text.split(separator: "\n").count
+    }
+
+    /// sleep(1), noting each settle of one second.
+    static let fakeSleep = #"""
+        #!/bin/sh
+        [ "$1" = 1 ] && echo 1 >> "$STUB_DIR/settles"
+        exec /bin/sleep "$1"
+        """#
+
     /// Stands in for scripts/desk-io over the files above.
     static let fakeIO = #"""
         #!/bin/bash

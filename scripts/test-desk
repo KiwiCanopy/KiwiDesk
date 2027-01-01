@@ -53,6 +53,7 @@ pids_of() {  # pids whose whole command is bundle $1's executable
     for pid in $(pgrep -U "$(id -u)" -f "KiwiDesk\.app/$EXE\$"); do
         [ "$(ps -o command= -p "$pid")" = "$1/$EXE" ] && echo "$pid"
     done
+    return 0  # not the last pid's answer, which may be another app's
 }
 
 running() {  # the bundle of the KiwiDesk running now, if any
