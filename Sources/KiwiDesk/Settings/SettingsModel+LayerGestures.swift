@@ -5,37 +5,40 @@ import KiwiDeskCore
 /// gesture goes back to, and the layer edit a gesture row is part of.
 extension SettingsModel {
     /// The page's saved gestures on the draft's shortcut base, in the
-    /// page's layer names, in the layer pass's order: a deleted layer's,
-    /// and the switches to it, are gone. One the draft joined again has
-    /// the shared gestures, as its shortcut rows are the shared ones
-    /// (#4575). Never go back to the saved maps themselves, which may
-    /// name a layer the page no longer has.
-    func savedGestures(_ edits: RuleReachEdits? = nil) -> LayerGestures {
+    /// page's layer names: a deleted layer's, and the switches to it, are
+    /// gone. The base goes first, as in `drafted`. One the draft joined
+    /// again has the shared gestures, as its shortcut rows are the shared
+    /// ones (#4575). Never go back to the saved maps themselves, which may
+    /// name a layer the page no longer has. `saved` is the saved page,
+    /// `diffBaseline` by default.
+    func savedGestures(
+        _ edits: RuleReachEdits? = nil,
+        of saved: GuiConfig? = nil
+    ) -> LayerGestures {
         let edits = edits ?? reachEdits
-        var clean = diffBaseline
-        let deleted = edits.deletedLayers.keys
+        var clean = saved ?? diffBaseline
+        let deleted = Array(edits.deletedLayers.keys)
         let joined = edits.layers.values.compactMap(\.stored)
             .filter { edits.deletedLayers[$0] != nil }
         let shared = joined.isEmpty ? LayerGestures() : sharedGestures
-        for name in deleted {
-            clean.gesture = clean.gesture.removing(
-                name,
-                over: clean.shortcutBase
-            )
+        for name in joined { clean.gesture[name] = shared[name] }
+        clean = onPageBase(clean)
+        let whole = clean.gesture
+        func without(_ names: [String]) -> LayerGestures {
+            names.reduce(whole) {
+                $0.removing($1, over: clean.shortcutBase)
+            }
         }
+        clean.gesture = without(deleted)
         for name in joined {
-            clean.gesture[name] =
-                deleted.filter { $0 != name }
-                .reduce(shared) {
-                    $0.removing($1, over: clean.shortcutBase)
-                }[name]
+            clean.gesture[name] = without(deleted.filter { $0 != name })[name]
         }
         var names: [String: String] = [:]
         for (page, edit) in edits.layers {
             if let stored = edit.stored { names[stored] = page }
         }
         clean.gesture = clean.gesture.renaming(names)
-        return clean.onShortcutBase(config.shortcutBase).gesture
+        return clean.gesture
     }
 
     /// The files' shared maps under the page's names, as
@@ -84,6 +87,17 @@ extension SettingsModel {
             renames: &draftLog.renames
         )
         config.gesture[name] = page[name]
+    }
+
+    /// Layer `name`, whose delete is taken back, gets its saved gestures
+    /// under the page's names, recorded as its shortcut rows are (#4581).
+    func takeSavedGestures(of name: String, _ edits: RuleReachEdits) {
+        let files = savedGestures(edits, of: cleanConfig)[name]
+        config.gesture[name] =
+            Self.taking(
+                LayerGestures([name: files]),
+                renames: &draftLog.renames
+            )[name]
     }
 
     /// Layer `name` goes out of the draft's gestures, its map and every
@@ -166,6 +180,25 @@ extension SettingsModel {
         )
     }
 
+    /// A gesture that took the place of a switch to `stored`, a layer
+    /// whose delete is taken back, stays this profile's own: the others
+    /// still have the switch there (#4582). One changed ahead of the
+    /// delete, in `changed`, goes to whom the user meant it for.
+    func keepGesturesHere(
+        over stored: String,
+        besides changed: Set<LayerGestureKey>
+    ) {
+        for saved in savedSwitches(to: stored)
+        where !changed.contains(saved.file) {
+            let row = saved.now.spelling
+            guard let now = config.gesture[saved.now.layer][saved.now.key],
+                now.action != nil, now != saved.entry,
+                reachEdits.reach[.gesture]?[row] == nil
+            else { continue }
+            keepHere(row, isOff: false)
+        }
+    }
+
     /// A gesture row that changed only because a layer was renamed or
     /// deleted reverts with that layer, as `ownedRevert` rules for a
     /// shortcut; nil for a row of its own change.
@@ -179,7 +212,7 @@ extension SettingsModel {
                 config.gesture[$0.layer][$0.key] == followed[$0.layer][$0.key]
             })
         else { return nil }
-        let was = diffBaseline.onShortcutBase(config.shortcutBase).gesture
+        let was = onPageBase(diffBaseline).gesture
         for key in keys {
             var names = [key.layer]
             for maps in [config.gesture, was] {
@@ -197,7 +230,7 @@ extension SettingsModel {
     /// edit is as saved, one of its own change names the saved layers.
     /// A layer the draft made goes through `turnOffGestures` first.
     func gesturesWithoutLayerEdits() -> LayerGestures {
-        let was = diffBaseline.onShortcutBase(config.shortcutBase).gesture
+        let was = onPageBase(diffBaseline).gesture
         let followed = savedGestures()
         let stored = reachEdits.layers.compactMapValues(\.stored)
         let pages = Dictionary(stored.map { ($1, $0) }) { first, _ in first }

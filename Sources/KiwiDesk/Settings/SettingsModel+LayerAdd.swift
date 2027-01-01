@@ -10,6 +10,7 @@ extension SettingsModel {
     /// the page already has.
     func layerAdmission(_ name: String) -> LayerAdmission? {
         guard !name.isEmpty, !pageHasLayer(name) else { return nil }
+        if layerToReturn(name) != nil { return .rejoin }
         return layeredReach?.layerAdmission(
             name,
             editing: reachProfile,
@@ -59,7 +60,11 @@ extension SettingsModel {
     /// empty for none; nil where Add would not rejoin.
     func rejoinedLayerIcon(_ name: String) -> String? {
         guard layerAdmission(name) == .rejoin else { return nil }
-        return storedSharedLayer(name)?.icon ?? ""
+        let back =
+            layerToReturn(name).flatMap { stored in
+                cleanConfig.layers.first { $0.name == stored }
+            } ?? storedSharedLayer(name)
+        return back?.icon ?? ""
     }
 
     /// Whether Add may take `name`.
@@ -73,18 +78,31 @@ extension SettingsModel {
     /// Whether adding `name` puts this profile back in a shared
     /// layer it leaves out, rather than making a new one.
     func layerAddRejoins(_ name: String) -> Bool {
-        layerAdmission(name) == .rejoin
+        layerAdmission(name) == .rejoin && storedSharedLayer(name) != nil
     }
 
     /// Adds `name` to the page and says whether it did. A new layer
     /// takes `icon`; a rejoined shared one keeps its own.
     @discardableResult
     func addLayer(_ name: String, icon: String? = nil) -> Bool {
+        // Not saved yet, its delete here is taken back: the layer has the
+        // profile's own changes and its name on the page (#4582).
+        if !name.isEmpty, !pageHasLayer(name),
+            let stored = layerToReturn(name)
+        {
+            revertLayer(stored: stored, page: nil, chordsStay: true)
+            renameLayer(stored, to: name)
+            return true
+        }
         switch layerAdmission(name) {
         case .rejoin?:
             guard let shared = storedSharedLayer(name) else { return false }
             config.layers = KeyLayerEdits.insertLayer(
-                draftLog.renames.take(shared, onto: config),
+                draftLog.renames.take(
+                    shared,
+                    onto: config,
+                    from: cleanConfig
+                ),
                 into: config.layers,
                 order: layeredReach?.storedKeyBase.map(\.name) ?? []
             )
@@ -138,8 +156,8 @@ extension SettingsModel {
         )
     }
 
-    /// Ticks the edited profile back into a shared layer — over a
-    /// draft's own Delete from here too, whose switch rows stay gone.
+    /// Ticks the edited profile back into a shared layer its saved page
+    /// has not, whose switch rows stay gone.
     /// Every other holder keeps the layer.
     private func recordRejoined(_ name: String) {
         guard let editing = reachProfile else { return }

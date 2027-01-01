@@ -138,3 +138,38 @@ extension KeyBinding {
         }
     }
 }
+
+extension KeyBinding {
+    /// This sequence with each end key of `saved` that `isBack` names
+    /// and this one lacks, in its saved place. A key that took its chord
+    /// since stays.
+    public func restoringEndKeys(
+        of saved: KeyBinding,
+        where isBack: (KeyBinding) -> Bool
+    ) -> KeyBinding {
+        guard var keys = steps else { return self }
+        for (place, key) in (saved.steps ?? []).enumerated() {
+            if let at = keys.firstIndex(where: { $0.id == key.id }) {
+                keys[at] = keys[at].restoringEndKeys(of: key, where: isBack)
+            } else if Self.stepKey(holding: key.combo, in: keys) == nil,
+                let back = key.keepingEndKeys(where: isBack)
+            {
+                keys.insert(back, at: min(place, keys.count))
+            }
+        }
+        var root = self
+        root.steps = keys
+        return root
+    }
+
+    /// This key with the end keys `isKept` names alone, nil where none is
+    /// left: a branch the user removed never returns empty.
+    private func keepingEndKeys(
+        where isKept: (KeyBinding) -> Bool
+    ) -> KeyBinding? {
+        guard let steps else { return isKept(self) ? self : nil }
+        var node = self
+        node.steps = steps.compactMap { $0.keepingEndKeys(where: isKept) }
+        return node.steps?.isEmpty == false ? node : nil
+    }
+}

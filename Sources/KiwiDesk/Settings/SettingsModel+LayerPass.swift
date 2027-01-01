@@ -94,6 +94,7 @@ extension SettingsModel {
                 let renames = pageRenames
                 try snapshot.moveBases(
                     with: config,
+                    for: reachProfile,
                     moved: renames.touchedSpaces,
                     stored: renames.unrenamed
                 )
@@ -119,7 +120,8 @@ extension SettingsModel {
         _ edits: RuleReachEdits,
         editing: String?
     ) throws {
-        let here = edits.deletedLayers.filter { $0.value == .here }.keys
+        let here = edits.deletedLayers.filter { $0.value.removal == .here }
+            .keys
         let gone = Set(edits.deletedLayers.keys)
         try snapshot.deleteLayers(gone.subtracting(here), from: nil)
         try snapshot.deleteLayers(Set(here), from: editing)

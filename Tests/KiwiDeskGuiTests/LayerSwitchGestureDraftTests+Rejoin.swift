@@ -53,18 +53,17 @@ extension LayerSwitchGestureDraftTests {
         #expect(try stored(model, "Home", "Code") == other)
     }
 
-    @Test("a layer added back leaves the profile's own gestures gone")
-    func rejoinedLayerDropsOwn() throws {
+    @Test("a layer added back has the profile's own gestures (#4582)")
+    func rejoinedLayerHasOwn() throws {
         let mine = GestureAction.run(LuaAction(lua: "y()"))
         let gestures = onTap(other, layer: "Coding")
         let model = try model(gestures, own: onTap(mine, layer: "Coding"))
         #expect(page(model, "Coding") == mine)
         model.deleteLayer("Coding", .here)
         rejoin(model, "Coding")
-        #expect(page(model, "Coding") == other)
-        try expectQuiet(model, gestures)
-        model.revertLayer(stored: "Coding", page: nil)
         #expect(page(model, "Coding") == mine)
+        #expect(model.reachEdits.isEmpty)
+        try expectQuiet(model, gestures)
     }
 
     /// A file's pass over the deletes ran by name, so each order of the
@@ -96,7 +95,11 @@ extension LayerSwitchGestureDraftTests {
                 rejoin(model, name)
             }
         }
-        for name in back { #expect(page(model, name) == nil) }
+        for name in back {
+            let to = name == "Coding" ? "Other" : "Coding"
+            let has = back.contains(to) ? switchTo(to) : nil
+            #expect(page(model, name) == has)
+        }
         try expectQuiet(model, gestures)
     }
 
@@ -123,7 +126,7 @@ extension LayerSwitchGestureDraftTests {
         #expect(page(model, "Coding") == nil)
         model.deleteLayer("Coding", .here)
         rejoin(model, "Coding")
-        #expect(page(model, "Coding") == other)
+        #expect(page(model, "Coding") == nil)
         model.takeTheirs(.shortcuts(.layers))
         #expect(model.config.gesture == saved)
         #expect(model.reachEdits.isEmpty)
@@ -181,7 +184,9 @@ extension LayerSwitchGestureDraftTests {
         if other == .everywhere {
             gestures = gestures.removing("Other", over: .standard)
         }
-        let kept = other == nil ? switchTo("Other") : nil
+        var kept = other == nil ? switchTo("Other") : nil
+        if case .bound(let own)? = mine { kept = own }
+        if mine == .unbound { kept = nil }
         #expect(page(model, "Coding") == kept)
         #expect(model.savedGestures() == model.config.gesture)
         try expectQuiet(model, gestures)

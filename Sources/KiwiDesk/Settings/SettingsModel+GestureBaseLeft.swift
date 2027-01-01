@@ -10,8 +10,9 @@ extension SettingsModel {
         let layers = Set(config.gesture.layers)
             .union([KeyLayer.defaultName])
         var rows: [GestureBaseLeftRow] = []
+        let held = heldChords.gestures
         for layer in layers.sorted() {
-            rows += leftOnStandard(in: layer)
+            rows += leftOnStandard(in: layer, holding: held)
         }
         guard let stored = layeredReach ?? ruleReachStored else {
             return rows
@@ -44,14 +45,22 @@ extension SettingsModel {
 
     /// `layer`'s rows of the page the switch would move, each with
     /// its reason.
-    private func leftOnStandard(in layer: String) -> [GestureBaseLeftRow] {
+    private func leftOnStandard(
+        in layer: String,
+        holding held: [LayerGestureKey: GestureAction]
+    ) -> [GestureBaseLeftRow] {
         let resolved = GestureSeeds.resolved(
             base: config.gesture[layer],
             profile: nil,
             shortcutBase: .hyper,
             layer: layer
         )
-        let kept = GestureBaseSwitch.kept(in: resolved, onto: .hyper)
+        let holders = held.reduce(into: resolved) { all, gesture in
+            guard gesture.key.layer == layer, all[gesture.key.key] == nil
+            else { return }
+            all[gesture.key.key] = gesture.value
+        }
+        let kept = GestureBaseSwitch.kept(in: holders, onto: .hyper)
         var rows: [GestureBaseLeftRow] = []
         for (key, action) in resolved.sorted(by: { $0.key < $1.key }) {
             guard ShortcutBase.moved(key, to: .hyper) != nil else {
@@ -62,7 +71,7 @@ extension SettingsModel {
             let reason: GestureBaseLeftRow.Reason =
                 kept.first { $0.key == key }
                 .flatMap { hold in
-                    resolved[hold.holder].map {
+                    holders[hold.holder].map {
                         .taken(target: hold.target, by: $0)
                     }
                 } ?? .ownChoice

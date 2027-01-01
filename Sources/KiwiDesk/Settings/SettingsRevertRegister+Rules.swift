@@ -177,7 +177,10 @@ extension SettingsRevertRegister {
                 model.reachEdits.layers.compactMapValues(\.stored)
             )
         },
-        .leaf(\.layers), .leaf(\.shortcutBase),
+        RevertWriter(paths: ["config.layers"]) { model, _ in
+            model.takeSavedLayers()
+        },
+        .leaf(\.shortcutBase),
     ]).then { model, _ in
         model.reachEdits.reach[.key] = nil
         model.reachEdits.removal[.key] = nil

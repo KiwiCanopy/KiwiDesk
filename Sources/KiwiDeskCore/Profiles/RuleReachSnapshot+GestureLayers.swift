@@ -45,6 +45,28 @@ extension RuleReachSnapshot {
         }
     }
 
+    /// The shared gestures that switch to `layer`, which the base no
+    /// longer has, leave it too, as the shortcuts do: a new profile
+    /// would get them without the layer (#4574). Each profile keeps what
+    /// it runs, as its own. The layer's own map stays shared, for a
+    /// profile that joins later.
+    mutating func unshareGestureSwitches(to layer: String) throws {
+        let was = storedGestureBase
+        var left = was.removing(layer, over: gestureShortcutBase)
+        left[layer] = was[layer]
+        guard left != was else { return }
+        try rewriteGestureLayers(base: left) { _, own in
+            var out = own ?? LayerGestures()
+            for name in was.layers {
+                for (key, entry) in was[name].entries
+                where left[name][key] != entry && out[name][key] == nil {
+                    out[name][key] = entry
+                }
+            }
+            return out
+        }
+    }
+
     /// The shared base replaced by `newBase`, and each profile's
     /// override passed through `transform`.
     private mutating func rewriteGestureLayers(

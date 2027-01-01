@@ -23,18 +23,24 @@ public enum ShortcutBaseSwitch {
     /// `config` with its rows moved onto `base` and the base set.
     public static func apply(
         _ base: ShortcutBase,
-        to config: inout GuiConfig
+        to config: inout GuiConfig,
+        staying: StayingChords = StayingChords()
     ) {
         let live = Set(config.spaces)
         config.layers = config.layers.map {
-            move($0, onto: base, liveSpaces: live) { _ in false }.layer
+            move($0, onto: base, liveSpaces: live) {
+                staying.rows.contains($0.id)
+            }.layer
         }
         config.gesture = config.gesture.mapLayers { layer, map in
             GestureBaseSwitch.move(
                 map,
                 from: config.shortcutBase,
                 onto: base,
-                layer: layer
+                layer: layer,
+                staying: {
+                    staying.gestures.contains(LayerGestureKey(layer, $0))
+                }
             ).map
         }
         config.shortcutBase = base

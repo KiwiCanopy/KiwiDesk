@@ -39,22 +39,34 @@ extension RenameRecord {
 
     /// `layer`, new from the files, as `page`, which has no layer of its
     /// name, gets it. A row that only the renames give another row's
-    /// action stays off the page, recorded as one a rename took off it.
+    /// action stays off the page, recorded as one a rename took off it:
+    /// the one the renames take off `files`, the saved page, so the page
+    /// keeps the key it would have had (#4582).
     public mutating func take(
         _ layer: KeyLayer,
-        onto page: GuiConfig
+        onto page: GuiConfig,
+        from files: GuiConfig
     ) -> KeyLayer {
+        var files = files
+        files.layers = [layer]
+        let kept = Set(
+            files.replaying(keyHalf.pageNames).layers.flatMap(\.bindings)
+                .map(\.id)
+        )
+        let replaced = layer.bindings.map(\.id).filter { !kept.contains($0) }
         var layer = layer.mappingRows { take($0) }
-        let second = NavigationChords.deduplicated(
-            layer.bindings,
-            liveSpaces: Set(page.spaces)
-        ).dropped.filter {
-            !$0.dropped.combo.isEmpty && !$0.kept.combo.isEmpty
-                && !NavigationChords.sameAction(
-                    unrenamed($0.dropped),
-                    unrenamed($0.kept)
-                )
-        }.map(\.dropped.id)
+        let second =
+            replaced
+            + NavigationChords.deduplicated(
+                layer.bindings.filter { kept.contains($0.id) },
+                liveSpaces: Set(page.spaces)
+            ).dropped.filter {
+                !$0.dropped.combo.isEmpty && !$0.kept.combo.isEmpty
+                    && !NavigationChords.sameAction(
+                        unrenamed($0.dropped),
+                        unrenamed($0.kept)
+                    )
+            }.map(\.dropped.id)
         guard !second.isEmpty else { return layer }
         var before = page
         before.layers.append(layer)

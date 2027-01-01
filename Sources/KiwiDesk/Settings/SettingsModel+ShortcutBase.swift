@@ -7,13 +7,22 @@ import KiwiDeskCore
 /// profiles, each with its reason.
 extension SettingsModel {
     /// Moves every row the mapping covers onto `base` and sets the
-    /// base, in one draft write (`ShortcutBaseSwitch`).
+    /// base, in one draft write (`ShortcutBaseSwitch`). Nothing takes
+    /// one of `heldChords`, and the way back to the saved base leaves
+    /// what was saved on its chord.
     func setShortcutBase(_ base: ShortcutBase) {
         guard base != config.shortcutBase else { return }
         let was =
             reachEdits.hasGestures || !pageRenames.isEmpty
             ? encodedGestures : nil
-        ShortcutBaseSwitch.apply(base, to: &config)
+        var page = config
+        ShortcutBaseSwitch.apply(
+            base,
+            to: &page,
+            holding: heldChords,
+            staying: savedChords(on: base)
+        )
+        config = page
         if let was { carryGestures(onto: base, from: was) }
     }
 
@@ -39,9 +48,14 @@ extension SettingsModel {
     var rowsLeftOnStandard: [ShortcutBaseLeftRow] {
         guard config.shortcutBase == .hyper else { return [] }
         let seeded = seededChords
+        let held = heldChords.rows
         var rows: [ShortcutBaseLeftRow] = []
         for layer in config.layers {
-            rows += leftRows(of: layer, seeded: seeded) { _ in true }
+            rows += leftRows(
+                of: layer,
+                holding: held[layer.name] ?? [],
+                seeded: seeded
+            ) { _ in true }
         }
         rows += hiddenSharedRows(seeded: seeded)
         for (profile, override) in otherProfileOverrides {
@@ -57,13 +71,16 @@ extension SettingsModel {
     }
 
     /// `layer`'s rows `listed` names that are still on `⌃⌥`, each
-    /// with its reason.
+    /// with its reason; `held` are the rows of `heldChords`.
     private func leftRows(
         of layer: KeyLayer,
+        holding held: [KeyBinding] = [],
         seeded: [String: Set<String>],
         listed: (KeyBinding) -> Bool
     ) -> [ShortcutBaseLeftRow] {
-        let kept = ShortcutBaseSwitch.kept(layer, onto: .hyper)
+        var holders = layer
+        holders.bindings += held
+        let kept = ShortcutBaseSwitch.kept(holders, onto: .hyper)
         return layer.bindings.filter { listed($0) && movesToHyper($0) }
             .map { row in
                 let reason: ShortcutBaseLeftRow.Reason

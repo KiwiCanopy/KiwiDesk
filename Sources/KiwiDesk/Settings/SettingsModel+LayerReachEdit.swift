@@ -13,9 +13,16 @@ extension SettingsModel {
             removal == .everywhere || reachProfile != nil
         else { return }
         let stored = storedLayer(name)
+        let delete = layerDelete(of: name, removal)
         turnOffGestures(to: name)
         var edits = reachEdits
-        if let stored { edits.deletedLayers[stored] = removal }
+        if let stored {
+            for other in edits.deletedLayers.keys
+            where edits.deletedLayers[other]?.page == name {
+                edits.deletedLayers[other]?.page = nil
+            }
+            edits.deletedLayers[stored] = delete
+        }
         dropDraftLayer(name, in: &edits)
         reachEdits = edits
     }

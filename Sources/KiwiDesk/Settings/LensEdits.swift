@@ -27,6 +27,17 @@ struct LensEdits: Equatable {
     /// The page's lenses, in order.
     var current: [VisionLens] { lenses.map(\.lens) }
 
+    /// `layers`, the saved ones, without the deleted lenses' chords and
+    /// with the renamed ones' under their page names.
+    func drafted(_ layers: [KeyLayer]) -> [KeyLayer] {
+        LensLuaArg.renamed(
+            in: deleted.reduce(layers) {
+                KeybindingCatalog.deleteLens(in: $0, named: $1)
+            },
+            renames
+        )
+    }
+
     /// Every rename, stored name → page name; a respelling counts.
     var renames: [String: String] {
         var map: [String: String] = [:]

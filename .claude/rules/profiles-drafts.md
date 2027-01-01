@@ -10,6 +10,19 @@ paths:
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDesk/Settings/SettingsModel.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LayerPass.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+LayerGestures.swift"
+  - "Sources/KiwiDesk/Settings/LensEdits.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+*Revert.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+HeldChords.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+LayerAdd.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+LayerReachEdit.swift"
+  - "Sources/KiwiDesk/Settings/BindingRevertSet*.swift"
+  - "Sources/KiwiDesk/Settings/LayerDelete.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+ShortcutBase.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+*Base*.swift"
+  - "Sources/KiwiDeskCore/Config/HeldChords.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ShortcutBase*.swift"
+  - "Sources/KiwiDesk/Settings/SettingsRevertRegister+Rules.swift"
   - "Sources/KiwiDesk/Settings/SettingsDraftDiff.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+KeptLayout.swift"
 ---
@@ -104,11 +117,53 @@ as a membership the pass places (`LayerReachLifecycleTests` ▸
 layer (`RuleReachTable.setRows`). A row in a layer the base does
 not share starts on that layer's holders on the loaded page, never
 shared (`LayerReachLifecycleTests` ▸ `listedLayerRowStaysListed`).
+A layer that stops being shared takes the shared gestures that switch
+to it along, each profile keeping them as its own
+(`LayerSwitchGestureDraftTests` ▸ `unsharedLayerTakesItsGestures`,
+#4574).
 
 A row pick is keyed `layer␟lua`, so a layer renamed, deleted or
 narrowed moves, drops or trims its picks through the one
 `LayerRowPicks` (`LayerReachLifecycleTests` ▸ `renameMovesRowPicks`,
 `deleteDropsRowPicks`, `untickTrimsRowPick`).
+
+**A saved shortcut row goes back with the names the draft has now
+(#4581).** One with an old name is still the shared row, so a Save
+writes that name for every profile. Take one row from
+`revertBaseline`, which leaves a lineup the name the shared row has.
+Take a whole layer from `drafted(cleanConfig, …)`
+through `RenameRecord.take`, and its gestures through
+`takeSavedGestures`, which record the Spaces and lineups it follows
+(`LayerRevertRenameTests`). The `shortcutBase` writer alone puts
+rows back from `diffBaseline.layers`: it swaps only a row that is the
+same but for spelling.
+
+**A switch of the base moves nothing onto a held chord (#4579).** Held
+is the chord of every shared row the page does not show
+(`RuleReachSnapshot.sharedChords(hiddenFrom:)`, over the encoded draft,
+so no door lists the edits that hide one), and of what a deleted layer's
+or lens's way back returns (`SettingsModel.heldChords`): another profile
+has a row there, or the delete can be undone. Ask a page for a gesture
+through `GuiConfig.showsGesture`, since it leaves a shipped one to its
+seed (`shippedGestureStays`). The edited profile's own gestures move in
+the files as on the page, or a Save shares them (`ownGesturesStayOwn`).
+So a row on the page is always the files' row, and no edit beside a
+switch needs repair. Every door that switches a page takes
+`ShortcutBaseSwitch.apply(_:to:holding:)`, a replay of the saved page
+(`onPageBase`) and the list of rows left too; only the user's own
+recording takes a held chord. A replay puts the base first and the
+deletes after it (`LayerRevertRenameTests` ▸
+`deleteHereAndSwitchStaysHere`, `editsAfterTheBaseStayApart`,
+`savedDeleteThenSwitch`, `holderMovedHere`, `thereAndBackKeepsHome`).
+
+**Adding back a layer deleted in the same draft is its delete's ↺
+(#4582)**: `addLayer` goes through `revertLayer(chordsStay:)`, never a
+second rebuild. It differs in what it leaves alone: a shortcut or
+gesture that took a switch's place since keeps it, in this profile
+alone, and a switch the user had removed before the delete stays away.
+Both come from `LayerDelete`, recorded at the delete, never guessed
+from the page (`LayerRevertRenameTests` ▸ `addEqualsNoDelete`,
+`changeBeforeStays`, `takenChordStays`).
 
 **The loaded profile's page holds its RESOLVED rules, so the
 draft is not the sidecar.** On the live target the draft's app

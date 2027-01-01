@@ -104,6 +104,25 @@ struct ShortcutBaseSwitchModelTests {
         #expect(model.config.shortcutBase == .standard)
     }
 
+    /// The user's own on ✦, which the switch did not put there.
+    @Test(
+        "the way back leaves a shortcut saved on ✦",
+        arguments: [true, false]
+    )
+    func savedOnHyperStays(byRevert: Bool) {
+        let mine = row("hyper+m", "hs.x()")
+        let other = row("control+option+p", "hs.y()")
+        let model = model([mine, other])
+        model.setShortcutBase(.hyper)
+        #expect(model.config.layers[0].bindings[1].combo == "hyper+p")
+        if byRevert {
+            model.takeTheirs(.shortcuts(.shortcutBase))
+        } else {
+            model.setShortcutBase(.standard)
+        }
+        #expect(model.config.layers[0].bindings == [mine, other])
+    }
+
     /// The surfacing branches only a scan sees (gui-census.md): the
     /// row in the card, its staging, its greys and the list under it.
     @Test("the switch, its greys and the list are wired")
