@@ -40,6 +40,11 @@ Obligations:
   `BarTitleRefreshOutputTests` pin the announce channel and the
   rebuilt text there, so a downstream re-derivation of the
   retired gate reds one of those three, not zero.
+- A standing cell plate draws and announces its window's title too
+  (#4586), and the same refresh dresses it. Its gate is whether that
+  window's plate is on screen, one lookup, so a title change of any
+  other window stays free (`CellPlateRedressTests` ▸
+  `titleWithoutAPlateIsFree`).
 - The one place the two channels legitimately diverge is a
   collapsed group (`count > 1`): it draws AND announces its app
   name, never a member's title (`KiwiCore.barItemText`,
