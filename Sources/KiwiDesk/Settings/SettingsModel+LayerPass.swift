@@ -124,7 +124,11 @@ extension SettingsModel {
             .keys
         let gone = Set(edits.deletedLayers.keys)
         try snapshot.deleteLayers(gone.subtracting(here), from: nil)
-        try snapshot.deleteLayers(Set(here), from: editing)
+        try snapshot.deleteLayers(
+            Set(here),
+            from: editing,
+            leaving: trashedRows(edits, in: snapshot)
+        )
     }
 
     /// Every rename as ONE stored → page name map, applied at once,

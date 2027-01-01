@@ -19,16 +19,21 @@ public enum LayerAdmission: Equatable, Sendable {
 extension RuleReachSnapshot {
     /// Deletes the layers `names`, and every row switching to one, from
     /// profile `alone`, or with nil from every file holding such a
-    /// layer or row, and the base.
+    /// layer or row, and the base. `trashed` stay for the row encode: a
+    /// trash's answer reaches nobody once `alone` no longer has the row.
     public mutating func deleteLayers(
         _ names: Set<String>,
-        from alone: String?
+        from alone: String?,
+        leaving trashed: TrashedRows = TrashedRows()
     ) throws {
         guard !names.isEmpty else { return }
         let drop = { layers in
-            names.reduce(layers) {
-                KeyLayerEdits.deleteLayer(in: $0, named: $1)
-            }
+            trashed.restored(
+                to: names.reduce(layers) {
+                    KeyLayerEdits.deleteLayer(in: $0, named: $1)
+                },
+                from: layers
+            )
         }
         let switches = Set(names.map(KeyLayerEdits.switchLua))
         let reached =
@@ -47,7 +52,11 @@ extension RuleReachSnapshot {
         )
         // Every profile on a delete everywhere: one holding a
         // layer's gestures alone too (#3535).
-        try dropGestureLayers(names, profiles: alone.map { [$0] })
+        try dropGestureLayers(
+            names,
+            profiles: alone.map { [$0] },
+            leaving: trashed.gestures
+        )
     }
 
     /// Applies every rename of `map`, stored name to new, at once in
