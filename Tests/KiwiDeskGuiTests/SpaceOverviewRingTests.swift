@@ -203,9 +203,15 @@ struct SpaceOverviewRingTests {
     func offScreen() {
         let screen = CGRect(x: 0, y: 0, width: 100, height: 200)
         let half = CGRect(x: 50, y: 50, width: 100, height: 100)
-        #expect(
-            SpaceOverviewRing.share(of: half, leftBy: [], in: screen) == 0.5
-        )
+        for (x, y) in [(50, 50), (-50, 50), (0, -50), (0, 150)] {
+            let half = CGRect(x: x, y: y, width: 100, height: 100)
+            let share = SpaceOverviewRing.share(
+                of: half,
+                leftBy: [],
+                in: screen
+            )
+            #expect(share == 0.5, "\(half)")
+        }
         let cover = CGRect(x: 40, y: 40, width: 70, height: 120)
         #expect(
             SpaceOverviewRing.share(of: half, leftBy: [cover], in: screen) == 0
