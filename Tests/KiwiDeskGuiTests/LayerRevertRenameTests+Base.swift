@@ -79,21 +79,26 @@ extension LayerRevertRenameTests {
     /// Home's row stays shared, so its way back is the shared one (#4579).
     @Test("a base switch there and back leaves another profile its rows")
     func thereAndBackKeepsHome() throws {
-        let model = try makeModel()
-        model.setLayerProfile("Other", "Home", false)
-        model.deleteLayer("Other", .here)
-        try #require(model.saveRuleReach() == .landed)
-        model.reload()
-        let was = try state(model)
-        let home = try #require(model.encodedReach).gestures
-            .resolved(for: "Home")
-        for base in [ShortcutBase.hyper, .standard] {
-            model.setShortcutBase(base)
+        func switched(deleting: Bool) throws -> SettingsModel {
+            let model = try makeModel()
+            model.setLayerProfile("Other", "Home", false)
+            if deleting { model.deleteLayer("Other", .here) }
             try #require(model.saveRuleReach() == .landed)
             model.reload()
+            for base in [ShortcutBase.hyper, .standard] {
+                model.setShortcutBase(base)
+                try #require(model.saveRuleReach() == .landed)
+                model.reload()
+            }
+            return model
         }
-        #expect(try state(model)[3] == was[3])
-        #expect(model.encodedReach?.gestures.resolved(for: "Home") == home)
+        let kept = try switched(deleting: false)
+        let model = try switched(deleting: true)
+        #expect(try state(model)[3] == state(kept)[3])
+        #expect(
+            model.encodedReach?.gestures.resolved(for: "Home")
+                == kept.encodedReach?.gestures.resolved(for: "Home")
+        )
     }
 
     /// The chords of the deleted layer's switches are held, so the base
@@ -252,6 +257,12 @@ extension LayerRevertRenameTests {
                     == want?.gestures.resolved(for: name)
             )
         }
-        #expect(model.reachEdits == kept.reachEdits)
+        // Two models share no row id.
+        let gone = [model, kept].map { $0.reachEdits.removal[.key] ?? [:] }
+        #expect(gone[0].values.map(\.self) == gone[1].values.map(\.self))
+        var (edits, others) = (model.reachEdits, kept.reachEdits)
+        edits.removal[.key] = nil
+        others.removal[.key] = nil
+        #expect(edits == others)
     }
 }

@@ -161,10 +161,16 @@ struct LayerRevertRenameTests {
         return model
     }
 
+    /// A base switch respells a chord it moves, which says nothing.
     func rows(_ layers: [KeyLayer]) -> [String] {
         layers.flatMap { layer in
             [layer.name]
-                + layer.bindings.map { "  " + $0.shortcutShape }.sorted()
+                + layer.bindings.map {
+                    var row = $0
+                    let combo = KeyCombo.parse(row.combo)?.comboString()
+                    row.combo = combo ?? row.combo
+                    return "  " + row.shortcutShape
+                }.sorted()
         }
     }
 
