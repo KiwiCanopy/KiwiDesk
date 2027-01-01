@@ -122,6 +122,9 @@ public struct JumpEntry: Sendable, Equatable {
 /// named with the rows' own reading.
 public struct JumpSnapshot: Sendable, Equatable {
     public let entries: [JumpEntry]
+    /// The windows on `never` (#4539), which no list, count or query
+    /// reads: their app still has a window, and the list is not all.
+    public let leftOut: [JumpEntry]
     public let here: SpaceID?
     public let hereIcon: SpaceGlyph?
     /// Whether your window for a Swap here is in `here`; where that
@@ -145,6 +148,7 @@ public struct JumpSnapshot: Sendable, Equatable {
 
     public init(
         entries: [JumpEntry],
+        leftOut: [JumpEntry] = [],
         here: SpaceID?,
         hereIcon: SpaceGlyph?,
         swapsInHere: Bool = false,
@@ -155,6 +159,7 @@ public struct JumpSnapshot: Sendable, Equatable {
     ) {
         self.running = running
         self.entries = entries
+        self.leftOut = leftOut
         self.here = here
         self.hereIcon = hereIcon
         self.swapsInHere = swapsInHere

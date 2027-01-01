@@ -23,11 +23,14 @@ extension KiwiCore {
         // One read of the running apps for the hidden rows and the
         // Applications section (#3704).
         let live = eventLoop.liveApps(owners: [])
-        let entries = jumpEntries(here: here, hub: hub, live: live)
+        let rows = jumpRows(here: here, hub: hub, live: live)
+        let entries = rows.filter { $0.place != .never }
+        let leftOut = rows.filter { $0.place == .never }
         let yours = jumpYours(here: here, hub: hub)
         let apps = jumpApps(for: entries, first: yours)
         return JumpSnapshot(
             entries: entries,
+            leftOut: leftOut,
             here: here,
             hereIcon: here.flatMap(configuredSpaceGlyph(of:)),
             swapsInHere: jumpHereFocus(in: here) != nil,
@@ -36,7 +39,7 @@ extension KiwiCore {
             yours: yours,
             running: jumpRunningApps(
                 live,
-                rows: entries + [yours].compactMap { $0 }
+                rows: rows + [yours].compactMap { $0 }
             )
         )
     }
@@ -62,9 +65,15 @@ extension KiwiCore {
         )
     }
 
+    /// The rows the list holds, those on `never` left out.
+    func jumpEntries() -> [JumpEntry] {
+        jumpRows().filter { $0.place != .never }
+    }
+
+    /// Every window but the focused one, those on `never` included.
     /// `live` is a read of the running apps the caller already made,
     /// read here where none is handed in.
-    func jumpEntries(
+    private func jumpRows(
         here: SpaceID? = nil,
         hub: DisplayID? = nil,
         live: [RunningApp]? = nil

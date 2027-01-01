@@ -42,7 +42,7 @@ extension KiwiCore {
     }
 
     /// Where tracked `window` is listed; nil where it has no row, a
-    /// dialog, panel or popup no titled rule names (#4539).
+    /// dialog, panel or popup no titled rule lists (#4539).
     func jumpPlace(_ window: ManagedWindow) -> KiwiHubWindowRule? {
         guard window.needsTitledRule else {
             return jumpPlace(
@@ -51,7 +51,9 @@ extension KiwiCore {
                 openExtra: window.isExtraWindow
             )
         }
-        return appWide.kiwiHubWindowRules
+        let rule = appWide.kiwiHubWindowRules
             .titledRule(app: window.appRef.listKey, title: window.title)
+        // On `never` it is as without a rule.
+        return rule == .never ? nil : rule
     }
 }

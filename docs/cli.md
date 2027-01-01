@@ -1373,9 +1373,9 @@ is open. See [space_overview.show](lua-reference.md#space_overviewshow).
 `space_overview.set_screens` takes `all` or `pointer`. See
 [space_overview.set_space_size](lua-reference.md#space_overviewset_space_size).
 
-`kiwihub.set_window_rule` takes an app, `list` or `more`, and
-optionally a part of a title, and puts the windows in the window
-switcher's list or under **More windows**:
+`kiwihub.set_window_rule` takes an app, `list`, `more` or `never`,
+and optionally a part of a title, and puts the windows in the window
+switcher's list, under **More windows**, or leaves them out:
 `kiwidesk kiwihub.set_window_rule com.apple.finder more`.
 `kiwihub.remove_window_rule` takes the app and, for a titled rule, the
 same title. See

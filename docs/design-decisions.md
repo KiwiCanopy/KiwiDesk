@@ -20292,9 +20292,9 @@ The Applications section keeps an app whose only window is such an
 extra one (ui-designer, 2026-12-31), amending #3704's "no row
 here": the user may be after a real window, and "Reopen" opens one.
 
-**A KiwiHub window rule says where a window is listed: `list` or `more`
-(#4526, owner ruling 2026-12-31; `more` #4539, 2027-01-01;
-architect-reviewer and ui-designer).** [Rationale] Which windows are
+**A KiwiHub window rule says where a window is listed: `list`, `more` or
+`never` (#4526, owner ruling 2026-12-31; `more` and `never` #4539,
+2027-01-01; architect-reviewer and ui-designer).** [Rationale] Which windows are
 never a target, and which extra one is wanted at all times, differs by
 user, so it is a rule per app and title. It is a command alone until
 more users ask for it, and app-wide, since a profile says nothing about
@@ -20304,6 +20304,13 @@ windows gets no row under **Applications**, which would offer to open a
 window for an app that already has one. The last-app shortcut never
 lands on an extra window, on `list` too: it goes back to a window worked
 in.
+
+`never` hides a window from typing too, which amends the ruling of
+2026-12-31 that a query finds every window. A user who writes it does so
+to have less in the list, so KiwiHub shows no note about it. The greyed
+current window still shows, since it says where the user is, and the
+Spaces side and the commands do not ask the rules. The Applications
+section offers no "Reopen" for an app whose windows are all left out.
 
 **A titled window rule also lists a dialog, a panel or a popup (#4539,
 owner ruling 2026-12-31; architect-reviewer).** [Rationale] A title

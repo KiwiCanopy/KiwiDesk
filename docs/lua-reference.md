@@ -9251,7 +9251,7 @@ count, and [kiwihub.show_last_app](#kiwihubshow_last_app) never selects
 it. An app with no other window is still listed under **Applications**,
 marked **Reopen**. A
 [KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
-puts a window in the list or under **More windows**.
+puts a window in the list or under **More windows**, or leaves it out.
 :::
 
 On a screen split into areas, KiwiHub opens centred over the area
@@ -9752,8 +9752,8 @@ kiwihub.set_space_parts({ "icon", "layout" })
 ### kiwihub.set_window_rule / kiwihub.remove_window_rule
 
 **Expects:** an app's bundle id, or its process name where it has
-none; for `set_window_rule` then `"list"` or `"more"`; optionally
-a text the window's title contains.
+none; for `set_window_rule` then `"list"`, `"more"` or
+`"never"`; optionally a text the window's title contains.
 
 **Does:** decides where the window switcher lists a window before you
 type.
@@ -9764,6 +9764,9 @@ type.
   typing still finds it. The app strip does not count it, an app with no
   other listed window has no tile, and
   [kiwihub.show_last_app](#kiwihubshow_last_app) never selects it.
+- `"never"` leaves it out of the window switcher, and typing does not
+  find it either. An app with no other window has no row under
+  **Applications**.
 
 Without a rule, the list is as [kiwihub.show](#kiwihubshow) describes.
 The app's case does not matter; the title's does. A

@@ -9,6 +9,8 @@ public enum KiwiHubWindowRule: String, CaseIterable, Sendable,
     /// Under More windows, the folded section (#4539); typing finds
     /// it too.
     case more
+    /// Nowhere in Jump to window, typing included (#4539).
+    case never
 }
 
 /// The window rules (`kiwihub.window_rule`, #4526): app-wide, keyed

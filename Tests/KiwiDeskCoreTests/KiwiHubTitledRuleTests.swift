@@ -64,7 +64,7 @@ struct KiwiHubTitledRuleTests {
         for subrole in [
             kAXDialogSubrole, kAXFloatingWindowSubrole, "AXUnknown",
         ] {
-            for word in KiwiHubWindowRule.allCases {
+            for word in [.list, .more] as [KiwiHubWindowRule] {
                 let core = makeCore(["\(Self.bundle):Sharing": word.rawValue])
                 track(core, 1, title: "Sharing now", subrole: subrole)
                 let row = row(core)

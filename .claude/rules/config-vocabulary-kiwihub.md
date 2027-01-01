@@ -79,8 +79,8 @@ names for it.
   Settings page, titled `destination.kiwihub` as every page is (#4166).
   Retired as its name in a label, a catalog value or a user doc:
   *key panel*, which `docs/design-decisions.md` may still argue in.
-- **KiwiHub window rule** — an app's or a title's `list` or
-  `more` in Jump to window (Lua `kiwihub.set_window_rule`, #4526),
+- **KiwiHub window rule** — an app's or a title's `list`, `more`
+  or `never` in Jump to window (Lua `kiwihub.set_window_rule`, #4526),
   Lua-only. With a title it also reaches a dialog, panel or popup
   (#4539): say it so, never "an extra window". Write it whole: a
   bare *window rule* is `float_rules`, `app_rules` and their kind.

@@ -24,7 +24,8 @@ extension JumpModel {
         if !JumpSearch.isBlank(list.query), list.tile == 0 {
             return JumpAppText.noResults
         }
-        return list.snapshot.entries.allSatisfy(\.isUnderMore)
+        return list.snapshot.entries.isEmpty
+            && list.snapshot.leftOut.isEmpty
             ? L("jump.empty.other", "No other windows")
             : L("jump.empty.no_match", "No open windows match")
     }
