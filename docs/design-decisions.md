@@ -29756,6 +29756,11 @@ version appears.
   and a live-rewrite of already-bound rows are deliberately out of
   scope for now; the reserved slot is additive, so their later
   arrival won't re-layout the section.
+  :::unreleased
+  A bound row of another step is listed under Lua bindings from the
+  next load on, where its key shows and can be removed, and the
+  Grow/Shrink rows stay free for the current step (#4456).
+  :::
 
 :::unreleased
 **The keyboard map is gone, and recording a shortcut answers for

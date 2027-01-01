@@ -917,16 +917,17 @@ Settings holds unsaved changes:
   a shared layer by that name, it joins that one again, which keeps
   its own icon, and `rejoined` in the reply is `true`.
 - `layer.rename <name> <new-name>` renames it wherever it is shared,
-  with the shortcuts that switch to it. `profiles` in the reply names
-  the profiles that have it.
+  with the shortcuts and gestures that switch to it. `profiles` in the
+  reply names the profiles that have it.
 - `layer.set_icon <name> <icon>` takes an SF Symbol name or a short
   text; `""` removes the icon. A shared layer's icon changes for every
   profile that shares it; `profiles` in the reply names them.
 - `layer.delete <name> [profile|every_profile]` deletes it with its
-  shortcuts, its gestures and the shortcuts that switch to it, from
-  the live profile (default) or every one. `still_in` in the reply
-  names the profiles that keep it. Deleted from the last profile that
-  has it, a shared layer is gone for good.
+  shortcuts, its gestures and the shortcuts that switch to it, and
+  turns off the gestures that switch to it, from the live profile
+  (default) or every one. `still_in` in the reply names the profiles
+  that keep it. Deleted from the last profile that has it, a shared
+  layer is gone for good.
 
 The default layer can be neither renamed nor deleted.
 [`switch_layer <name>`](lua-reference.md#switch_layer) makes a layer

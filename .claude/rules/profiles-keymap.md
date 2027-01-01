@@ -1,29 +1,22 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Config/DefaultKeybindings*.swift"
-  - "Sources/KiwiDeskCore/Config/GestureSeeds*.swift"
-  - "Sources/KiwiDeskCore/Config/GestureMap*.swift"
-  - "Sources/KiwiDeskCore/Config/GestureBinding.swift"
-  - "Sources/KiwiDeskCore/Config/ShortcutBase*.swift"
-  - "Sources/KiwiDeskCore/Config/KeyLayer*.swift"
-  - "Sources/KiwiDeskCore/Config/KeyBinding*.swift"
-  - "Sources/KiwiDeskCore/Config/LayerGestures.swift"
+  - "Sources/KiwiDeskCore/Config/Gesture*.swift"
+  - "Sources/KiwiDeskCore/Config/Shortcut*.swift"
+  - "Sources/KiwiDeskCore/Config/LayerGestures*.swift"
   - "Sources/KiwiDeskCore/Config/NavigationChords.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Key*.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Seeds.swift"
-  - "Sources/KiwiDeskCore/Config/KeyRow*.swift"
-  - "Sources/KiwiDeskCore/Config/KeyPageLink.swift"
+  - "Sources/KiwiDeskCore/Config/Key*.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Gesture*.swift"
-  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+ShortcutBase.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+*Base*.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Gesture*.swift"
-  - "Sources/KiwiDeskCore/Config/ConfigMigration+LayerGestures.swift"
-  - "Sources/KiwiDeskCore/Config/ConfigMigration+Gestures.swift"
+  - "Sources/KiwiDeskCore/Config/ConfigMigration+*Gestures.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+PocketChord.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+ShortcutBase.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Shortcut*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+LayerCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+RestoreDefaultsCommands.swift"
-  - "Sources/KiwiDeskCore/Config/ShortcutRestore.swift"
   - "Sources/KiwiDeskCore/Commands/SequenceKeyEdit.swift"
   - "Sources/KiwiDeskCore/Commands/ShortcutCall.swift"
   # Doors these clauses bind past the family's old paths (#3983).
@@ -34,6 +27,11 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+Key*.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+ProfileOverrides.swift"
   - "Sources/KiwiDesk/Settings/KeyRowEdits.swift"
+  - "Sources/KiwiDesk/Settings/Layer*Picks.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+Layer*.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+ShortcutRevert.swift"
+  - "Sources/KiwiDesk/Settings/SettingsRevertRegister+Gestures.swift"
+  - "Sources/KiwiDesk/Settings/SettingsRevertRegister+Rules.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LiveShortcuts.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+SyncAdopt.swift"
   - "Sources/KiwiDesk/Settings/KeyLayer+KeepIDs.swift"
@@ -41,7 +39,6 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
   - "Sources/KiwiDesk/Settings/RuleReachDraft.swift"
   - "Sources/KiwiDeskCore/Config/RuleReachEncoding.swift"
-  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+BaseSwitch.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ReachPicks.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeyReachColumn.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingImportClassifier.swift"
@@ -224,19 +221,22 @@ rules and its index.
   beside `moveShortcutBase` — and the rows it leaves on `⌃⌥` are
   `GestureBaseSwitch.kept`'s, never a GUI rule beside it
   (`GestureBaseSwitchTests`, `ShortcutBaseGestureTests`).
-- **The gesture maps are per keybinding layer (#3535).** Mint and
-  parse a gesture reach key through `LayerGestureKey` alone: a bare
-  `GestureKey(spelling:` reads `default`'s rows and silently drops
-  every other layer's. The parse is guarded
-  (`GestureKeySpellingDoorTests`); a mint is review's. Every layer
-  edit — rename, delete, revert, a profile leaving the layer —
-  carries the layer's gesture maps in the draft
-  (`LayerGestures.renaming` / `removing`) and in the layer pass
-  (`RuleReachSnapshot.renameGestureLayers` / `dropGestureLayer`),
-  never one half. A gesture pick on a layer other than `default`
-  names only the layer's holders, as a key row's does
-  (`LayerGesturePicks.keep` / `scoped`, beside `LayerRowPicks`'s)
-  (`LayerPassGestureTests`, `ShortcutsLayerStripTests`).
+- **The gesture maps are per keybinding layer (#3535).** Mint and parse
+  a gesture reach key through `LayerGestureKey` alone: a bare
+  `GestureKey(spelling:` reads `default`'s rows and silently drops every
+  other layer's. The parse is guarded (`GestureKeySpellingDoorTests`); a
+  mint is review's. Every layer edit — rename, delete, revert, a profile
+  leaving the layer — carries the layer's gesture maps, and every
+  gesture that switches to it (#4510), in the draft
+  (`LayerGestures.renaming` / `removing`), the layer pass
+  (`RuleReachSnapshot.renameGestureLayers` / `dropGestureLayer`) and the
+  running maps alike (`LayerSwitchGestureTests`). A draft's gesture goes
+  back to `savedGestures`, never the saved maps, and what a delete turns
+  off besides goes off in this profile alone, through `turnOffGestures`
+  (`LayerSwitchGestureDraftTests`). A gesture pick on a layer other than
+  `default` names only the layer's holders, as a key row's does
+  (`LayerGesturePicks.keep` / `scoped`, `LayerPassGestureTests`,
+  `ShortcutsLayerStripTests`).
 - **Check a new `⌥⌘` default against `SystemShortcuts.map`, never
   against prose — and do not stop there.** That base is free only
   where the register says so: the first draft of this layer took
@@ -281,6 +281,8 @@ binding has that row (`SecondLuaKeyTests`, #4437); a card that draws a
 row per binding takes its own, key or not (`KeylessLuaBindingTests`).
 Only a caller that takes the dedupe next files the rest. A row stored
 as `.navigation` is never listed again: `droppingHiddenKeys` settles it.
+One exception: a resize with a key whose step is not the current one has
+no row, so a load lists it (`ResizeStepImportTests`, #4456).
 
 **A key sequence is one row, keyed by its leader (#1871).** A
 reader of a layer's rows that registers or runs them takes

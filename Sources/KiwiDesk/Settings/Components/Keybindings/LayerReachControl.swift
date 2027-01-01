@@ -78,26 +78,36 @@ enum LayerReachWords {
         )
     }
 
-    /// `holders` stands in for the reading with no profile loaded.
+    /// `gestures` where one switches to the layer; `holders` stands in
+    /// for the reading with no profile loaded.
     static func deleteMessage(
         _ count: Int,
+        gestures: Bool,
         _ reading: RuleReachReading?,
         holders: LayerHolders? = nil
     ) -> String {
-        let first = L(
+        var message = L(
             "shortcuts.layer_delete.message",
             "This removes its shortcuts and every shortcut that "
                 + "switches to it, %1$d in all.",
             count
         )
-        guard let second = reading.flatMap(others) ?? holders.flatMap(others)
-        else { return first }
-        return L(
-            "shortcuts.layer_delete.message_pair",
-            "%1$@ %2$@",
-            first,
-            second
-        )
+        if gestures {
+            message = pair(
+                message,
+                L(
+                    "shortcuts.layer_delete.gestures",
+                    "This also turns off gestures that switch to it."
+                )
+            )
+        }
+        guard let others = reading.flatMap(others) ?? holders.flatMap(others)
+        else { return message }
+        return pair(message, others)
+    }
+
+    private static func pair(_ first: String, _ second: String) -> String {
+        L("shortcuts.layer_delete.message_pair", "%1$@ %2$@", first, second)
     }
 
     /// Whether the dialog offers a scope: another profile has it.

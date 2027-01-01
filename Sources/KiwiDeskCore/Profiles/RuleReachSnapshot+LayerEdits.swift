@@ -42,11 +42,7 @@ extension RuleReachSnapshot {
         )
         // Every profile on a delete everywhere: one holding the
         // layer's gestures alone too (#3535).
-        try dropGestureLayer(
-            name,
-            profiles: alone.map { [$0] },
-            base: alone == nil
-        )
+        try dropGestureLayer(name, profiles: alone.map { [$0] })
     }
 
     /// Applies every rename of `map`, stored name to new, at once in
@@ -206,8 +202,8 @@ extension RuleReachSnapshot {
             shared == inBase ? nil : (shared ? add : drop)
         guard !transforms.isEmpty || base != nil else { return }
         try rewriteLayers(transforms, base: base)
-        // A profile leaving the layer leaves its own gestures there
-        // too; the shared base stays for the members (#3535).
-        try dropGestureLayer(name, profiles: leaving, base: false)
+        // A profile leaving the layer leaves its gestures there too;
+        // the shared base stays for the members (#3535).
+        try dropGestureLayer(name, profiles: leaving)
     }
 }

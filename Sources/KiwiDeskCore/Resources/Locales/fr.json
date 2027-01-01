@@ -3098,6 +3098,7 @@
   "shortcuts.layer_delete.delete": "Supprimer",
   "shortcuts.layer_delete.every_profile": "Tous les profils ont ce calque.",
   "shortcuts.layer_delete.everywhere": "Supprimer de tous les profils",
+  "shortcuts.layer_delete.gestures": "Cela désactive aussi les gestes qui basculent vers lui.",
   "shortcuts.layer_delete.here": "Supprimer de %1$@",
   "shortcuts.layer_delete.message": "Cela supprime ses raccourcis et chaque raccourci qui bascule vers lui, au total : %1$d.",
   "shortcuts.layer_delete.message_pair": "%1$@ %2$@",

@@ -60,23 +60,6 @@ public struct LayerGestures: Hashable, Sendable {
         return out.isEmpty ? nil : out
     }
 
-    /// The maps with `old`'s renamed to `new`, as a layer rename
-    /// carries its keys.
-    public func renaming(_ old: String, to new: String) -> LayerGestures {
-        guard old != new, let map = maps[old] else { return self }
-        var out = self
-        out.maps[old] = nil
-        out[new] = map
-        return out
-    }
-
-    /// The maps without `layer`'s, as a layer delete drops its keys.
-    public func removing(_ layer: String) -> LayerGestures {
-        var out = self
-        out.maps[layer] = nil
-        return out
-    }
-
     /// Each layer's map passed through `transform`.
     public func mapLayers(
         _ transform: (String, GestureMap) -> GestureMap

@@ -13,6 +13,7 @@ extension SettingsModel {
             removal == .everywhere || reachProfile != nil
         else { return }
         let stored = storedLayer(name)
+        turnOffGestures(to: name)
         var edits = reachEdits
         if let stored { edits.deletedLayers[stored] = removal }
         dropDraftLayer(name, in: &edits)
@@ -21,7 +22,8 @@ extension SettingsModel {
 
     /// The page's layer `name` out of the draft, as a delete and a
     /// revert both stage it (#2412): its rows and every row
-    /// switching to it, its edit and its picks.
+    /// switching to it, its edit and its picks. The gestures are the
+    /// caller's.
     func dropDraftLayer(_ name: String, in edits: inout RuleReachEdits) {
         edits.layers[name] = nil
         config.layers = KeyLayerEdits.deleteLayer(
@@ -29,7 +31,6 @@ extension SettingsModel {
             named: name
         )
         edits.pruneRows(to: config.layers)
-        config.gesture = config.gesture.removing(name)
         LayerGesturePicks.deleted(&edits, layer: name)
     }
 
@@ -83,7 +84,8 @@ extension SettingsModel {
         let others =
             layerReach(name).map { $0.users.count > 1 }
             ?? (layerHolders(name) != nil)
-        return others || switches || rows.contains { !chrome.contains($0.lua) }
+        return others || switches || config.gesture.switches(to: name)
+            || rows.contains { !chrome.contains($0.lua) }
     }
 
     /// The profiles that have `name` while none is on the page, nil for

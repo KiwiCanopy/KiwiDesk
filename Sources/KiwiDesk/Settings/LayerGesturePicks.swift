@@ -21,8 +21,19 @@ enum LayerGesturePicks {
         from old: String,
         to new: String
     ) {
+        renamed(&edits, [old: new])
+    }
+
+    /// The same for every rename of `names`, old → new, at once.
+    static func renamed(
+        _ edits: inout RuleReachEdits,
+        _ names: [String: String]
+    ) {
         func moved(_ spelling: String) -> String {
-            Self.moved(spelling, from: old, to: new)
+            guard let old = LayerGestureKey(spelling: spelling)?.layer,
+                let new = names[old]
+            else { return spelling }
+            return Self.moved(spelling, from: old, to: new)
         }
         func rekey<V>(_ map: [String: V]?) -> [String: V]? {
             map.map { map in

@@ -37,7 +37,8 @@ enum SettingsDiffRowSource {
                 }
                 row.revert =
                     row.revert == .unstated
-                    ? .census : model.ownedRevert(row.revert)
+                    ? model.gestureLayerRevert(row) ?? .census
+                    : model.ownedRevert(row.revert)
                 return row
             }
         }
