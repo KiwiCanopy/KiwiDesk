@@ -43,28 +43,63 @@ extension SettingsModel {
         }
     }
 
-    /// Drops the trash of each shortcut the page has again, where the
-    /// delete of layer `name` is about to take it: a row added again has
-    /// another id, and only the page tells that it is back.
-    func dropTakenBack(by name: String, in edits: inout RuleReachEdits) {
-        guard let trashed = edits.removal[.key], !trashed.isEmpty
-        else { return }
+    /// Gives each shortcut that switches to layer `name`, added again
+    /// after it left the page, the id it was opened with, ahead of the
+    /// layer's delete. Its trash is over then, and the delete, the layer's
+    /// way back and the Save all tell it for the row the files have.
+    func takeOpenedIDs(ofSwitchesTo name: String) {
         let switchTo = KeyLayerEdits.switchLua(name)
-        func rows(_ layers: [KeyLayer]) -> [KeyRow] {
-            layers.flatMap { layer in
-                layer.bindings.map { KeyRow(layer: layer.name, binding: $0) }
+        let onPage = Set(config.layers.flatMap(\.bindings).map(\.id))
+        var left = drafted(cleanConfig, reachEdits).flatMap { layer in
+            layer.bindings.filter { !onPage.contains($0.id) }
+                .map { KeyRow(layer: layer.name, binding: $0) }
+        }
+        guard !left.isEmpty else { return }
+        var layers = config.layers
+        var edits = reachEdits
+        for at in layers.indices {
+            for index in layers[at].bindings.indices {
+                let row = layers[at].bindings[index]
+                let asked = KeyRow(
+                    layer: layers[at].name,
+                    binding: pageRenames.unrenamed(row)
+                )
+                guard !wasOpened(row.id),
+                    row.lua == switchTo
+                        || row.endKeys.contains(where: {
+                            $0.binding.lua == switchTo
+                        }),
+                    let match = left.firstIndex(where: {
+                        $0.runsAs(asked)
+                    })
+                else { continue }
+                let old = left.remove(at: match).binding
+                layers[at].bindings[index] = row.takingIDs(of: old)
+                let pick = edits.reach[.key]?[row.id.uuidString]
+                edits.dropRows([row.id, old.id])
+                edits.reach[.key]?[old.id.uuidString] = pick
             }
         }
-        let leaving = rows(config.layers).filter {
-            KeyLayer(name: name, bindings: [$0.binding]).actionBindings
-                .contains { $0.lua == switchTo }
+        guard
+            layers.flatMap(\.bindings).map(\.id)
+                != config.layers.flatMap(\.bindings).map(\.id)
+        else { return }
+        config.layers = layers
+        reachEdits = edits
+    }
+}
+
+extension KeyBinding {
+    /// This row under the ids of `old`, which runs the same, its steps'
+    /// with it.
+    fileprivate func takingIDs(of old: KeyBinding) -> KeyBinding {
+        var row = self
+        row.id = old.id
+        row.steps = steps?.map { step in
+            old.steps?.first { KeyCombo.equivalent($0.combo, step.combo) }
+                .map(step.takingIDs) ?? step
         }
-        for row in rows(drafted(cleanConfig, edits))
-        where trashed[row.binding.id.uuidString] != nil
-            && leaving.contains(where: { $0.runsAs(row) })
-        {
-            edits.removal[.key]?[row.binding.id.uuidString] = nil
-        }
+        return row
     }
 }
 
