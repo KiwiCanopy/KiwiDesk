@@ -1,6 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Events/EventLoop+ReconcileOffMain*.swift"
+  - "Sources/KiwiDeskCore/Events/OffMainReconcile*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+Reconcile.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+SwitchReconcile*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+ListedWindows*.swift"

@@ -3,6 +3,7 @@ paths:
   - "Sources/KiwiDeskCore/Events/EventLoop+SwitchReconcile*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+ReconcileAll*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+ReconcileOffMain*.swift"
+  - "Sources/KiwiDeskCore/Events/OffMainReconcile*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+BootScan*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+Apps*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+Reconcile.swift"
@@ -64,6 +65,17 @@ family's shared rules and its index.
   (`DesktopSwitchRuleSweepSeamTests`; `DesktopBindingRuleSweepTests`
   holds the skip). A new path into `handleDesktopChange` owes the
   switch's sweep after it.
+- **A config load's and a rule write's bulk pass reads each app off
+  the main actor, and returns before any window is judged again**:
+  `reconcileAll` asks `reconcileOffMain` per app, so an app that
+  does not answer holds back its own windows alone
+  (`RuleRereadTests` ▸ `slowAppWaitsAlone`). Code after that call,
+  or after a profile apply, never reads a verdict the new rules
+  decide. New float rules reach the loop through
+  `KiwiCore.installFloatRules` alone, which outdates every reading
+  begun under the old ones: none of its verdicts, an arrival's
+  included, is taken (`RuleRereadTests` ▸
+  `oldReadingJudgesNothing`, `arrivalIsJudgedByTheNewRules`).
 - **A bulk pass asks the WindowServer before it asks AX
   (#1037).** Every bulk pass — `reconcileAll` (the config
   reload's and a rule install's) and the Desktop switch's batch

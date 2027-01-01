@@ -175,6 +175,11 @@ struct StartupWarmupSkipTests {
         // Showing a window, or the census gate (#1037) would
         // skip the app before the scan this pins.
         loop.onScreenNormalWindowIDs = onMain { [self.pid: [WindowID(1)]] }
+        // Each list read lands at once.
+        loop.axReads.dispatchOverride = { _, work in work() }
+        loop.axReads.deliver = { work in
+            MainActor.assumeIsolated { work() }
+        }
         loop.reconcileAll()
         #expect(loop.observes(pid: pid))
         #expect(windowQueries() == 1)

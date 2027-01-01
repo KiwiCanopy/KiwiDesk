@@ -36,15 +36,18 @@ extension KiwiCore {
         if mayReconcileWindowRulesNow { eventLoop.reconcileAll() }
     }
 
-    /// The one writer of `EventLoop.floatRules`. A changed guess
+    /// The one writer of `EventLoop.floatRules`. Changed rules
+    /// outdate every window list read in flight, and a changed guess
     /// forgets the verdicts of every app it reaches, so their next
     /// recheck judges them as at adoption — the float flag and the
     /// overlay flag with them.
     func installFloatRules(_ rules: FloatRules) {
-        let old = eventLoop.floatRules.guess
+        let old = eventLoop.floatRules
         eventLoop.floatRules = rules
-        guard old != rules.guess else { return }
-        eventLoop.rejudgeGuesses(from: old)
+        guard old != rules else { return }
+        eventLoop.offMain.noteRulesInstalled()
+        guard old.guess != rules.guess else { return }
+        eventLoop.rejudgeGuesses(from: old.guess)
     }
 
     /// The apps the Tile picker offers (#2071): those with a window

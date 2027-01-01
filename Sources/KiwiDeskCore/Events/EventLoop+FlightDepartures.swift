@@ -66,7 +66,9 @@ extension PrefetchedWindows {
 
 extension EventLoop {
     /// The readings of `appeared` a reconcile may adopt from: none
-    /// whose window departed while the read ran.
+    /// whose window departed while the read ran, and none at all where
+    /// the float rules changed during it: a fixed size is judged at
+    /// adoption alone (#2070), so the old rules' verdict would stay.
     func adoptableArrivals(
         _ prefetched: PrefetchedWindows?,
         pid: pid_t,
@@ -75,8 +77,11 @@ extension EventLoop {
         guard let prefetched, let started = prefetched.readStarted else {
             return [:]
         }
-        var arrivals = prefetched.arrivals
         let gone = offMain.departures.take(pid: pid, since: started)
+        guard prefetched.writesAtRead >= offMain.rulesWrite else {
+            return [:]
+        }
+        var arrivals = prefetched.arrivals
         for pair in appeared
         where gone.ids.contains(pair.id)
             || gone.elements.contains(where: { CFEqual($0, pair.element) })

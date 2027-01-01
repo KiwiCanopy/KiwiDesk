@@ -75,6 +75,11 @@ struct ProcessPolicyReadingTests {
         loop.readEnhancedUI = { _ in false }
         loop.writeEnhancedUI = { _, _ in }
         loop.writeManualAX = { _, _ in }
+        // Each list read lands at once.
+        loop.axReads.dispatchOverride = { _, work in work() }
+        loop.axReads.deliver = { work in
+            MainActor.assumeIsolated { work() }
+        }
         loop.axWindows = onMain { pid in
             box.windowQueries.append(pid)
             return []

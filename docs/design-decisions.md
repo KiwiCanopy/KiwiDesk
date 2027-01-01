@@ -29639,25 +29639,25 @@ Accessibility is the only reader that can say what a window *is*,
 and the only one that can block: a message to an app not servicing
 AX — one App-Napped with every window on another Desktop, or a
 headless agent — returns when the messaging timeout fires, not
-before. A bulk re-sync sent to every observed app waits ~1 s on each such
-app — in series on the main actor for a config reload, and for a
-Desktop switch, whose reads run off it (#2347), the switch's one
-fold held to its bound with that app's departures left standing
-until its read returns — and an empty target Desktop costs exactly
-as much, because the price was never the windows
-that arrived but the apps that did not answer
+before. A bulk re-sync sent to every observed app waits ~1 s on each
+such app. Every read runs off the main actor, so what waits differs:
+a config reload leaves that app's own windows unjudged, and a
+Desktop switch (#2347) holds its one fold to its bound, with that
+app's departures left standing until its read returns. An empty
+target Desktop costs exactly as much, because the price was never
+the windows that arrived but the apps that did not answer
 ([#1037](https://github.com/KiwiCanopy/KiwiDesk/issues/1037)). The
 WindowServer census answers the one question a bulk pass needs
 *before* reading — is there anything here to change — in ~1 ms and
 cannot block, the same trade the boot prefilter
-([#662](https://github.com/KiwiCanopy/KiwiDesk/issues/662)) and
-the adoption heal
-([#675](https://github.com/KiwiCanopy/KiwiDesk/issues/675))
-already made. An app tracking a window has a departure to remove
-or a verdict to re-check; one showing a window has an arrival to
-adopt; one doing neither has nothing the pass could change, and is
-skipped whole — never read partway, since the sweep that derives
-destroys from a live list must see all of it.
+([#662](https://github.com/KiwiCanopy/KiwiDesk/issues/662)) and the
+adoption heal
+([#675](https://github.com/KiwiCanopy/KiwiDesk/issues/675)) already
+made. An app tracking a window has a departure to remove or a
+verdict to re-check; one showing a window has an arrival to adopt;
+one doing neither has nothing the pass could change, and is skipped
+whole — never read partway, since the sweep that derives destroys
+from a live list must see all of it.
 
 The price is a beat, taken deliberately. The switch notification
 can fire before the arriving window composites (the
