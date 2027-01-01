@@ -94,7 +94,7 @@ extension SettingsModel {
     /// way back would take the gesture for one still trashed.
     func endTrash(ofGesturesTo name: String) {
         for saved in savedSwitches(to: name)
-        where config.gesture[saved.now.layer][saved.now.key] == saved.entry {
+        where pageHas(saved) {
             reachEdits.removal[.gesture]?[saved.now.spelling] = nil
         }
     }

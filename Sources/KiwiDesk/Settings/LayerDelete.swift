@@ -34,9 +34,8 @@ extension SettingsModel {
             rows: switches(drafted(cleanConfig, reachEdits))
                 .subtracting(switches(config.layers)),
             gestures: Set(
-                savedSwitches(to: page).filter {
-                    config.gesture[$0.now.layer][$0.now.key] != $0.entry
-                }.map(\.file)
+                savedSwitches(to: page).filter { !pageHas($0) }
+                    .map(\.file)
             )
         )
     }
@@ -48,6 +47,15 @@ extension SettingsModel {
         /// Its key under the page's layer names, on the page's base.
         let now: LayerGestureKey
         let entry: KiwiDeskCore.GestureEntry
+    }
+
+    /// Whether the page still has `saved`, or has it again: not one moved
+    /// onto its key, whatever that one runs.
+    func pageHas(_ saved: SavedSwitch) -> Bool {
+        let row = ReachSubject(family: .gesture, key: saved.now.spelling)
+        return config.gesture[saved.now.layer][saved.now.key] == saved.entry
+            && reachEdits.origins[row] == nil
+            && !reachEdits.origins.values.contains(row)
     }
 
     /// The saved gestures with a switch to the page's layer `name`.

@@ -103,6 +103,33 @@ extension LayerRevertRenameTests {
         #expect(beside.isEmpty)
     }
 
+    /// A gesture moved onto the trashed one's key is not it, though both
+    /// switch to one layer.
+    @Test(
+        "a gesture's trash stands where another one moves onto its key",
+        arguments: [false, true]
+    )
+    func trashedGestureReplaced(addsLayer: Bool) throws {
+        let model = try makeTrashModel()
+        let gone = LayerGestureKey("Coding", standard).spelling
+        let moved = LayerGestureKey("Coding", hyper).spelling
+        let whole = try home(model)
+        try #require(whole.gestures[gone] != nil)
+        try trash(.gesture, .everywhere, in: model)
+        model.config.gesture["Coding"][standard] =
+            model.config.gesture["Coding"][hyper]
+        model.config.gesture["Coding"][hyper] = nil
+        model.reachEdits.origins[
+            ReachSubject(family: .gesture, key: gone)
+        ] = .some(ReachSubject(family: .gesture, key: moved))
+        model.reachEdits.reach[.gesture, default: [:]][gone] =
+            ReachPick(reach: .listed(["Work"]))
+        model.deleteLayer("Other", .here)
+        if addsLayer { model.addLayer("Other") }
+        let saved = try savedHome(model)
+        #expect(saved.gestures[gone] == nil)
+    }
+
     /// The rows of `page` the draft took off, each a new row.
     private func addAgain(_ page: GuiConfig, in model: SettingsModel) {
         let left = Set(model.config.layers.flatMap(\.bindings).map(\.id))
