@@ -54,6 +54,33 @@ struct ClipboardFullDiskSwitchTests {
         #expect(bench.file.read() == .absent)
     }
 
+    /// The mark fails on, now with room for the write that explains it.
+    @Test("No failure stops an off whose settings file is gone")
+    func offUnmarkedWithRoom() async throws {
+        try await begin()
+        let file = bench.file
+        bench.desk.disk.refuseMark()
+        bench.desk.disk.fill { file.read() == .absent }
+        #expect(try await recorder.turnOff().value)
+        #expect(!recorder.isOn)
+        #expect(!bench.desk.vault.hasHistory)
+    }
+
+    @Test("Off is stored in the room its own file made")
+    func offStoredAtOnce() async throws {
+        try await begin()
+        let file = bench.file
+        bench.desk.disk.fill { file.read() == .absent }
+        let delete = try recorder.turnOff()
+        // Before the delete runs: it starts on this actor's next turn.
+        guard case .loaded(let found) = file.read() else {
+            Issue.record("nothing stored")
+            return
+        }
+        #expect(!found.isEnabled)
+        #expect(await delete.value)
+    }
+
     @Test("Off is stored once the history made room")
     func offStored() async throws {
         try await begin()

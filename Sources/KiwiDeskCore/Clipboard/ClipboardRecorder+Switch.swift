@@ -172,7 +172,7 @@ extension ClipboardRecorder {
     /// where something is still left to delete; what cannot be stored
     /// is thrown before anything stops. On a full disk the file goes
     /// instead, since the history may be what fills it, and "off" is
-    /// stored once that is gone (#4355).
+    /// stored as soon as it fits (#4355).
     func turnOff() throws(ClipboardSettingsFailure) -> Task<Bool, Never> {
         let found = readStored()
         // Never turned on: off leaves no file behind.
@@ -187,8 +187,9 @@ extension ClipboardRecorder {
         // record again after a crash.
         if try !writeIfRoom(off), file.read() != .loaded(off) {
             do { try file.remove() } catch { throw .notWritten }
-            // Its own room may be enough.
-            if try !writeIfRoom(off) { owesOff = true }
+            // Its own room may be enough. With the file gone, no
+            // failure may stop the delete.
+            if (try? writeIfRoom(off)) != true { owesOff = true }
         }
         stop()
         stored = off

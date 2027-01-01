@@ -79,7 +79,8 @@ code owes.
   Throw `ClipboardStore.Incomplete` while a file, or the old list
   with its text previews, is still there, at a second try too
   (`owed`, `fileStays`), and show what a reopen would
-  (`shownAsStored`), which opens on a full disk too (`reopens`).
+  (`shownAsStored`), which opens on a full disk too (`reopens`), save in a folder that
+  lost its Time Machine mark.
   Delete a file through `ClipboardStore.erase`, which remembers the
   ones that stay (`strayStays`).
 - **The key is bound to this Mac.** It derives from the keychain's
@@ -195,9 +196,11 @@ code owes.
   Only one that reads as off finishes a delete, and turning off
   stores that first (`unreadableSettings`, `turnOff`). On a full disk
   it removes the file instead, unless that says off already
-  (`ClipboardFullDiskSwitchTests` ▸ `storedOffStays`), deletes, then
-  stores "off"; until that lands only this run remembers it, and a
-  quit before then reads as unreadable settings. Ask what the
+  (`ClipboardFullDiskSwitchTests` ▸ `storedOffStays`), and stores
+  "off" as soon as it fits, before or after the delete; until that
+  lands only this run remembers it, and a quit before then reads as
+  unreadable settings. Once the file is gone, let no failed write
+  stop the delete (▸ `offUnmarkedWithRoom`). Ask what the
   settings say through `ClipboardRecorder.readStored`, since a bare
   read of the file misses that off (▸ `offOwed`). A changed shape
   bumps `ClipboardSettingsFile.format` and owes a crossing.
