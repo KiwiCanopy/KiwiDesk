@@ -13,11 +13,12 @@ extension SettingsModel {
         guard !trimmed.isEmpty else { return }
         profileWarning = nil
         do {
+            let page = writtenPage(of: source)
             let created = try core.copyProfile(
                 named: source,
                 to: trimmed,
-                with: config,
-                keysLeftOut: encodedReach?.keysLeftOut(by: source)
+                with: page.config,
+                keysLeftOut: page.leftOut
             )
             target = .storedProfile(created)
             reload()
@@ -29,6 +30,16 @@ extension SettingsModel {
             )
             core.onLog("profile copy failed: \(error)")
         }
+    }
+
+    /// The stored page `name` and the shared chords it leaves out, both
+    /// in the files' spelling, which match a chord by its text (#4396).
+    private func writtenPage(of name: String)
+        -> (config: GuiConfig, leftOut: [String: [String]]?)
+    {
+        var page = config
+        page.layers = encodedReach?.pageLayers(of: name) ?? config.layers
+        return (page, encodedReach?.keysLeftOut(by: name))
     }
 
     /// Overwrites stored profile with staged configuration (#18).
@@ -49,7 +60,8 @@ extension SettingsModel {
         // The look checklist first (#1752): its writes precede the
         // rule half's gui.json write.
         guard saveLookReach() else { return }
-        let leftOut = encodedReach?.keysLeftOut(by: name)
+        // Read before the rule half is saved, which resets the table.
+        let page = writtenPage(of: name)
         let rules = saveRuleReach()
         // The stored table stays too: a fresh read lacks the refused
         // profile, and the next Save would leave it out (#4071).
@@ -59,11 +71,11 @@ extension SettingsModel {
             // already written above — one encoder per field.
             try core.overwriteProfile(
                 named: name,
-                with: config,
+                with: page.config,
                 writingRules: ruleReachStored == nil,
                 screenOrder: screenNumbering.draft,
                 renamedSpaces: spaceRenamesToCarry,
-                keysLeftOut: leftOut
+                keysLeftOut: page.leftOut
             )
         } catch {
             profileWarning = ProfileFailure.savingFailed(

@@ -151,13 +151,12 @@ struct KeyPageLink {
         }.map(\.row)
         for at in rows.indices where rows[at].ref == nil {
             // A new row equal to one that left, or to one this profile
-            // leaves out, is that row again.
+            // leaves out, is that row again, its own spelling first.
             let row = rows[at].asked
+            let free = left + table.shared.filter { !used.contains($0.id) }
             let again =
-                left.first { $0.runsAs(row) }
-                ?? table.shared.first {
-                    $0.runsAs(row) && !used.contains($0.id)
-                }
+                free.first { $0.isWritten(as: row) }
+                ?? free.first { $0.runsAs(row) }
             guard let again,
                 let ref = table.ref(again.id, for: page.profile)
             else { continue }
@@ -189,7 +188,7 @@ struct KeyPageLink {
         var free = KeyRowTable.rows(files)
         var result: [UUID: UUID] = [:]
         for row in opened {
-            guard let at = free.firstIndex(where: { $0.runsAs(row) })
+            guard let at = free.firstIndex(where: { $0.isWritten(as: row) })
             else { continue }
             result[row.id] = free.remove(at: at).id
         }
@@ -211,7 +210,7 @@ extension KeyRowTable {
             return nil
         }
         return shared.first {
-            $0.runsAs(mine) && marks[profile]?.contains($0.id) != true
+            $0.isWritten(as: mine) && marks[profile]?.contains($0.id) != true
         }?.id
     }
 }

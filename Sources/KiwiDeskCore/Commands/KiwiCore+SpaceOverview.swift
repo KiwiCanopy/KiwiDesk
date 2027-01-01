@@ -13,6 +13,9 @@ extension KiwiCore {
     ) -> CommandResponse {
         switch command {
         case "space_overview.show":
+            if mouse.gestures.isRunningLua, mouse.gestures.closeKiwiHub() {
+                return .ok()
+            }
             uiBridge.onSpaceOverviewShow()
         case "space_overview.set_space_size":
             guard let size = Self.spaceOverviewSize(args.first) else {

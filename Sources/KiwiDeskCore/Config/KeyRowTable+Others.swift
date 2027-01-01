@@ -150,7 +150,8 @@ extension KeyPageEdit {
             guard gone.contains(row.id) else {
                 let isRival = taken.contains {
                     !$0.has && $0.linked.row.sharesChord(with: row)
-                        && !($0.joins != nil && $0.linked.row.runsAs(row))
+                        && !($0.joins != nil
+                            && $0.linked.row.isWritten(as: row))
                 }
                 if !isRival { rows.append(row) }
                 continue

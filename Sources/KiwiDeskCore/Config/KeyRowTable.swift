@@ -22,16 +22,21 @@ public struct KeyRow: Equatable, Sendable {
     /// Its chord, or a key sequence's whole tree.
     public var value: String { RuleReachTable<String>.value(of: binding) }
 
-    /// Whether both run the same action on the same chord here,
-    /// whatever each says of itself.
-    func runsAs(_ other: KeyRow) -> Bool {
-        layer == other.layer && binding.sameAction(as: other.binding)
+    /// Whether both run the same action on the same chord here, in any
+    /// spelling (#4396) and whatever each says of itself.
+    public func runsAs(_ other: KeyRow) -> Bool {
+        if isWritten(as: other) { return true }
+        guard binding.lua == other.binding.lua, sharesChord(with: other)
+        else { return false }
+        var other = other
+        other.binding.combo = binding.combo
+        return isWritten(as: other)
     }
 
-    /// Whether both sit on one chord of one layer.
-    func sharesChord(with other: KeyRow) -> Bool {
-        layer == other.layer && !binding.combo.isEmpty
-            && binding.combo == other.binding.combo
+    /// Whether the files have both for one row: `runsAs`, by the
+    /// chord's text.
+    func isWritten(as other: KeyRow) -> Bool {
+        layer == other.layer && binding.sameAction(as: other.binding)
     }
 
     /// Whether both run one action, on whatever chord.

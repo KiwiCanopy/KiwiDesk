@@ -71,8 +71,8 @@ struct GestureBindingTests {
             layer: KeyLayer.defaultName
         )
         // The trackpad ladder (#1873 ▸ Ruling 2026-11-15): two
-        // fingers windows, three Spaces and their overview, four
-        // screens.
+        // fingers windows, three Spaces and their overviews,
+        // four screens.
         #expect(
             resolved[GestureKey(.swipe3, hyper)]
                 == .split(
@@ -80,9 +80,13 @@ struct GestureBindingTests {
                         axes: [.leftRight: .space],
                         arms: [
                             .up: LuaAction(
+                                lua: KiwiCore.spaceOverviewLua,
+                                kind: .navigation
+                            ),
+                            .down: LuaAction(
                                 lua: KiwiHubSide.spaces.lua,
                                 kind: .navigation
-                            )
+                            ),
                         ]
                     )
                 )
