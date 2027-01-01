@@ -52,10 +52,11 @@ extension KiwiCore {
         return .object(["palettes": .array(rows)])
     }
 
-    /// Colours move no window, so nothing retiles.
+    /// Colours move no window, so this repaints and runs no pass.
     private func applyPalette(_ args: [JSONValue]) -> CommandResponse {
         findPalette(args) { palette in
             palette.apply(to: &tiler.settings)
+            repaintWithoutPass()
             return .ok()
         }
     }

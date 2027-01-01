@@ -29,6 +29,7 @@ struct SpaceOverviewSeamTests {
         "Core's one-reader hooks are assigned once in the app",
         arguments: [
             "onRetile", "onScreensRest", "onDesktopsRead", "onTitleChange",
+            "onWindowResize",
         ]
     )
     func hooksAssignedOnce(hook: String) throws {

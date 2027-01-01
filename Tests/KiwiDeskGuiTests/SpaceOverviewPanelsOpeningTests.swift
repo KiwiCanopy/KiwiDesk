@@ -186,6 +186,20 @@ struct SpaceOverviewPanelsOpeningTests {
         #expect(fixture.due.count == 1)
     }
 
+    @Test("sizes that change are read once, where pictures show (#4576)")
+    func sizes() {
+        let panels = Fixture(.panels)
+        panels.controller.windowResized()
+        #expect(panels.due.isEmpty)
+        let fixture = Fixture(.pictures)
+        fixture.rig.desk[0][0].sizes = [1: CGSize(width: 300, height: 700)]
+        for _ in 0..<5 { fixture.controller.windowResized() }
+        #expect(fixture.due.count == 1)
+        fixture.runDue()
+        let window = fixture.rig.model.columns[0].spaces[0].window(WindowID(1))
+        #expect(window?.size == CGSize(width: 300, height: 700))
+    }
+
     /// Nobody saw it, so the shortcut would seem dead.
     @Test("a refusal before the first draw starts over without pictures")
     func deniedUnseen() {

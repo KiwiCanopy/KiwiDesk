@@ -20,6 +20,8 @@ final class SpaceOverviewSpace {
         let info: DesktopOverview.Window
         let place: Place
         let isFloating: Bool
+        /// Its real size, which its place need not have (`SpaceDesk`).
+        let size: CGSize
         var id: WindowID { info.id }
 
         /// Where the picture draws it, nil where it does not.
@@ -155,7 +157,8 @@ final class SpaceOverviewSpace {
             return Window(
                 info: info,
                 place: place,
-                isFloating: window.floating
+                isFloating: window.floating,
+                size: window.size
             )
         }
         appendFullScreen(line.windows.filter { $0.block == .fullScreen })
@@ -194,7 +197,8 @@ final class SpaceOverviewSpace {
                 Window(
                     info: info,
                     place: .fullScreen(frame),
-                    isFloating: false
+                    isFloating: false,
+                    size: frame.size
                 )
             )
             x = frame.maxX
