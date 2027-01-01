@@ -73,7 +73,9 @@ struct KeyPageEdit {
         for at in link.rows.indices where isShared(at) { writeShared(at) }
         reachOthers()
         settleRenamed()
+        settleCleared()
         settleSharedChords()
+        settleReplaced()
         settleMarks()
         // A file marks a chord, so a row without one cannot be left out.
         let live = Set(
@@ -116,10 +118,7 @@ struct KeyPageEdit {
 
     private mutating func remove(_ gone: KeyPageLink.Gone) {
         guard let id = gone.sharedID else {
-            for (other, twin) in before.twins(of: gone.row, in: editing)
-            where removes(gone, from: other) {
-                table.own[other]?.removeAll { $0.id == twin }
-            }
+            removeCounted(gone)
             return
         }
         if removal(of: gone) == .everywhere {
@@ -216,6 +215,7 @@ struct KeyPageEdit {
             let twins = before.twins(of: row, in: editing)
             return .listed(Set(twins.keys).union([editing]))
         }
+        if let holders = holdersOfReplaced(linked) { return .listed(holders) }
         guard page.isLoaded else { return alone }
         // A new row of an action follows how this page has it: its own
         // where the page leaves a shared one out, else as the others.
@@ -315,10 +315,14 @@ struct KeyPageEdit {
     /// no edit named, which goes everywhere.
     private mutating func settleSharedChords() {
         let moved = moved
-        let winners = table.shared.filter { moved.contains($0.id) }
+        let won = Set(
+            table.shared.filter { moved.contains($0.id) }
+                .compactMap(KeyRowPlace.init)
+        )
+        guard !won.isEmpty else { return }
         table.shared.removeAll { row in
             !moved.contains(row.id)
-                && winners.contains { $0.sharesChord(with: row) }
+                && KeyRowPlace(row).map(won.contains) == true
         }
     }
 }

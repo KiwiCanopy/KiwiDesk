@@ -40,6 +40,7 @@ extension RuleReachSnapshot {
         draft.layers = draft.layers.spellingSequences(
             as: fileKeyCopies[name]?.layers ?? []
         ).spellingSequences(as: stored)
+        draft = draft.spellingChords(as: keyLayers)
         var holders: [String: Set<String>] = [:]
         for profile in keyLayers.profiles {
             for layer in storedKeyLayers(for: profile) {
@@ -98,7 +99,7 @@ extension RuleReachSnapshot {
             opened: opened,
             // No profile's Spaces or lineups are on it.
             renames: .none
-        )
+        ).spellingChords(as: keyLayers)
         var edit = KeyPageEdit(
             page,
             link: keyPageLink(page),
@@ -114,8 +115,8 @@ extension RuleReachSnapshot {
         keyLayers.marks = keyLayers.marks.mapValues {
             $0.intersection(left)
         }
-        pageKeyBase = layers
-        encodeOthers(besides: "", over: layers)
+        pageKeyBase = page.layers
+        encodeOthers(besides: "", over: page.layers)
     }
 
     private mutating func encodeOthers(
@@ -155,6 +156,12 @@ extension RuleReachSnapshot {
 }
 
 extension RuleReachSnapshot {
+    /// `name`'s page as the save spells it, for a stored page's own Save
+    /// (`overwriteProfile`); nil where another page was encoded.
+    public func pageLayers(of name: String) -> [KeyLayer]? {
+        keyPage.flatMap { $0.profile == name ? $0.layers : nil }
+    }
+
     /// The base layers the save leaves.
     public var keyBase: [KeyLayer] { pageKeyBase ?? storedKeyBase }
 

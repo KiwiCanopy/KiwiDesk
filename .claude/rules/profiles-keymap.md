@@ -315,7 +315,10 @@ through `saveRuleReach`, which clears the copy; a row in its own
 words is the profile's, and stays when the shared row moves or goes
 unrecorded (`KeyOverrideCopyTests`, `KeyOverrideOwnRowTests`, #4299),
 but goes when a trash's answer names the profile
-(`KeyRowRemovedFromTests`, #4393).
+(`KeyRowRemovedFromTests`, #4393). An answer for every profile reaches
+each row the label counts, shared or owned: a trash removes them, a ×
+takes their key and leaves their words (`KeyRowCountedTests`, #4420,
+#4440).
 Address a shortcut row by its id (`KeyBinding.id`), never by its
 action, its chord or its place: an action can have several rows, and
 none of them is the first (#4312). `KeyRowTable` holds the shared rows,
@@ -337,7 +340,12 @@ the page under a dirty draft leaves each row one id in the draft and in
 through `RuleReachSnapshot.encodeKeys`, and the shared rows with no
 profile loaded through `encodeSharedKeys`. Take every row that moves out
 of a profile before one goes in, so the page's order decides nothing
-(`KeyReachModelTests`, `KeyRowEditTests`). A reader
+(`KeyReachModelTests`, `KeyRowEditTests`). Compare two chords through
+`KeyRowPlace` or `sharesChord`, never as text, and write a touched row
+in the spelling the files hold, or one chord keeps two rows (#4396). A
+row that turns shared replaces the shared row of its action the page no
+longer shows, in each profile that gets it (`KeyRowOneKeyTests`, #4395,
+#4457). A reader
 asking which chords an action holds takes `values(_:for:)` or
 `sharedValues(_:)` (`KeyRowTableTests`). In the draft a pick and a
 removal are filed under the row's id, so a rename or a new action

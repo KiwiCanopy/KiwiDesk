@@ -36,7 +36,7 @@ struct KeyReachOracle: Equatable {
         var reach = Reach.standard
     }
     /// A row the page shows after its edits.
-    private struct Item {
+    struct Item {
         /// The row it was; nil for an added one.
         var row: Row?
         var was: Shared?
@@ -103,30 +103,13 @@ struct KeyReachOracle: Equatable {
         _ added: [Added]
     ) {
         let was = self
-        for (row, fate) in fates where fate == .everywhere {
-            switch row {
-            case .shared(let tag):
-                shared[tag] = nil
-                // A shared row's label counts an own row that runs the
-                // same too (#4393).
-                guard let gone = was.shared[tag] else { continue }
-                for name in profiles.keys
-                where name != page
-                    && was.profiles[name]?.own[gone.chord] == gone.action
-                {
-                    profiles[name]?.own[gone.chord] = nil
-                }
-            case .own(let chord):
-                for name in was.twins(page, chord) {
-                    profiles[name]?.own[chord] = nil
-                }
-            }
-        }
+        removeEverywhere(page, fates)
         var items = items(page, from: was, isLoaded, fates, added)
         writeShared(&items, fates, was.rows(page))
         for name in profiles.keys where name != page {
             settle(name, from: was, page, items)
         }
+        settleReplaced(page, items)
         settlePage(page, fates, items)
         for name in profiles.keys {
             profiles[name]?.refused.formIntersection(shared.keys)
@@ -252,7 +235,7 @@ struct KeyReachOracle: Equatable {
     }
 
     /// The profiles that were given the own row on `chord` with `page`.
-    private func twins(_ page: String, _ chord: String) -> [String] {
+    func twins(_ page: String, _ chord: String) -> [String] {
         guard let action = profiles[page]?.own[chord],
             !hasShared(page, action)
         else { return [] }

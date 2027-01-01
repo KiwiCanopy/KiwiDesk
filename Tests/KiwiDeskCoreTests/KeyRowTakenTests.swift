@@ -198,4 +198,28 @@ struct KeyRowTakenTests {
         desk.save(page)
         #expect(desk.runs("Home") == [" safari()"])
     }
+
+    /// A sequence is no taker of its own key (#4401).
+    @Test("a sequence back on its key, edited, is this page's")
+    func editedSequenceBack() throws {
+        let tree = KeyBinding(
+            combo: "alt+k",
+            kind: .sequence,
+            steps: [KeyBinding(combo: "a", lua: "one()")]
+        )
+        var desk = KeyDesk(
+            base: [KeyLayer(name: KeyLayer.defaultName, bindings: [tree])],
+            overrides: [("Work", nil), ("Home", nil)]
+        )
+        var page = desk.page("Work")
+        let id = page.layers[0].bindings[0].id
+        page.released = [id]
+        page.edit(id) { $0.steps?[0].lua = "two()" }
+        desk.save(page)
+        func step(_ name: String) -> String? {
+            desk.layers(name).first?.bindings.first?.steps?.first?.lua
+        }
+        #expect(step("Work") == "two()")
+        #expect(step("Home") == "one()")
+    }
 }

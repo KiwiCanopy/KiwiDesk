@@ -50,6 +50,9 @@ extension SettingsModel {
         // rule half's gui.json write.
         guard saveLookReach() else { return }
         let leftOut = encodedReach?.keysLeftOut(by: name)
+        // The files match a chord by its text (#4396).
+        var written = config
+        written.layers = encodedReach?.pageLayers(of: name) ?? config.layers
         let rules = saveRuleReach()
         // The stored table stays too: a fresh read lacks the refused
         // profile, and the next Save would leave it out (#4071).
@@ -59,7 +62,7 @@ extension SettingsModel {
             // already written above — one encoder per field.
             try core.overwriteProfile(
                 named: name,
-                with: config,
+                with: written,
                 writingRules: ruleReachStored == nil,
                 screenOrder: screenNumbering.draft,
                 renamedSpaces: spaceRenamesToCarry,
