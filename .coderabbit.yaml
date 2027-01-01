@@ -45,7 +45,7 @@ reviews:
       mode: "off"
 
   # Nothing written into the pull request itself. A summary that
-  # someone asks for goes into the comment, and the placeholder is
+  # someone asks for should go into the comment, and the placeholder is
   # one nobody types: its default, "@coderabbitai" in a title,
   # rewrites that title.
   high_level_summary: false
