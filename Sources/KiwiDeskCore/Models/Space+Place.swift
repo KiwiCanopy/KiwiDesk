@@ -84,15 +84,15 @@ extension Space {
         handTrackBreakToSuccessor(of: window)
     }
 
-    /// A handed break becomes `window`'s own, as in `replace` (#1387).
+    /// A handed break becomes `window`'s own, as in `replace` (#1387);
+    /// its width was only lent and goes back to its head (#4236).
     private mutating func takeHead(
         _ window: WindowID,
         from target: WindowID
     ) {
         if trackBreaks.remove(target) != nil { trackBreaks.insert(window) }
-        handedBreaks.remove(target)
-        if let weight = trackWeights.removeValue(forKey: target) {
-            trackWeights[window] = weight
-        }
+        let weight = trackWeights.removeValue(forKey: target)
+        guard handedBreaks.remove(target) == nil else { return }
+        if let weight { trackWeights[window] = weight }
     }
 }

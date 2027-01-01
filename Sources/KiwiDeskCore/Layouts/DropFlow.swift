@@ -35,9 +35,12 @@ public struct DropFlow: Sendable, Equatable {
         case .stack:
             return stack(windows, context)
         case .track:
-            guard TrackLayout.zones(for: windows, in: context) != nil
-            else { return [:] }
+            let zones = TrackLayout.zones(for: windows, in: context) ?? []
+            let placed = Set(
+                zones.filter { !$0.piles(in: context) }.flatMap(\.members)
+            )
             return all(horizontal: context.track.axis == .horizontal)
+                .filter { placed.contains($0.key) }
         case .grid:
             return grid(windows, context)
         case .scrolling:
@@ -62,6 +65,7 @@ public struct DropFlow: Sendable, Equatable {
             if depth < plan.splits.count {
                 horizontal = plan.splits[depth]
             } else if let zone = plan.zone {
+                if zone.piles(in: context) { break }
                 horizontal = !zone.vertical
             } else {
                 horizontal = BspLayout.sideBySide(
@@ -110,7 +114,7 @@ public struct DropFlow: Sendable, Equatable {
         let params = context.stack
         let position = params.stackPosition
         var flows: [WindowID: DropFlow] = [:]
-        for zone in zones {
+        for zone in zones where !zone.piles(in: context) {
             let isMaster = zone.ordinal == 0
             let flow =
                 isMaster && params.masterCount <= 1

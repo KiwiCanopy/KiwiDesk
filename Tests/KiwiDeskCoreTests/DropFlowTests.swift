@@ -171,4 +171,27 @@ struct DropFlowTests {
             #expect(flows(mode, small).isEmpty, "\(mode)")
         }
     }
+
+    /// The area holds the zone side by side, never one window in it.
+    @Test(
+        "windows of a zone that piles have no edge",
+        arguments: [LayoutMode.bsp, .track, .stack]
+    )
+    func piled(_ mode: LayoutMode) {
+        let low = context {
+            $0.bounds = CGRect(x: 0, y: 0, width: 1600, height: 120)
+            $0.track.axis = .vertical
+            $0.stack.masterOrientation = .vertical
+            $0.stack.stackPosition = .right
+            $0.stack.masterCount = 2
+        }
+        if mode == .bsp {
+            let small = context {
+                $0.bounds = CGRect(x: 0, y: 0, width: 120, height: 90)
+            }
+            #expect(flows(mode, small).isEmpty)
+        } else {
+            #expect(flows(mode, low).isEmpty)
+        }
+    }
 }

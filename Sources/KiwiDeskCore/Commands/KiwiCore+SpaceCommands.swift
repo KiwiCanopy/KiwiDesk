@@ -225,6 +225,9 @@ extension KiwiCore {
         }
         let tiles = tilesInOrder
         if case .beside(let neighbor, let side) = slot {
+            if side == .before {
+                state.returnLentWidth(heldBy: neighbor, in: target)
+            }
             return state.workspaces.add(
                 window,
                 to: target,

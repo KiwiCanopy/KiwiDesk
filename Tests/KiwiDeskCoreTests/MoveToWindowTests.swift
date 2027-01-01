@@ -5,7 +5,9 @@ import Testing
 @testable import KiwiDeskCore
 
 /// `move_to_window` puts one window beside another by id (#4528),
-/// through the reorder of its own Space or a Space move.
+/// through the reorder of its own Space or a Space move. On the main
+/// actor for `KiwiCore`: one core per case, a few commands, no AppKit
+/// view, and an animation that is cancelled, never awaited.
 @Suite("move_to_window (#4528)", .serialized)
 @MainActor
 struct MoveToWindowTests {
@@ -93,6 +95,38 @@ struct MoveToWindowTests {
         #expect(row(core, Self.two) == [4, 1, 5])
         #expect(
             core.state.workspaces[Self.two]?.trackBreaks == [id(4), id(5)]
+        )
+    }
+
+    enum Loan: CaseIterable { case holderGoes, headTaken, headTakenFromAway }
+
+    /// Window 3 holds hidden window 2's column and width.
+    @Test(
+        "a hidden column's width comes back with its window (#4236)",
+        arguments: Loan.allCases
+    )
+    func returnsTheLoan(_ loan: Loan) {
+        let core = makeCore()
+        core.state.workspaces.withSpace(Self.one) {
+            $0.mode = .track
+            $0.trackBreaks = [id(1), id(2)]
+            $0.trackWeights = [id(2): 1.5]
+        }
+        core.handle(.windowHidden(id(2)))
+        let held = core.state.workspaces[Self.one]
+        #expect(held?.handedBreaks == [id(3)])
+        #expect(held?.trackWeights == [id(3): 1.5])
+        let response =
+            switch loan {
+            case .holderGoes: move(core, "after", 1, 3)
+            case .headTaken: move(core, "before", 3, 1)
+            case .headTakenFromAway: move(core, "before", 3, 4)
+            }
+        #expect(response.isSuccess)
+        #expect(core.state.workspaces[Self.one]?.trackWeights == [:])
+        core.handle(.windowCreated(window(2)))
+        #expect(
+            core.state.workspaces[Self.one]?.trackWeights == [id(2): 1.5]
         )
     }
 

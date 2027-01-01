@@ -81,6 +81,10 @@ extension KiwiCore {
             moved = $0.place(window, side, target, isTiled: tiles)
         }
         if moved {
+            state.returnLentWidth(heldBy: window, in: space)  // #4236
+            if side == .before {
+                state.returnLentWidth(heldBy: target, in: space)
+            }
             finishSwap(
                 in: space,
                 crossedZones: masters
