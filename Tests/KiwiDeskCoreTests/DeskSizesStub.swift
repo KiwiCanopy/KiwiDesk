@@ -15,15 +15,17 @@ import Foundation
 struct DeskSizesStub {
     let root: URL
     let file: URL
+    /// A swap's state file, as `swap-instance.sh` writes it.
+    var swap: URL { root.appendingPathComponent("swap.state") }
     private var world: URL { root.appendingPathComponent("world.json") }
-    private var app: URL { root.appendingPathComponent("KiwiDesk.app") }
+    var app: URL { root.appendingPathComponent("KiwiDesk.app") }
     private var io: URL { root.appendingPathComponent("desk-io") }
 
     init() throws {
         root = testTemporaryDirectory.appendingPathComponent(
             "desk-sizes-\(UUID().uuidString)"
         )
-        file = root.appendingPathComponent("sizes")
+        file = root.appendingPathComponent("kiwidesk-test-desk.sizes")
         let exe = app.appendingPathComponent("Contents/MacOS/KiwiDesk")
         try FileManager.default.createDirectory(
             at: exe.deletingLastPathComponent(),
@@ -115,6 +117,21 @@ struct DeskSizesStub {
             environment: ProcessInfo.processInfo.environment.merging(
                 ["KIWIDESK_DESK_IO": io.path, "KIWIDESK_DESK_PACE": "0"]
             ) { $1 }
+        )
+    }
+
+    /// Runs `line` with the functions of `scripts/owner-sizes.sh`.
+    func swapping(_ line: String) throws -> ScriptRun {
+        let lib = scriptFixtureRepoRoot()
+            .appendingPathComponent("scripts/owner-sizes.sh").path
+        return try spawn(
+            "/bin/bash",
+            ["-uc", ". \"$0\"; APP=$1 STATE=$2; \(line)"]
+                + [lib, app.path, swap.path],
+            environment: ProcessInfo.processInfo.environment.merging(
+                ["KIWIDESK_DESK_IO": io.path, "KIWIDESK_DESK_PACE": "0"]
+            ) { $1 },
+            scratch: root
         )
     }
 

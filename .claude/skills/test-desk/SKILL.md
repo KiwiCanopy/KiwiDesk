@@ -74,8 +74,10 @@ Space: it shows each of those Spaces and Desktops for a moment, then
 puts back the Desktop and Space each screen showed. At the first input
 it stops where it is, and with a full-screen app in front it does not
 start. When it says "sizes still owed", run
-`scripts/test-desk sizes` once nobody is at the Mac, and before the
-next `up`, which records anew. Sizes set by hand in another layout, or
+`scripts/test-desk sizes` once nobody is at the Mac; the next `up`
+within half a day keeps them owed. A run with several `up`s passes
+`down --more` for each but the last, so the sizes come back once.
+Sizes set by hand in another layout, or
 in a Space with one window, are not recorded: note them yourself.
 
 KiwiDesk 6.3.0 to 6.4.0 leave Control held after `focus_desktop`

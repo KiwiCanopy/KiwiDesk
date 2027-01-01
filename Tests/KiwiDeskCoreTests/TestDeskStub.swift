@@ -120,10 +120,16 @@ struct TestDeskStub {
     /// beside a running instance) or "brief" (the app quits within a second,
     /// as on the machine-wide lock). `exported` is a KIWIDESK_HOME
     /// the calling shell exports.
-    func down(open: String = "run", exported: String? = nil) throws
-        -> ScriptRun
-    {
-        try script(["down"], open: open, exported: exported)
+    func down(
+        open: String = "run",
+        exported: String? = nil,
+        more: Bool = false
+    ) throws -> ScriptRun {
+        try script(
+            ["down"] + (more ? ["--more"] : []),
+            open: open,
+            exported: exported
+        )
     }
 
     /// `scripts/test-desk cli <args>` on this desk.

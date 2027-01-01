@@ -57,6 +57,17 @@ struct ExecTestsTestDeskSizes {
         #expect(FileManager.default.fileExists(atPath: desk.sizes.path))
     }
 
+    @Test("down --more leaves the sizes for the run's last down")
+    func moreLeavesThem() throws {
+        let desk = try TestDeskStub()
+        defer { desk.remove() }
+        try file(desk)
+        let run = try desk.down(more: true)
+        #expect(run.status == 0, "\(run.stderr)")
+        #expect(run.stdout.contains("last swap"), "\(run.stdout)")
+        #expect(FileManager.default.fileExists(atPath: desk.sizes.path))
+    }
+
     @Test("down lets go of a key left held, unless the Mac is in use")
     func downLeavesAHand() throws {
         let desk = try TestDeskStub()

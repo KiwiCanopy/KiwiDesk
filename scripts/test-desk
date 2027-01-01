@@ -5,7 +5,7 @@
 # Usage: scripts/test-desk up <bundle.app> [--root <dir>]
 #        scripts/test-desk windows <n>     open n subject windows
 #        scripts/test-desk cli <args…>     the CLI, on the test desk
-#        scripts/test-desk down
+#        scripts/test-desk down [--more]
 #        scripts/test-desk sizes           what `down` gives back, again
 #        scripts/test-desk regen           rewrite the fixture
 #
@@ -27,6 +27,7 @@
 # A quit drops the sizes the owner set by hand, so `up` records those of
 # their Scrolling Spaces and `down` gives them back (scripts/desk-sizes).
 # With somebody at the Mac it stops, and `sizes` tries again later.
+# `down --more` leaves them for a later `down` of the same run.
 set -uo pipefail
 # An exported KIWIDESK_HOME would reach the owner's reopened KiwiDesk
 # through `open` (#4029); the desk's own calls set it per command.
@@ -37,8 +38,7 @@ FIXTURE="$HERE/Tests/KiwiDeskCoreTests/TestDesk"
 SUITE="com.kiwicanopy.kiwidesk.testdesk"
 LABEL="org.kiwidesk.KiwiDesk"
 POINTER="${TMPDIR:-/tmp}/kiwidesk-test-desk.root"
-SIZES="${TMPDIR:-/tmp}/kiwidesk-test-desk.sizes"
-IO="${KIWIDESK_DESK_IO:-$HERE/scripts/desk-io}"
+. "$HERE/scripts/owner-sizes.sh"
 SUBJECT="KDSubject.app"
 SUBJECT_ID="org.kiwidesk.test-desk-subject"
 
@@ -172,14 +172,6 @@ let_go_idle() {  # of a Control 6.4.0 left held (#4522), unless
     "$IO" release || true
 }
 
-give_back_sizes() {  # to the owner's KiwiDesk at $1
-    [ -f "$SIZES" ] || return 0
-    "$HERE/scripts/desk-sizes" restore "$1" "$SIZES" && return 0
-    echo "test-desk: sizes still owed; run scripts/test-desk sizes" \
-        "while nobody is at the Mac"
-    return 1
-}
-
 untracked() {  # of window ids $@, those the desk's get_state lacks
     local state
     state=$(desk_cli get_state 2>/dev/null) || { echo "$@"; return; }
@@ -214,9 +206,7 @@ up)
     printf 'prev=%s\nmine=%s\n' "$PREV" "$MINE" > "$ROOT/state"
     echo "$ROOT" > "$POINTER"
     if [ -n "$PREV" ]; then
-        [ -f "$SIZES" ] && echo "test-desk: sizes still owed from the" \
-            "last desk are recorded anew"
-        "$HERE/scripts/desk-sizes" record "$PREV" "$SIZES"
+        record_sizes "$PREV" "$ROOT/state"
         stop pids_of "$PREV"
     fi
     seed_defaults "$MINE"
@@ -275,7 +265,9 @@ sizes)
     [ -z "$(root_dir)" ] || die "a test desk is up; run down first"
     PREV="$(running)"
     [ -n "$PREV" ] || die "no KiwiDesk is running"
-    give_back_sizes "$PREV"
+    [ -z "$(swapped_out "$PREV")" ] || die "a swap is up;" \
+        "give the owner's KiwiDesk back first: $(swapped_out "$PREV")"
+    give_back_sizes "$PREV" ""
     ;;
 down)
     ROOT="$(root_dir)"
@@ -306,7 +298,7 @@ down)
         [ -n "$back" ] || die "$PREV did not start; open it by hand"
         echo "running: $PREV"
         let_go_idle
-        give_back_sizes "$PREV"
+        give_back_sizes "$PREV" "$ROOT/state" "${2:-}"
     fi
     let_go_idle
     exit "$left"
@@ -316,6 +308,6 @@ regen)
         swift test --filter TestDeskFixtureTests
     ;;
 *)
-    sed -n 2,29p "$0"; exit 2
+    sed -n 2,30p "$0"; exit 2
     ;;
 esac

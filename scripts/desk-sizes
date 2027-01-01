@@ -6,15 +6,16 @@ Usage: scripts/desk-sizes record <KiwiDesk.app> <file>
 
 KiwiDesk drops a size set by hand when it quits, by design. `record`
 files the windows' sizes of every Scrolling Space with at least two
-windows, on every Desktop; a file still there is replaced once KiwiDesk
-has answered. `restore` shows each of those Spaces, resizes one window
+windows, on every Desktop. A size the file still owes from the last half
+day wins over the one drawn now, which that quit already reset.
+`restore` shows each of those Spaces, resizes one window
 where the size differs, and goes back. One window is enough: a whole
 Scrolling Space shares one size. A window its app keeps larger says
 nothing about it, so the size most windows had is the one compared.
 
 `restore` stops where it is at any input that is not its own. What did
 not come back stays in the file; the file goes once nothing is owed.
-`scripts/test-desk` runs both.
+`scripts/owner-sizes.sh` runs both.
 """
 import json
 import os
@@ -27,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 IO = os.environ.get("KIWIDESK_DESK_IO") or f"{HERE}/desk-io"
 PACE = float(os.environ.get("KIWIDESK_DESK_PACE") or 1)
 NEAR = 2  # points two sizes may differ and still be one
+RUN = 12 * 3600  # seconds a size stays owed past a new record
 
 
 class Somebody(Exception):
@@ -38,7 +40,7 @@ class Failed(Exception):
 
 
 def say(*words):
-    print("test-desk:", *words, flush=True)
+    print("sizes:", *words, flush=True)
 
 
 def wait(seconds):
@@ -115,6 +117,7 @@ def record(app, file):
     sizes, front = frames(), desktops()
     floats = {w["id"] for w in now["windows"] if w.get("floating")}
     away = {w["id"]: w.get("desktop") for w in now.get("away_windows") or []}
+    last = still_owed(file)
     owed = []
     for space in now["spaces"]:
         if space["mode"] != "scrolling":
@@ -130,12 +133,27 @@ def record(app, file):
                      if i not in floats and str(i) in sizes}
             # No number: on a full-screen Space, which no command shows.
             if desktop is not None and len(tiled) > 1:
+                old = last.get((desktop, space["id"]), {})
+                if len(old.keys() & tiled.keys()) > 1:
+                    tiled = old
                 owed.append({"desktop": desktop, "space": space["id"],
                              "sizes": tiled})
     if owed:
         keep(file, owed)
     elif os.path.exists(file):
         os.remove(file)
+
+
+def still_owed(file):
+    """The sizes a restore left in `file`, by Desktop and Space."""
+    try:
+        if time.time() - os.path.getmtime(file) > RUN:
+            return {}
+        with open(file) as f:
+            return {(r["desktop"], r["space"]): r["sizes"]
+                    for r in json.load(f)}
+    except (OSError, ValueError):
+        return {}
 
 
 def keep(file, owed):

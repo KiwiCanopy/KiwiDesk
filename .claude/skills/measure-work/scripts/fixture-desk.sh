@@ -1,7 +1,7 @@
 #!/bin/bash
 # The fixed desk a release comparison measures on (#1910).
 # Usage: fixture-desk.sh up <bundle.app> <state-dir> [extra.lua]
-#        fixture-desk.sh down <state-dir>
+#        fixture-desk.sh down <state-dir> [--more]
 # `up` stops the running KiwiDesk by its own path, points
 # ~/.config/KiwiDesk at a fresh Lua-only config (every release reads
 # init.lua and none migrates it, where an older build refuses a newer
@@ -26,6 +26,9 @@
 # state dir. Once the fixture's KiwiDesk has quit, it restores the
 # config link and reopens the KiwiDesk that was running. Run `down`
 # before the next bundle's `up`, so every bundle starts fresh.
+# `up` records the sizes the owner set by hand, which a quit drops, and
+# `down` gives them back before it returns; `--more` leaves them for
+# the `down` of the run's last bundle.
 # [extra.lua] is appended to the config, for a setting one release
 # has and an older one lacks — e.g. turning 2.2.0's Space-switch
 # slide off so it compares with a release whose default does not.
@@ -37,6 +40,7 @@ MACHINE="$HOME/Library/Application Support/KiwiDesk"
 SNAPSHOTS=(".state_snapshot" ".session_snapshot")
 HERE="$(cd "$(dirname "$0")/../../../.." && pwd -P)"
 SUBJECT_ID="org.kiwidesk.test-desk-subject"
+. "$HERE/scripts/owner-sizes.sh"
 CODE="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
 
 running() {
@@ -231,7 +235,10 @@ up)
     # Stop first, so the owner's build writes its snapshot into its
     # own folders, never into the fixture; then set the machine
     # folder's aside, which the link does not separate.
-    [ -n "$PREV" ] && { stop "$PREV" || exit 1; }
+    if [ -n "$PREV" ]; then
+        record_sizes "$PREV" "$DIR/state"
+        stop "$PREV" || exit 1
+    fi
     mkdir -p "$DIR/aside"
     for f in "${SNAPSHOTS[@]}"; do
         [ -e "$MACHINE/$f" ] && mv "$MACHINE/$f" "$DIR/aside/"
@@ -281,7 +288,12 @@ down)
     ln -sfn "$(get link)" "$LINK"
     echo "config link: $(readlink "$LINK")"
     if [ -n "$PREV" ]; then
-        launch "$PREV" && echo "running: $PREV" || left=1
+        if launch "$PREV"; then
+            echo "running: $PREV"
+            give_back_sizes "$PREV" "$DIR/state" "${3:-}"
+        else
+            left=1
+        fi
     fi
     exit "$left"
     ;;
