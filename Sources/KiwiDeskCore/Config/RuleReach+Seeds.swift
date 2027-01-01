@@ -50,25 +50,27 @@ extension KeyRowTable {
         _ seeds: [String: String],
         editing: String
     ) -> [String: Int] {
-        let taking = seeds.map { key, value in
+        var taking: [KeyRowPlace: [KeyRow]] = [:]
+        for (key, value) in seeds {
             let parts = RuleReachTable<String>.keyParts(key)
-            return KeyRow(
+            let row = KeyRow(
                 layer: parts.layer,
                 binding: RuleReachTable<String>.sequenceTree(value)
                     ?? KeyBinding(combo: value, lua: parts.lua)
             )
+            guard let place = KeyRowPlace(row) else { continue }
+            taking[place, default: []].append(row)
         }
         var lost: [String: Int] = [:]
         for profile in profiles where profile != editing {
             let gone = held(by: profile).filter { held in
-                guard let key = held.row.key, seeds[key] == nil else {
-                    return false
-                }
-                return taking.contains {
+                guard let key = held.row.key, seeds[key] == nil,
+                    let place = KeyRowPlace(held.row)
+                else { return false }
+                return taking[place]?.contains {
                     // A key sequence of its own is refused, not taken.
-                    $0.sharesChord(with: held.row)
-                        && !(held.isOwn && Self.clashes($0, held.row))
-                }
+                    !(held.isOwn && Self.clashes($0, held.row))
+                } ?? false
             }.count
             if gone > 0 { lost[profile] = gone }
         }

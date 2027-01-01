@@ -7,7 +7,8 @@ import Testing
 /// model of what each profile then runs (#4312). A case prints its
 /// start and its edits, so one can be run by hand. Slow on purpose:
 /// it runs every distinct start of three chords against every edit
-/// (#4499).
+/// (#4499). No model row is without a key, so a × is
+/// `KeyRowCountedTests`' to cover.
 @Suite("Every shortcut edit against a model (#4312)")
 struct KeyReachModelTests {
     typealias Oracle = KeyReachOracle
@@ -98,6 +99,17 @@ struct KeyReachModelTests {
             isRight = false
         }
         if !Self.isSettled(desk, name, isLoaded) { isRight = false }
+        if !Self.leavesOneKey(
+            desk,
+            name,
+            from: start,
+            wanted,
+            opened,
+            fates,
+            added
+        ) {
+            isRight = false
+        }
         guard !isRight else { return true }
         let seen = names.map { name in
             let file =

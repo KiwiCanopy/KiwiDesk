@@ -130,4 +130,34 @@ struct KeyRowEvictedTests {
         )
         #expect(found == ["Home": "notes()", "Travel": "safari()"])
     }
+
+    /// A sequence has no key but its leader, so the row tells it (#4401).
+    @Test(
+        "a sequence given up, then edited for everyone, is not named",
+        arguments: [
+            RuleReach.shared(joining: ["Home", "Travel"]),
+            .listed(["Work", "Home", "Travel"]),
+        ]
+    )
+    func editedSequence(_ pick: RuleReach) throws {
+        let desk = KeyDesk(
+            base: layers([
+                sequence("alt+k", "one()"), sequence("alt+j", "two()"),
+            ]),
+            overrides: [("Work", nil), ("Home", nil), ("Travel", nil)]
+        )
+        var page = desk.page("Work")
+        let rows = page.layers[0].bindings
+        page.released = [rows[0].id]
+        page.edit(rows[1].id) { $0.combo = "alt+k" }
+        page.edit(rows[0].id) {
+            $0.combo = "alt+f"
+            $0.steps = [row("a", "three()")]
+        }
+        page.picks[rows[0].id] = pick
+        var snapshot = desk.snapshot
+        snapshot.encodeKeys(page)
+        let taker = try #require(snapshot.keyReach.rows[rows[1].id])
+        #expect(taker.evicted.isEmpty)
+    }
 }

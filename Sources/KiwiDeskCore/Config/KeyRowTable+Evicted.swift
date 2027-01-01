@@ -36,7 +36,8 @@ extension KeyPageEdit {
     }
 
     /// Whether the page's own act on the row `was` reaches `profile`:
-    /// its removal, or an edit of it. A released row's never does.
+    /// its removal, or an edit of it. A released row's does only where
+    /// the profile has the row as the page does now (#4401).
     private func isMeant(_ was: KeyRow, _ profile: String) -> Bool {
         link.gone.contains { gone in
             removes(gone, from: profile) && !isGivenUp(gone.openedID)
@@ -45,11 +46,18 @@ extension KeyPageEdit {
             || link.rows.indices.contains { at in
                 let linked = link.rows[at]
                 guard isEdit(linked), reaches(at, profile),
-                    !isGivenUp(linked.row.id),
+                    !isGivenUp(linked.row.id) || runs(linked.row, profile),
                     let old = linked.ref.flatMap(before.row)
                 else { return false }
                 return stands(was, for: old, linked.sharedID, in: profile)
             }
+            || isCountedOut(was, of: profile)
+    }
+
+    /// Whether `profile` has the page's `row`, on a key.
+    private func runs(_ row: KeyRow, _ profile: String) -> Bool {
+        !row.binding.combo.isEmpty
+            && table.rows(for: profile).contains { $0.runsAs(row) }
     }
 
     /// Whether `was` is what `profile` has of the page's row `old`: the
@@ -74,9 +82,8 @@ extension KeyPageEdit {
     private func taker(of was: KeyRow, in profile: String) -> UUID? {
         link.rows.indices.first { at in
             let row = link.rows[at].row
-            return row.layer == was.layer && reaches(at, profile)
-                && !Self.isSame(row, was)
-                && KeyCombo.equivalent(row.binding.combo, was.binding.combo)
+            return reaches(at, profile) && !Self.isSame(row, was)
+                && row.sharesChord(with: was)
         }.map { link.rows[$0].row.id }
     }
 
