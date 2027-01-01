@@ -87,10 +87,13 @@ struct TestDeskScriptTests {
             )
         }
         let quits = try arm(out)
+        let record = try line(#"record_sizes "$PREV" "#, in: quits)
         #expect(
-            try line(#"record_sizes "$PREV" "#, in: quits)
-                < line(stop, in: quits)
+            quits[record + 1].hasPrefix("|| {")
+                && quits[record + 1].hasSuffix("exit 1; }"),
+            "\(path) quits KiwiDesk though nothing was recorded"
         )
+        #expect(try record < line(stop, in: quits))
         let returns = try arm(back)
         #expect(
             try line(reopen, in: returns)

@@ -67,7 +67,8 @@ start)
     fi
     printf 'prev=%s\nmine=%s\n' "$PREV" "$MINE" > "$STATE"
     if [ -n "$PREV" ]; then
-        record_sizes "$PREV" "$STATE"
+        record_sizes "$PREV" "$STATE" \
+            || { rm -f "$STATE"; exit 1; }
         echo "stopping: $PREV"
         stop "$PREV" || exit 1
     fi

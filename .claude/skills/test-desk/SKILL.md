@@ -77,8 +77,11 @@ start. When it says "sizes still owed", run
 `scripts/test-desk sizes` once nobody is at the Mac; the next `up`
 within half a day keeps them owed. A run with several `up`s passes
 `down --more` for each but the last, so the sizes come back once.
-Sizes set by hand in another layout, or
-in a Space with one window, are not recorded: note them yourself.
+Sizes set by hand in another layout, or in a Space with fewer than two
+tiled windows (a floating one does not count), are not recorded: note
+them yourself. When the sizes cannot be recorded, `up` quits nothing
+and says why; `KIWIDESK_LOSE_SIZES=1` before the command goes on
+without them, which the owner decides.
 
 KiwiDesk 6.3.0 to 6.4.0 leave Control held after `focus_desktop`
 (#4522). `up`, `down` and `cli focus_desktop` let go of it, `up` and

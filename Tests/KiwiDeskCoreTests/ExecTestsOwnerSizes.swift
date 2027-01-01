@@ -77,6 +77,28 @@ struct ExecTestsOwnerSizes {
         #expect(try desk.slots()["1/2"] == 600)
     }
 
+    @Test("sizes that cannot be recorded stop the swap, unless told")
+    func failedRecordStopsTheSwap() throws {
+        let desk = try DeskSizesStub()
+        defer { desk.remove() }
+        try FileManager.default.removeItem(
+            at: desk.app.appendingPathComponent("Contents")
+        )
+        let run = try desk.swapping(
+            #"""
+            record_sizes "$APP" "$STATE"; echo "status $?"
+            [ -f "$HELD" ] && echo held
+            KIWIDESK_LOSE_SIZES=1
+            record_sizes "$APP" "$STATE"; echo "status $?"
+            [ -f "$HELD" ] && echo held
+            """#
+        )
+        let said = run.stdout.split(separator: "\n")
+            .filter { !$0.hasPrefix("sizes:") }
+        #expect(said == ["status 1", "status 0", "held"], "\(run.stdout)")
+        #expect(run.stderr.contains("KIWIDESK_LOSE_SIZES=1"))
+    }
+
     /// Here the KiwiDesk running is a build another swap opened.
     @Test("a stand-in's sizes are neither recorded nor changed")
     func standInIsLeft() throws {

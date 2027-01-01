@@ -14,7 +14,9 @@ import Foundation
 /// that was quit and opened again draws 1439 everywhere. `secondScreen`
 /// moves Desktop 2 to a second screen with Spaces 4 and 5. What
 /// `desk-io` measures is `drawn` where that is set, as of windows that
-/// trail their layout, and `most` is what an app allows its window.
+/// trail their layout, `blocked` the Desktops no switch reaches, and
+/// `starting` how many questions find no KiwiDesk yet, and `most` what
+/// an app allows its window.
 struct DeskSizesStub {
     let root: URL
     let file: URL
@@ -64,7 +66,8 @@ struct DeskSizesStub {
         try set([
             "screens": [["display": 1, "numbers": [1, 2], "shown": 1]],
             "spaceOn": ["1": "1"], "active": "1", "focus": 7,
-            "idle": 9999, "control": false, "calls": [String](),
+            "idle": 9999, "pointer": 9999, "blocked": [Int](), "starting": 0,
+            "control": false, "calls": [String](),
             "sticks": false, "refuses": false, "vertical": false,
             "height": 1000, "closed": [Int](), "late": [Int](),
             "most": [String: Int](),
@@ -128,8 +131,10 @@ struct DeskSizesStub {
         ])
     }
 
-    func run(_ verb: String) throws -> ScriptRun {
-        try spawn(
+    func run(_ verb: String, pace: String = "0") throws -> ScriptRun {
+        var environment = self.environment
+        environment["KIWIDESK_DESK_PACE"] = pace
+        return try spawn(
             "/usr/bin/env",
             [
                 "python3",
@@ -219,7 +224,12 @@ struct DeskSizesStub {
         def out(x):
             print(json.dumps(x))
 
-        if verb == "get_state":
+        if verb == "get_state" and w["starting"]:
+            w["starting"] -= 1
+            with open(PATH, "w") as f:
+                json.dump(w, f)
+            sys.exit("no answer")
+        elif verb == "get_state":
             out({"desktop": front["1"], "active_space": w["active"],
                  "spaces": [{
                      "id": s, "mode": m, "windows": shown(s),
@@ -236,8 +246,13 @@ struct DeskSizesStub {
         elif verb == "list_windows":
             key = f"{front[place(args[0])]}/{args[0]}"
             step = w["slots"][key]
-            at = [(0, n * step) if w["vertical"] else (n * step, 0)
-                  for n in range(2)] + [None] * 9
+            # Two tiles show, the focused one among them.
+            row = shown(args[0])
+            first = row.index(w["focus"]) if w["focus"] in row else 0
+            first = max(0, min(first, len(row) - 2))
+            at = [None] * first
+            at += [(0, n * step) if w["vertical"] else (n * step, 0)
+                   for n in range(2)] + [None] * 9
             out([{"id": i, "effective_float": i == 5,
                   "frame": p and dict(zip(
                       ("x", "y", "width", "height"),
@@ -248,12 +263,14 @@ struct DeskSizesStub {
             out({str(i): size(k, i) for k, v in rows.items() for i in v})
         elif verb == "desktops":
             out(w["screens"])
-        elif verb == "idle":
-            print(w["idle"])
+        elif verb in ("idle", "pointer"):
+            print(w[verb])
         elif verb == "control":
             print("held" if w["control"] else "")
         else:
             w["calls"].append(" ".join([verb, *args]))
+            if verb == "focus_desktop" and int(args[0]) in w["blocked"]:
+                sys.exit("focus_desktop: refused")
             if verb == "focus_desktop":
                 for s in w["screens"]:
                     if int(args[0]) in s["numbers"]:
