@@ -34,15 +34,26 @@ struct LayerReachWordsTests {
         let first =
             "This removes its shortcuts and every shortcut that "
             + "switches to it, 3 in all."
-        #expect(LayerReachWords.deleteMessage(3, reading(["Desk"])) == first)
-        #expect(
+        func message(_ users: Set<String>, gestures: Bool = false) -> String {
             LayerReachWords.deleteMessage(
                 3,
-                reading(["Desk", "Laptop", "Travel"])
-            ) == first + " It's also in Laptop and Travel."
+                gestures: gestures,
+                reading(users)
+            )
+        }
+        #expect(message(["Desk"]) == first)
+        let off = " This also turns off gestures that switch to it."
+        #expect(message(["Desk"], gestures: true) == first + off)
+        #expect(
+            message(Set(names), gestures: true)
+                == first + off + " Every profile has this layer."
         )
         #expect(
-            LayerReachWords.deleteMessage(3, reading(Set(names)))
+            message(["Desk", "Laptop", "Travel"])
+                == first + " It's also in Laptop and Travel."
+        )
+        #expect(
+            message(Set(names))
                 == first + " Every profile has this layer."
         )
     }

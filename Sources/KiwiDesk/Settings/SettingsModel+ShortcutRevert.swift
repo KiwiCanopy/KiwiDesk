@@ -118,7 +118,7 @@ extension SettingsModel {
         let sides = layerRevertSides(stored: stored, page: page)
         let baseline = revertBaseline
         var edits = reachEdits
-        if let page = sides.page { dropDraftLayer(page, in: &edits) }
+        let off = sides.page.map { dropDraftLayer($0, in: &edits) } ?? []
         if let stored = sides.stored {
             edits.deletedLayers[stored] = nil
             if let saved = baseline.first(where: { $0.name == stored }) {
@@ -135,22 +135,19 @@ extension SettingsModel {
                     saved: { renamed[$0]?.stored ?? $0 }
                 )
                 config.layers = back.layers
-                let gestures = diffBaseline.onShortcutBase(
-                    config.shortcutBase
-                ).gesture
+                let gestures = savedGestures(edits)
                 config.gesture[stored] = gestures[stored]
-                let pages = renamed.reduce(into: [:]) { names, edit in
-                    if let was = edit.value.stored { names[was] = edit.key }
-                }
                 config.gesture = config.gesture.restoringSwitches(
                     to: stored,
-                    from: gestures
-                ) { pages[$0] ?? $0 }
+                    from: gestures,
+                    on: config.layers.map(\.name)
+                )
                 edits.dropRows(back.rows + saved.bindings.map(\.id))
             }
         }
         edits.pruneRows(to: config.layers)
         reachEdits = edits
+        off.forEach { forgetReach(.gesture, $0.spelling) }
     }
 
     /// One profile's membership of `page` — or the shared base's,
@@ -189,7 +186,7 @@ extension SettingsModel {
 
     /// A draft layer holding the name wins over a deleted one of
     /// that name, whose ↺ a reused name blocks.
-    private func layerEditRevert(_ name: String) -> SettingsRowRevert? {
+    func layerEditRevert(_ name: String) -> SettingsRowRevert? {
         if let edit = reachEdits.layers[name], edit.stored != name {
             return .layer(stored: edit.stored, page: name)
         }

@@ -126,10 +126,10 @@ struct LayerSwitchGestureTests {
         var draft = saved.removing("Resize", over: .standard)
             .removing("B", over: .standard)
         #expect(draft[home][swipe] == nil)
-        draft = draft.restoringSwitches(to: "Resize", from: saved) { $0 }
+        draft = draft.restoringSwitches(to: "Resize", from: saved, on: [home])
         #expect(draft[home][tap] == .bound(.run(to("Resize"))))
         #expect(draft[home][swipe] == split([.up: to("Resize")]))
-        draft = draft.restoringSwitches(to: "B", from: saved) { $0 }
+        draft = draft.restoringSwitches(to: "B", from: saved, on: [home])
         #expect(draft == saved)
     }
 
@@ -138,8 +138,64 @@ struct LayerSwitchGestureTests {
         let saved = on(tap, .bound(.run(to("Resize"))))
         let draft = on(tap, .bound(.run(to("B"))))
         #expect(
-            draft.restoringSwitches(to: "Resize", from: saved) { $0 } == draft
+            draft.restoringSwitches(to: "Resize", from: saved, on: [home])
+                == draft
         )
+    }
+}
+
+extension LayerSwitchGestureTests {
+    /// The decoder refuses a split with an arm on an axis that has a
+    /// family, and the whole file with it.
+    @Test("a revert never stores a split the files refuse")
+    func restoreKeepsOneSpelling() throws {
+        let saved = on(swipe, split([.up: to("Resize"), .left: to("B")]))
+        let draft = on(
+            swipe,
+            .bound(
+                .split(
+                    GestureSplit(
+                        axes: [.upDown: .space],
+                        arms: [.left: to("B")]
+                    )
+                )
+            )
+        )
+        let back = draft.restoringSwitches(
+            to: "Resize",
+            from: saved,
+            on: [home]
+        )
+        #expect(back == draft)
+        let data = try JSONEncoder().encode(back)
+        #expect(
+            try JSONDecoder().decode(LayerGestures.self, from: data) == back
+        )
+    }
+
+    @Test("a revert leaves a layer off the page alone")
+    func restoreKeepsToThePage() {
+        let saved = LayerGestures([
+            "Other": GestureMap([tap: .bound(.run(to("Resize")))])
+        ])
+        #expect(
+            LayerGestures().restoringSwitches(
+                to: "Resize",
+                from: saved,
+                on: [home, "Resize"]
+            ).isEmpty
+        )
+    }
+
+    @Test("a layer's own gestures are no switch from another layer")
+    func switchesFromOthers() {
+        let own = LayerGestures([
+            "Resize": GestureMap([free: .bound(.run(to("Resize")))])
+        ])
+        #expect(!own.switches(to: "Resize"))
+        let other = on(swipe, split([.up: to("Resize")]))
+        #expect(other.switches(to: "Resize"))
+        #expect(!other.switches(to: "B"))
     }
 }
 

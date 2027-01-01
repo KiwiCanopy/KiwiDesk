@@ -15,25 +15,34 @@ extension SettingsModel {
         let stored = storedLayer(name)
         var edits = reachEdits
         if let stored { edits.deletedLayers[stored] = removal }
-        dropDraftLayer(name, in: &edits)
+        let off = dropDraftLayer(name, in: &edits)
         reachEdits = edits
+        off.forEach { forgetReach(.gesture, $0.spelling) }
     }
 
     /// The page's layer `name` out of the draft, as a delete and a
     /// revert both stage it (#2412): its rows and every row
-    /// switching to it, its edit and its picks.
-    func dropDraftLayer(_ name: String, in edits: inout RuleReachEdits) {
+    /// switching to it, its edit and its picks. Returns the gestures
+    /// that went back to what `edits` leaves saved, whose reach the
+    /// caller forgets once it stored `edits`.
+    func dropDraftLayer(
+        _ name: String,
+        in edits: inout RuleReachEdits
+    ) -> [LayerGestureKey] {
         edits.layers[name] = nil
         config.layers = KeyLayerEdits.deleteLayer(
             in: config.layers,
             named: name
         )
         edits.pruneRows(to: config.layers)
-        config.gesture = config.gesture.removing(
+        let left = config.gesture.removing(
             name,
-            over: config.shortcutBase
+            over: config.shortcutBase,
+            backTo: savedGestures(edits)
         )
+        config.gesture = left.maps
         LayerGesturePicks.deleted(&edits, layer: name)
+        return left.rows
     }
 
     /// Renames the page's layer, and its switch rows, in every
@@ -86,7 +95,8 @@ extension SettingsModel {
         let others =
             layerReach(name).map { $0.users.count > 1 }
             ?? (layerHolders(name) != nil)
-        return others || switches || rows.contains { !chrome.contains($0.lua) }
+        return others || switches || config.gesture.switches(to: name)
+            || rows.contains { !chrome.contains($0.lua) }
     }
 
     /// The profiles that have `name` while none is on the page, nil for

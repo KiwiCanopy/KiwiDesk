@@ -3093,6 +3093,7 @@
   "shortcuts.layer_delete.delete": "Eliminar",
   "shortcuts.layer_delete.every_profile": "Todos los perfiles tienen esta capa.",
   "shortcuts.layer_delete.everywhere": "Eliminar de todos los perfiles",
+  "shortcuts.layer_delete.gestures": "También desactiva los gestos que cambian a ella.",
   "shortcuts.layer_delete.here": "Eliminar de %1$@",
   "shortcuts.layer_delete.message": "Esto elimina sus atajos y cada atajo que cambia a ella; en total: %1$d.",
   "shortcuts.layer_delete.message_pair": "%1$@ %2$@",

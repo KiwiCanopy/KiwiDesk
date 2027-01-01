@@ -1,9 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Config/DefaultKeybindings*.swift"
-  - "Sources/KiwiDeskCore/Config/GestureSeeds*.swift"
-  - "Sources/KiwiDeskCore/Config/GestureMap*.swift"
-  - "Sources/KiwiDeskCore/Config/GestureBinding.swift"
+  - "Sources/KiwiDeskCore/Config/Gesture*.swift"
   - "Sources/KiwiDeskCore/Config/ShortcutBase*.swift"
   - "Sources/KiwiDeskCore/Config/KeyLayer*.swift"
   - "Sources/KiwiDeskCore/Config/KeyBinding*.swift"
@@ -16,8 +14,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/RuleReach+Gesture*.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+ShortcutBase.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Gesture*.swift"
-  - "Sources/KiwiDeskCore/Config/ConfigMigration+LayerGestures.swift"
-  - "Sources/KiwiDeskCore/Config/ConfigMigration+Gestures.swift"
+  - "Sources/KiwiDeskCore/Config/ConfigMigration+*Gestures.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+PocketChord.swift"
   - "Sources/KiwiDeskCore/Config/ConfigMigration+ShortcutBase.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Shortcut*.swift"
@@ -34,6 +31,9 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+KeyEncode.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+KeyReach.swift"
   - "Sources/KiwiDesk/Settings/KeyRowEdits.swift"
+  - "Sources/KiwiDesk/Settings/Layer*Picks.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+Layer*.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+ShortcutRevert.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LiveShortcuts.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+SyncAdopt.swift"
   - "Sources/KiwiDesk/Settings/KeyLayer+KeepIDs.swift"
@@ -230,13 +230,14 @@ rules and its index.
   (`GestureKeySpellingDoorTests`); a mint is review's. Every layer
   edit — rename, delete, revert, a profile leaving the layer —
   carries the layer's gesture maps, and every gesture that switches to
-  it (#4510), in the draft (`LayerGestures.renaming` / `removing`), in
-  the layer pass (`RuleReachSnapshot.renameGestureLayers` /
-  `dropGestureLayer`) and in the running maps, never one of them; a
-  delete turns such a gesture off (`LayerSwitchGestureTests`). A gesture pick on a layer other than `default`
-  names only the layer's holders, as a key row's does
-  (`LayerGesturePicks.keep` / `scoped`, beside `LayerRowPicks`'s)
-  (`LayerPassGestureTests`, `ShortcutsLayerStripTests`).
+  it (#4510), in the draft (`LayerGestures.renaming` / `removing`), the
+  layer pass (`RuleReachSnapshot.renameGestureLayers` /
+  `dropGestureLayer`) and the running maps, never in only some of them
+  (`LayerSwitchGestureTests`). A draft's gesture goes back to
+  `savedGestures`, never to the saved maps. A gesture pick on a layer
+  other than `default` names only the layer's holders, as a key row's
+  does (`LayerGesturePicks.keep` / `scoped`, `LayerPassGestureTests`,
+  `ShortcutsLayerStripTests`).
 - **Check a new `⌥⌘` default against `SystemShortcuts.map`, never
   against prose — and do not stop there.** That base is free only
   where the register says so: the first draft of this layer took

@@ -3093,6 +3093,7 @@
   "shortcuts.layer_delete.delete": "Löschen",
   "shortcuts.layer_delete.every_profile": "Jedes Profil hat diese Ebene.",
   "shortcuts.layer_delete.everywhere": "Aus jedem Profil löschen",
+  "shortcuts.layer_delete.gestures": "Auch Gesten, die zu ihr wechseln, werden dadurch ausgeschaltet.",
   "shortcuts.layer_delete.here": "Aus %1$@ löschen",
   "shortcuts.layer_delete.message": "Dadurch werden ihre Tastenkürzel und jedes Tastenkürzel entfernt, das zu ihr wechselt, insgesamt %1$d.",
   "shortcuts.layer_delete.message_pair": "%1$@ %2$@",

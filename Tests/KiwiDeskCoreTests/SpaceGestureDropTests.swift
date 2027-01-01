@@ -158,7 +158,7 @@ struct SpaceGestureDropTests {
             bare: empty,
         ])
         let trimmed = LayerGestures(["Coding": lone])
-            .removingRuns(naming: gone) { _, _ in false }
+            .removingRuns(naming: gone, over: .standard)
         let left = LayerGestures(["Coding": GestureMap([bare: empty])])
         #expect(trimmed == left)
         #expect(LayerGestures(["Coding": lone]).names(gone))

@@ -8,7 +8,7 @@ extension LayerGestures {
 
     /// Every rename of `names`, old → new, at once, so a swap or a chain
     /// cannot merge two layers.
-    func renaming(_ names: [String: String]) -> LayerGestures {
+    public func renaming(_ names: [String: String]) -> LayerGestures {
         let names = names.filter {
             $0.key != $0.value && $0.key != KeyLayer.defaultName
         }
@@ -94,36 +94,60 @@ extension LayerGestures {
         return (left, new.isEmpty ? nil : new)
     }
 
-    /// These maps with each gesture that switches to `layer` as `saved`
-    /// has it, where a delete of the layer turned it off
-    /// (`SettingsModel.revertLayer`). `name` is what the maps call a
-    /// layer of `saved`.
+    /// The same for a Settings draft over `saved`, its maps as the files
+    /// have them once the delete is through: a gesture the delete turned
+    /// off goes back to its saved entry, so an action the draft had
+    /// replaced stays. `rows` names those gestures.
+    public func removing(
+        _ layer: String,
+        over shortcutBase: ShortcutBase,
+        backTo saved: LayerGestures
+    ) -> (maps: LayerGestures, rows: [LayerGestureKey]) {
+        guard layer != KeyLayer.defaultName else { return (self, []) }
+        var out = removing(layer, over: shortcutBase)
+        var rows: [LayerGestureKey] = []
+        for name in layers where name != layer {
+            for (key, entry) in self[name].entries
+            where entry.action != nil && out[name][key]?.action == nil {
+                out[name][key] = saved[name][key]
+                rows.append(LayerGestureKey(name, key))
+            }
+        }
+        return (out, rows)
+    }
+
+    /// These maps with each gesture on `pages` that switches to `layer`
+    /// as `saved`, in the page's layer names, has it, where a delete of
+    /// the layer turned it off (`SettingsModel.revertLayer`).
     public func restoringSwitches(
         to layer: String,
         from saved: LayerGestures,
-        under name: (String) -> String
+        on pages: [String]
     ) -> LayerGestures {
         func isBack(_ run: LuaAction) -> Bool {
             KeyLayerEdits.switchTarget(of: run.lua) == layer
         }
         var out = self
-        for savedName in saved.layers {
-            let page = name(savedName)
-            for (key, entry) in saved[savedName].entries {
+        for page in Set(pages) {
+            for (key, entry) in saved[page].entries {
                 let now = out[page][key]?.action
                 switch entry.action {
                 case .run(let run)? where isBack(run) && now == nil:
                     out[page][key] = entry
-                case .split(var split)?:
+                case .split(let split)?:
                     let arms = split.arms.filter { isBack($0.value) }
-                    guard !arms.isEmpty else { continue }
-                    if case .split(var left)? = now {
-                        left.arms.merge(arms) { now, _ in now }
-                        out[page][key] = .bound(.split(left))
-                    } else if now == nil, split.axes.isEmpty {
-                        split.arms = arms
-                        out[page][key] = .bound(.split(split))
+                    var left = GestureSplit()
+                    if case .split(let held)? = now {
+                        left = held
+                    } else if now != nil || !split.axes.isEmpty {
+                        continue
                     }
+                    left.arms.merge(arms) { now, _ in now }
+                    // An axis the draft gave a family since keeps it.
+                    guard !arms.isEmpty,
+                        let back = GestureAction.split(normalizing: left)
+                    else { continue }
+                    out[page][key] = .bound(back)
                 default: continue
                 }
             }
@@ -131,7 +155,26 @@ extension LayerGestures {
         return out
     }
 
+    /// Whether a gesture of another layer switches to `layer`.
+    public func switches(to layer: String) -> Bool {
+        dropping(layer).runs { KeyLayerEdits.switchTarget(of: $0) == layer }
+    }
+
     private func dropping(_ layer: String) -> LayerGestures {
         LayerGestures(maps.filter { $0.key != layer })
+    }
+}
+
+extension GestureAction {
+    /// The layers this action switches to, a direction's included.
+    public var layerSwitches: [String] {
+        let runs: [LuaAction]
+        switch self {
+        case .run(let action): runs = [action]
+        case .split(let split): runs = Array(split.arms.values)
+        case .family, .grab: runs = []
+        }
+        return runs.compactMap { KeyLayerEdits.switchTarget(of: $0.lua) }
+            .sorted()
     }
 }

@@ -3093,6 +3093,7 @@
   "shortcuts.layer_delete.delete": "Удалить",
   "shortcuts.layer_delete.every_profile": "Этот слой есть в каждом профиле.",
   "shortcuts.layer_delete.everywhere": "Удалить из всех профилей",
+  "shortcuts.layer_delete.gestures": "Жесты, переключающие на него, также будут выключены.",
   "shortcuts.layer_delete.here": "Удалить из профиля %1$@",
   "shortcuts.layer_delete.message": "Будут удалены его сочетания клавиш и все сочетания, переключающие на него, всего: %1$d.",
   "shortcuts.layer_delete.message_pair": "%1$@ %2$@",

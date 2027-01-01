@@ -120,8 +120,8 @@ extension SettingsRevertRegister {
                 subject
             )
         case .gesture:
-            // Against the saved map on the draft's base (#3444).
-            let saved = clean.onShortcutBase(config.shortcutBase).gesture
+            // On the draft's base and layer names (#3444, #4510).
+            let saved = model.savedGestures()
             if let key = LayerGestureKey(spelling: subject) {
                 config.gesture[key.layer][key.key] =
                     saved[key.layer][key.key]
@@ -234,8 +234,7 @@ extension SettingsRevertRegister {
     private static let gestureRow = RevertWriter(
         paths: ["config.gesture"]
     ) { model, instance in
-        let saved = model.diffBaseline
-            .onShortcutBase(model.config.shortcutBase).gesture
+        let saved = model.savedGestures()
         guard let row = instance.flatMap(GestureRowInstance.init) else {
             model.config.gesture = saved
             settle(model, .gesture, nil)
@@ -264,11 +263,13 @@ extension SettingsRevertRegister {
         _ family: RuleFamily,
         _ subject: String?
     ) {
+        var clean = model.diffBaseline
+        if family == .gesture { clean.gesture = model.savedGestures() }
         guard let subject else {
             guard
                 RuleFamilyField.of(family)?.same(
                     model.config,
-                    model.diffBaseline
+                    clean
                 ) == true
             else { return }
             model.forgetReach(family)
@@ -276,7 +277,7 @@ extension SettingsRevertRegister {
         }
         guard
             rules(of: subject, family, in: model.config)
-                == rules(of: subject, family, in: model.diffBaseline)
+                == rules(of: subject, family, in: clean)
         else { return }
         model.forgetReach(family, subject)
     }
