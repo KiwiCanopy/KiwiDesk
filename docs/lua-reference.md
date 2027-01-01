@@ -9612,9 +9612,10 @@ switches without showing KiwiHub.
 
 :::unreleased
 On the line of **More windows** letting go opens the section instead,
-and KiwiHub stays open. On an extra window it closes KiwiHub, unless an
-arrow key selected that window or the strip stands on its app and the
-window is not under **More windows**.
+and KiwiHub stays open. On an extra window, or a dialog, panel or popup
+a rule lists, letting go closes KiwiHub, unless you typed to find it, an
+arrow key selected it, or the strip stands on its app and the window is
+not under **More windows**.
 :::
 
 KiwiHub stays open, and **Return** switches:
@@ -9776,7 +9777,7 @@ none; for `set_window_rule` then `"list"`, `"more"` or
   typing still finds it. The app strip does not count it, an app with no
   other listed window has no tile, and letting go of
   [kiwihub.show_last_app](#kiwihubshow_last_app) jumps to it only where
-  an arrow key selected it.
+  you typed to find it or an arrow key selected it.
 - `"never"` leaves it out of the window switcher, and typing does not
   find it either. An app whose normal windows are all on `"never"` has
   no row under **Applications**.
