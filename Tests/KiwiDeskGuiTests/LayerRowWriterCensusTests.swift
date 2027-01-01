@@ -196,9 +196,11 @@ struct LayerRowWriterCensusTests {
             ),
         "KiwiDeskCore/Config/RenameRecord+Incoming.swift":
             (
-                1,
+                2,
                 "an outside write's rows in place, their Space's name"
-                    + " changed: adds none (#4477, SpaceRenameReachTests)"
+                    + " changed: adds none (#4477, SpaceRenameReachTests);"
+                    + " a layer added again takes the dedupe (#4575,"
+                    + " LayerSwitchGestureDraftTests)"
             ),
         "KiwiDeskCore/Config/RenameRecord+TakenBack.swift":
             (

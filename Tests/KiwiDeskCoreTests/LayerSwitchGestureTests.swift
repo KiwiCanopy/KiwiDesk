@@ -74,7 +74,7 @@ struct LayerSwitchGestureTests {
         fromBase: Bool
     ) -> (base: LayerGestures, own: LayerGestures?) {
         LayerGestures.removing(
-            "Resize",
+            ["Resize"],
             base: base,
             own: own,
             fromBase: fromBase,
@@ -92,6 +92,37 @@ struct LayerSwitchGestureTests {
         let own = on(free, .bound(.run(to("B"))))
         let kept = delete(base: base, own: own, fromBase: false)
         #expect(kept.own == own)
+    }
+
+    /// The profile may join either again, where its own map is gone.
+    /// An entry of its own there goes too, and hides no shared switch.
+    @Test(
+        "two layers deleted here are off on each other's gestures",
+        arguments: [
+            nil, GestureEntry.unbound,
+            .bound(.run(LuaAction(lua: "y()"))),
+        ]
+    )
+    func deleteTwoHere(mine: GestureEntry?) {
+        let base = LayerGestures([
+            "A": GestureMap([free: .bound(.run(to("B")))]),
+            "B": GestureMap([free: .bound(.run(to("A")))]),
+        ])
+        let after = LayerGestures.removing(
+            ["A", "B"],
+            base: base,
+            own: mine.map { LayerGestures(["A": GestureMap([free: $0])]) },
+            fromBase: false,
+            shortcutBase: .standard
+        )
+        #expect(after.base == base)
+        #expect(
+            after.own
+                == LayerGestures([
+                    "A": GestureMap([free: .unbound]),
+                    "B": GestureMap([free: .unbound]),
+                ])
+        )
     }
 
     @Test("a profile's own switch never hands its key to the shared one")
