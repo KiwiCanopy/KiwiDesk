@@ -73,6 +73,12 @@ family's shared rules and its index.
   clears the bar the WindowServer draws (`DrawnMenuBars`).
   `VisibleFrameReadCensusTests` reds an unrouted member read in
   `KiwiDeskCore`; its `allowed` map is the exemption list.
+  The answer is kept only between `keepUsableAreas()` and its close,
+  which `KiwiCore.retile` opens for its own synchronous turn
+  (`UsableAreaReadTests`, `UsableAreaKeepSeamTests` ▸
+  `onlyTheRetileOpens`): never open it across an `await` or a stored closure.
+  A new stored input of the derivation calls `forgetUsableAreas()` as
+  it is set, as `DrawnMenuBars.bottoms` does.
 - A layout **span** reads one hook further in than `visibleBounds`
   ([state-and-layout.md](state-and-layout.md)):
   `TilingEngine.layoutBounds(on:for:)` (#537), which reserves the

@@ -42,6 +42,9 @@ extension KiwiCore {
         userResized: Set<WindowID> = [],
         latestWins: Bool = false
     ) {
+        // One pass, one read of each screen's usable area.
+        let closeAreas = GeometryUtils.keepUsableAreas()
+        defer { closeAreas() }
         // After the pass, held or run, the layouts it shows (#3989).
         defer {
             settleLayouts()
