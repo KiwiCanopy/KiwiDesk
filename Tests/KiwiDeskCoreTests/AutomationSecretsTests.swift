@@ -91,9 +91,10 @@ struct AutomationSecretsTests {
     /// A secret the check skips would stay untried behind a green run.
     @Test("the check tries every secret the workflows read")
     func checkTriesEverySecret() throws {
-        var behind = try census().behind
-        let checked = try #require(behind.removeValue(forKey: Self.check))
-        let used = behind.values.reduce(into: Set()) { $0.formUnion($1) }
+        let behind = try census().behind
+        let checked = try #require(behind[Self.check])
+        let used = behind.filter { $0.key != Self.check }
+            .values.reduce(into: Set()) { $0.formUnion($1) }
         #expect(used.count >= 6)
         #expect(checked == used)
         let script = try String(
