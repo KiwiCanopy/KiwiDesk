@@ -15729,14 +15729,17 @@ the chip, which would be a channel only a pointer finds:
   layer holds is refused at Add, since the two layers would merge;
   the name of a shared layer the profile left out rejoins it on
   the loaded page and is refused on a stored one (owner ruling
-  2026-10-08). Added back before the Save, a layer deleted here
-  returns with the profile's own changes, as if it had never been
-  deleted; after the Save the delete is done, and the name joins
-  the shared layer (owner ruling 2027-01-01, #4582). And a row added to a layer only some profiles have
+  2026-10-08), and a row added to a layer only some profiles have
   stays theirs. On a stored page a layer another profile shares is
   read but not renamed, deleted or joined — that is the loaded
   page's, where the change is visible on screen — while a layer
   only that profile has stays editable.
+  :::unreleased
+  Added back before the Save, a layer deleted here returns with the
+  profile's own changes, as if it had never been deleted; after the
+  Save the delete is done, and the name joins the shared layer
+  (owner ruling 2027-01-01, #4582).
+  :::
 - **A shortcut row's checklist greys a profile without the
   row's layer**: ticking it there would build a layer of one row.
 
@@ -17665,12 +17668,13 @@ than a stored list: a row on any other `✦` chord stays (`✦⇧⌘3`,
 user recorded on `✦F` themselves moves back with the rest —
 telling it from a moved one would take the stored list the ruling
 refused, and a list that outlives a re-recording is wrong the
-first time the user edits a row. Before
-the Save the page still knows: going back to the saved base, with ↺ or
-the control, leaves a row that was saved on its `✦` chord there
-(#4594).
+first time the user edits a row.
 
 :::unreleased
+Before the Save the page still knows: going back to the saved base,
+with ↺ or the control, leaves a row that was saved on its `✦` chord
+there (#4594).
+
 A shared row the page does not show holds its chord too, and so does
 one that an unsaved delete of a layer took off (#4579): the other
 profiles still have a row there, and a shared row moved onto it would
