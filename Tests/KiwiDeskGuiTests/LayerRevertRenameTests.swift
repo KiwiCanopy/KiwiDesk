@@ -139,14 +139,14 @@ struct LayerRevertRenameTests {
         }
     }
 
-    /// The page, then what each profile and the shared rows would store.
+    /// The page, then what a Save gives the shared rows and each profile.
     func state(_ model: SettingsModel) throws -> [[String]] {
         let files = try #require(model.encodedReach)
         return [
             rows(model.config.layers),
-            rows(files.storedKeyBase),
-            rows(files.storedKeyLayers(for: "Work")),
-            rows(files.storedKeyLayers(for: "Home")),
+            rows(files.keyBase),
+            rows(files.keyLayers(for: "Work")),
+            rows(files.keyLayers(for: "Home")),
         ]
     }
 
@@ -250,5 +250,13 @@ struct LayerRevertRenameTests {
         model.config.layers[at].bindings[0].combo = "ctrl+alt+1"
         model.revertBinding(layer: "Coding", lua: space("1"))
         #expect(try state(model) == state(kept))
+    }
+}
+
+extension RuleReachSnapshot {
+    /// The layers `profile` has once the page is encoded, which
+    /// `storedKeyLayers` does not read.
+    fileprivate func keyLayers(for profile: String) -> [KeyLayer] {
+        keyOverride(for: profile)?.resolved(onto: keyBase) ?? keyBase
     }
 }

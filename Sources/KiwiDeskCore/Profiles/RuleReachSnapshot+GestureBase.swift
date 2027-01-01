@@ -13,6 +13,7 @@ extension RuleReachSnapshot {
     public mutating func moveGestureBase(
         onto base: ShortcutBase,
         editing: String?,
+        pageMoved: (LayerGestureKey) -> Bool = { _ in false },
         staying: (LayerGestureKey) -> Bool
     ) throws {
         guard gestures.baseTouched.isEmpty,
@@ -49,7 +50,9 @@ extension RuleReachSnapshot {
                 map.following(
                     moves[layer] ?? [:],
                     blocked: profile == editing
-                        ? blocked[layer] ?? [:] : [:]
+                        ? (blocked[layer] ?? [:]).filter {
+                            pageMoved(LayerGestureKey(layer, $0.value.to))
+                        } : [:]
                 )
             }
             if new != old { movedGestureProfiles.insert(profile) }

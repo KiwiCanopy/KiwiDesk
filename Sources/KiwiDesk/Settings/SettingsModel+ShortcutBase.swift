@@ -40,9 +40,14 @@ extension SettingsModel {
     var rowsLeftOnStandard: [ShortcutBaseLeftRow] {
         guard config.shortcutBase == .hyper else { return [] }
         let seeded = seededChords
+        let held = heldChords.rows
         var rows: [ShortcutBaseLeftRow] = []
         for layer in config.layers {
-            rows += leftRows(of: layer, seeded: seeded) { _ in true }
+            rows += leftRows(
+                of: layer,
+                holding: held[layer.name] ?? [],
+                seeded: seeded
+            ) { _ in true }
         }
         rows += hiddenSharedRows(seeded: seeded)
         for (profile, override) in otherProfileOverrides {
@@ -58,13 +63,17 @@ extension SettingsModel {
     }
 
     /// `layer`'s rows `listed` names that are still on `⌃⌥`, each
-    /// with its reason.
+    /// with its reason; `held` are rows a delete of this draft took,
+    /// which keep their chords until the Save.
     private func leftRows(
         of layer: KeyLayer,
+        holding held: [KeyBinding] = [],
         seeded: [String: Set<String>],
         listed: (KeyBinding) -> Bool
     ) -> [ShortcutBaseLeftRow] {
-        let kept = ShortcutBaseSwitch.kept(layer, onto: .hyper)
+        var holders = layer
+        holders.bindings += held
+        let kept = ShortcutBaseSwitch.kept(holders, onto: .hyper)
         return layer.bindings.filter { listed($0) && movesToHyper($0) }
             .map { row in
                 let reason: ShortcutBaseLeftRow.Reason

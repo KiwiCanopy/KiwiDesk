@@ -9,13 +9,15 @@ extension RuleReachSnapshot {
     /// Moves the base's rows onto `base` — save those `staying`
     /// names by layer — and each profile's override after them
     /// (`KeyLayerOverride.following`), `editing`'s with the rows its
-    /// page moved past a holder it leaves out (`moving`). Moving onto
-    /// the base the rows are already on moves nothing, so a second run
-    /// is inert.
+    /// page moved past a holder it leaves out (`moving`), `pageMoved`
+    /// says which: a row that is merely gone from its chord is an edit
+    /// of the shared one. Moving onto the base the rows are already on
+    /// moves nothing, so a second run is inert.
     public mutating func moveShortcutBase(
         onto base: ShortcutBase,
         liveSpaces: Set<SpaceID>,
         editing: String?,
+        pageMoved: (ShortcutBaseSwitch.Kept) -> Bool = { _ in false },
         staying: (String, KeyBinding) -> Bool
     ) throws {
         try refuseAfterRowEncode()
@@ -37,7 +39,7 @@ extension RuleReachSnapshot {
         }
         if let editing {
             storedKeyOverrides[editing] =
-                storedKeyOverrides[editing]?.moving(blocked)
+                storedKeyOverrides[editing]?.moving(blocked.filter(pageMoved))
         }
         rebuildKeyTable()
     }

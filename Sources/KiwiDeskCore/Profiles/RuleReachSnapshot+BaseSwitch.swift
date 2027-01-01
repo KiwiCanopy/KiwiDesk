@@ -19,7 +19,19 @@ extension RuleReachSnapshot {
         try moveShortcutBase(
             onto: page.shortcutBase,
             liveSpaces: Set(page.spaces).union(moved),
-            editing: editing
+            editing: editing,
+            pageMoved: { stuck in
+                page.layers.contains { held in
+                    held.name == stuck.layer
+                        && held.bindings.contains {
+                            stored($0).lua == stuck.row.lua
+                                && KeyCombo.equivalent(
+                                    $0.combo,
+                                    stuck.target
+                                )
+                        }
+                }
+            }
         ) { layer, row in
             page.layers.contains { held in
                 held.name == layer
@@ -28,7 +40,11 @@ extension RuleReachSnapshot {
                     }
             }
         }
-        try moveGestureBase(onto: page.shortcutBase, editing: editing) {
+        try moveGestureBase(
+            onto: page.shortcutBase,
+            editing: editing,
+            pageMoved: { page.gesture[$0.layer][$0.key]?.action != nil }
+        ) {
             page.gesture[$0.layer][$0.key]?.action != nil
         }
     }

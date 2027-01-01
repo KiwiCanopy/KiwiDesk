@@ -1,13 +1,13 @@
 import Foundation
 import KiwiDeskCore
 
-/// The chords a draft's delete took its own rows off (#4579). Until the
-/// Save they are held: another profile may still have the row there, and
-/// the delete can be taken back.
+/// The chords a draft's delete took its own rows off (#4579), or a trash
+/// that leaves another profile its row. Until the Save they are held: the
+/// other profile still has the row there, and the delete can be taken back.
 struct HeldChords {
     /// The rows, by the page's layer.
     var rows: [String: [KeyBinding]] = [:]
-    var gestures: [LayerGestureKey] = []
+    var gestures: [LayerGestureKey: GestureAction] = [:]
 
     /// A layer no page has, for a gesture that stands for a deleted one.
     private static let nobody = "\u{1F}deleted"
@@ -21,7 +21,7 @@ struct HeldChords {
         let holds = GestureAction.run(
             LuaAction(lua: KeyLayerEdits.switchLua(Self.nobody))
         )
-        for row in gestures {
+        for row in gestures.keys {
             page.gesture[row.layer][row.key] = .bound(holds)
         }
         ShortcutBaseSwitch.apply(base, to: &page)
@@ -37,12 +37,19 @@ struct HeldChords {
 extension SettingsModel {
     /// What the draft's deleted layers and lenses held on the page's base:
     /// the saved rows and gestures that are gone with them, save one the
-    /// user had trashed or moved.
+    /// user had moved or trashed for every profile. One trashed in some
+    /// profiles alone is held without a delete too.
     var heldChords: HeldChords {
         var bare = reachEdits
         let joined = Set(bare.layers.values.compactMap(\.stored))
         let deleted = bare.deletedLayers.keys.filter { !joined.contains($0) }
-        guard !deleted.isEmpty || bare.lenses?.deleted.isEmpty == false
+        let trashed = [RuleFamily.key, .gesture].flatMap { family in
+            (bare.removal[family] ?? [:]).filter { $0.value != .everywhere }
+                .keys
+        }
+        guard
+            !deleted.isEmpty || !trashed.isEmpty
+                || bare.lenses?.deleted.isEmpty == false
         else { return HeldChords() }
         bare.deletedLayers = bare.deletedLayers.filter {
             joined.contains($0.key)
@@ -54,29 +61,33 @@ extension SettingsModel {
         files.layers.removeAll { deleted.contains($0.name) }
         for name in deleted { files.gesture[name] = GestureMap() }
         var held = HeldChords()
+        let shown = Set(config.layers.flatMap(\.bindings).map(\.id))
         let left = Set(
-            (drafted(cleanConfig, reachEdits) + config.layers)
-                .flatMap(\.bindings).map(\.id)
+            drafted(cleanConfig, reachEdits).flatMap(\.bindings).map(\.id)
         )
         for layer in drafted(files, bare) {
             held.rows[layer.name] = layer.bindings.filter {
-                !left.contains($0.id)
-                    && reachEdits.removal[.key]?[$0.id.uuidString] == nil
+                let row = $0.id.uuidString
+                guard !shown.contains($0.id) else { return false }
+                return reachEdits.removal[.key]?[row] == nil
+                    ? !left.contains($0.id) : trashed.contains(row)
             }
         }
         let before = savedGestures(bare, of: files)
         let after = savedGestures(of: cleanConfig)
         for layer in before.layers {
             for (key, entry) in before[layer].entries
-            where entry.action != nil && after[layer][key]?.action == nil
-                && config.gesture[layer][key]?.action == nil
-            {
+            where config.gesture[layer][key]?.action == nil {
+                guard let action = entry.action else { continue }
                 let row = LayerGestureKey(layer, key)
                 let subject = ReachSubject(family: .gesture, key: row.spelling)
-                guard reachEdits.removal[.gesture]?[row.spelling] == nil,
-                    !reachEdits.origins.values.contains(subject)
+                let isHeld =
+                    reachEdits.removal[.gesture]?[row.spelling] == nil
+                    ? after[layer][key]?.action == nil
+                    : trashed.contains(row.spelling)
+                guard isHeld, !reachEdits.origins.values.contains(subject)
                 else { continue }
-                held.gestures.append(row)
+                held.gestures[row] = action
             }
         }
         return held

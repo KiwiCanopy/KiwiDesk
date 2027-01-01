@@ -235,6 +235,58 @@ extension LayerRevertRenameTests {
         )
     }
 
+    /// Home has the switch after a trash here as after a delete.
+    @Test("a switch trashed here keeps its chord in another profile")
+    func trashHereThenSwitch() throws {
+        let kept = try makeModel()
+        kept.setShortcutBase(.hyper)
+        let model = try makeModel()
+        let at = try #require(
+            model.config.layers.firstIndex { $0.name == "Coding" }
+        )
+        let row = model.config.layers[at].bindings.remove(at: 0)
+        try #require(row.lua == KeyLayerEdits.switchLua("Other"))
+        model.config.gesture["Coding"][hyper] = nil
+        model.reachEdits.removal = [
+            .key: [row.id.uuidString: .here],
+            .gesture: [LayerGestureKey("Coding", hyper).spelling: .here],
+        ]
+        model.setShortcutBase(.hyper)
+        #expect(try state(model)[1] == state(kept)[1])
+        #expect(try state(model)[3] == state(kept)[3])
+        #expect(
+            model.encodedReach?.gestures.resolved(for: "Home")
+                == kept.encodedReach?.gestures.resolved(for: "Home")
+        )
+    }
+
+    /// Neither row was the user's choice, and neither is from before.
+    @Test("what a held chord keeps on ⌃⌥ names the deleted layer's row")
+    func leftRowsNameTheHolder() throws {
+        let model = try makeModel()
+        model.deleteLayer("Other", .here)
+        model.setShortcutBase(.hyper)
+        let row = try #require(
+            model.rowsLeftOnStandard.first {
+                $0.row.lua == left && !$0.row.isSequence
+            }
+        )
+        guard case .taken(_, let holder) = row.reason else {
+            Issue.record("\(row.reason)")
+            return
+        }
+        #expect(holder.lua == KeyLayerEdits.switchLua("Other"))
+        let gesture = try #require(
+            model.gestureRowsLeftOnStandard.first { $0.key == held }
+        )
+        guard case .taken(let target, let action) = gesture.reason else {
+            Issue.record("\(gesture.reason)")
+            return
+        }
+        #expect(target == hyper)
+        #expect(action.layerSwitches == ["Other"])
+    }
+
     func expectSame(_ model: SettingsModel, _ kept: SettingsModel) throws {
         #expect(try state(model) == state(kept))
         #expect(model.config.gesture == kept.config.gesture)
