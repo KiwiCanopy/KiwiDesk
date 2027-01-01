@@ -91,11 +91,13 @@ extension JumpMoreTests {
     )
     func lastAppAlone(extra: JumpEntry) {
         let (model, log) = opened([extra])
+        #expect(model.releasePasses)
         letGo(model)
         #expect(log.closed == 1 && log.picks.isEmpty)
         // An arrow key chooses it, and ↩ takes it as it stands.
         let (chosen, picked) = opened([extra])
         chosen.handle(.step(1), repeated: true)
+        #expect(!chosen.releasePasses)
         letGo(chosen)
         #expect(picked.closed == 0 && picked.picks == [extra.target])
         let (entered, taken) = opened([extra])
@@ -198,6 +200,7 @@ extension JumpMoreTests {
             "selectionSwaps:!opens&&!onMore&&",
             "selectionMoves:!opens&&!onMore&&",
             "moreOpen:onMore?model.list.isMoreOpen:nil",
+            "release:model.releasePasses?nil:model.release,",
         ] {
             #expect(source.contains(needle), "\(needle)")
         }

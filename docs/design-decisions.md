@@ -20316,8 +20316,9 @@ which windows a user goes to. The strip and its counts follow the list,
 being slices of it. An app whose normal windows are all under More
 windows gets no row under **Applications**, which would offer to open a
 window for an app that already has one. The last-app shortcut never
-lands on an extra window, on `list` too: it goes back to a window worked
-in.
+goes back to an extra window, on `list` too: a single press returns to a
+window worked in. A further press onto the app's own tile asks for the
+app, so it reaches one the list holds.
 
 `never` hides a window from typing too, which amends the ruling of
 2026-12-31 that a query finds every window. A user who writes it does so

@@ -90,15 +90,19 @@ extension JumpModel {
         return true
     }
 
+    /// Whether letting go now passes the selected row over.
+    var releasePasses: Bool {
+        release?.chose == false && list.passedOver
+    }
+
     /// Does what ↩ does, whatever else is held; with nothing selected,
     /// or a row it passes over, KiwiHub closes. A step that kept it
     /// open meanwhile wins.
     func landRelease() {
         guard !leaving, release?.letGo == true else { return }
-        let chose = release?.chose == true
+        let passes = releasePasses
         stayOpen()
-        guard let index = list.selection, chose || !list.passedOver
-        else { return onClose() }
+        guard let index = list.selection, !passes else { return onClose() }
         pick(index, .jump)
     }
 

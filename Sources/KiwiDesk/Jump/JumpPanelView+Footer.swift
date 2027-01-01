@@ -37,7 +37,7 @@ struct JumpPanelFooter: View {
                 stripSteps: model.list.snapshot.apps.count > 1,
                 lastAppCombo: model.lastAppCombo,
                 layer: model.layerKeys,
-                release: model.release,
+                release: model.releasePasses ? nil : model.release,
                 acts: model.footerActs,
                 notice: model.acts.notice.map(JumpActText.notice)
                     ?? model.clipboard?.notice.map(ClipboardText.notice)

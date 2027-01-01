@@ -9254,8 +9254,7 @@ after the open windows. A minimized extra window is under
 Spaces side moves none.
 
 A window under **More windows** gives its app no strip tile and no
-count, and [kiwihub.show_last_app](#kiwihubshow_last_app) never selects
-it. An app whose only window is an extra one is still listed under
+count. An app whose only window is an extra one is still listed under
 **Applications**, marked **Reopen**. A
 [KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
 puts a window in the list or under **More windows**, or leaves it out.
@@ -9613,7 +9612,9 @@ switches without showing KiwiHub.
 
 :::unreleased
 On the line of **More windows** letting go opens the section instead,
-and KiwiHub stays open.
+and KiwiHub stays open. On an extra window it closes KiwiHub, unless an
+arrow key selected that window or the strip stands on its app and the
+window is not under **More windows**.
 :::
 
 KiwiHub stays open, and **Return** switches:
@@ -9773,9 +9774,9 @@ none; for `set_window_rule` then `"list"`, `"more"` or
   the app strip counts it. An extra window comes after the open windows.
 - `"more"` puts it under **More windows**, the closed section, where
   typing still finds it. The app strip does not count it, an app with no
-  other listed window has no tile, and
-  letting go of [kiwihub.show_last_app](#kiwihubshow_last_app) jumps to
-  it only where an arrow key selected it.
+  other listed window has no tile, and letting go of
+  [kiwihub.show_last_app](#kiwihubshow_last_app) jumps to it only where
+  an arrow key selected it.
 - `"never"` leaves it out of the window switcher, and typing does not
   find it either. An app whose normal windows are all on `"never"` has
   no row under **Applications**.
