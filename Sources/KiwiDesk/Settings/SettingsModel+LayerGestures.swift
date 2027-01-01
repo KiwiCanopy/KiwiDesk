@@ -41,4 +41,37 @@ extension SettingsModel {
         }
         return names.lazy.compactMap(layerEditRevert).first
     }
+
+    /// The draft's gestures with its layer edits taken out, for a way
+    /// back that puts the layers back whole: one that only followed an
+    /// edit is as saved, one of its own change names the saved layers.
+    func gesturesWithoutLayerEdits() -> LayerGestures {
+        let was = diffBaseline.onShortcutBase(config.shortcutBase).gesture
+        let followed = savedGestures()
+        var stored: [String: String] = [:]
+        var pages: [String: String] = [:]
+        var draft = config.gesture
+        for (page, edit) in reachEdits.layers {
+            if let name = edit.stored {
+                stored[page] = name
+                pages[name] = page
+            } else {
+                draft =
+                    draft.removing(
+                        page,
+                        over: config.shortcutBase,
+                        backTo: followed
+                    ).maps
+            }
+        }
+        var out = draft.renaming(stored)
+        for layer in was.layers {
+            let page = pages[layer] ?? layer
+            for (key, entry) in was[layer].entries
+            where draft[page][key] == followed[page][key] {
+                out[layer][key] = entry
+            }
+        }
+        return out
+    }
 }

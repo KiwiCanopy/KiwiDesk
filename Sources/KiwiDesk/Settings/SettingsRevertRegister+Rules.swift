@@ -162,6 +162,10 @@ extension SettingsRevertRegister {
     /// row, which names no binding or layer. A binding's or a
     /// layer's own row reverts through its own case (#2412).
     private static let layers = RevertWriter.all([
+        // Ahead of the layers, whose edits it reads (#4510).
+        RevertWriter(paths: []) { model, _ in
+            model.config.gesture = model.gesturesWithoutLayerEdits()
+        },
         .leaf(\.layers), .leaf(\.shortcutBase),
     ]).then { model, _ in
         model.reachEdits.reach[.key] = nil
@@ -197,10 +201,9 @@ extension SettingsRevertRegister {
         // Gestures the user left as the switch moved them go back
         // to the saved map whole, a pinned seed included (#3444).
         let gesturesUntouched =
-            model.config.gesture
-            == clean.onShortcutBase(model.config.shortcutBase).gesture
+            model.config.gesture == model.savedGestures()
         model.setShortcutBase(clean.shortcutBase)
-        if gesturesUntouched { model.config.gesture = clean.gesture }
+        if gesturesUntouched { model.config.gesture = model.savedGestures() }
         for at in model.config.layers.indices {
             let saved = model.savedLayerName(model.config.layers[at].name)
             let was = clean.layers.first { $0.name == saved }?.bindings ?? []
@@ -227,26 +230,6 @@ extension SettingsRevertRegister {
                 ?? false)
     }
 
-    /// A gesture row back to the baseline: every key its instance
-    /// names — a re-key's two together — or the whole map for a row
-    /// that names none (#3183), each key's reach settling with it
-    /// (#3225).
-    private static let gestureRow = RevertWriter(
-        paths: ["config.gesture"]
-    ) { model, instance in
-        let saved = model.savedGestures()
-        guard let row = instance.flatMap(GestureRowInstance.init) else {
-            model.config.gesture = saved
-            settle(model, .gesture, nil)
-            return
-        }
-        for key in row.keys {
-            model.config.gesture[key.layer][key.key] =
-                saved[key.layer][key.key]
-            settle(model, .gesture, key.spelling)
-        }
-    }
-
     private static func scroll<V>(
         _ path: WritableKeyPath<GuiConfig, V>,
         _ field: ScrollGestureField
@@ -258,7 +241,7 @@ extension SettingsRevertRegister {
 
     /// A family's reach goes where its rules are the baseline's
     /// again: one subject's, or the whole family's.
-    private static func settle(
+    static func settle(
         _ model: SettingsModel,
         _ family: RuleFamily,
         _ subject: String?

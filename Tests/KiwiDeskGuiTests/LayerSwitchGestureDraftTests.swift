@@ -198,6 +198,42 @@ struct LayerSwitchGestureDraftTests {
         #expect(try stored(model, "Home") == switchTo("Code"))
     }
 
+    @Test("the layers put back whole bring their gestures along")
+    func wholeLayersBringTheGestures() throws {
+        var gestures = onTap(switchTo("Coding"))
+        gestures["Coding"] = GestureMap([tap: .bound(other)])
+        let model = try model(gestures)
+        model.renameLayer("Coding", to: "Code")
+        model.takeTheirs(.shortcuts(.layers))
+        #expect(model.config.gesture == gestures)
+        model.deleteLayer("Coding", .everywhere)
+        model.takeTheirs(.shortcuts(.layers))
+        #expect(model.config.gesture == gestures)
+        // One of the draft's own takes the stored name.
+        model.renameLayer("Other", to: "More")
+        model.config.gesture[KeyLayer.defaultName][tap] =
+            .bound(switchTo("More"))
+        model.takeTheirs(.shortcuts(.layers))
+        #expect(page(model) == switchTo("Other"))
+    }
+
+    @Test("a base's revert beside a rename keeps a pinned seed")
+    func baseRevertKeepsAPinnedSeed() throws {
+        let seed = try #require(
+            GestureSeeds.seeds(on: .standard, layer: KeyLayer.defaultName)
+                .first { !$0.key.chord.isEmpty }
+        )
+        var gestures = onTap(switchTo("Coding"))
+        gestures[KeyLayer.defaultName][seed.key] = .bound(seed.value)
+        let model = try model(gestures)
+        model.renameLayer("Coding", to: "Code")
+        model.setShortcutBase(.hyper)
+        SettingsRevertRegister.writers[.shortcuts(.shortcutBase)]?
+            .apply(model, nil)
+        #expect(model.config.gesture == model.savedGestures())
+        #expect(page(model) == switchTo("Code"))
+    }
+
     @Test("a gesture alone makes a layer's delete ask")
     func aGestureMakesTheDeleteAsk() throws {
         let model = try model(LayerGestures())

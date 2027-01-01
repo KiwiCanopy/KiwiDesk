@@ -3,14 +3,11 @@ paths:
   - "Sources/KiwiDeskCore/Config/DefaultKeybindings*.swift"
   - "Sources/KiwiDeskCore/Config/Gesture*.swift"
   - "Sources/KiwiDeskCore/Config/ShortcutBase*.swift"
-  - "Sources/KiwiDeskCore/Config/KeyLayer*.swift"
-  - "Sources/KiwiDeskCore/Config/KeyBinding*.swift"
   - "Sources/KiwiDeskCore/Config/LayerGestures*.swift"
   - "Sources/KiwiDeskCore/Config/NavigationChords.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Key*.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Seeds.swift"
-  - "Sources/KiwiDeskCore/Config/KeyRow*.swift"
-  - "Sources/KiwiDeskCore/Config/KeyPageLink.swift"
+  - "Sources/KiwiDeskCore/Config/Key*.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Gesture*.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+ShortcutBase.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Gesture*.swift"
@@ -34,6 +31,7 @@ paths:
   - "Sources/KiwiDesk/Settings/Layer*Picks.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+Layer*.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+ShortcutRevert.swift"
+  - "Sources/KiwiDesk/Settings/SettingsRevertRegister+*.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LiveShortcuts.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+SyncAdopt.swift"
   - "Sources/KiwiDesk/Settings/KeyLayer+KeepIDs.swift"
@@ -234,9 +232,10 @@ rules and its index.
   layer pass (`RuleReachSnapshot.renameGestureLayers` /
   `dropGestureLayer`) and the running maps, never in only some of them
   (`LayerSwitchGestureTests`). A draft's gesture goes back to
-  `savedGestures`, never to the saved maps. A gesture pick on a layer
-  other than `default` names only the layer's holders, as a key row's
-  does (`LayerGesturePicks.keep` / `scoped`, `LayerPassGestureTests`,
+  `savedGestures`, never to the saved maps
+  (`LayerSwitchGestureDraftTests`). A gesture pick on a layer other
+  than `default` names only the layer's holders, as a key row's does
+  (`LayerGesturePicks.keep` / `scoped`, `LayerPassGestureTests`,
   `ShortcutsLayerStripTests`).
 - **Check a new `⌥⌘` default against `SystemShortcuts.map`, never
   against prose — and do not stop there.** That base is free only
