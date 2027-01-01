@@ -81,15 +81,16 @@ extension SettingsModel {
             saved: { $0 }
         )
         // An end key of a sequence is no row of its own.
-        config.layers =
-            BindingRevertSet.restoreSwitches(
-                .lens(stored, of: revertBaseline),
-                draft: back.layers,
-                baseline: revertBaseline,
-                gone: []
-            ).layers
+        let rest = BindingRevertSet.restoreSwitches(
+            .lens(stored, of: revertBaseline),
+            draft: back.layers,
+            baseline: revertBaseline,
+            gone: []
+        )
+        config.layers = rest.layers
         var edits = reachEdits
         edits.dropRows(back.rows)
+        keepSequencesHere(rest.changed, in: &edits)
         edits.pruneRows(to: config.layers)
         if edits != reachEdits { reachEdits = edits }
     }

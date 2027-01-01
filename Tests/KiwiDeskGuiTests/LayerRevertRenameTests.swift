@@ -243,6 +243,16 @@ struct LayerRevertRenameTests {
         let model = try makeModel()
         model.renameLayer("Coding", to: "Code")
         model.deleteLens("Writing")
+        // The toggle takes its chord back from the row that has it now.
+        let at = try #require(
+            model.config.layers.firstIndex { $0.name == "Code" }
+        )
+        let one = try #require(
+            model.config.layers[at].bindings.firstIndex {
+                $0.lua == space("1")
+            }
+        )
+        model.config.layers[at].bindings[one].combo = "ctrl+alt+w"
         model.revertLens(stored: "Writing", page: nil)
         #expect(try state(model) == state(kept))
     }

@@ -15735,10 +15735,11 @@ the chip, which would be a channel only a pointer finds:
   page's, where the change is visible on screen — while a layer
   only that profile has stays editable.
   :::unreleased
-  Added back before the Save, a layer deleted here returns with the
-  profile's own changes, as if it had never been deleted; after the
-  Save the delete is done, and the name joins the shared layer
-  (owner ruling 2027-01-01, #4582).
+  Added back before the Save, a layer deleted here returns as it was
+  saved, with the profile's own changes; an unsaved edit made in the
+  layer before the delete stays gone. After the Save the delete is
+  done, and the name joins the shared layer (owner ruling 2027-01-01,
+  #4582).
   :::
 - **A shortcut row's checklist greys a profile without the
   row's layer**: ticking it there would build a layer of one row.

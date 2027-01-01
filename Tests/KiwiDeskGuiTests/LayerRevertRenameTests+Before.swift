@@ -107,15 +107,50 @@ extension LayerRevertRenameTests {
         try expectSame(model, makeModel())
     }
 
-    @Test("the name of two deleted layers brings back the later one")
-    func laterDeleteHasTheName() throws {
+    /// Both orders, since a dictionary finds either one first.
+    @Test(
+        "the name of two deleted layers brings back the later one",
+        arguments: [["Other", "Third"], ["Third", "Other"]]
+    )
+    func laterDeleteHasTheName(deleted: [String]) throws {
         let model = try makeModel()
-        model.renameLayer("Other", to: "Misc")
-        model.deleteLayer("Misc", .here)
-        model.renameLayer("Third", to: "Misc")
-        model.deleteLayer("Misc", .here)
+        for name in deleted {
+            model.renameLayer(name, to: "Misc")
+            model.deleteLayer("Misc", .here)
+        }
         #expect(model.addLayer("Misc"))
-        #expect(model.reachEdits.layers["Misc"]?.stored == "Third")
+        #expect(model.reachEdits.layers["Misc"]?.stored == deleted.last)
+    }
+
+    /// The add does not return the switch, so its chord is free.
+    @Test("a switch removed before its layer's delete holds no chord")
+    func removedBeforeTheDelete() throws {
+        func prepared() throws -> SettingsModel {
+            let model = try makeModel()
+            let gone = KeyBinding(combo: "hyper+p", lua: coding)
+            let rows = [gone, KeyBinding(combo: "ctrl+alt+p", lua: "mine()")]
+            model.config.layers[0].bindings += rows
+            model.reachEdits.reach[.key] = Dictionary(
+                uniqueKeysWithValues: rows.map {
+                    ($0.id.uuidString, .listed(["Work"]))
+                }
+            )
+            try #require(model.saveRuleReach() == .landed)
+            model.reload()
+            model.config.layers[0].bindings.removeAll {
+                $0.combo == "hyper+p"
+            }
+            return model
+        }
+        let kept = try prepared()
+        kept.setShortcutBase(.hyper)
+        let model = try prepared()
+        model.deleteLayer("Coding", .here)
+        model.setShortcutBase(.hyper)
+        #expect(model.addLayer("Coding"))
+        let (now, want) = (try state(model), try state(kept))
+        #expect(now == want)
+        #expect(now[0].contains { $0.contains("hyper+p") })
     }
 
     /// The record names the gesture as the files do.

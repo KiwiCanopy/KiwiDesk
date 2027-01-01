@@ -133,4 +133,35 @@ extension LayerRevertRenameTests {
         #expect(files.resolved(row, for: "Work") == mine)
         #expect(files.resolved(for: "Home") == home)
     }
+
+    /// Home still has the switch on the sequence's key.
+    @Test(
+        "a sequence's key taken since the delete stays, here alone",
+        arguments: [false, true]
+    )
+    func takenEndKeyStays(added: Bool) throws {
+        let model = try makeModel()
+        let home = try state(model)[3]
+        model.deleteLayer("Coding", .here)
+        let at = try #require(
+            model.config.layers[0].bindings.firstIndex { $0.isSequence }
+        )
+        model.config.layers[0].bindings[at].steps?.append(
+            KeyBinding(combo: "c", lua: "mine()")
+        )
+        if added {
+            #expect(model.addLayer("Coding"))
+        } else {
+            model.revertLayer(stored: "Coding", page: nil)
+        }
+        let now = try state(model)
+        #expect(now[0].contains { $0.contains("mine()") })
+        #expect(now[2] == now[0])
+        #expect(now[3] == home)
+        try #require(model.saveRuleReach() == .landed)
+        model.reload()
+        let saved = try state(model)
+        #expect(saved[0] == now[0])
+        #expect(saved[3] == home)
+    }
 }

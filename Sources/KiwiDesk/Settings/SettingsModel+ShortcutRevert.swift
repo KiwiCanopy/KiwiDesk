@@ -233,6 +233,7 @@ extension SettingsModel {
                 for id in rest.taken where reachProfile != nil {
                     edits.removal[.key, default: [:]][id.uuidString] = .here
                 }
+                keepSequencesHere(rest.changed, in: &edits)
             }
         }
         edits.pruneRows(to: config.layers)
