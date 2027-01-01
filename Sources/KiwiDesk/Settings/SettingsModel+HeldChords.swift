@@ -15,6 +15,35 @@ extension SettingsModel {
         return saved
     }
 
+    /// The page's rows and gestures that are on their saved chord, where
+    /// `base` is the saved one: the user put them there, not the switch,
+    /// so its way back moves none of them (#4594).
+    func savedChords(on base: ShortcutBase) -> StayingChords {
+        var staying = StayingChords()
+        guard base == cleanConfig.shortcutBase else { return staying }
+        let saved = Dictionary(
+            cleanConfig.layers.flatMap(\.bindings).map { ($0.id, $0.combo) }
+        ) { first, _ in first }
+        for row in config.layers.flatMap(\.bindings) {
+            guard let combo = saved[row.id],
+                KeyCombo.equivalent(combo, row.combo)
+            else { continue }
+            staying.rows.insert(row.id)
+        }
+        for layer in config.gesture.layers {
+            for key in config.gesture[layer].entries.keys {
+                let row = LayerGestureKey(layer, key)
+                let was = LayerGestureKey(savedLayerName(layer), key)
+                let subject = ReachSubject(family: .gesture, key: row.spelling)
+                guard cleanConfig.showsGesture(was),
+                    storedRule(of: subject) == subject
+                else { continue }
+                staying.gestures.insert(row)
+            }
+        }
+        return staying
+    }
+
     /// What the saved page does not show of the files as read.
     var storedHeldChords: HeldChords {
         guard reachProfile != nil else { return HeldChords() }

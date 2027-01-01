@@ -17670,7 +17670,10 @@ than a stored list: a row on any other `✦` chord stays (`✦⇧⌘3`,
 user recorded on `✦F` themselves moves back with the rest —
 telling it from a moved one would take the stored list the ruling
 refused, and a list that outlives a re-recording is wrong the
-first time the user edits a row.
+first time the user edits a row. Before
+the Save the page still knows: going back to the saved base, with ↺ or
+the control, leaves a row that was saved on its `✦` chord there
+(#4594).
 
 **Without a Hyper key the switch is drawn greyed on `⌃⌥`,** since
 the setting that turns it on sits directly above it in the same

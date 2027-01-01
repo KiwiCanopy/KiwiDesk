@@ -8,14 +8,20 @@ import KiwiDeskCore
 extension SettingsModel {
     /// Moves every row the mapping covers onto `base` and sets the
     /// base, in one draft write (`ShortcutBaseSwitch`). Nothing takes
-    /// one of `heldChords`.
+    /// one of `heldChords`, and the way back to the saved base leaves
+    /// what was saved on its chord.
     func setShortcutBase(_ base: ShortcutBase) {
         guard base != config.shortcutBase else { return }
         let was =
             reachEdits.hasGestures || !pageRenames.isEmpty
             ? encodedGestures : nil
         var page = config
-        ShortcutBaseSwitch.apply(base, to: &page, holding: heldChords)
+        ShortcutBaseSwitch.apply(
+            base,
+            to: &page,
+            holding: heldChords,
+            staying: savedChords(on: base)
+        )
         config = page
         if let was { carryGestures(onto: base, from: was) }
     }

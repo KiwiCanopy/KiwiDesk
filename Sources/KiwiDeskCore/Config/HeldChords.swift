@@ -21,6 +21,15 @@ public struct HeldChords: Equatable, Sendable {
     }
 }
 
+/// What a switch leaves on its chord, though `base` has one for it: a
+/// row by its id, a gesture by its key.
+public struct StayingChords: Equatable, Sendable {
+    public var rows: Set<UUID> = []
+    public var gestures: Set<LayerGestureKey> = []
+
+    public init() {}
+}
+
 extension GuiConfig {
     /// Whether `row` has a gesture here. A page leaves a shipped one to
     /// its seed, so only an unbound entry says there is none.
@@ -41,7 +50,8 @@ extension ShortcutBaseSwitch {
     public static func apply(
         _ base: ShortcutBase,
         to config: inout GuiConfig,
-        holding held: HeldChords
+        holding held: HeldChords,
+        staying: StayingChords = StayingChords()
     ) {
         // Rows of their own that run nothing, so the one key an action
         // may hold is never decided by a row the page does not show.
@@ -60,7 +70,7 @@ extension ShortcutBaseSwitch {
         where !config.showsGesture(row) {
             config.gesture[row.layer][row.key] = .bound(taken)
         }
-        apply(base, to: &config)
+        apply(base, to: &config, staying: staying)
         guard !held.isEmpty else { return }
         for at in config.layers.indices {
             config.layers[at].bindings.removeAll { stands.contains($0.id) }

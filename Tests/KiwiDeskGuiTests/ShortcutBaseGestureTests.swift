@@ -216,4 +216,51 @@ struct ShortcutBaseGestureTests {
         #expect(model.config.shortcutBase == .standard)
         #expect(model.config.gesture[KeyLayer.defaultName] == base)
     }
+
+    /// Another gesture edited, so the map does not go back whole.
+    @Test(
+        "the way back leaves a gesture saved on ✦, and no other",
+        arguments: [true, false]
+    )
+    func savedOnHyperStays(byRevert: Bool) throws {
+        let mine = GestureKey(.tap5, hyper)
+        var base = GestureMap()
+        base[mine] = .bound(.family(.space))
+        base[GestureKey(.wheel, pan.union(.shift))] = .bound(.family(.walk))
+        let (model, _) = try model(base: base)
+        model.setShortcutBase(.hyper)
+        let layer = KeyLayer.defaultName
+        model.config.gesture[layer][GestureKey(.tap3)] = .unbound
+        if byRevert {
+            model.takeTheirs(.shortcuts(.shortcutBase))
+        } else {
+            model.setShortcutBase(.standard)
+        }
+        base[GestureKey(.tap3)] = .unbound
+        #expect(model.config.gesture[layer] == base)
+    }
+
+    /// The trash took the saved one, so what the switch put on its key
+    /// goes back.
+    @Test("a gesture moved onto a trashed one's key goes back")
+    func movedOntoTrashedGoesBack() throws {
+        let mine = GestureKey(.tap5, hyper)
+        let moved = GestureKey(.tap5, pan)
+        var base = GestureMap()
+        base[mine] = .bound(.family(.space))
+        base[moved] = .bound(.family(.walk))
+        let (model, _) = try model(base: base)
+        let layer = KeyLayer.defaultName
+        model.config.gesture[layer][mine] = nil
+        model.reachEdits.removal[.gesture] = [
+            LayerGestureKey(layer, mine).spelling: .everywhere
+        ]
+        model.setShortcutBase(.hyper)
+        try #require(
+            model.config.gesture[layer][mine] == .bound(.family(.walk))
+        )
+        model.setShortcutBase(.standard)
+        #expect(model.config.gesture[layer][mine] == nil)
+        #expect(model.config.gesture[layer][moved] == .bound(.family(.walk)))
+    }
 }

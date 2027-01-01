@@ -27,7 +27,7 @@ struct KeySequenceGuiReaderCensusTests {
         "Onboarding/OnboardingKeys+Toggles.swift":
             (1, "chord by Lua: an end key is no chord to teach"),
         "Settings/SettingsModel+HeldChords.swift":
-            (4, "a delete's rows by id and chord; a sequence whole"),
+            (6, "a delete's and saved rows by id and chord; a sequence whole"),
         "Settings/BindingRevertSet+Switches.swift":
             (4, "rows back by id; a sequence gets its end keys back"),
         "Settings/BindingRevertSet.swift":
