@@ -47,6 +47,17 @@ def wait(seconds):
     time.sleep(seconds * PACE)
 
 
+def tries(seconds, every):
+    """Turns of a loop that looks every `every` seconds until `seconds`
+    are over, one at least. At a pace of 0 nothing changes between two
+    looks, so there is one."""
+    end = time.time() + seconds * PACE
+    yield
+    while time.time() < end:
+        wait(every)
+        yield
+
+
 def io(*args):
     run = subprocess.run([IO, *args], capture_output=True, text=True)
     if run.returncode:
@@ -185,10 +196,9 @@ class Desk:
             except Failed as why:
                 say(str(why))
         self.since = time.time()
-        for _ in range(20):
+        for _ in tries(5, 0.25):
             if desktop in desktops().values():
                 break
-            wait(0.25)
         else:
             raise Failed(f"Desktop {desktop} did not come")
         wait(1.5)  # its windows return, and a Space follows them
@@ -205,7 +215,7 @@ class Desk:
     def known(self, id, want):
         """The recorded windows the Space has, once none is missing
         that is still open."""
-        for _ in range(20):
+        for _ in tries(10, 0.5):
             members, focused = self.members(id)
             if members is None:
                 return [], None, True
@@ -213,15 +223,14 @@ class Desk:
             whole = not (want.keys() & frames().keys()) - set(members)
             if whole:
                 break
-            wait(0.5)
         return known, focused, whole
 
     def resize(self, space, window, axis, size):
         """Once `window` has the focus. KiwiDesk counts from its own
         drawn size, which its app may keep smaller than the others'."""
         self.do("focus_window", window)
-        for _ in range(10):
-            wait(0.3)
+        wait(0.3)
+        for _ in tries(3, 0.3):
             now = self.state()
             row = next((s for s in now["spaces"] if s["id"] == space), {})
             if now.get("active_space") == space \
@@ -261,12 +270,11 @@ class Desk:
         # Once: KiwiDesk counts each resize from the last one's result.
         try:
             self.resize(id, window, axis, size)
-            for _ in range(10):
+            for _ in tries(3, 0.3):
                 got = shared([f[side] for f in tiles(self.app, id).values()]
                              or [now])
                 if abs(size - got) <= NEAR:
                     break
-                wait(0.3)
         finally:
             if focused and str(focused) != window:
                 self.do("focus_window", focused)
@@ -311,7 +319,7 @@ def answering(app, owed):
     """Waits until KiwiDesk knows the recorded windows still open."""
     want = {id for row in owed for id in row["sizes"]}
     now = None
-    for _ in range(40):
+    for _ in tries(20, 0.5):
         try:
             now = query(app, "get_state")
             known = {str(w["id"]) for key in ("windows", "away_windows")
@@ -320,7 +328,6 @@ def answering(app, owed):
                 break
         except Failed:
             pass
-        wait(0.5)
     if now is None:
         raise Failed("KiwiDesk does not answer")
     return now

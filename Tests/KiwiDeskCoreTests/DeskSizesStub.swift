@@ -3,6 +3,9 @@ import Foundation
 /// A made-up desk for `scripts/desk-sizes`: one Python program stands
 /// in for the owner's KiwiDesk and for `scripts/desk-io`, over a world
 /// kept in a JSON file, so no real window, key or KiwiDesk is touched.
+/// A `python3` first on `PATH` answers the script's calls to both inside
+/// the script's own process: a restore makes about fifty, and a process
+/// start each cost every test seconds.
 ///
 /// Desktop 1 holds Space 1 (windows 7, 8 and 9, of which 8 is never
 /// narrower than 800, and a floating 5) and Space 2 (20, 21), Desktop 2
@@ -20,6 +23,17 @@ struct DeskSizesStub {
     private var world: URL { root.appendingPathComponent("world.json") }
     var app: URL { root.appendingPathComponent("KiwiDesk.app") }
     private var io: URL { root.appendingPathComponent("desk-io") }
+    private var shim: URL { root.appendingPathComponent("bin/python3") }
+
+    private var environment: [String: String] {
+        var env = ProcessInfo.processInfo.environment
+        let path = env["PATH"] ?? "/usr/bin:/bin"
+        env["STUB_PATH"] = path
+        env["PATH"] = shim.deletingLastPathComponent().path + ":" + path
+        env["KIWIDESK_DESK_IO"] = io.path
+        env["KIWIDESK_DESK_PACE"] = "0"
+        return env
+    }
 
     init() throws {
         root = testTemporaryDirectory.appendingPathComponent(
@@ -31,8 +45,17 @@ struct DeskSizesStub {
             at: exe.deletingLastPathComponent(),
             withIntermediateDirectories: true
         )
-        for tool in [exe, io] {
-            try Data(Self.program(world.path).utf8).write(to: tool)
+        try FileManager.default.createDirectory(
+            at: shim.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try Data(Self.inProcess.utf8)
+            .write(to: root.appendingPathComponent("in-process.py"))
+        for (tool, text) in [
+            (exe, Self.program(world.path)), (io, Self.program(world.path)),
+            (shim, Self.fakePython),
+        ] {
+            try Data(text.utf8).write(to: tool)
             try FileManager.default.setAttributes(
                 [.posixPermissions: 0o755],
                 ofItemAtPath: tool.path
@@ -114,9 +137,7 @@ struct DeskSizesStub {
                     .appendingPathComponent("scripts/desk-sizes").path,
                 verb, app.path, file.path,
             ],
-            environment: ProcessInfo.processInfo.environment.merging(
-                ["KIWIDESK_DESK_IO": io.path, "KIWIDESK_DESK_PACE": "0"]
-            ) { $1 }
+            environment: environment
         )
     }
 
@@ -128,14 +149,43 @@ struct DeskSizesStub {
             "/bin/bash",
             ["-uc", ". \"$0\"; APP=$1 STATE=$2; \(line)"]
                 + [lib, app.path, swap.path],
-            environment: ProcessInfo.processInfo.environment.merging(
-                ["KIWIDESK_DESK_IO": io.path, "KIWIDESK_DESK_PACE": "0"]
-            ) { $1 },
+            environment: environment,
             scratch: root
         )
     }
 
     func remove() { try? FileManager.default.removeItem(at: root) }
+
+    private static let fakePython = #"""
+        #!/bin/sh
+        PATH="$STUB_PATH" exec python3 \
+            "$(dirname "$0")/../in-process.py" "$@"
+        """#
+
+    /// Runs the script named first, with every program it starts run
+    /// here instead, as a module of its own.
+    private static let inProcess = #"""
+        import contextlib, io, runpy, subprocess, sys
+
+        def run(words, **_):
+            out, mine, status = io.StringIO(), sys.argv, 0
+            sys.argv = [str(w) for w in words]
+            try:
+                with contextlib.redirect_stdout(out):
+                    runpy.run_path(words[0], run_name="__main__")
+            except SystemExit as end:
+                status = end.code or 0
+            finally:
+                sys.argv = mine
+            failed = isinstance(status, str)
+            return subprocess.CompletedProcess(
+                words, 1 if failed else status, out.getvalue(),
+                status if failed else "")
+
+        subprocess.run = run
+        sys.argv = sys.argv[1:]
+        runpy.run_path(sys.argv[0], run_name="__main__")
+        """#
 
     private static func program(_ world: String) -> String {
         #"""
@@ -220,7 +270,8 @@ struct DeskSizesStub {
                 key = f"{front[place(w['active'])]}/{w['active']}"
                 was = size(key, w["focus"])[1 if w["vertical"] else 0]
                 w["slots"][key] = was + int(args[1])
-            json.dump(w, open(PATH, "w"))
+            with open(PATH, "w") as f:
+                json.dump(w, f)
             if verb == "resize" and w["refuses"]:
                 sys.exit("resize: refused")
         """#
