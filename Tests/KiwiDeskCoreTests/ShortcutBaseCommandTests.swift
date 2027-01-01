@@ -107,6 +107,42 @@ struct ShortcutBaseCommandTests {
         #expect(try chords(core, "Work")["t()"] == "control+option+t")
     }
 
+    /// Home still has a row and a gesture on them (#4579).
+    @Test("nothing moves onto a chord the live profile leaves out")
+    func leftOutChordHolds() throws {
+        let core = try desk()
+        var config = try #require(core.guiConfigStore.load())
+        config.gesture[KeyLayer.defaultName][dragOnHyper] = .bound(
+            .run(LuaAction(lua: "h()"))
+        )
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
+        var work = try core.profiles.read(name: "Work")
+        work.layers = KeyLayerOverride(
+            layers: [],
+            removed: [KeyLayer.defaultName: ["hyper+t"]]
+        )
+        work.gesture = LayerGestures(
+            defaultLayer: GestureMap([dragOnHyper: .unbound])
+        )
+        try core.profiles.write(work)
+        KeepFixture.load("Work", core)
+        let answer = move(core, "hyper")
+        #expect(answer.isSuccess, "\(answer.error ?? "")")
+        #expect(try chords(core, "Work")["t()"] == "control+option+t")
+        let home = try chords(core, "Home")
+        #expect(home[taker] == "hyper+t")
+        #expect(home["t()"] == "control+option+t")
+        let file = try #require(core.guiConfigStore.load())
+        let shared = file.gesture[KeyLayer.defaultName]
+        #expect(shared[drag]?.action != nil)
+        #expect(shared[dragOnHyper]?.action != nil)
+        let left = answer.data?.objectValue?["left"]?.arrayValue ?? []
+        let taken = left.compactMap(\.objectValue).filter {
+            $0["reason"] == .string("taken")
+        }
+        #expect(taken.count == 2)
+    }
+
     /// Work leaves the shared gesture out, and its Hyper key is taken.
     @Test("a shared gesture the live profile hides is listed too")
     func hiddenGestureLeft() throws {
@@ -162,6 +198,32 @@ struct ShortcutBaseCommandTests {
         #expect(after.shortcutBase == before.shortcutBase)
         #expect(after.gesture == before.gesture)
         #expect(live.resolved[drag] == .run(LuaAction(lua: "g()")))
+    }
+
+    /// Left on its old key, it would be saved as a new shared one.
+    @Test("the live profile's own gestures move and stay its own")
+    func ownGesturesStayOwn() throws {
+        let core = try desk()
+        let own = GestureEntry.bound(.run(LuaAction(lua: "own()")))
+        var home = try core.profiles.read(name: "Home")
+        home.gesture?[KeyLayer.defaultName][drag] = own
+        try core.profiles.write(home)
+        KeepFixture.load("Home", core)
+        let answer = move(core, "hyper")
+        #expect(answer.isSuccess, "\(answer.error ?? "")")
+        let file = try #require(core.guiConfigStore.load())
+        let shared = file.gesture[KeyLayer.defaultName]
+        #expect(
+            shared.entries == [
+                dragOnHyper: .bound(.run(LuaAction(lua: "g()")))
+            ]
+        )
+        let saved = try core.profiles.read(name: "Home").gesture
+        #expect(
+            saved?[KeyLayer.defaultName].entries == [
+                dragOnHyper: own, GestureKey(.tap4, [.hyper]): own,
+            ]
+        )
     }
 
     @Test("the base in use already moves nothing")

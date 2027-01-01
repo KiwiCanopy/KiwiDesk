@@ -74,7 +74,7 @@ struct LayerRowWriterCensusTests {
             ),
         "KiwiDeskCore/Commands/KiwiCore+ShortcutBaseLeft.swift":
             (
-                1,
+                2,
                 "set_shortcut_base's answer (#4363): a copy of the shared"
                     + " rows, less the page's, never stored"
             ),
@@ -124,6 +124,13 @@ struct LayerRowWriterCensusTests {
                     + " saved ones, every action whose chord moved"
                     + " taken with it (BindingRevertSetTests)"
             ),
+        "KiwiDesk/Settings/BindingRevertSet+Switches.swift":
+            (
+                1,
+                "a layer's or lens's way back: its rows return where no"
+                    + " other has their chord or action (#4582,"
+                    + " LayerRevertRenameTests)"
+            ),
         "KiwiDeskCore/Config/LineupLuaArg.swift":
             (
                 1,
@@ -166,6 +173,25 @@ struct LayerRowWriterCensusTests {
                     + " chord on the old one, the one chord that row"
                     + " has there (#2460, KeyLayerOverrideFollowTests)"
             ),
+        "KiwiDeskCore/Config/HeldChords.swift":
+            (
+                2,
+                "rows that run nothing hold chords through the base switch"
+                    + " and leave again: adds none (#4579,"
+                    + " LayerRevertRenameTests)"
+            ),
+        "KiwiDesk/Settings/SettingsModel+ShortcutBase.swift":
+            (
+                1,
+                "the rows left on ⌃⌥: a copy with the held rows, never"
+                    + " stored (#4579)"
+            ),
+        "KiwiDesk/Settings/SettingsModel+HeldChords.swift":
+            (
+                1,
+                "a copy of the saved page with the rows its profile leaves"
+                    + " out, never stored (#4579)"
+            ),
         "KiwiDesk/Settings/Components/KiwiVision/"
             + "KiwiVisionLensHeader.swift":
             (
@@ -199,8 +225,9 @@ struct LayerRowWriterCensusTests {
                 2,
                 "an outside write's rows in place, their Space's name"
                     + " changed: adds none (#4477, SpaceRenameReachTests);"
-                    + " a layer added again takes the dedupe (#4575,"
-                    + " LayerSwitchGestureDraftTests)"
+                    + " a layer added again loses the keys the renames"
+                    + " take off the page, then the dedupe (#4582,"
+                    + " LayerRevertRenameTests)"
             ),
         "KiwiDeskCore/Config/RenameRecord+TakenBack.swift":
             (

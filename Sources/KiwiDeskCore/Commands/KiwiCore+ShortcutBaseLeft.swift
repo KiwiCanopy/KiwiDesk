@@ -35,8 +35,19 @@ extension KiwiCore {
             }
             return layer
         }
-        let taken = (page.layers + hidden).flatMap { layer in
-            ShortcutBaseSwitch.kept(layer, onto: page.shortcutBase).map {
+        let held = snapshot.sharedChords(hiddenFrom: page).rows
+        let pages = page.layers.map { layer in
+            (layer, held[layer.name] ?? [])
+        }
+        let taken = (pages + hidden.map { ($0, []) }).flatMap { layer, held in
+            var holders = layer
+            holders.bindings += held
+            return ShortcutBaseSwitch.kept(
+                holders,
+                onto: page.shortcutBase
+            ).filter { stuck in
+                layer.bindings.contains { $0.id == stuck.row.id }
+            }.map {
                 entry($0.row, layer.name, ["reason": .string("taken")])
             }
         }
@@ -105,7 +116,15 @@ extension KiwiCore {
         }
         // A shared gesture the page replaces or leaves out can stay for
         // the same reason.
-        let shown = stays(page.gesture)
+        var holders = page.gesture
+        let held = snapshot.sharedChords(hiddenFrom: page).gestures
+        for (row, action) in held
+        where !page.showsGesture(row) {
+            holders[row.layer][row.key] = .bound(action)
+        }
+        let shown = stays(holders).filter { key, layer in
+            held[LayerGestureKey(layer, key)] == nil
+        }
         let hidden = stays(sharedGestures(of: snapshot)).filter { row in
             !shown.contains { $0 == row }
         }

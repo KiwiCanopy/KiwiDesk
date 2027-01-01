@@ -1,13 +1,59 @@
+import Foundation
 import KiwiDeskCore
 
 /// A shortcut row's ↺ (#2412): one binding with the bindings its
 /// chords moved between, or a whole layer, or one profile's
-/// membership — against the saved layers on the draft's shortcut
-/// base (#2460), the rows' own baseline.
+/// membership — against the saved layers as the draft's other edits
+/// leave them, the rows' own baseline.
 extension SettingsModel {
-    /// The saved layers on the draft's shortcut base.
-    var revertBaseline: [KeyLayer] {
-        diffBaseline.onShortcutBase(config.shortcutBase).layers
+    /// The saved layers on the draft's shortcut base (#2460), under the
+    /// page's names of Spaces, layers and lenses: a row put back with a
+    /// name the draft renamed would be an edit of the shared row, for
+    /// every profile (#4581). A lineup keeps its saved name, which the
+    /// shared row has too.
+    var revertBaseline: [KeyLayer] { drafted(diffBaseline, reachEdits) }
+
+    /// `saved`'s layers once `edits` are through. The base goes first: a
+    /// chord that a delete of the draft frees stays held (`HeldChords`),
+    /// whichever of the two came first. A layer deleted and added again
+    /// stays: the page has it.
+    func drafted(_ saved: GuiConfig, _ edits: RuleReachEdits) -> [KeyLayer] {
+        var saved = onPageBase(saved)
+        if let lenses = edits.lenses {
+            saved.layers = lenses.drafted(saved.layers)
+        }
+        var names: [String: String] = [:]
+        for (page, edit) in edits.layers {
+            if let stored = edit.stored { names[stored] = page }
+        }
+        for name in edits.deletedLayers.keys where names[name] == nil {
+            saved.layers = KeyLayerEdits.deleteLayer(
+                in: saved.layers,
+                named: name
+            )
+        }
+        return KeyLayerEdits.renamingLayers(saved.layers, names)
+    }
+
+    /// Every layer as saved, the draft's layer edits gone and its other
+    /// renames kept and recorded (#4581).
+    func takeSavedLayers() {
+        var edits = reachEdits
+        let added = Set(edits.layers.values.compactMap(\.stored))
+        let deleted = edits.deletedLayers.keys.filter { !added.contains($0) }
+        edits.layers = [:]
+        edits.deletedLayers = [:]
+        for name in deleted { takeSavedGestures(of: name, edits) }
+        var page = config
+        page.layers = []
+        // One by one onto the page so far: a record of a row whose twin
+        // is not on it is dropped.
+        for layer in drafted(cleanConfig, edits) {
+            page.layers.append(
+                draftLog.renames.take(layer, onto: page, from: cleanConfig)
+            )
+        }
+        config.layers = page.layers
     }
 
     /// The name the baseline holds the page's layer `page` under.
@@ -36,7 +82,7 @@ extension SettingsModel {
     func revertActions(layer: String, lua: String) -> [String] {
         BindingRevertSet.walk(
             layer: layer,
-            saved: savedLayerName(layer),
+            saved: layer,
             lua: lua,
             draft: config.layers,
             baseline: revertBaseline
@@ -50,10 +96,9 @@ extension SettingsModel {
             return spaceNameCompanions(stored: stored)
         }
         guard let (layer, lua) = revertedBinding(row) else { return [] }
-        let saved = savedLayerName(layer)
         let rows =
             (config.layers.first { $0.name == layer }?.pressBindings ?? [])
-            + (revertBaseline.first { $0.name == saved }?.pressBindings
+            + (revertBaseline.first { $0.name == layer }?.pressBindings
                 ?? [])
         return revertActions(layer: layer, lua: lua).dropFirst()
             .compactMap { action in
@@ -72,7 +117,7 @@ extension SettingsModel {
             BindingRevertSet.rowIDs(
                 actions,
                 layer: layer,
-                saved: savedLayerName(layer),
+                saved: layer,
                 draft: config.layers,
                 baseline: revertBaseline
             )
@@ -80,7 +125,7 @@ extension SettingsModel {
         config.layers = BindingRevertSet.restore(
             actions,
             layer: layer,
-            saved: savedLayerName(layer),
+            saved: layer,
             draft: config.layers,
             baseline: revertBaseline
         )
@@ -113,10 +158,15 @@ extension SettingsModel {
     /// The layer a row names back as saved: the page's copy and
     /// every row switching to it go through the delete's own
     /// staging, the saved layer and its switch rows return, with the
-    /// bindings their chords moved between.
-    func revertLayer(stored: String?, page: String?) {
+    /// bindings their chords moved between. With `chordsStay`, an add of
+    /// the layer (#4582), a shortcut that took a switch's chord keeps it.
+    func revertLayer(
+        stored: String?,
+        page: String?,
+        chordsStay: Bool = false
+    ) {
         let sides = layerRevertSides(stored: stored, page: page)
-        let baseline = revertBaseline
+        let delete = sides.stored.flatMap { reachEdits.deletedLayers[$0] }
         if let page = sides.page {
             turnOffGestures(toAdded: page, stored: sides.stored)
             if let stored = sides.stored {
@@ -127,29 +177,70 @@ extension SettingsModel {
         if let page = sides.page { dropDraftLayer(page, in: &edits) }
         if let stored = sides.stored {
             edits.deletedLayers[stored] = nil
-            if let saved = baseline.first(where: { $0.name == stored }) {
+            // In the files' names of Spaces and lineups, for the record
+            // to follow them.
+            let files = drafted(cleanConfig, edits)
+            if let saved = files.first(where: { $0.name == stored }) {
+                // A copy: only the returning layer's rows are new here.
+                var renames = draftLog.renames
+                var bare = config
+                bare.layers = []
+                let baseline = files.map {
+                    renames.take($0, onto: bare, from: cleanConfig)
+                }
                 config.layers = KeyLayerEdits.insertLayer(
-                    saved,
+                    draftLog.renames.take(
+                        saved,
+                        onto: config,
+                        from: cleanConfig
+                    ),
                     into: config.layers,
                     order: baseline.map(\.name)
                 )
-                let renamed = edits.layers
-                let back = BindingRevertSet.restoreEverywhere(
-                    KeybindingCatalog.switchLayerCommand(stored).lua,
+                var back: [UUID] = []
+                if !chordsStay {
+                    let all = BindingRevertSet.restoreEverywhere(
+                        KeybindingCatalog.switchLayerCommand(stored).lua,
+                        draft: config.layers,
+                        baseline: baseline,
+                        saved: { $0 }
+                    )
+                    config.layers = all.layers
+                    back = all.rows
+                }
+                // ↺ means as saved; an add leaves what was gone before.
+                var gone: Set<UUID> = []
+                if chordsStay {
+                    let trashed = (edits.removal[.key] ?? [:]).keys
+                    gone = Set(trashed.compactMap { UUID(uuidString: $0) })
+                        .union(delete?.rows ?? [])
+                }
+                let rest = BindingRevertSet.restoreSwitches(
+                    .layer(stored, of: baseline),
                     draft: config.layers,
                     baseline: baseline,
-                    saved: { renamed[$0]?.stored ?? $0 }
+                    gone: gone
                 )
-                config.layers = back.layers
-                config.gesture[stored] = savedGestures(edits)[stored]
+                config.layers = rest.layers
+                takeSavedGestures(of: stored, edits)
                 if reachEdits.deletedLayers[stored] != nil {
                     restoreSwitchGestures(to: stored, edits)
                 }
-                edits.dropRows(back.rows + saved.bindings.map(\.id))
+                edits.dropRows(
+                    back + rest.back + rest.taken + saved.bindings.map(\.id)
+                )
+                // The other profiles keep the switch.
+                for id in rest.taken where reachProfile != nil {
+                    edits.removal[.key, default: [:]][id.uuidString] = .here
+                }
+                keepSequencesHere(rest.changed, in: &edits)
             }
         }
         edits.pruneRows(to: config.layers)
         reachEdits = edits
+        if let stored = sides.stored, let delete {
+            keepGesturesHere(over: stored, besides: delete.gestures)
+        }
     }
 
     /// One profile's membership of `page` — or the shared base's,
@@ -201,17 +292,5 @@ extension SettingsModel {
             return .layer(stored: name, page: nil)
         }
         return nil
-    }
-}
-
-extension GuiConfig {
-    /// This config with its rows moved onto `base` as the switch
-    /// moves them (#2460) — the baseline the shortcut rows and their
-    /// ↺ are read against.
-    func onShortcutBase(_ base: ShortcutBase) -> GuiConfig {
-        guard shortcutBase != base else { return self }
-        var config = self
-        ShortcutBaseSwitch.apply(base, to: &config)
-        return config
     }
 }

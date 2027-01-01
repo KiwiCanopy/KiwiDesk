@@ -240,7 +240,11 @@ struct LineupsCardTests {
             // lineups' one owner each.
             (
                 "SettingsDiffRowSource.swift",
-                "letbaseline=model.diffBaseline"
+                "letsaved=model.diffBaseline"
+            ),
+            (
+                "SettingsDiffRowSource.swift",
+                "letbaseline=isMoved?switched:saved"
             ),
             ("SettingsDiffRowSource.swift", "old:baseline,"),
             (

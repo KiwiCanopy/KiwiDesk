@@ -9,6 +9,9 @@ struct KeyRemovalDoorTests {
     private static let allowed: [String: String] = [
         "SettingsModel+KeyReach.swift": "the door",
         "SettingsModel+HiddenKeys.swift": "the Save's drop, `.here` only",
+        "SettingsModel+ShortcutRevert.swift":
+            "a layer added again, by row id: a switch whose chord is"
+            + " taken by now, `.here` only (#4582)",
         "SettingsModel+ShortcutRestoreReach.swift":
             "a restore's rows, by the id the page had for each",
     ]

@@ -68,7 +68,7 @@ public enum KeyLayerEdits {
 
     /// Every rename of `map` at once, through a placeholder per name,
     /// so a chain or a swap cannot merge two layers.
-    static func renamingLayers(
+    public static func renamingLayers(
         _ layers: [KeyLayer],
         _ map: [String: String]
     ) -> [KeyLayer] {

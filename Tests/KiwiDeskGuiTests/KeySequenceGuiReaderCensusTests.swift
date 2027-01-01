@@ -26,6 +26,10 @@ struct KeySequenceGuiReaderCensusTests {
             (2, "chord by Lua: a leader's empty Lua never matches"),
         "Onboarding/OnboardingKeys+Toggles.swift":
             (1, "chord by Lua: an end key is no chord to teach"),
+        "Settings/SettingsModel+HeldChords.swift":
+            (6, "a delete's and saved rows by id and chord; a sequence whole"),
+        "Settings/BindingRevertSet+Switches.swift":
+            (4, "rows back by id; a sequence gets its end keys back"),
         "Settings/BindingRevertSet.swift":
             (2, "↺ walks press rows; a sequence reverts whole"),
         "Settings/Components/Keybindings/KeybindingCatalog+DisplayName.swift":
@@ -104,7 +108,7 @@ struct KeySequenceGuiReaderCensusTests {
                     + "sequence is neither"
             ),
         "Settings/SettingsModel+ShortcutBase.swift":
-            (4, "a leader left on ⌃⌥ is listed by its chord"),
+            (5, "a leader left on ⌃⌥ is listed by its chord"),
         "Settings/SettingsRevertRegister+Rules.swift":
             (3, "the base revert takes a leader's saved spelling alone"),
         "Settings/SettingsModel+ShortcutRevert.swift":

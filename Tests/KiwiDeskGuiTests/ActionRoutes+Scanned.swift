@@ -115,6 +115,9 @@ extension ActionRoutes {
     /// Names that start like an act and are none: reads, the
     /// draft's own staging, and what follows another door's write.
     private static let notActions: [String: ActionRoute] = [
+        "takeSavedLayers": .notAnAction(
+            reason: "takes unsaved layer edits out of the page"
+        ),
         "turnOffGestures": .notAnAction(
             reason: "a layer's revert, which drops the draft's own edit"
         ),

@@ -6,14 +6,20 @@ import Foundation
 /// `moveShortcutBase` moves the shortcut files. Laid over the files
 /// AHEAD of the row encode.
 extension RuleReachSnapshot {
-    /// Moves the shared maps onto `base` — save the keys `staying`
-    /// names — and each profile's override after them, then rebuilds
+    /// Moves the shared maps onto `base` — save the keys `page` still
+    /// binds — and each profile's override after them, then rebuilds
     /// the gesture table over the seeds on `base`. Moving onto the
-    /// base the maps already sit on moves nothing.
-    public mutating func moveGestureBase(
+    /// base the maps already sit on moves nothing. An own gesture of
+    /// `editing` goes where the page moved it: left on its old key it
+    /// reads as a new one, which a Save shares (#4579).
+    mutating func moveGestureBase(
         onto base: ShortcutBase,
-        staying: (LayerGestureKey) -> Bool
+        with page: GuiConfig,
+        for editing: String?
     ) throws {
+        func staying(_ row: LayerGestureKey) -> Bool {
+            page.gesture[row.layer][row.key]?.action != nil
+        }
         guard gestures.baseTouched.isEmpty,
             gestures.touched.values.allSatisfy(\.isEmpty)
         else { throw LayerPassError.afterRowEncode }
@@ -43,7 +49,12 @@ extension RuleReachSnapshot {
             let old = gestures.gestureOverride(for: profile)
             let own = following.gestureOverride(for: profile)
             var new = own?.mapLayers { layer, map in
-                map.following(moves[layer] ?? [:])
+                let followed = map.following(moves[layer] ?? [:])
+                guard profile == editing else { return followed }
+                return map.moved(onto: base, over: followed) {
+                    !staying(LayerGestureKey(layer, $0))
+                        && page.showsGesture(LayerGestureKey(layer, $1))
+                }
             }
             for copy in gestures.movedCopies(of: profile, by: moves)
             where new?[copy.key.layer][copy.key.key] == nil {

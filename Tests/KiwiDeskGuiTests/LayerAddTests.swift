@@ -89,9 +89,9 @@ struct LayerAddTests {
 
         let work = try layers(model, "Work")
         #expect(work.contains { $0.name == "Gaming" })
-        // The switch rows the delete took stay gone, here alone.
+        // The add takes the delete back, its switch rows too (#4582).
         #expect(
-            !work.flatMap(\.bindings).contains { $0.lua == switchRow.lua }
+            work.flatMap(\.bindings).contains { $0.lua == switchRow.lua }
         )
         let base = model.core.guiConfigStore.load()?.layers ?? []
         #expect(base.contains { $0.name == "Gaming" })
@@ -157,7 +157,9 @@ struct LayerAddTests {
         #expect(model.layerAdmission("Gaming") == .new)
         #expect(model.addLayer("Gaming"))
         #expect(model.reachEdits.layers["Gaming"]?.stored == nil)
-        #expect(model.reachEdits.deletedLayers["Gaming"] == .everywhere)
+        #expect(
+            model.reachEdits.deletedLayers["Gaming"]?.removal == .everywhere
+        )
     }
 
     @Test("a rename never takes a shared layer's name, loaded page")

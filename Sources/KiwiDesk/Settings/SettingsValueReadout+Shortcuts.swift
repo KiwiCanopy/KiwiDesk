@@ -64,7 +64,10 @@ extension SettingsValueReadout {
         case .gestureBindings:
             // The keys the base switch moved are its own row's
             // (#3444), as the layers' are.
-            let old = old.onShortcutBase(new.shortcutBase)
+            var old = old
+            if old.shortcutBase != new.shortcutBase {
+                ShortcutBaseSwitch.apply(new.shortcutBase, to: &old)
+            }
             return gestureRows(
                 old: old.gesture,
                 new: new.gesture,

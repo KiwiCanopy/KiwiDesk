@@ -14,6 +14,8 @@ struct DiffBaselineReadTests {
             "the live rows, whose two sides are both under stored names",
         "SettingsDiffRowSource+LookFold.swift":
             "hands it to `SettingsDraftDiff.between` with the draft's log",
+        "SettingsModel+ShortcutRevert.swift":
+            "a whole layer, which `RenameRecord.take` renames and records",
     ]
 
     /// The rows' and the ↺'s files, told by name.

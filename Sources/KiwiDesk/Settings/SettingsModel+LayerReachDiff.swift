@@ -15,8 +15,10 @@ extension SettingsModel {
         let editing = reachProfile
         var result: [SettingsDiffRow] = []
         let deleted = edits.deletedLayers.sorted { $0.key < $1.key }
-        for (name, removal) in deleted
-        where removal == .everywhere && reachesOthers(name, stored, editing) {
+        for (name, delete) in deleted
+        where delete.removal == .everywhere
+            && reachesOthers(name, stored, editing)
+        {
             result.append(
                 row(
                     name,

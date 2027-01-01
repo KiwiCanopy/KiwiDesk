@@ -105,7 +105,9 @@ struct LayerAddPopover: View {
         case .sharedElsewhere?:
             return (LayerReachWords.joinOnLoadedPage, true)
         case .rejoin?:
-            return (LayerReachWords.rejoins(typed), false)
+            // One only this profile had is not shared.
+            return model.layerAddRejoins(typed)
+                ? (LayerReachWords.rejoins(typed), false) : nil
         case .new?:
             return nil
         case nil:

@@ -15777,6 +15777,13 @@ the chip, which would be a channel only a pointer finds:
   read but not renamed, deleted or joined — that is the loaded
   page's, where the change is visible on screen — while a layer
   only that profile has stays editable.
+  :::unreleased
+  Added back before the Save, a layer deleted here returns as it was
+  saved, with the profile's own changes; an unsaved edit made in the
+  layer before the delete stays gone. After the Save the delete is
+  done, and the name joins the shared layer (owner ruling 2027-01-01,
+  #4582).
+  :::
 - **A shortcut row's checklist greys a profile without the
   row's layer**: ticking it there would build a layer of one row.
 
@@ -17706,6 +17713,19 @@ user recorded on `✦F` themselves moves back with the rest —
 telling it from a moved one would take the stored list the ruling
 refused, and a list that outlives a re-recording is wrong the
 first time the user edits a row.
+
+:::unreleased
+Before the Save the page still knows: going back to the saved base,
+with ↺ or the control, leaves a row that was saved on its `✦` chord
+there (#4594).
+
+A shared row the page does not show holds its chord too, and so does
+one that an unsaved delete of a layer took off (#4579): the other
+profiles still have a row there, and a shared row moved onto it would
+take the chord from them. The profile's own rows stop for it as well,
+though they would take nothing, so that one rule says what the switch
+moves.
+:::
 
 **Without a Hyper key the switch is drawn greyed on `⌃⌥`,** since
 the setting that turns it on sits directly above it in the same

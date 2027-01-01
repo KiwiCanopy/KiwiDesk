@@ -30,11 +30,15 @@ extension KiwiCore {
         }
         let opened = storedPage(stored, name)
         var page = opened
-        ShortcutBaseSwitch.apply(base, to: &page)
+        ShortcutBaseSwitch.apply(
+            base,
+            to: &page,
+            holding: stored.sharedChords(hiddenFrom: opened)
+        )
         var snapshot = stored
         if base != opened.shortcutBase {
             do {
-                try snapshot.moveBases(with: page)
+                try snapshot.moveBases(with: page, for: name)
                 snapshot.encode(page, opened: opened, for: name)
                 try saveMovedBase(snapshot, for: name)
             } catch {

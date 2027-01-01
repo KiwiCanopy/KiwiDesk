@@ -210,5 +210,6 @@ extension RuleReachSnapshot {
         // A profile leaving the layer leaves its gestures there too;
         // the shared base stays for the members (#3535).
         try dropGestureLayers([name], profiles: leaving)
+        if inBase, !shared { try unshareGestureSwitches(to: name) }
     }
 }
