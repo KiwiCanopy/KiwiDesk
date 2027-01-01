@@ -7,7 +7,7 @@ import Foundation
 extension DefaultKeybindings {
     /// The newest generation. A release that adds a default row
     /// bumps it and lists the rows in `rows(ofGeneration:)`.
-    public static let newestGeneration = 18
+    public static let newestGeneration = 19
 
     /// The rows generation `number` introduced, built from today's
     /// rows: an install not yet topped up gets the current chord
@@ -55,6 +55,8 @@ extension DefaultKeybindings {
         case 17: [clipboardHistoryRow()]
         // Through the temporary Spaces on ⌃⌥0 (#4530).
         case 18: [temporarySpaceRow()]
+        // The Space overview on ⌃⌥⌘↑ (#4528).
+        case 19: [spaceOverviewRow()]
         default: []
         }
     }

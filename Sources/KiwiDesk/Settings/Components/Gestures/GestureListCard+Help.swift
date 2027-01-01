@@ -22,17 +22,17 @@ extension GestureListCard {
             // The ladder is stated here once, for swipes (#1873 ▸
             // Ruling 2026-11-15).
             L(
-                "shortcuts.gestures.list.trackpad_help_steps",
+                "shortcuts.gestures.list.trackpad_help_overview",
                 "Bind a tap, a swipe, a pinch or a rotation to an "
                     + "action; a tap may take no keys. Two fingers move "
                     + "between windows, three between Spaces and four "
-                    + "between screens; three fingers up show your "
-                    + "Spaces in KiwiHub. A two-finger swipe that moves "
-                    + "between windows can step as far as you swipe, "
-                    + "and on a Scrolling Space the row follows your "
-                    + "fingers; every other swipe takes one step. Give "
-                    + "one direction its own action and it acts once per "
-                    + "swipe."
+                    + "between screens; three fingers up open the Space "
+                    + "overview, three down show your Spaces in KiwiHub. "
+                    + "A two-finger swipe that moves between windows can "
+                    + "step as far as you swipe, and on a Scrolling Space "
+                    + "the row follows your fingers; every other swipe "
+                    + "takes one step. Give one direction its own action "
+                    + "and it acts once per swipe."
             )
         }
     }

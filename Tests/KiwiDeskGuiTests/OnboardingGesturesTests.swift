@@ -62,6 +62,17 @@ struct OnboardingGesturesTests {
         #expect(off?.contains("Focus") == false)
     }
 
+    @Test("the Space overview is taught where the swipe up opens it")
+    func overviewTakesTheRow() {
+        let rows = OnboardingGestures.families(
+            bindings: GestureSeeds.seeds(on: .standard),
+            screens: 1,
+            layer: nil
+        )
+        #expect(rows.contains { $0.id == "space_overview" })
+        #expect(!rows.contains { $0.id == "desktops" })
+    }
+
     @Test("an unbound gesture is not taught")
     func readsTheBindings() {
         let rows = OnboardingGestures.families(

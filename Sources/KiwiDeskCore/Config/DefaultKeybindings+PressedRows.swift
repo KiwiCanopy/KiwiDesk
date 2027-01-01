@@ -60,6 +60,17 @@ extension DefaultKeybindings {
         )
     }
 
+    /// The Space overview on `⌃⌥⌘↑` (#4528), the arrow left over on
+    /// the tier that steps the Spaces. Free in `SystemShortcuts.map`.
+    public static func spaceOverviewRow() -> KeyBinding {
+        KeyBinding(
+            combo: "control+option+command+up",
+            lua: KiwiCore.spaceOverviewLua,
+            kind: .navigation,
+            label: "Show Space overview"
+        )
+    }
+
     /// The clipboard history on `⌃⌥B` (#4167), B for clipboard. macOS
     /// and other apps keep the chord while the history is off
     /// (`KiwiHubDoors`). Free in `SystemShortcuts.map` and macOS's
