@@ -209,4 +209,44 @@ struct SpaceOverviewSurfaceTests {
         let plate = view(plated, lacksPictures: false)
         #expect(plate.counts.values.first?.outline != nil)
     }
+
+    /// The top Space's name stays on the screen, over its windows.
+    @Test("a name on a panel is outlined, in its gap or on a picture not")
+    func nameEdge() throws {
+        func desk(_ lacksPictures: Bool) throws -> SpaceOverviewView {
+            let rig = SpaceOverviewRig(
+                [
+                    (1...3).map {
+                        .init(
+                            id: SpaceID("\($0)"),
+                            windows: [UInt32($0)],
+                            isShown: $0 == 2
+                        )
+                    }
+                ],
+                lacksPictures: lacksPictures
+            )
+            rig.open()
+            rig.rest()
+            let view = view(rig)
+            let column = view.column
+            // Its gap has scrolled off, its windows have not.
+            column.offset.jump(to: 0.5)
+            view.draw()
+            let window = column.geometry.rect(
+                try #require(column.spaces[0].drawn[WindowID(1)]),
+                in: 0,
+                pan: 0
+            )
+            let first = try #require(view.names["1"])
+            #expect(first.frame.intersects(window))
+            #expect(!first.isHidden)
+            return view
+        }
+        let panels = try desk(true)
+        #expect(panels.names["1"]?.outline == .init(panels.surface.edge))
+        #expect(panels.names["2"]?.isHidden == false)
+        #expect(panels.names["2"]?.outline == nil)
+        #expect(try desk(false).names["1"]?.outline == nil)
+    }
 }

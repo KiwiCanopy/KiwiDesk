@@ -18,7 +18,7 @@ extension SpaceOverviewView {
                     areaNames[space.id]?.isHidden = true
                     continue
                 }
-                drawNames(space, over: rect)
+                drawNames(space, index, geometry)
             }
         }
         drawCounts(geometry)
@@ -47,7 +47,12 @@ extension SpaceOverviewView {
 
     private static let nameHeight: CGFloat = 18
 
-    private func drawNames(_ space: SpaceOverviewSpace, over rect: CGRect) {
+    private func drawNames(
+        _ space: SpaceOverviewSpace,
+        _ index: Int,
+        _ geometry: SpaceOverviewGeometry
+    ) {
+        let rect = geometry.rect(index)
         var parts = [ShelfChipView.Part.text(space.id.raw)]
         if space.line.marker == .temporary {
             parts.append(.symbol("hourglass"))
@@ -76,24 +81,36 @@ extension SpaceOverviewView {
             ),
             rect.maxY - Self.nameHeight - 10
         )
-        let alpha = model.chrome.x * space.grow.x
-        place(
-            name,
-            face,
-            CGRect(x: rect.minX, y: y, width: width, height: Self.nameHeight),
-            alpha
-        )
+        let fills = space.windows.filter(isOnFill).compactMap {
+            space.drawn[$0.id].map {
+                geometry.cut($0, in: index, pan: space.pan.x)
+            }
+        }
+        func put(
+            _ chip: ShelfChipView,
+            _ face: ShelfChipView.Face,
+            x: CGFloat,
+            _ width: CGFloat
+        ) {
+            let frame = CGRect(
+                x: x,
+                y: y,
+                width: width,
+                height: Self.nameHeight
+            )
+            // As a count: its plate is the Fill below it.
+            chip.outline =
+                fills.contains(where: frame.intersects)
+                ? .init(surface.edge) : nil
+            place(chip, face, frame, model.chrome.x * space.grow.x)
+        }
+        put(name, face, x: rect.minX, width)
         guard let area else { return }
-        place(
+        put(
             chip(space.id, in: &areaNames),
             area,
-            CGRect(
-                x: rect.maxX - areaWidth,
-                y: y,
-                width: areaWidth,
-                height: Self.nameHeight
-            ),
-            alpha
+            x: rect.maxX - areaWidth,
+            areaWidth
         )
     }
 
@@ -193,7 +210,7 @@ extension SpaceOverviewView {
         )
     }
 
-    /// Whether `window` is drawn on the Fill a count wears too.
+    /// Whether `window` is drawn on the Fill a chip wears too.
     private func isOnFill(_ window: SpaceOverviewSpace.Window?) -> Bool {
         art.mode == .panels || window?.isPlate == true
     }
