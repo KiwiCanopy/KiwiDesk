@@ -128,6 +128,24 @@ struct RuleTrashReachTests {
         }
     }
 
+    /// Work's page, `name` having the Space rule as `space` of its own
+    /// beside the shared 1.
+    private func makeModel(
+        _ name: String,
+        owning space: SpaceID
+    ) throws -> SettingsModel {
+        let model = try makeModel(owners: ["Work"])
+        var own = try model.core.profiles.read(name: name)
+        own.appRules = AppRuleOverride(rules: [Self.app: space])
+        try model.core.profiles.write(own)
+        model.reload()
+        return model
+    }
+
+    private func sharedValue(_ model: SettingsModel) -> SpaceID? {
+        model.encodedReach?.appRules.base[Self.app]
+    }
+
     /// The label reads the draft's ticks, the files still have the value
     /// as Work's own (#4448).
     @Test("All profiles ticked on an own value, then the trash")
@@ -135,29 +153,54 @@ struct RuleTrashReachTests {
         let model = try makeModel(owners: ["Work"])
         model.setAllProfiles(.space, Self.app, true)
         #expect(try left(model) == [])
-        #expect(model.encodedReach?.appRules.base[Self.app] == nil)
-        // The tick joins an equal own value too; taken back, Home keeps
-        // its own.
+        #expect(sharedValue(model) == nil)
+        // The tick joins an equal own value too.
         let joined = try makeModel(owners: ["Work", "Home"])
         joined.setAllProfiles(.space, Self.app, true)
         #expect(try left(joined) == [])
-        let other = try makeModel(owners: ["Work", "Home"])
-        other.setReach(.space, Self.app, .shared(joining: []))
-        #expect(try left(other) == ["Home"])
+        #expect(sharedValue(joined) == nil)
     }
 
-    /// Home's rule is another one, so the trash is not about it, and no
-    /// later profile gets the shared rule back.
-    @Test("All profiles ticked beside a different own value")
-    func tickedSharedBesideAnother() throws {
-        let model = try makeModel(owners: ["Work"])
-        var home = try model.core.profiles.read(name: "Home")
-        home.appRules = AppRuleOverride(rules: [Self.app: "2"])
-        try model.core.profiles.write(home)
-        model.reload()
+    /// The trash names every profile, so the shared rule the others
+    /// follow goes with Work's different one (#4590).
+    @Test("All profiles ticked on another value than the shared one")
+    func tickedSharedOverAnother() throws {
+        let model = try makeModel("Work", owning: "2")
+        model.setAllProfiles(.space, Self.app, true)
+        #expect(try left(model) == [])
+        #expect(sharedValue(model) == nil)
+    }
+
+    /// Home keeps its own equal value, and no later profile gets the
+    /// shared rule back.
+    @Test("a profile unticked under All profiles keeps its own rule")
+    func tickedSharedBesideAnUnticked() throws {
+        let model = try makeModel(owners: ["Work", "Home"])
+        model.setAllProfiles(.space, Self.app, true)
+        model.setProfile(.space, Self.app, "Home", false)
+        #expect(try left(model) == ["Home"])
+        #expect(sharedValue(model) == nil)
+    }
+
+    /// The tick joins no profile whose value the draft's no longer is,
+    /// though the files still have them equal.
+    @Test("a value edited before All profiles leaves an own rule")
+    func tickedSharedAfterAnEdit() throws {
+        let model = try makeModel(owners: ["Work", "Home"])
+        model.setProfile(.space, Self.app, "Home", false)
+        model.config.appRules[Self.app] = "2"
         model.setAllProfiles(.space, Self.app, true)
         #expect(try left(model) == ["Home"])
-        #expect(model.encodedReach?.appRules.base[Self.app] == nil)
+        #expect(sharedValue(model) == nil)
+    }
+
+    /// Home's rule is another one, so the trash is not about it.
+    @Test("All profiles ticked beside a different own value")
+    func tickedSharedBesideAnother() throws {
+        let model = try makeModel("Home", owning: "2")
+        model.setAllProfiles(.space, Self.app, true)
+        #expect(try left(model) == ["Home"])
+        #expect(sharedValue(model) == nil)
     }
 
     @Test("every box ticked by hand names followers and owners alike")
