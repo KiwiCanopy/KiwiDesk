@@ -84,12 +84,10 @@ extension JumpMoreTests {
     /// has nowhere to go back to.
     @Test(
         "letting go jumps to no extra window by itself",
-        arguments: [
-            JumpMoreTests.row(3, more: true),
-            JumpMoreTests.row(3, extra: true),
-        ]
+        arguments: [true, false]
     )
-    func lastAppAlone(extra: JumpEntry) {
+    func lastAppAlone(underMore: Bool) {
+        let extra = Self.row(3, more: underMore, extra: !underMore)
         let (model, log) = opened([extra])
         #expect(model.releasePasses)
         letGo(model)
