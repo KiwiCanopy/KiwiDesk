@@ -153,14 +153,16 @@ public enum SpaceLuaArg {
         from: String,
         to: String
     ) -> KeyBinding {
-        var renamed = binding
-        renamed.lua = rename(in: binding.lua, from: from, to: to)
-        guard renamed.lua != binding.lua else { return binding }
-        let call = target(of: binding.lua).flatMap { Call(rawValue: $0.verb) }
-        if let call, binding.label == label(call, SpaceID(from)) {
-            renamed.label = label(call, SpaceID(to))
-        }
-        return renamed
+        binding.running(rename(in: binding.lua, from: from, to: to))
+    }
+
+    /// The catalogue label of the row running `lua`; nil where that is
+    /// no call on a Space alone.
+    static func label(of lua: String) -> String? {
+        guard let target = target(of: lua),
+            let call = Call(rawValue: target.verb)
+        else { return nil }
+        return label(call, target.space)
     }
 
     /// Whether `lua` is a Space call naming one of `spaces`, its

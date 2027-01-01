@@ -114,7 +114,7 @@ extension BindingNameDoorTests {
                 + "creates (#2612)"
         ),
         "KeybindingImportClassifier.swift": (
-            4,
+            5,
             "a NavCommand's or shape's label WRITTEN into a binding: "
                 + "the stored identifier, never displayed"
         ),
@@ -123,15 +123,11 @@ extension BindingNameDoorTests {
             "a lineup row's stored label, which Core writes (#3821), "
                 + "and a Space row's, SpaceLuaArg.label (#4472)"
         ),
-        "LineupLuaArg.swift": (
-            1,
-            "a lineup rename compares a binding's label with the one "
-                + "the catalog wrote, and writes the new name's (#3821)"
-        ),
-        "SpaceLuaArg.swift": (
-            1,
-            "a Space rename compares a binding's label with the one "
-                + "the catalog wrote, and writes the new name's (#4459)"
+        "KeyBinding+Running.swift": (
+            3,
+            "a Space's or a lineup's rename compares a binding's label "
+                + "with the one the catalog wrote, and writes the new "
+                + "name's (#4459, #3821)"
         ),
         "DefaultKeybindings.swift": (
             3,

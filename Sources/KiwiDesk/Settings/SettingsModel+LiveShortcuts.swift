@@ -16,18 +16,23 @@ extension SettingsModel {
     /// Files both sides' rows as a load does, once a write from outside
     /// moved some: a verb writes a plain Lua row, and a row that stays
     /// may be drawn elsewhere now (#4518). Both sides know one set of
-    /// names, the draft's and the files' and any a rename gave, so an
-    /// undone edit leaves no row filed on one side alone.
+    /// names, the draft's and the files' and any a rename gave, and both
+    /// resize steps (#4456), so an undone edit leaves no row filed on
+    /// one side alone.
     func fileShortcuts() {
         var names = config
         names.spaces += cleanConfig.spaces
         names.spaces += draftLog.renames.touchedSpaces
         names.layers += cleanConfig.layers
+        let steps: Set = [
+            config.settings.resizeStep, cleanConfig.settings.resizeStep,
+        ]
         let open = nav.luaWell?.id
         for side in [\SettingsModel.config, \SettingsModel.cleanConfig] {
             KeybindingImportClassifier.classify(
                 &self[keyPath: side],
                 names: names,
+                steps: steps,
                 open: open
             )
         }

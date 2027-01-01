@@ -89,7 +89,8 @@ delete question and the rename caption must say so
 of a layer or a lens (#2412) stages through the delete's own
 helper, `dropDraftLayer` or `dropDraftLens`, never by writing
 `reachEdits` beside it, so the pass reads one staging whichever
-door wrote it (`SettingsShortcutRevertTests`,
+door wrote it; a layer's gestures go through `turnOffGestures` ahead
+of it, which `dropDraftLayer` leaves to its caller (`SettingsShortcutRevertTests`,
 `SettingsShortcutRevertEdgeTests`).
 
 The layer pass is the ONE decider of which layers exist where. The

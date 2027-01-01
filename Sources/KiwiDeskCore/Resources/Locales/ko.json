@@ -3098,6 +3098,7 @@
   "shortcuts.layer_delete.delete": "삭제",
   "shortcuts.layer_delete.every_profile": "모든 프로필에 이 레이어가 있습니다.",
   "shortcuts.layer_delete.everywhere": "모든 프로필에서 삭제",
+  "shortcuts.layer_delete.gestures": "이 레이어로 전환하는 제스처도 끕니다.",
   "shortcuts.layer_delete.here": "%1$@에서 삭제",
   "shortcuts.layer_delete.message": "이 레이어의 단축키와 이 레이어로 전환하는 모든 단축키를 제거합니다. 전체: %1$d.",
   "shortcuts.layer_delete.message_pair": "%1$@ %2$@",

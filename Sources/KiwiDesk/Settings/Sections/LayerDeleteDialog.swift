@@ -44,6 +44,7 @@ struct LayerDeleteDialog: ViewModifier {
             Text(
                 LayerReachWords.deleteMessage(
                     request.count,
+                    gestures: request.gestures,
                     request.reading,
                     holders: request.holders
                 )
@@ -57,6 +58,8 @@ struct LayerDeleteRequest: Identifiable {
     var id: String { layer }
     let layer: String
     let count: Int
+    /// Whether a gesture of another layer switches to it (#4510).
+    let gestures: Bool
     let reading: RuleReachReading?
     /// Who has it with no profile loaded (#4371).
     let holders: LayerHolders?

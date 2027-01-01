@@ -3098,6 +3098,7 @@
   "shortcuts.layer_delete.delete": "Excluir",
   "shortcuts.layer_delete.every_profile": "Todos os perfis têm esta camada.",
   "shortcuts.layer_delete.everywhere": "Excluir de todos os perfis",
+  "shortcuts.layer_delete.gestures": "Isso também desativa os gestos que alternam para ela.",
   "shortcuts.layer_delete.here": "Excluir de %1$@",
   "shortcuts.layer_delete.message": "Isso remove os atalhos dela e todo atalho que alterna para ela, no total: %1$d.",
   "shortcuts.layer_delete.message_pair": "%1$@ %2$@",

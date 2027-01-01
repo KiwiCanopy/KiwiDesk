@@ -116,7 +116,9 @@ struct LayerGestureResolveTests {
                 "Code", "default",
             ]
         )
-        #expect(maps.removing("Coding").layers == ["default"])
+        #expect(
+            maps.removing("Coding", over: .standard).layers == ["default"]
+        )
         var edited = maps
         edited["Coding"] = GestureMap()
         #expect(edited.layers == ["default"])
