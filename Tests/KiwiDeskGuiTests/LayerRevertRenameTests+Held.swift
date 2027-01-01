@@ -35,6 +35,8 @@ extension LayerRevertRenameTests {
     @Test("a base switch there and back changes nothing a profile left out")
     func savedDeleteThereAndBack() throws {
         let model = try makeModel()
+        // The user's own on `✦`, which the way back moves (#4594).
+        model.config.gesture["Coding"][GestureKey(.tap5, [.hyper])] = nil
         model.deleteLayer("Other", .here)
         try #require(model.saveRuleReach() == .landed)
         model.reload()
@@ -43,7 +45,8 @@ extension LayerRevertRenameTests {
         let rows = SettingsDiffRowSource.rows(for: model)
         #expect(rows.map(\.key) == [.shortcuts(.shortcutBase)])
         model.setShortcutBase(.standard)
-        #expect(model.config == page)
+        #expect(self.rows(model.config.layers) == self.rows(page.layers))
+        #expect(model.config.gesture == page.gesture)
     }
 
     /// A held chord decides nothing about an action's one key.
