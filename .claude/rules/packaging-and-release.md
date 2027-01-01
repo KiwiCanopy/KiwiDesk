@@ -49,7 +49,7 @@ row its doors fall under, and add the file to each sibling's
 | [release-notes](packaging-and-release-release-notes.md) | the release body's form, curating the highlights, publishing the draft |
 | [publishing](packaging-and-release-publishing.md) | Discord, Homebrew, the Nix flake, the Claude Code plugin, the looks gallery, the MCP verb |
 | [local-tooling](packaging-and-release-local-tooling.md) | pruning build output and temp folders, the git hooks |
-| [ci](packaging-and-release-ci.md) | the Xcode pin, CI's trigger lists and jobs, the warning ratchet, workflow security, workflow secrets, package resolution |
+| [ci](packaging-and-release-ci.md) | the Xcode pin, CI's trigger lists and jobs, the warning ratchet, workflow security, workflow secrets, package resolution, what the CodeRabbit app may do |
 | [ci-filters](packaging-and-release-ci-filters.md) | which jobs a change runs: the ignore list, the instruction lane, the site check, a main push's skip, a path a rule pins |
 | [workflow-prs](packaging-and-release-workflow-prs.md) | a workflow that opens a PR: the watchers, the app-font PR, a workflow PR's token, its CI and its arming |
 | [issue-state](packaging-and-release-issue-state.md) | the `fixed-on-main` label, the milestone a landed issue gets, the comment to its reporter on publication |

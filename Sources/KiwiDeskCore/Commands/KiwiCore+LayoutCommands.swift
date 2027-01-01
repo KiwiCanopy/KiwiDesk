@@ -97,9 +97,8 @@ extension KiwiCore {
     }
 
     /// Draws a changed look where no window moves: every surface a
-    /// pass would have handed it to. The plates go first, as in a
-    /// pass: the overflow marks sync with the bars and stack above
-    /// a plate (#4359).
+    /// pass would have handed it to, the plates first, as in a pass
+    /// (#4359).
     func repaintWithoutPass() {
         redressCellPlates()
         repaintBarsAndFloatNet(

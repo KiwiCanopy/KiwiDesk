@@ -18,6 +18,7 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+LayerReachEdit.swift"
   - "Sources/KiwiDesk/Settings/BindingRevertSet*.swift"
   - "Sources/KiwiDesk/Settings/LayerDelete.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+ShortcutBase.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+*Base*.swift"
   - "Sources/KiwiDeskCore/Config/HeldChords.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ShortcutBase*.swift"
