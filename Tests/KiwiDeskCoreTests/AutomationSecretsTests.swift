@@ -15,6 +15,15 @@ struct AutomationSecretsTests {
         "issue-relay.yml ▸ PLAN_DISPATCH_TOKEN",
     ]
 
+    /// Without the last line every run adds a deployment record.
+    private static let environment = """
+
+            environment:
+              name: automation
+              deployment: false
+
+        """
+
     private func secrets(in text: String) -> [String] {
         text.components(separatedBy: "\n")
             .filter {
@@ -26,15 +35,21 @@ struct AutomationSecretsTests {
             .filter { $0 != "GITHUB_TOKEN" }
     }
 
-    /// Every secret read under `automation`, by file, and every one read
-    /// under no environment.
+    /// Every secret read under `automation`, by file, every one read
+    /// under no environment, and the jobs in `release`.
     private func census() throws -> (
-        behind: [String: Set<String>], open: Set<String>
+        behind: [String: Set<String>], open: Set<String>,
+        release: [String]
     ) {
+        // What `release` holds; any other read there is a repository
+        // secret's.
+        let signing = #/^(MACOS_CERT|NOTARY_|SPARKLE_PRIVATE)/#
+        var release: [String] = []
         var behind: [String: Set<String>] = [:]
         var open: Set<String> = []
         for file in try workflowFileNames() {
             let yaml = try workflowSource(file)
+            #expect(!yaml.contains("secrets["), "\(file)")
             var inJobs = 0
             for job in CiPathFilterTests.jobIDs(in: yaml) {
                 let block = try #require(
@@ -42,10 +57,13 @@ struct AutomationSecretsTests {
                 )
                 let names = secrets(in: block)
                 inJobs += names.count
-                if block.contains("\n    environment: release\n") { continue }
-                if block.contains(
-                    "\n    environment:\n      name: automation\n"
-                ) {
+                if block.contains("\n    environment: release\n") {
+                    release.append("\(file) ▸ \(job)")
+                    open.formUnion(
+                        names.filter { $0.firstMatch(of: signing) == nil }
+                            .map { "\(file) ▸ \($0)" }
+                    )
+                } else if block.contains(Self.environment) {
                     behind[file, default: []].formUnion(names)
                 } else {
                     open.formUnion(names.map { "\(file) ▸ \($0)" })
@@ -56,12 +74,18 @@ struct AutomationSecretsTests {
                 "\(file) reads a secret outside a job"
             )
         }
-        return (behind, open)
+        return (behind, open, release)
     }
 
     @Test("a secret is read only by a job in its environment")
     func secretsNeedAnEnvironment() throws {
-        #expect(try census().open.sorted() == Self.outside)
+        let census = try census()
+        #expect(census.open.sorted() == Self.outside)
+        #expect(
+            census.release.sorted() == [
+                "release-keys-check.yml ▸ check", "release.yml ▸ release",
+            ]
+        )
     }
 
     /// A secret the check skips would stay untried behind a green run.

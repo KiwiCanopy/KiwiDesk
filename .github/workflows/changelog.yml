@@ -400,6 +400,11 @@ jobs:
             # run of its own for the swept docs (#4105).
             echo "::notice::this PR's merge starts no CI on main —" \
                  "once it lands, dispatch ci.yml there."
+            # A fork has no token; here one went missing.
+            if [ "$GITHUB_REPOSITORY" = "KiwiCanopy/KiwiDesk" ]; then
+              echo "::warning::RELEASE_SYNC_TOKEN is missing, so" \
+                   "this PR stays blocked until someone pushes to it."
+            fi
           fi
 
           # Arm auto-merge, so a green release needs no human
