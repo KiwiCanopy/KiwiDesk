@@ -8,13 +8,6 @@ import Testing
 struct AutomationSecretsTests {
     private static let check = "automation-secrets-check.yml"
 
-    /// Read on purpose as repository secrets. The CLA check gates every
-    /// PR and moves on its own; the relay's receiver is disabled.
-    private static let outside = [
-        "cla.yml ▸ CLA_SIGNATURES_TOKEN",
-        "issue-relay.yml ▸ PLAN_DISPATCH_TOKEN",
-    ]
-
     /// Without the last line every run adds a deployment record.
     private static let environment = """
 
@@ -30,8 +23,8 @@ struct AutomationSecretsTests {
                 !$0.trimmingCharacters(in: .whitespaces).hasPrefix("#")
             }
             .joined(separator: "\n")
-            .matches(of: #/secrets\.(\w+)/#)
-            .map { String($0.output.1) }
+            .matches(of: #/secrets\.(\w+)/#.ignoresCase())
+            .map { $0.output.1.uppercased() }
             .filter { $0 != "GITHUB_TOKEN" }
     }
 
@@ -44,12 +37,19 @@ struct AutomationSecretsTests {
         // What `release` holds; any other read there is a repository
         // secret's.
         let signing = #/^(MACOS_CERT|NOTARY_|SPARKLE_PRIVATE)/#
+        // An index or `toJSON(secrets)`, which hands a job every secret.
+        let unnamed = #/\$\{\{(?:(?!\}\}).)*\bsecrets\b(?!\.\w)/#
+            .dotMatchesNewlines().ignoresCase()
         var release: [String] = []
         var behind: [String: Set<String>] = [:]
         var open: Set<String> = []
         for file in try workflowFileNames() {
             let yaml = try workflowSource(file)
-            #expect(!yaml.contains("secrets["), "\(file)")
+            #expect(!yaml.contains("secrets: inherit"), "\(file)")
+            #expect(
+                yaml.firstMatch(of: unnamed) == nil,
+                "\(file) reads a secret without naming it"
+            )
             var inJobs = 0
             for job in CiPathFilterTests.jobIDs(in: yaml) {
                 let block = try #require(
@@ -80,7 +80,7 @@ struct AutomationSecretsTests {
     @Test("a secret is read only by a job in its environment")
     func secretsNeedAnEnvironment() throws {
         let census = try census()
-        #expect(census.open.sorted() == Self.outside)
+        #expect(census.open.sorted() == [])
         #expect(
             census.release.sorted() == [
                 "release-keys-check.yml ▸ check", "release.yml ▸ release",
@@ -95,7 +95,7 @@ struct AutomationSecretsTests {
         let checked = try #require(behind[Self.check])
         let used = behind.filter { $0.key != Self.check }
             .values.reduce(into: Set()) { $0.formUnion($1) }
-        #expect(used.count >= 6)
+        #expect(used.count >= 7)
         #expect(checked == used)
         let script = try String(
             contentsOf: scriptFixtureRepoRoot()
