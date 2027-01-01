@@ -124,8 +124,18 @@ def shared(sizes):
     return min(sizes, key=lambda s: (-sizes.count(s), s))
 
 
+def started(app):
+    """The state of a KiwiDesk that may have been opened just now."""
+    for _ in tries(20, 0.5):
+        try:
+            return query(app, "get_state")
+        except Failed as failed:
+            why = failed
+    raise why
+
+
 def record(app, file):
-    now = query(app, "get_state")
+    now = started(app)
     sizes, front = frames(), desktops()
     floats = {w["id"] for w in now["windows"] if w.get("floating")}
     away = {w["id"]: w.get("desktop") for w in now.get("away_windows") or []}
@@ -246,7 +256,7 @@ class Desk:
                     and str(row.get("focused")) == window:
                 at = tiles(self.app, space).get(window)
                 if at is None:
-                    break
+                    continue  # the row still scrolls to it
                 self.do("resize", "xy"[axis],
                         round(size - at[("width", "height")[axis]]))
                 return
@@ -259,11 +269,9 @@ class Desk:
         if self.state().get("active_space") != id:
             self.do("focus_space", id)
         known, focused, whole = self.known(row)
-        if not whole:
-            return False
         # A lone window may fill the screen, which says nothing.
         if len(known) < 2:
-            return None
+            return None if whole else False
         at = list(tiles(self.app, id).values())
         axis = axis_of(at)
         if axis is None:
@@ -273,7 +281,12 @@ class Desk:
                        for f in at for w, h in want.values())
         side = ("width", "height")[axis]
         sizes = [want[w][axis] for w in known]
-        size = shared(sizes)
+        # Of every window recorded: one that is missing still counts.
+        size = shared([both[axis] for both in want.values()])
+        if size not in sizes:
+            if not whole:
+                return False
+            size = shared(sizes)
         now = shared([f[side] for f in at])
         if abs(size - now) <= NEAR:
             return True

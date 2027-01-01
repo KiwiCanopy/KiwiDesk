@@ -228,22 +228,65 @@ struct ExecTestsDeskSizes {
         #expect(try desk.slots()["1/2"] == 600)
     }
 
-    /// Two of three are there, and 800 is only the one's minimum.
-    @Test("the Space waits for its last window before it is measured")
-    func lastWindowDecides() throws {
+    private func file(_ sizes: String, in desk: DeskSizesStub) throws {
+        let row = #"[{"desktop": 1, "space": "1", "sizes": {"# + sizes + "}}]"
+        try Data(row.utf8).write(to: desk.file)
+    }
+
+    /// Without window 9 the two others are a tie, which 800 would win:
+    /// the least window 8 allows, not the Space's size.
+    @Test("a window still missing counts for the size the others get")
+    func missingWindowCounts() throws {
+        let desk = try DeskSizesStub()
+        defer { desk.remove() }
+        try file(
+            #""7": [900, 1000], "8": [800, 1000], "9": [900, 1000]"#,
+            in: desk
+        )
+        try desk.set(["late": [9]])
+        #expect(try desk.run("restore").status == 0)
+        #expect(try desk.slots()["1/1"] == 900)
+    }
+
+    @Test("a size none of the windows there had waits for one that did")
+    func waitsForTheSize() throws {
+        let desk = try DeskSizesStub()
+        defer { desk.remove() }
+        var rows = try #require(desk.read()["rows"] as? [String: [Int]])
+        rows["1/1"] = [7, 8, 9, 10, 11]
+        try desk.set(["rows": rows, "late": [9, 10, 11]])
+        try file(
+            #""7": [800, 1000], "8": [800, 1000], "9": [900, 1000], "#
+                + #""10": [900, 1000], "11": [900, 1000]"#,
+            in: desk
+        )
+        #expect(try desk.run("restore").status != 0)
+        #expect(try desk.calls().isEmpty)
+        try desk.set(["late": [Int]()])
+        #expect(try desk.run("restore").status == 0)
+        #expect(try desk.slots()["1/1"] == 900)
+    }
+
+    @Test("windows moved to another Space are not waited for")
+    func movedWindowsAreNotOwed() throws {
         let desk = try relaunched()
         defer { desk.remove() }
-        try desk.set(["late": [9]])
-        #expect(try desk.run("restore").status != 0)
-        #expect(try desk.slots()["1/1"] == 1439)
-        #expect(isOwed(desk))
-        // Moved to Space 2 by hand, it holds nothing up.
         var rows = try #require(desk.read()["rows"] as? [String: [Int]])
-        rows["1/1"] = [7, 8, 5]
-        rows["1/2"] = [20, 21, 9]
-        try desk.set(["late": [Int](), "rows": rows])
-        #expect(try desk.run("restore").status == 0)
-        #expect(try desk.slots()["1/1"] == 748)
+        rows["1/1"] = [7, 5]
+        rows["1/2"] = [20, 21, 8, 9]
+        try desk.set(["rows": rows])
+        let run = try desk.run("restore")
+        #expect(run.status == 0, "\(run.stdout)")
+        #expect(run.stdout.contains("Space 1: its windows changed"))
+    }
+
+    @Test("a KiwiDesk that only just opened is asked again")
+    func recordWaitsForTheStart() throws {
+        let desk = try DeskSizesStub()
+        defer { desk.remove() }
+        try desk.set(["starting": 1])
+        #expect(try desk.run("record", pace: "1").status == 0)
+        #expect(isOwed(desk))
     }
 
     /// A lone window may fill the screen, so its width says nothing.
