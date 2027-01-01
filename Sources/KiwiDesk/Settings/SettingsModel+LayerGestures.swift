@@ -9,10 +9,14 @@ extension SettingsModel {
     /// and the switches to it, are gone. One the draft joined again has
     /// the shared gestures, as its shortcut rows are the shared ones
     /// (#4575). Never go back to the saved maps themselves, which may
-    /// name a layer the page no longer has.
-    func savedGestures(_ edits: RuleReachEdits? = nil) -> LayerGestures {
+    /// name a layer the page no longer has. `saved` is the saved page,
+    /// `diffBaseline` by default.
+    func savedGestures(
+        _ edits: RuleReachEdits? = nil,
+        of saved: GuiConfig? = nil
+    ) -> LayerGestures {
         let edits = edits ?? reachEdits
-        var clean = diffBaseline
+        var clean = saved ?? diffBaseline
         let deleted = edits.deletedLayers.keys
         let joined = edits.layers.values.compactMap(\.stored)
             .filter { edits.deletedLayers[$0] != nil }
@@ -84,6 +88,17 @@ extension SettingsModel {
             renames: &draftLog.renames
         )
         config.gesture[name] = page[name]
+    }
+
+    /// Layer `name`, whose delete is taken back, gets its saved gestures
+    /// under the page's names, recorded as its shortcut rows are (#4581).
+    func takeSavedGestures(of name: String, _ edits: RuleReachEdits) {
+        let files = savedGestures(edits, of: cleanConfig)[name]
+        config.gesture[name] =
+            Self.taking(
+                LayerGestures([name: files]),
+                renames: &draftLog.renames
+            )[name]
     }
 
     /// Layer `name` goes out of the draft's gestures, its map and every

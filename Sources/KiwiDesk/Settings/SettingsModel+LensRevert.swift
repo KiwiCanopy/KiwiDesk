@@ -78,7 +78,7 @@ extension SettingsModel {
             KeybindingCatalog.toggleLens(stored).lua,
             draft: config.layers,
             baseline: revertBaseline,
-            saved: savedLayerName
+            saved: { $0 }
         )
         config.layers = back.layers
         var edits = reachEdits

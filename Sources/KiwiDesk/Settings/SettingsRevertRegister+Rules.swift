@@ -177,7 +177,13 @@ extension SettingsRevertRegister {
                 model.reachEdits.layers.compactMapValues(\.stored)
             )
         },
-        .leaf(\.layers), .leaf(\.shortcutBase),
+        // The lens edits stay, so their names do (#4581).
+        RevertWriter(paths: ["config.layers"]) { model, _ in
+            let saved = model.diffBaseline.layers
+            model.config.layers =
+                model.reachEdits.lenses?.drafted(saved) ?? saved
+        },
+        .leaf(\.shortcutBase),
     ]).then { model, _ in
         model.reachEdits.reach[.key] = nil
         model.reachEdits.removal[.key] = nil

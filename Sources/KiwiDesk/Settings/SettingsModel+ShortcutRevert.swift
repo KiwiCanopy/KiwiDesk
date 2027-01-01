@@ -2,12 +2,35 @@ import KiwiDeskCore
 
 /// A shortcut row's ↺ (#2412): one binding with the bindings its
 /// chords moved between, or a whole layer, or one profile's
-/// membership — against the saved layers on the draft's shortcut
-/// base (#2460), the rows' own baseline.
+/// membership — against the saved layers as the draft's other edits
+/// leave them, the rows' own baseline.
 extension SettingsModel {
-    /// The saved layers on the draft's shortcut base.
-    var revertBaseline: [KeyLayer] {
-        diffBaseline.onShortcutBase(config.shortcutBase).layers
+    /// The saved layers on the draft's shortcut base (#2460), under the
+    /// page's names: a row put back with the name of a layer or a lens
+    /// the draft renamed would be an edit of the shared row, for every
+    /// profile (#4581).
+    var revertBaseline: [KeyLayer] { drafted(diffBaseline, reachEdits) }
+
+    /// `saved`'s layers once `edits` are through, as the layer pass
+    /// leaves the files'. One deleted and added again stays: the page
+    /// has it.
+    func drafted(_ saved: GuiConfig, _ edits: RuleReachEdits) -> [KeyLayer] {
+        var saved = saved
+        if let lenses = edits.lenses {
+            saved.layers = lenses.drafted(saved.layers)
+        }
+        var names: [String: String] = [:]
+        for (page, edit) in edits.layers {
+            if let stored = edit.stored { names[stored] = page }
+        }
+        for name in edits.deletedLayers.keys where names[name] == nil {
+            saved.layers = KeyLayerEdits.deleteLayer(
+                in: saved.layers,
+                named: name
+            )
+        }
+        saved.layers = KeyLayerEdits.renamingLayers(saved.layers, names)
+        return saved.onShortcutBase(config.shortcutBase).layers
     }
 
     /// The name the baseline holds the page's layer `page` under.
@@ -36,7 +59,7 @@ extension SettingsModel {
     func revertActions(layer: String, lua: String) -> [String] {
         BindingRevertSet.walk(
             layer: layer,
-            saved: savedLayerName(layer),
+            saved: layer,
             lua: lua,
             draft: config.layers,
             baseline: revertBaseline
@@ -50,10 +73,9 @@ extension SettingsModel {
             return spaceNameCompanions(stored: stored)
         }
         guard let (layer, lua) = revertedBinding(row) else { return [] }
-        let saved = savedLayerName(layer)
         let rows =
             (config.layers.first { $0.name == layer }?.pressBindings ?? [])
-            + (revertBaseline.first { $0.name == saved }?.pressBindings
+            + (revertBaseline.first { $0.name == layer }?.pressBindings
                 ?? [])
         return revertActions(layer: layer, lua: lua).dropFirst()
             .compactMap { action in
@@ -72,7 +94,7 @@ extension SettingsModel {
             BindingRevertSet.rowIDs(
                 actions,
                 layer: layer,
-                saved: savedLayerName(layer),
+                saved: layer,
                 draft: config.layers,
                 baseline: revertBaseline
             )
@@ -80,7 +102,7 @@ extension SettingsModel {
         config.layers = BindingRevertSet.restore(
             actions,
             layer: layer,
-            saved: savedLayerName(layer),
+            saved: layer,
             draft: config.layers,
             baseline: revertBaseline
         )
@@ -116,7 +138,6 @@ extension SettingsModel {
     /// bindings their chords moved between.
     func revertLayer(stored: String?, page: String?) {
         let sides = layerRevertSides(stored: stored, page: page)
-        let baseline = revertBaseline
         if let page = sides.page {
             turnOffGestures(toAdded: page, stored: sides.stored)
             if let stored = sides.stored {
@@ -127,21 +148,27 @@ extension SettingsModel {
         if let page = sides.page { dropDraftLayer(page, in: &edits) }
         if let stored = sides.stored {
             edits.deletedLayers[stored] = nil
-            if let saved = baseline.first(where: { $0.name == stored }) {
+            // In the files' names of Spaces and lineups, for the record
+            // to follow them.
+            let files = drafted(cleanConfig, edits)
+            if let saved = files.first(where: { $0.name == stored }) {
+                var renames = draftLog.renames
+                var bare = config
+                bare.layers = []
+                let baseline = files.map { renames.take($0, onto: bare) }
                 config.layers = KeyLayerEdits.insertLayer(
-                    saved,
+                    draftLog.renames.take(saved, onto: config),
                     into: config.layers,
                     order: baseline.map(\.name)
                 )
-                let renamed = edits.layers
                 let back = BindingRevertSet.restoreEverywhere(
                     KeybindingCatalog.switchLayerCommand(stored).lua,
                     draft: config.layers,
                     baseline: baseline,
-                    saved: { renamed[$0]?.stored ?? $0 }
+                    saved: { $0 }
                 )
                 config.layers = back.layers
-                config.gesture[stored] = savedGestures(edits)[stored]
+                takeSavedGestures(of: stored, edits)
                 if reachEdits.deletedLayers[stored] != nil {
                     restoreSwitchGestures(to: stored, edits)
                 }
