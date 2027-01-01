@@ -17,7 +17,8 @@ family's shared rules and its index.
 windows plate, and where, is the engine's verdict, never the
 overlay's**: the overlay draws what `updateCellPlates` hands it
 from the pass, in the retile's tail, and decides no floor of its
-own. [state-and-layout-plates.md](state-and-layout-plates.md)
+own; `redressCellPlates` hands the plates on screen a changed look
+where no pass runs (#4359, [state-and-layout.md](state-and-layout.md)). [state-and-layout-plates.md](state-and-layout-plates.md)
 (*In a layout that plates*) owns that verdict, the parking, the
 opening and the plate-motion hold; it does not load under
 `Borders/`. What binds here:

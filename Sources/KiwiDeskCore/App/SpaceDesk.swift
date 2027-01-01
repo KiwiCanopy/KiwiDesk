@@ -19,6 +19,9 @@ public struct SpaceDesk: Sendable, Equatable {
         public let id: WindowID
         public let place: Place
         public let floating: Bool
+        /// Its size in the state: a hidden Space's window, and one a
+        /// what-if moves, keeps it while `place` has another (#4576).
+        public let size: CGSize
         /// Core's own: which window has the focus is
         /// `DesktopOverview`'s answer.
         let focused: Bool

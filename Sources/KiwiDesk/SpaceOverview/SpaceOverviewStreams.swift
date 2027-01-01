@@ -30,12 +30,35 @@ enum SpaceOverviewStreams {
                 else { return nil }
                 return WindowPictures.Want(
                     window: window.id,
-                    size: CGSize(
-                        width: (frame.width * scale).rounded(),
-                        height: (frame.height * scale).rounded()
+                    size: pictureSize(
+                        of: window.size,
+                        filling: frame.size,
+                        scale: scale
                     )
                 )
             }
         }
+    }
+
+    /// The pixels to ask a picture in: the real window's proportions,
+    /// since macOS fills any other with empty bands, and large enough
+    /// to fill its place, though never past the window itself (#4576).
+    static func pictureSize(
+        of real: CGSize,
+        filling place: CGSize,
+        scale: CGFloat
+    ) -> CGSize {
+        var size = place
+        if real.width > 0, real.height > 0 {
+            let by = min(
+                max(place.width / real.width, place.height / real.height),
+                1
+            )
+            size = CGSize(width: real.width * by, height: real.height * by)
+        }
+        return CGSize(
+            width: (size.width * scale).rounded(),
+            height: (size.height * scale).rounded()
+        )
     }
 }
