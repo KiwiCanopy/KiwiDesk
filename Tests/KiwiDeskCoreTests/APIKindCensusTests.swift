@@ -48,6 +48,7 @@ struct APIKindCensusTests {
             + "beside make_sticky (architect, #2610)",
         "reset_layout_sizing": "clears session sizing, as a resize "
             + "press writes it (#764)",
+        "hide_app": "acts on an app, sets nothing (#4528)",
         "kiwihub.show": "opens a panel",
         "kiwihub.show_last_app": "opens a panel",
         "look.show_picker": "opens a panel",

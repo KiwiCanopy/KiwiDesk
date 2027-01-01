@@ -8,28 +8,35 @@ extension JumpAct {
         case .quit: "q"
         case .hide: "h"
         case .close: "w"
+        case .minimize: "m"
         }
+    }
+
+    /// What ⌘ with `letter` does, nil for any other chord. Read by the
+    /// letter the layout types, never by key code: a French keyboard's
+    /// Q key types A.
+    static func of(
+        letter: String?,
+        modifiers: NSEvent.ModifierFlags
+    ) -> JumpAct? {
+        guard modifiers.intersection(OpenerModifiers.all) == .command
+        else { return nil }
+        return allCases.first { $0.letter == letter }
     }
 }
 
-/// ⌘Q, ⌘H and ⌘W on Windows and Spaces (#3951).
+/// ⌘Q, ⌘H, ⌘W and ⌘M on Windows and Spaces (#3951).
 extension JumpKey {
-    /// What ⌘ with `letter` does to the selection, nil for any other
-    /// chord. Read by the letter the layout types, never by key code:
-    /// a French keyboard's Q key types A.
+    /// `JumpAct.of` on a side with a window to act on.
     static func act(
         letter: String?,
         modifiers: NSEvent.ModifierFlags,
         scope: JumpScope,
         naming: Bool
     ) -> JumpKey? {
-        let held = modifiers.intersection(
-            [.shift, .command, .option, .control]
-        )
-        guard held == .command, !naming,
-            scope == .windows || scope == .spaces
+        guard !naming, scope == .windows || scope == .spaces
         else { return nil }
-        return JumpAct.allCases.first { $0.letter == letter }.map {
+        return JumpAct.of(letter: letter, modifiers: modifiers).map {
             .act($0)
         }
     }

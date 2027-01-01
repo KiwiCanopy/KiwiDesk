@@ -1,7 +1,9 @@
+import AppKit
 import KiwiDeskCore
 
 /// What the line at the bottom says (#4528): why a drop is refused,
-/// the lineups while their keys are held, else the keys.
+/// the lineups or the window's own keys while those are held, else the
+/// keys.
 @MainActor
 enum SpaceOverviewLine {
     /// A lineup's name is cut here.
@@ -16,10 +18,16 @@ enum SpaceOverviewLine {
             } ?? []
         }
         if let refusal = model.refusal { return [.text(refusal)] }
+        if let press = model.acts.notice { return notice(press) }
         if model.carry.isActive { return carrying(model) }
+        if let acts = acts(model) { return acts }
         guard model.query.isEmpty else { return [] }
         if model.showsLineups { return lineups(model) }
-        var groups: [[ShelfChipView.Part]] = [
+        var groups: [[ShelfChipView.Part]] =
+            model.stuckAct.map {
+                [[.text(JumpActText.stays($0))]]
+            } ?? []
+        groups += [
             [.text("↩"), .text(SpaceOverviewText.jump)]
         ]
         if let lineup = model.lineup {
@@ -41,6 +49,34 @@ enum SpaceOverviewLine {
             [.text("Esc"), .text(SpaceOverviewText.close)],
         ]
         return joined(groups)
+    }
+
+    private static func notice(
+        _ press: JumpActs.Press
+    ) -> [ShelfChipView.Part] { [.text(JumpActText.notice(press))] }
+
+    /// The keys on the selected window while ⌘ alone is held, the
+    /// opener's too: those that would act, nil where none would.
+    private static func acts(
+        _ model: SpaceOverviewModel
+    ) -> [ShelfChipView.Part]? {
+        guard model.held == .command, let target = model.actTarget
+        else { return nil }
+        let live = JumpAct.allCases.filter(model.acts(_:))
+        guard !live.isEmpty else { return nil }
+        let reversed = target.target.reversed
+        return joined(
+            live.map {
+                [
+                    .text(
+                        JumpActText.hint(
+                            $0,
+                            reversed: reversed.contains($0)
+                        )
+                    )
+                ]
+            }
+        )
     }
 
     /// How many are picked up, and the keys that work on them here.

@@ -19,7 +19,7 @@ extension SpaceOverviewModel {
         lift = SpaceOverviewLift(items: items, grabbed: id, at: point)
         lift?.gather.target = 1
         hover = nil
-        refusal = nil
+        clearLine()
         onChange()
         return true
     }
@@ -109,7 +109,7 @@ extension SpaceOverviewModel {
         for column in columns {
             for space in column.spaces { space.endPreview() }
         }
-        reload()
+        reload(quiet: landing != nil)
         fly(from)
         let stayed = Set(failures.map(\.window))
         let moved = lift.ids.filter { !stayed.contains($0) }
@@ -159,7 +159,12 @@ extension SpaceOverviewModel {
         guard let (column, index) = place(of: id),
             column.spaces[index].id == space
         else { return }
+        let before = selection
         select(id, in: index, of: column, centring: false)
+        // The reading may have selected it already, unspoken.
+        if selection == before, let words = SpaceOverviewText.spoken(self) {
+            onAnnounce(words)
+        }
         column.center(Int(column.offset.x.rounded()))
     }
 

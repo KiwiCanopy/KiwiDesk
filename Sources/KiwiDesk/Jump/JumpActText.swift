@@ -1,16 +1,29 @@
 import Foundation
 import KiwiDeskCore
 
-/// The words of ⌘Q, ⌘H and ⌘W (#3951): the footer's hints, a row's
+/// The words of ⌘Q, ⌘H, ⌘W and ⌘M (#3951, #4528): the hints, a
 /// refusal, and what is still there after a press.
 @MainActor
 enum JumpActText {
-    static func hint(_ act: JumpAct, shows: Bool) -> String {
+    static func keys(_ act: JumpAct) -> String {
         switch act {
-        case .quit: L("jump.footer.quit", "%1$@ Quit", "⌘Q")
-        case .hide where shows: L("jump.footer.show", "%1$@ Show", "⌘H")
-        case .hide: L("jump.footer.hide", "%1$@ Hide", "⌘H")
-        case .close: L("jump.footer.close", "%1$@ Close", "⌘W")
+        case .quit: "⌘Q"
+        case .hide: "⌘H"
+        case .close: "⌘W"
+        case .minimize: "⌘M"
+        }
+    }
+
+    static func hint(_ act: JumpAct, reversed: Bool) -> String {
+        let keys = keys(act)
+        return switch act {
+        case .quit: L("jump.footer.quit", "%1$@ Quit", keys)
+        case .hide where reversed: L("jump.footer.show", "%1$@ Show", keys)
+        case .hide: L("jump.footer.hide", "%1$@ Hide", keys)
+        case .close: L("jump.footer.close", "%1$@ Close", keys)
+        case .minimize where reversed:
+            L("jump.footer.restore", "%1$@ Restore", keys)
+        case .minimize: L("jump.footer.minimize", "%1$@ Minimize", keys)
         }
     }
 
@@ -26,6 +39,20 @@ enum JumpActText {
         case .otherDesktop:
             L("jump.act.other_desktop", "Go to its Desktop to close it")
         case .noCloseButton: L("jump.act.no_close", "Can't be closed")
+        case .noMinimizeButton:
+            L("jump.act.no_minimize", "Can't be minimized")
+        case .fullScreen:
+            L("jump.act.full_screen", "Leave full screen first")
+        case .minimizeOtherDesktop:
+            L(
+                "jump.act.minimize_other_desktop",
+                "Go to its Desktop to minimize it"
+            )
+        case .restoreOtherDesktop:
+            L(
+                "jump.act.restore_other_desktop",
+                "Go to its Desktop to restore it"
+            )
         }
     }
 

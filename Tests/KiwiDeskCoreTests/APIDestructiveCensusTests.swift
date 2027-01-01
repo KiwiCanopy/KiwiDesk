@@ -20,7 +20,7 @@ struct APIDestructiveCensusTests {
         "delete", "remove", "close", "reset", "clear", "reload",
         "load", "save", "import", "restore", "discard", "forget",
         "kill", "quit", "prepare_restart", "drop", "overwrite",
-        "apply", "replace", "rename", "bind", "unbind",
+        "apply", "replace", "rename", "bind", "unbind", "hide",
     ]
 
     /// Commands whose name reads destructive and which lose

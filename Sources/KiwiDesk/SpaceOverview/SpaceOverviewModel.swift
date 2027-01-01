@@ -72,12 +72,18 @@ final class SpaceOverviewModel {
     private(set) var isOver = false
     /// ⇧⌥⌘⌃ down now that are not the opener's.
     var modifiers: NSEvent.ModifierFlags = []
+    /// All of them down now, the opener's too.
+    var held: NSEvent.ModifierFlags = []
     /// Why the last drop did not move, until the next act.
     var refusal: String?
 
     /// The blurred ground's and the names' share of the opening.
     var ground = SpaceOverviewFade(1)
     var chrome = SpaceOverviewFade(1)
+
+    /// ⌘Q, ⌘H, ⌘W and ⌘M under way.
+    var acts = JumpActs()
+    var actDoors = JumpActDoors()
 
     var onPick: (Pick) -> Void = { _ in }
     var onClose: () -> Void = {}
@@ -153,7 +159,8 @@ final class SpaceOverviewModel {
     }
 
     /// Reads the desk again, and asks again for what the hand holds.
-    func reload() {
+    /// `quiet` where the caller selects, and speaks, right after.
+    func reload(quiet: Bool = false) {
         let stood = placedRects()
         let goes = carryAnswer.landing
         let centred = columns.map { column in
@@ -176,7 +183,14 @@ final class SpaceOverviewModel {
         }
         if !query.isEmpty { matches = found() }
         carryRoom = nil
+        let selected = selection
         settleSelection()
+        // Spoken, or a second ⌘W would close a window unheard.
+        if !quiet, selection != selected,
+            let words = SpaceOverviewText.spoken(self)
+        {
+            onAnnounce(words)
+        }
         reholdLift(from: stood)
         reholdCarry(goes, from: stood)
         onChange()
@@ -258,7 +272,7 @@ final class SpaceOverviewModel {
         column.reveal(id, in: space)
         if centring { column.center(index) }
         if changed {
-            refusal = nil
+            clearLine()
             if let words = SpaceOverviewText.spoken(self) { onAnnounce(words) }
         }
         onChange()

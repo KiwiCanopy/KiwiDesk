@@ -81,7 +81,7 @@ struct JumpActModelTests {
         LocalizationManager.shared.select("en")
         let log = Log()
         let model = model(JumpStripTests.snapshot, log)
-        model.actDoors.run = { _, _, refused in refused() }
+        model.actDoors.run = { _, _, refused in refused(.noCloseButton) }
         model.handle(.act(.close), repeated: false)
         #expect(model.acts.refusal == .noCloseButton)
         #expect(model.acts.pending.isEmpty)
@@ -111,7 +111,7 @@ struct JumpActModelTests {
         let model = model(old, log)
         var gone = false
         model.actDoors.landed = { _, _ in gone }
-        model.actDoors.loadList = {
+        model.loadList = {
             let rest = old.entries.filter { $0.app != "Mail" || !gone }
             return (
                 JumpSnapshot(entries: rest, here: "1", hereIcon: nil),
@@ -165,7 +165,10 @@ struct JumpActModelTests {
         }
         #expect(
             model.footerActs
-                == JumpFooterActs(live: [.quit, .hide], shows: true)
+                == JumpFooterActs(
+                    live: [.quit, .hide, .minimize],
+                    reversed: [.hide]
+                )
         )
         model.setScope(.view)
         #expect(model.footerActs == nil)

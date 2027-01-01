@@ -18,7 +18,7 @@ extension APIReference {
             "Opens the prefilled problem report in the browser; it "
                 + "attaches no log and sends nothing."
         ),
-        KiwiCore.quitAppCommand: APIRecord(
+        KiwiCore.quitKiwiDeskCommand: APIRecord(
             "Quits KiwiDesk once it has answered; refuses while "
                 + "Settings holds unsaved edits."
         ),

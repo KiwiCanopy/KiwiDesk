@@ -144,7 +144,9 @@ struct JumpFooterTakenKeyTests {
         #expect(line.lit.contains(WindowsHint.jump.rawValue))
     }
 
-    @Test("⌘Q, ⌘H and ⌘W ask it by the key the layout puts them on")
+    @Test(
+        "⌘Q, ⌘H, ⌘W and ⌘M ask it by the key the layout puts them on"
+    )
     func acts() throws {
         func lit(
             _ taken: Set<KeyCombo>,
@@ -160,12 +162,14 @@ struct JumpFooterTakenKeyTests {
         let bound = try chords("cmd+h")
         let code = try #require(bound.first?.keyCode)
         #expect(lit([], key: code) == JumpAct.allCases)
-        #expect(lit(bound, key: code) == [.quit, .close])
+        #expect(lit(bound, key: code) == [.quit, .close, .minimize])
         #expect(lit(bound, key: code + 1) == JumpAct.allCases)
         #expect(lit(try chords("ctrl+cmd+h"), key: code) == JumpAct.allCases)
         let hyper = try chords("hyper+cmd+h")
         #expect(lit(hyper, key: code) == JumpAct.allCases)
-        #expect(lit(hyper, key: code, hyper: true) == [.quit, .close])
+        #expect(
+            lit(hyper, key: code, hyper: true) == [.quit, .close, .minimize]
+        )
     }
 
     @Test("a Hyper row answers the bare key only while Hyper is held")

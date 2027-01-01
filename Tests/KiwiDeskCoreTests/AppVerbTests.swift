@@ -3,7 +3,7 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The verbs that open one of KiwiDesk's own windows, and `quit_app`
+/// The verbs that open one of KiwiDesk's own windows, and `quit_kiwidesk`
 /// (#4365): each raises its own hook, and the quit waits for the
 /// reply. `UIBridgeParityTests` holds the GUI's wiring.
 @Suite("App verbs (#4365)")
@@ -34,9 +34,9 @@ struct AppVerbTests {
     func quitAfterReply() {
         let core = makeTestCore()
         var quits = 0
-        core.uiBridge.onQuitApp = { .ready { quits += 1 } }
+        core.uiBridge.onQuitKiwidesk = { .ready { quits += 1 } }
         let answer = core.socketAnswer(
-            CommandRequest(command: KiwiCore.quitAppCommand)
+            CommandRequest(command: KiwiCore.quitKiwiDeskCommand)
         )
         guard case .nowThen(let reply, let act) = answer else {
             Issue.record("the quit did not wait for its reply")
@@ -53,8 +53,8 @@ struct AppVerbTests {
     func directQuit() async {
         let core = makeTestCore()
         var quits = 0
-        core.uiBridge.onQuitApp = { .ready { quits += 1 } }
-        #expect(core.execute(KiwiCore.quitAppCommand).isSuccess)
+        core.uiBridge.onQuitKiwidesk = { .ready { quits += 1 } }
+        #expect(core.execute(KiwiCore.quitKiwiDeskCommand).isSuccess)
         #expect(quits == 0)
         #expect(await pollUntil { quits == 1 })
         #expect(core.appVerbs.deferred == nil)
@@ -67,9 +67,9 @@ struct AppVerbTests {
             (QuitAnswer.unsavedDraft, KiwiCore.unsavedDraft),
             (.unavailable, "this copy cannot be quit by a command"),
         ] {
-            core.uiBridge.onQuitApp = { answer }
+            core.uiBridge.onQuitKiwidesk = { answer }
             let reply = core.socketAnswer(
-                CommandRequest(command: KiwiCore.quitAppCommand)
+                CommandRequest(command: KiwiCore.quitKiwiDeskCommand)
             )
             guard case .now(let response) = reply else {
                 Issue.record("a refused quit left an act")

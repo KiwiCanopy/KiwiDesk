@@ -59,10 +59,11 @@ final class SpaceOverviewKeyPanel: SpaceOverviewPanel {
     /// Its own ⌘ chords, then the File and Edit chords, any other
     /// chord a KiwiDesk menu holds swallowed (gui-windows.md, #2246).
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        guard isKeyWindow, event.type == .keyDown, !isComposing(),
+        guard isKeyWindow, event.type == .keyDown,
             event.modifierFlags.contains(.command)
         else { return super.performKeyEquivalent(with: event) }
-        return onKey(event)
+        // Swallowed while composing too, or ⌘Q would quit KiwiDesk.
+        return (!isComposing() && onKey(event))
             || super.performKeyEquivalent(with: event)
             || MainMenu.performPanelChord(event)
             || MainMenu.holdsChord(event)

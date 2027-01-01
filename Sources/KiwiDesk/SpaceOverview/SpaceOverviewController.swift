@@ -38,6 +38,7 @@ final class SpaceOverviewController: NSObject {
     var owesRead = false
     var owesLateRead = false
     var clock: DisplayLinkDriver?
+    let actWatch = JumpActWatch()
     lazy var permission = SpaceOverviewPermission(core: core)
 
     // Seams.
@@ -236,17 +237,12 @@ final class SpaceOverviewController: NSObject {
         }
         opening.keys.onClose = { [weak self] in self?.close() }
         opening.keys.onKey = { [weak model] event in
-            guard let model,
-                let key = SpaceOverviewKey.of(
-                    keyCode: event.keyCode,
-                    character: event.charactersIgnoringModifiers,
-                    fresh: model.opener.fresh(event.modifierFlags),
-                    searching: !model.query.isEmpty
-                )
+            guard let model, let key = Self.key(for: event, in: model)
             else { return false }
             model.press(key, repeated: event.isARepeat)
             return true
         }
+        wireActs(model)
         watch()
     }
 
@@ -260,15 +256,5 @@ final class SpaceOverviewController: NSObject {
                 .priority: NSAccessibilityPriorityLevel.high.rawValue,
             ]
         )
-    }
-}
-
-/// Losing the keyboard closes it, as KiwiHub (#1875).
-extension SpaceOverviewController: NSWindowDelegate {
-    func windowDidResignKey(_ notification: Notification) {
-        guard notification.object as? NSWindow === opening?.keys else {
-            return
-        }
-        close()
     }
 }

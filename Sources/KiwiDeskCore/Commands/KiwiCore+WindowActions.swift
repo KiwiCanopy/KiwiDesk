@@ -39,6 +39,19 @@ struct WindowActionSeams {
         $1(window != nil)
     }
 
+    /// Minimizes one of KiwiDesk's own windows (#4528).
+    var minimizeOwn: @MainActor (WindowID, @escaping Done) -> Void = {
+        let window = NSApp.window(withWindowNumber: Int($0.raw))
+        let can = window?.styleMask.contains(.miniaturizable) == true
+        if can { window?.miniaturize(nil) }
+        $1(can)
+    }
+
+    /// Brings one of KiwiDesk's own windows back (#4528).
+    var unminimizeOwn: @MainActor (WindowID) -> Void = {
+        NSApp.window(withWindowNumber: Int($0.raw))?.deminiaturize(nil)
+    }
+
     /// Hides the app or shows it, never activating it (#3951).
     /// `hide()` answers false for a hide that lands, so neither
     /// answer is read.
@@ -154,6 +167,7 @@ extension KiwiCore {
     }
 
     func closeWindow(_ args: [JSONValue]) -> CommandResponse {
+        if let closed = closeRecorded(args) { return closed }
         switch actionTarget("close_window", args) {
         case .failure(let refusal): return refusal.response
         case .success(let window): return pressClose(window)
@@ -217,7 +231,7 @@ extension KiwiCore {
     /// The named or focused window, never one of KiwiDesk's own:
     /// its Settings window closes itself, and a walk of our own
     /// menu from a background queue deadlocks the main actor.
-    private func actionTarget(
+    func actionTarget(
         _ command: String,
         _ args: [JSONValue]
     ) -> Result<ManagedWindow, ActionRefusal> {

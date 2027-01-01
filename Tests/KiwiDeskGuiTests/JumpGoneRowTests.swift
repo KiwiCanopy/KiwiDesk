@@ -140,7 +140,7 @@ struct JumpGoneRowTests {
         model.handle(.step(1), repeated: false)
         // A normal window's row too: the read is live.
         model.holds = { $0 != .window(WindowID(2)) }
-        model.actDoors.loadList = { (self.snapshot(without: 2), []) }
+        model.loadList = { (self.snapshot(without: 2), []) }
         model.pick(1, pick)
         #expect(picked.isEmpty)
         #expect(beeps == 1)
@@ -153,22 +153,25 @@ struct JumpGoneRowTests {
         #expect(picked == windows(3))
     }
 
-    @Test("⌘W on a gone row asks no window to close, and the row leaves")
-    func closeOnGone() {
+    @Test(
+        "⌘W or ⌘M on a gone row does nothing, and the row leaves",
+        arguments: [JumpAct.close, .minimize]
+    )
+    func actOnGone(_ act: JumpAct) {
         let model = model()
         var asked = 0
         var beeps = 0
         model.actDoors.run = { _, _, _ in asked += 1 }
         model.onDeadKey = { beeps += 1 }
         model.handle(.step(1), repeated: false)
-        model.holds = { $0 != .window(WindowID(2)) }
-        model.actDoors.loadList = { (self.snapshot(without: 2), []) }
-        model.handle(.act(.close), repeated: false)
+        model.actDoors.stands = { $1.window != WindowID(2) }
+        model.loadList = { (self.snapshot(without: 2), []) }
+        model.handle(.act(act), repeated: false)
         #expect(asked == 0)
         #expect(beeps == 1)
         #expect(ids(model) == windows(1, 3, 4))
         // The next press is for the row now selected.
-        model.handle(.act(.close), repeated: false)
+        model.handle(.act(act), repeated: false)
         #expect(asked == 1)
     }
 

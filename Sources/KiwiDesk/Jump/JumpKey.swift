@@ -61,7 +61,7 @@ enum JumpKey: Equatable {
     /// ⌃⌘1–9 on Spaces: the same, with the lineup of that 0-based
     /// number.
     case quickLineup(Int)
-    /// ⌘Q, ⌘H or ⌘W on the selection (#3951, `act(letter:…)`).
+    /// ⌘Q, ⌘H, ⌘W or ⌘M on the selection (#3951, `act(letter:…)`).
     case act(JumpAct)
     /// The Clipboard side's own keys (#4167).
     case clipboard(ClipboardKey)

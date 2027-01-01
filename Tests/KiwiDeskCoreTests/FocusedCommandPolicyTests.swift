@@ -105,7 +105,12 @@ struct FocusedCommandPolicyTests {
         "open_config_issues",
         "open_tour",
         "report_problem",
+        "quit_kiwidesk",
+        // Name an app, or a minimized window (#4528).
         "quit_app",
+        "hide_app",
+        "unhide_app",
+        "unminimize_window",
         // Moves the Mac's screens, never a window by name (#4366).
         "shift_screens",
         // Copy configuration files, naming no window (#4370).

@@ -2,8 +2,8 @@ import AppKit
 import os
 
 /// The panel's key-window lifecycle: the field takes the keys with
-/// the panel, and losing key closes it, save to an app ⌘Q, ⌘H or ⌘W
-/// brought forward (#3951).
+/// the panel, and losing key closes it, save to an app ⌘Q, ⌘H, ⌘W or
+/// ⌘M brought forward (#3951).
 extension JumpPanelController: NSWindowDelegate {
     /// The field takes the keys whenever the panel does.
     func windowDidBecomeKey(_ notification: Notification) {

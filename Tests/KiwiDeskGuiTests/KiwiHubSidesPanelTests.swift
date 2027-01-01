@@ -180,7 +180,7 @@ struct KiwiHubSidesPanelTests {
                 sides: sides,
                 modifiers: .command,
                 lastAppCombo: KeyCombo.parse(opener),
-                acts: JumpFooterActs(live: [], shows: false)
+                acts: JumpFooterActs(live: [])
             )
             return try #require(footer.commandLine).map(\.text)
         }
