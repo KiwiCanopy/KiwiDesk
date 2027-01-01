@@ -77,6 +77,8 @@ struct ExecTestsTestHalves {
         #expect(run.stdout.contains("last words"), "\(run.stdout)")
         let line = calls.split(separator: "\n").last ?? ""
         let pid = try #require(pid_t(line), "\(calls)")
+        // After the check, or it would hide a process left behind.
+        defer { kill(pid, SIGKILL) }
         #expect(kill(pid, 0) == -1 && errno == ESRCH)
         let folders = calls.split(separator: "\n").filter {
             $0.hasPrefix("/")
