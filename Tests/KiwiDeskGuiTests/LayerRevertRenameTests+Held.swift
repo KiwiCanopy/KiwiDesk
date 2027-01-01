@@ -35,8 +35,6 @@ extension LayerRevertRenameTests {
     @Test("a base switch there and back changes nothing a profile left out")
     func savedDeleteThereAndBack() throws {
         let model = try makeModel()
-        // The user's own on `✦`, which the way back moves (#4594).
-        model.config.gesture["Coding"][GestureKey(.tap5, [.hyper])] = nil
         model.deleteLayer("Other", .here)
         try #require(model.saveRuleReach() == .landed)
         model.reload()
