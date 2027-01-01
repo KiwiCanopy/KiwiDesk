@@ -133,6 +133,7 @@ extension SpaceOverviewModel {
         guard text != query else { return }
         // The field takes its text back.
         guard lift == nil else { return onChange() }
+        clearLine()
         closeCarryRoom()
         query = JumpSearch.isBlank(text) ? "" : text
         matches = found()

@@ -205,6 +205,35 @@ struct SpaceOverviewActTests {
         #expect(rig.spoken.last?.hasPrefix("Window 2") == true)
     }
 
+    @Test("typing takes the notice away, a match or none")
+    func searchEndsNotice() {
+        let rig = rig(Log())
+        let press = JumpActs.Press(
+            act: .quit,
+            target: .window(WindowID(1), pid: 1),
+            app: "App 1",
+            deadline: 0
+        )
+        for text in ["window 1", "nothing like it"] {
+            rig.model.acts.notice = press
+            rig.model.search(text)
+            #expect(rig.model.acts.notice == nil, "\(text)")
+        }
+    }
+
+    @Test("the match that takes a closed one's place is spoken once")
+    func spokenOnce() throws {
+        let rig = rig(Log())
+        rig.model.search("window")
+        #expect(rig.model.matches.count == 2)
+        let gone = try #require(rig.model.selection?.window)
+        let said = rig.spoken.count
+        rig.desk[0][0].windows.removeAll { WindowID($0) == gone }
+        rig.model.reload()
+        #expect(rig.model.selection?.window != gone)
+        #expect(rig.spoken.count == said + 1)
+    }
+
     @Test("the line shows the keys only while ⌘ alone is held")
     func heldLine() {
         LocalizationManager.shared.select("en")
@@ -245,7 +274,7 @@ struct SpaceOverviewActTests {
         for needle in [
             "model.actDoors=.core(core){",
             "{self?.actWatch.start(model)}",
-            "||JumpActWatch.takesKeysBack(opening.model)else{"
+            "keepsKeys||JumpActWatch.takesKeysBack(opening.model)else{"
                 + "returnclose()}",
             "handBack.present(opening.keys)",
             "model.noteModifiers(heldModifiers())",
@@ -254,6 +283,12 @@ struct SpaceOverviewActTests {
         }
         let controller = try source("SpaceOverviewController.swift")
         #expect(controller.contains("wireActs(model)"))
+        #expect(
+            controller.contains(
+                "forpanelinopening.panels+[opening.keys]{"
+                    + "panel.onInput={[weakself]inself?.heardInput=$0}"
+            )
+        )
         #expect(
             controller.contains(
                 "permission.standsFirst{[weakself]inself?.show()"

@@ -188,7 +188,7 @@ struct JumpMinimizeTests {
         #expect(calls.made.count == 1)
         // Closed from the Dock meanwhile: its record is all that is left.
         core.jump.knownWindows = { [] }
-        for verb in ["close_window", "unminimize_window"] {
+        for verb in ["close_window", "minimize_window", "unminimize_window"] {
             #expect(
                 core.execute(verb, args: [.number(1)]).error
                     == "unknown window: 1"
@@ -227,6 +227,14 @@ struct JumpMinimizeTests {
         #expect(
             core.execute("unminimize_window").error == "expected window id"
         )
+        // Tracked for a beat after the switch away.
+        let away = makeCore(calls)
+        away.windowIsOnShownDesktop = { _ in false }
+        #expect(
+            away.execute("minimize_window", args: [.number(1)]).error
+                == "go to the window's Desktop to minimize it"
+        )
+        #expect(calls.made.count == 2)
         let full = makeCore { $0.isFullscreen = true }
         #expect(
             full.execute("minimize_window", args: [.number(1)]).error

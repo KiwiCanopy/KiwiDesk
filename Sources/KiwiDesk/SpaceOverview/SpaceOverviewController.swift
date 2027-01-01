@@ -39,8 +39,10 @@ final class SpaceOverviewController: NSObject {
     var owesLateRead = false
     var clock: DisplayLinkDriver?
     let actWatch = JumpActWatch()
-    /// Uptime seconds up to which a lost keyboard is taken back.
-    var keepsKeysUntil: TimeInterval = 0
+    /// Uptime seconds from which a lost keyboard is taken back a while.
+    var keepsKeysFrom: TimeInterval?
+    /// When the overview itself last heard a press, in uptime seconds.
+    var heardInput: TimeInterval = 0
     lazy var permission = SpaceOverviewPermission(core: core)
 
     // Seams.
@@ -51,6 +53,9 @@ final class SpaceOverviewController: NSObject {
     var reduceMotion: () -> Bool = { ReduceMotion.isOn }
     var heldModifiers: () -> NSEvent.ModifierFlags = {
         NSEvent.modifierFlags
+    }
+    var lastInput: () -> TimeInterval = {
+        SpaceOverviewController.lastInputNow()
     }
     var clickHold: (NSWindow?) -> TimeInterval = {
         PanelPresence.clickHoldNow(on: $0)
@@ -235,6 +240,9 @@ final class SpaceOverviewController: NSObject {
         model.onPick = { [weak self] in self?.pick($0) }
         opening.field.onText = { [weak model] in model?.search($0) }
         opening.keys.delegate = self
+        for panel in opening.panels + [opening.keys] {
+            panel.onInput = { [weak self] in self?.heardInput = $0 }
+        }
         opening.keys.isComposing = { [weak field = opening.field] in
             field?.isComposing ?? false
         }

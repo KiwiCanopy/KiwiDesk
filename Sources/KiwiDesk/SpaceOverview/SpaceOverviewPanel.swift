@@ -6,6 +6,9 @@ import KiwiDeskCore
 /// while the picture still stands. Never opaque, or web windows behind
 /// it stop drawing.
 class SpaceOverviewPanel: NSPanel {
+    /// A key or a button went down here, at this uptime.
+    var onInput: (TimeInterval) -> Void = { _ in }
+
     override var canBecomeKey: Bool { false }
 
     init(_ frame: CGRect) {
@@ -25,6 +28,19 @@ class SpaceOverviewPanel: NSPanel {
         hidesOnDeactivate = false
         animationBehavior = .none
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+    }
+
+    override func sendEvent(_ event: NSEvent) {
+        noteInput(event)
+        super.sendEvent(event)
+    }
+
+    final func noteInput(_ event: NSEvent) {
+        switch event.type {
+        case .leftMouseDown, .rightMouseDown, .keyDown:
+            onInput(event.timestamp)
+        default: break
+        }
     }
 }
 
@@ -48,6 +64,7 @@ final class SpaceOverviewKeyPanel: SpaceOverviewPanel {
     }
 
     override func sendEvent(_ event: NSEvent) {
+        noteInput(event)
         switch event.type {
         case .flagsChanged: onModifiers(event.modifierFlags)
         case .keyDown where !isComposing() && onKey(event): return
@@ -59,6 +76,7 @@ final class SpaceOverviewKeyPanel: SpaceOverviewPanel {
     /// Its own ⌘ chords, then the File and Edit chords, any other
     /// chord a KiwiDesk menu holds swallowed (gui-windows.md, #2246).
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        noteInput(event)
         guard isKeyWindow, event.type == .keyDown,
             event.modifierFlags.contains(.command)
         else { return super.performKeyEquivalent(with: event) }

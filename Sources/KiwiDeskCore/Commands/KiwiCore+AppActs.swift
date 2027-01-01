@@ -26,12 +26,20 @@ extension KiwiCore {
 
     private func minimizeWindow(_ args: [JSONValue]) -> CommandResponse {
         let command = Self.minimizeWindowCommand
-        if minimizedTarget(command, args) != nil { return .ok() }
+        if let parked = minimizedTarget(command, args) {
+            return jumpHolds(.window(parked.id))
+                ? .ok() : .fail("unknown window: \(parked.id.raw)")
+        }
         switch actionTarget(command, args) {
         case .failure(let refusal): return refusal.response
         case .success(let window):
             let target = JumpActTarget.window(window.id, pid: window.pid)
             if let block = jumpActRefusal(.minimize, on: target) {
+                return .fail(Self.words(block, window.appName))
+            }
+            // Still tracked for a beat after a Desktop switch.
+            if windowIsAway(window.id) {
+                let block = JumpActBlock.minimizeOtherDesktop
                 return .fail(Self.words(block, window.appName))
             }
             return pressMinimize(window)

@@ -16,6 +16,7 @@ struct SpaceOverviewKeysKeptTests {
             [.init(id: "1", windows: [1], isShown: true)]
         ])
         var now: TimeInterval = 100
+        var input: TimeInterval = 0
         var keyed = 0
         private let uptime = JumpActs.uptime
 
@@ -23,6 +24,7 @@ struct SpaceOverviewKeysKeptTests {
             controller = SpaceOverviewController(core: core)
             rig.open()
             controller.after = { _, _ in }
+            controller.lastInput = { [unowned self] in input }
             controller.handBack.nextTurn = { $0() }
             controller.handBack.orderFrontKey = { [unowned self] _ in
                 keyed += 1
@@ -85,6 +87,78 @@ struct SpaceOverviewKeysKeptTests {
         #expect(fixture.loses() && fixture.keyed == 1)
         fixture.now += 0.2
         #expect(!fixture.loses() && fixture.keyed == 1)
+    }
+
+    @Test("a press the overview did not hear lets it close")
+    func newerInput() {
+        let fixture = Fixture()
+        defer { fixture.end() }
+        // The press that dropped the window came before.
+        fixture.input = fixture.now - 0.1
+        fixture.controller.keepKeys()
+        fixture.now += 0.3
+        #expect(fixture.loses())
+        // One of its own, as the next arrow key.
+        fixture.input = fixture.now
+        fixture.controller.heardInput = fixture.now
+        #expect(fixture.loses())
+        fixture.now += 0.3
+        fixture.input = fixture.now
+        #expect(!fixture.loses())
+    }
+
+    @Test("both kinds of panel tell of a press")
+    func hears() throws {
+        func down(_ time: TimeInterval) -> NSEvent? {
+            NSEvent.keyEvent(
+                with: .keyDown,
+                location: .zero,
+                modifierFlags: [],
+                timestamp: time,
+                windowNumber: 0,
+                context: nil,
+                characters: "a",
+                charactersIgnoringModifiers: "a",
+                isARepeat: false,
+                keyCode: 0
+            )
+        }
+        var heard: [TimeInterval] = []
+        let keys = SpaceOverviewKeyPanel(.zero)
+        keys.onKey = { _ in true }
+        keys.onInput = { heard.append($0) }
+        keys.sendEvent(try #require(down(1)))
+        // A ⌘ chord comes this way alone.
+        _ = keys.performKeyEquivalent(with: try #require(down(2)))
+        let picture = SpaceOverviewPanel(.zero)
+        picture.onInput = { heard.append($0) }
+        for type in [NSEvent.EventType.leftMouseDown, .mouseMoved] {
+            let event = NSEvent.mouseEvent(
+                with: type,
+                location: .zero,
+                modifierFlags: [],
+                timestamp: 3,
+                windowNumber: 0,
+                context: nil,
+                eventNumber: 0,
+                clickCount: 1,
+                pressure: 0
+            )
+            picture.sendEvent(try #require(event))
+        }
+        #expect(heard == [1, 2, 3])
+    }
+
+    @Test("a ⌘ let go while the keyboard was away is noticed")
+    func modifiers() {
+        let fixture = Fixture()
+        defer { fixture.end() }
+        fixture.rig.model.noteModifiers(.command)
+        fixture.controller.heldModifiers = { [] }
+        fixture.controller.windowDidBecomeKey(
+            Notification(name: NSWindow.didBecomeKeyNotification)
+        )
+        #expect(fixture.rig.model.held.isEmpty)
     }
 
     enum Way: CaseIterable {

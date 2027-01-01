@@ -244,12 +244,14 @@ final class SpaceOverviewModel {
     // MARK: selecting
 
     /// Selects `id` and draws its Space as it would look with it
-    /// focused; `centring` brings the Space to the middle.
+    /// focused; `centring` brings the Space to the middle, `quiet`
+    /// leaves the speaking to the caller.
     func select(
         _ id: WindowID?,
         in index: Int,
         of column: SpaceOverviewColumn,
-        centring: Bool = true
+        centring: Bool = true,
+        quiet: Bool = false
     ) {
         guard column.spaces.indices.contains(index) else { return }
         closeCarryRoom()
@@ -273,7 +275,9 @@ final class SpaceOverviewModel {
         if centring { column.center(index) }
         if changed {
             clearLine()
-            if let words = SpaceOverviewText.spoken(self) { onAnnounce(words) }
+            if !quiet, let words = SpaceOverviewText.spoken(self) {
+                onAnnounce(words)
+            }
         }
         onChange()
     }
@@ -282,14 +286,16 @@ final class SpaceOverviewModel {
     func land(
         on index: Int,
         in column: SpaceOverviewColumn,
-        centring: Bool = true
+        centring: Bool = true,
+        quiet: Bool = false
     ) {
         guard column.spaces.indices.contains(index) else { return }
         select(
             column.spaces[index].landing,
             in: index,
             of: column,
-            centring: centring
+            centring: centring,
+            quiet: quiet
         )
     }
 

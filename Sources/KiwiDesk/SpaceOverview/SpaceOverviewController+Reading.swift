@@ -28,7 +28,7 @@ extension SpaceOverviewController {
         // Sent ahead of the focus the move brings, whatever asked for
         // it. One that follows changes the Space next, and closes.
         if event == .windowMovedToSpace { keepKeys() }
-        if event == .spaceChange { keepsKeysUntil = 0 }
+        if event == .spaceChange { keepsKeysFrom = nil }
         switch Self.hearing(event) {
         case .read: oweRead()
         // The screens are not where the panels are.

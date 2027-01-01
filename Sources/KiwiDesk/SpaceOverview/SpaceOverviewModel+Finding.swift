@@ -35,7 +35,7 @@ extension SpaceOverviewModel {
     }
 
     /// A selection whose window or Space went lands beside it, on
-    /// another match while searching.
+    /// another match while searching. `reload` speaks for it.
     func settleSelection() {
         if !query.isEmpty, let first = matches.first {
             let kept = selection?.window.flatMap {
@@ -45,7 +45,12 @@ extension SpaceOverviewModel {
             guard kept.flatMap({ selectedSpace?.window($0) }) == nil,
                 let (column, index) = place(of: kept ?? first)
             else { return }
-            return select(kept ?? first, in: index, of: column)
+            return select(
+                kept ?? first,
+                in: index,
+                of: column,
+                quiet: true
+            )
         }
         guard let selection else { return }
         if let column = column(of: selection.display),
@@ -61,7 +66,7 @@ extension SpaceOverviewModel {
             return
         }
         let column = column(of: selection.display) ?? columns.first
-        if let column { land(on: column.middle, in: column) }
+        if let column { land(on: column.middle, in: column, quiet: true) }
         if !query.isEmpty { self.selection?.window = nil }
     }
 }
