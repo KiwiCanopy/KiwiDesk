@@ -118,6 +118,64 @@ struct ClipboardFullDiskTests {
         #expect(try await previews(store) == ["star"])
     }
 
+    /// A list shorter by a clear cut short closes nothing (#4355).
+    @Test("The next launch on a full disk shows what is left")
+    func reopens() async throws {
+        let store = try await seeded("star", "b")
+        try await store.setFavorite(try await store.items[1].id, true)
+        let old = try desk.vault.readIndex()
+        desk.disk.fill()
+        await #expect(throws: Incomplete(changed: true)) {
+            try await store.clear(all, includingFavorites: false)
+        }
+        let next = try await desk.opened()
+        #expect(try await previews(next) == ["star"])
+        #expect(try desk.vault.readIndex() == old)
+        await #expect(throws: Incomplete(changed: false)) {
+            try await next.clear(all, includingFavorites: false)
+        }
+        desk.disk.free()
+        #expect(
+            try await !next.cleanUp(now: clipboardNoon, settings: settings)
+        )
+        #expect(try desk.vault.readIndex() != old)
+    }
+
+    @Test("Only a full disk lets a list that cannot be written open")
+    func opensOnlyWhenFull() async throws {
+        _ = try await seeded("a")
+        _ = desk.vault.deleteBlobs(try desk.vault.blobNames())
+        desk.disk.fill(with: CocoaError(.fileWriteNoPermission))
+        await #expect(throws: ClipboardStore.Unavailable.files) {
+            try await desk.opened()
+        }
+    }
+
+    /// The sweep at an open tells a later clear what it left.
+    @Test("A stray file an open could not delete is said by a clear")
+    func strayStays() async throws {
+        _ = try await seeded("a")
+        try desk.vault.writeBlob(Data("stray".utf8), name: "stray")
+        let stray = desk.vault.history
+            .appendingPathComponent("blobs/stray").path
+        func lock(_ isLocked: Bool) throws {
+            try FileManager.default.setAttributes(
+                [.immutable: isLocked],
+                ofItemAtPath: stray
+            )
+        }
+        try lock(true)
+        defer { try? lock(false) }
+        let store = try await desk.opened()
+        await #expect(throws: Incomplete(changed: true)) {
+            try await store.clear(all, includingFavorites: true)
+        }
+        #expect(try desk.vault.blobNames() == ["stray"])
+        try lock(false)
+        #expect(try await !store.clear(all, includingFavorites: true))
+        #expect(try desk.vault.blobNames().isEmpty)
+    }
+
     @Test("A file that stays is said, and goes with the next try")
     func fileStays() async throws {
         let store = try await seeded("a")
@@ -183,102 +241,5 @@ struct ClipboardFullDiskTests {
         #expect(OutOfSpace.caused(wrapped(EDQUOT)))
         #expect(!OutOfSpace.caused(wrapped(EACCES)))
         #expect(!OutOfSpace.caused(CocoaError(.fileWriteNoPermission)))
-    }
-}
-
-/// The same through the recorder, and turning off.
-@Suite("Clipboard switch on a full disk (#4355)")
-@MainActor
-struct ClipboardFullDiskSwitchTests {
-    private let bench = ClipboardBench()
-    private var recorder: ClipboardRecorder { bench.recorder }
-
-    /// On, with one copy and a limit of the user's own.
-    private func begin() async throws {
-        recorder.launch()
-        try recorder.turnOn()
-        #expect(await pollUntil { recorder.status == .recording })
-        try recorder.change(.historyLimit(5_000))
-        bench.copy("kiwi")
-        await bench.tick()
-        #expect(try await bench.items().count == 1)
-    }
-
-    @Test("Off deletes the history while no file can be written")
-    func off() async throws {
-        try await begin()
-        bench.desk.disk.fill()
-        #expect(try await recorder.turnOff().value)
-        #expect(!recorder.isOn)
-        #expect(!bench.desk.vault.hasHistory)
-        #expect(bench.desk.keys.stored == nil)
-        #expect(bench.file.read() == .absent)
-        #expect(!recorder.owesDelete)
-        let next = bench.relaunched()
-        next.launch()
-        #expect(!next.isOn)
-        #expect(next.status == .off)
-    }
-
-    @Test("Off is stored once the history made room")
-    func offStored() async throws {
-        try await begin()
-        let vault = bench.desk.vault
-        bench.desk.disk.fill { !vault.hasHistory }
-        #expect(try await recorder.turnOff().value)
-        var want = bench.settings
-        want.historyLimit = 5_000
-        want.isEnabled = false
-        #expect(bench.file.read() == .loaded(want))
-    }
-
-    /// A missing file beside a history reads as damage otherwise.
-    @Test("A delete owed beside an off not stored is finished")
-    func offOwed() async throws {
-        try await begin()
-        bench.desk.disk.fill()
-        bench.desk.keys.failDeletes(errSecInteractionNotAllowed)
-        #expect(try await !recorder.turnOff().value)
-        #expect(bench.file.read() == .absent)
-        #expect(recorder.owesDelete)
-        #expect(throws: ClipboardSettingsFailure.deleteOwed) {
-            try recorder.turnOn()
-        }
-        bench.desk.keys.failDeletes(nil)
-        bench.desk.disk.free()
-        await recorder.resume()
-        #expect(!recorder.isOn)
-        #expect(!bench.desk.vault.hasHistory)
-        #expect(
-            await pollUntil {
-                if case .loaded(let found) = bench.file.read() {
-                    return !found.isEnabled
-                }
-                return false
-            }
-        )
-    }
-
-    @Test("A clear that left something fails, and shows what is left")
-    func clearFails() async throws {
-        try await begin()
-        let star = try #require(try await bench.items().first)
-        #expect(await recorder.setFavorite(star.id, true))
-        bench.now += 60
-        bench.copy("other")
-        await bench.tick()
-        await recorder.lastSweep?.value
-        bench.desk.disk.fill()
-        let all = ClipboardClearScope(
-            dates: .distantPast ... .distantFuture
-        )
-        let changes = bench.changes
-        #expect(await !recorder.clear(all, includingFavorites: false))
-        #expect(recorder.lastClear == .failed)
-        #expect(bench.changes > changes)
-        #expect(try await bench.items().map(\.id) == [star.id])
-        bench.desk.disk.free()
-        #expect(await recorder.clear(all, includingFavorites: false))
-        #expect(recorder.lastClear == .done)
     }
 }

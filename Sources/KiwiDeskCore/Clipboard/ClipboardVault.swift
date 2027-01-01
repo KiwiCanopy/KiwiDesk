@@ -83,7 +83,6 @@ struct ClipboardVault: Sendable {
 
     /// Deletes the blobs `names` and answers those that stay; the
     /// next open sweeps them.
-    @discardableResult
     func deleteBlobs(_ names: Set<String>) -> Set<String> {
         let left = names.filter {
             let url = blobs.appendingPathComponent($0)

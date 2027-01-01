@@ -69,7 +69,7 @@ extension ClipboardStore {
             do {
                 try commit(next)
             } catch {
-                vault.deleteBlobs(Set(item.blobs.map(\.name)))
+                erase(Set(item.blobs.map(\.name)))
                 throw error
             }
             return .recorded
@@ -138,7 +138,7 @@ extension ClipboardStore {
                 )
             }
         } catch {
-            vault.deleteBlobs(Set(item.blobs.map(\.name)))
+            erase(Set(item.blobs.map(\.name)))
             throw error
         }
     }

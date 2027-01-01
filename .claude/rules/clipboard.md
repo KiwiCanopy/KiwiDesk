@@ -71,13 +71,17 @@ code owes.
 - **A delete takes the key first, then the contents, then the
   folder**, and a folder still there means the delete is owed
   (`deleteIsOwed`). Delete directly, never through the Trash.
-- **Write the list before a file goes, save on a full disk** (#4355).
-  Files first loses an undo or a crash its files, so only an
-  out-of-space error turns the order round, and only for a clear, a
-  cleanup and turning off (`ClipboardFullDiskTests` ▸ `otherFailure`).
-  Say `Incomplete` while a file or the old list, which holds text
-  previews, is still there, at a second try too (`owed`, `fileStays`),
-  and show what a reopen would (`shownAsStored`).
+- **Write the list before a file goes, except on a full disk**
+  (#4355). The other order costs an undo or a crash its files, so
+  only an out-of-space error turns it round, and only for a clear
+  and a cleanup (`ClipboardFullDiskTests` ▸ `otherFailure`), where a
+  cleanup still leaves an undo its files (`cleanupKeepsTheUndo`).
+  Throw `ClipboardStore.Incomplete` while a file, or the old list
+  with its text previews, is still there, at a second try too
+  (`owed`, `fileStays`), and show what a reopen would
+  (`shownAsStored`), which opens on a full disk too (`reopens`).
+  Delete a file through `ClipboardStore.erase`, which remembers the
+  ones that stay (`strayStays`).
 - **The key is bound to this Mac.** It derives from the keychain's
   secret and the hardware id, so a history copied to another Mac
   with its keychain does not open there. It does not stop someone
@@ -190,10 +194,13 @@ code owes.
 - **A settings file that does not read is unavailable, never off.**
   Only one that reads as off finishes a delete, and turning off
   stores that first (`unreadableSettings`, `turnOff`). On a full disk
-  it removes the file instead, deletes, then stores "off"; until that
-  lands this run remembers it, so ask `ClipboardRecorder.readStored`,
-  never the file (`ClipboardFullDiskSwitchTests` ▸ `offOwed`). A changed
-  shape bumps `ClipboardSettingsFile.format` and owes a crossing.
+  it removes the file instead, unless that says off already
+  (`ClipboardFullDiskSwitchTests` ▸ `storedOffStays`), deletes, then
+  stores "off"; until that lands only this run remembers it, and a
+  quit before then reads as unreadable settings. Ask what the
+  settings say through `ClipboardRecorder.readStored`, since a bare
+  read of the file misses that off (▸ `offOwed`). A changed shape
+  bumps `ClipboardSettingsFile.format` and owes a crossing.
 - **Write `ClipboardRecorder.stored`, never `settings`.** `settings`
   has this session's values over it, and one of those in the file
   outlives the `init.lua` line that set it (`ClipboardOverridesTests`
@@ -206,7 +213,7 @@ code owes.
   user listed.
 - **Never turn on over a history whose delete is owed**: it would
   come back (`ClipboardSwitchTests` ▸ `deleteOwed`). Ask
-  `ClipboardRecorder.owesDelete`, which reads the file, and keep
+  `ClipboardRecorder.owesDelete`, never `isOn`, and keep
   `adoptStored` where the recorder is made: Settings may be open
   before any launch (`ClipboardStoredTests` ▸ `beforeLaunch`). A
   history without its file is unreadable, not owed (`fileGone`).

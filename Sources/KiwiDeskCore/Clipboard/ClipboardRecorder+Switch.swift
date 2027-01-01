@@ -83,8 +83,7 @@ extension ClipboardRecorder {
     /// not tell a delete that is owed.
     var owesDelete: Bool {
         guard !isOn, !isDeleting, file.vault.hasHistory,
-            case .loaded(let settings) =
-                isOffOwed ? .loaded(stored) : file.read()
+            case .loaded(let settings) = readStored()
         else { return false }
         return !settings.isEnabled
     }
@@ -184,10 +183,12 @@ extension ClipboardRecorder {
         var off = ClipboardSettings()
         if case .loaded(let stored) = found { off = stored }
         off.isEnabled = false
-        if try !writeIfRoom(off) {
-            // An "on" left there would record again after a crash.
+        // An "off" from an earlier try stays; an "on" left there would
+        // record again after a crash.
+        if try !writeIfRoom(off), file.read() != .loaded(off) {
             do { try file.remove() } catch { throw .notWritten }
-            owesOff = true
+            // Its own room may be enough.
+            if try !writeIfRoom(off) { owesOff = true }
         }
         stop()
         stored = off

@@ -101,7 +101,8 @@ extension KiwiCore {
         await clipboard.tally(scope, includingFavorites: includingFavorites)
     }
 
-    /// Deletes for good. False where nothing could be deleted.
+    /// Deletes for good. False where the history is closed or some of
+    /// it is still on the disk.
     public func clearClipboard(
         _ scope: ClipboardClearScope,
         includingFavorites: Bool
