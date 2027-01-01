@@ -27,9 +27,10 @@ extension Profile {
         return names.sorted()
     }
 
-    /// Puts back every value `source` had as its own that `page` still
-    /// holds, where the diff left it to the shared one. Shortcuts are
-    /// not among them: a copy of a shared one follows it (#4299).
+    /// Keeps every value `source` had as its own the profile's, as
+    /// `page` holds it now: the diff leaves one equal to the shared
+    /// value out, edited to it or not (#4448). Shortcuts are not among
+    /// them: a copy of a shared one follows it (#4299).
     mutating func keepOwnValues(of source: Profile, on page: GuiConfig) {
         appRules = Self.keeping(
             source.appRules,
@@ -55,9 +56,8 @@ extension Profile {
             page: page.tileRules,
             normalizing: FloatGuess.normalizedRule
         )
-        let scroll = page.scrollGesture.fields
-        let ownScroll = (source.scrollGesture?.fields ?? [:]).filter {
-            scroll[$0.key] == $0.value
+        let ownScroll = page.scrollGesture.fields.filter {
+            source.scrollGesture?.fields[$0.key] != nil
         }
         if !ownScroll.isEmpty {
             scrollGesture = ScrollGestureOverride(
@@ -65,19 +65,11 @@ extension Profile {
             )
         }
         keepOwnGestures(of: source, on: page)
-        if spaceHistory == nil, source.spaceHistory == page.spaceHistory {
-            spaceHistory = source.spaceHistory
-        }
-        if modeCycle == nil, source.modeCycle == page.modeCycle {
-            modeCycle = source.modeCycle
-        }
-        if focusWrap == nil, source.focusWrap == page.focusWrap {
-            focusWrap = source.focusWrap
-        }
-        if floatAutomatically == nil,
-            source.floatAutomatically == page.floatAutomatically
-        {
-            floatAutomatically = source.floatAutomatically
+        if source.spaceHistory != nil { spaceHistory = page.spaceHistory }
+        if source.modeCycle != nil { modeCycle = page.modeCycle }
+        if source.focusWrap != nil { focusWrap = page.focusWrap }
+        if source.floatAutomatically != nil {
+            floatAutomatically = page.floatAutomatically
         }
     }
 
@@ -91,12 +83,9 @@ extension Profile {
         )
         var maps = gesture ?? LayerGestures()
         for (layer, map) in source.gesture?.maps ?? [:] {
-            for (key, entry) in map.entries {
+            for key in map.entries.keys where maps[layer][key] == nil {
                 let spelling = LayerGestureKey(layer, key).spelling
-                guard let own = entry.action, held[spelling] == own,
-                    maps[layer][key] == nil
-                else { continue }
-                maps[layer][key] = entry
+                maps[layer][key] = held[spelling].map(GestureEntry.bound)
             }
         }
         gesture = maps.isEmpty ? nil : maps
@@ -110,9 +99,8 @@ extension Profile {
     ) -> AppRuleOverride? {
         let held = AppRuleOverride.normalized(page, normalizing: key)
         var rules = diffed?.rules ?? [:]
-        for (rule, space) in own?.normalizedRules(normalizing: key) ?? [:]
-        where space != nil && held[rule] == space && rules[rule] == nil {
-            rules[rule] = space
+        for rule in (own?.normalizedRules(normalizing: key) ?? [:]).keys {
+            if let space = held[rule] { rules[rule] = space }
         }
         return rules.isEmpty ? nil : AppRuleOverride(rules: rules)
     }
@@ -125,9 +113,18 @@ extension Profile {
     ) -> RuleListOverride? {
         let held = Set(page.map(key))
         var rules = diffed?.rules ?? [:]
-        for (raw, isOwn) in own?.rules ?? [:]
+        let stored = (own?.rules ?? [:]).filter { $0.value != false }
+        for (raw, isOwn) in stored
         where isOwn == true && held.contains(key(raw)) {
             rules[key(raw)] = true
+        }
+        // An app whose own rules now equal the shared ones differs in
+        // none, so its rules are named (#4448).
+        let owned = Set(stored.keys.map { AppTitleRule.app(of: key($0)) })
+        let said = Set(rules.keys.map(AppTitleRule.app))
+        for rule in held {
+            let app = AppTitleRule.app(of: rule)
+            if owned.contains(app), !said.contains(app) { rules[rule] = true }
         }
         return rules.isEmpty ? nil : RuleListOverride(rules: rules)
     }

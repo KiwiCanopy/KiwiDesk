@@ -33,17 +33,19 @@ public struct FloatRules: Sendable, Equatable {
     }
 
     /// Whether a rule floats a window of `app`, its
-    /// `AppRef.listKey` (#3211), titled `title`.
+    /// `AppRef.listKey` (#3211), titled `title` — asked at most once,
+    /// and only where a title rule decides: live, a round trip.
     public func matches(
         app: String?,
-        title: String
+        title: @autoclosure () -> String
     ) -> Bool {
         guard let app = app.map(AppTitleRule.appKey) else { return false }
-        return rules.contains { rule in
-            guard rule.app == app else { return false }
-            guard let fragment = rule.title else { return true }
-            return WindowTitleMatch.matches(title, fragment)
-        }
+        let own = rules.filter { $0.app == app }
+        if own.contains(where: { $0.title == nil }) { return true }
+        let fragments = own.compactMap(\.title)
+        guard !fragments.isEmpty else { return false }
+        let title = title()
+        return fragments.contains { WindowTitleMatch.matches(title, $0) }
     }
 
     public static func == (a: FloatRules, b: FloatRules) -> Bool {

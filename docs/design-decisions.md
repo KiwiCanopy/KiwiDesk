@@ -10403,6 +10403,37 @@ Save at All profiles collapses a value equal to the shared one. The
 cost, on a `main` build only, is a profile holding an explicit
 `false` that shows as its own value until that Save.
 
+:::unreleased
+*Amended (#4448):* only a tick joins such a profile to the shared
+value now: its own "All profiles", or its box under another's. See
+"A profile's own value stays its own" below.
+
+*A profile's own value stays its own, equal to the shared one or not*
+(#4448). A value set for some profiles is stored in each of them, and
+a later change of the shared one leaves it. Before, a value edited to
+equal the shared one was dropped and followed it from then on, so
+whether a profile kept its value depended on what another profile
+held at that moment, which no row showed. The rule holds for every
+checklist but a shortcut's: app, title, Float and Tile rules, gestures,
+scrolling, the Space history, the layout cycle, focus wrap and the
+tiling toggle, and for a copy or a Save as New. Unticking "All
+profiles" alone therefore makes the value the ticked profiles' own,
+and the save pill lists that as a change of reach. Ticking it is the
+one way back, save a Restore Defaults in Settings for one profile,
+which follows the shared value again where that is the default; the
+verb `gesture.restore_defaults` keeps the gesture as the profile's own.
+A row warns of a different value in another profile, never of an equal
+one of its own, which the checklist alone shows. A gesture equal to
+the shared one moves with it when "Shortcuts use" changes, and is still
+the profile's own on the new key. A shortcut keeps its
+own rule: a copy of a shared one follows it (#4299).
+
+*No migration.* A profile saved earlier may hold a value equal to the
+shared one. It reads as that profile's own, since the file says so and
+nothing tells a deliberate one from a leftover. The cost: such a
+profile no longer follows until "All profiles" is ticked there.
+:::
+
 *The per-Space start stays Lua-only.* `tiling.start_override` has
 no row, and a Space's Customize badge and Reset leave it alone: a
 Lua-set value is the script's to clear.
@@ -15517,12 +15548,24 @@ semantics are the storage model's, read aloud:**
   A value written with some profiles ticked reaches those; an
   unticked profile keeps what it had — the shared value, its
   own, or none — so "every profile keeps ⌃⌥T, Work takes ⌃⌥Y"
-  is one edit. Unticking alone therefore changes nothing, and
-  taking a rule away is the trash's. The trap is "only these
+  is one edit. Taking a rule away is the
+  trash's. The trap is "only these
   profiles": it makes one profile's own value an edit that
   strips the rule from every other, which is the opposite of an
-  override (`RuleReachTableTests` ▸ `sharedToList`,
-  `untickAloneIsInert`).
+  override (`RuleReachTableTests` ▸ `sharedToList`).
+
+  :::unreleased
+  Unticking All profiles alone moves no value, but makes the value
+  the ticked profiles' own (#4448, `RuleReachTableTests` ▸
+  `untickAloneOwns`).
+
+  The trash answers for the ticks on the page, saved or not: a ticked
+  profile loses the rule whatever value it has in the files, and one
+  left unticked keeps its own. After All profiles was ticked the shared
+  rule goes too (#4590, `RuleTrashReachTests` ▸
+  `tickedSharedBesideAnUnticked`). A rule the draft added takes no
+  stored one with it (`RuleReachGroundTests` ▸ `tickWithNothingStored`).
+  :::
 - **The edited profile's box is ticked and locked.** A page shows
   what its profile resolves, so a row that left its own profile
   would vanish from the page it was edited on. Removal is the

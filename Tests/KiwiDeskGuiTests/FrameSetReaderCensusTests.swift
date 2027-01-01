@@ -67,11 +67,6 @@ struct FrameSetReaderCensusTests {
             "a look picker card draws each window where the look "
                 + "would place it (#3719)"
         ),
-        "KiwiCore+Borders.swift": (
-            .slots,
-            "membership and fallback geometry; rings draw "
-                + "the real frame"
-        ),
         "KiwiCore+Drag.swift": (
             .slots, "the drop target is a shown region"
         ),
@@ -145,8 +140,6 @@ struct FrameSetReaderCensusTests {
     /// slot reader reds until it says which it is.
     static let rawSlotsRuled: [String: String] = [
         "KiwiCore+RunRest.swift": "the `shownSlots()` door itself",
-        "KiwiCore+Borders.swift":
-            "a ring's fallback is its own window's slot, never a pile",
         "KiwiCore+DragCrossing.swift":
             "a crossing is between screens, never a pile test",
         "KiwiCore+DragEmptyZone.swift":

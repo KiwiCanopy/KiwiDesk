@@ -1,3 +1,4 @@
+import ApplicationServices
 import CoreGraphics
 import Foundation
 import Testing
@@ -117,5 +118,27 @@ struct FloatRaiseVisibilityTests {
         #expect(
             core.drawnFloatTargets() == [WindowID(50), WindowID(60)]
         )
+    }
+
+    /// Each pass build reads every float's bounds from the
+    /// WindowServer, so the landing hands on the one it gated on.
+    @Test("A landing raise reads each float's bounds once")
+    func landingBuildsItsPassesOnce() {
+        let core = makeCore(undrawn: [])
+        let pid = ProcessInfo.processInfo.processIdentifier
+        // The test process itself: its raise moves nothing.
+        let element = AXUIElementCreateApplication(pid)
+        core.eventLoop.elements[pid] = [
+            WindowID(50): element, WindowID(60): element,
+        ]
+        var reads: [WindowID: Int] = [:]
+        core.windowServer.readWindowBounds = { id in
+            reads[id, default: 0] += 1
+            return CGRect(x: 100, y: 100, width: 400, height: 300)
+        }
+        core.raiseLandingFloats(thenFocus: WindowID(1))
+        #expect(core.zOrderRaiseEchoes[WindowID(50)] != nil)
+        #expect(reads[WindowID(50)] == 1)
+        #expect(reads[WindowID(60)] == 1)
     }
 }

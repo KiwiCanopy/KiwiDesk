@@ -41,52 +41,14 @@ extension KiwiCore {
             let touch = snapshot.touch(name, keysLeftTo: page)
             guard touch.any else { continue }
             var profile = try profiles.read(name: name)
-            if touch.app {
-                profile.appRules = app.appRuleOverride(for: name)
-            }
-            if touch.titled {
-                profile.titledAppRules = titled.appRuleOverride(for: name)
-            }
             if touch.key {
                 profile.layers = snapshot.keyOverride(for: name)
             }
-            if touch.scroll {
-                profile.scrollGesture = scroll.scrollGestureOverride(
-                    for: name
-                )
-            }
-            if touch.gesture {
-                profile.gesture = gesture.gestureOverride(for: name)
-            }
-            if touch.history {
-                profile.spaceHistory = history.spaceHistoryOverride(
-                    for: name
-                )
-            }
-            if touch.cycle {
-                profile.modeCycle = cycle.modeCycleOverride(for: name)
-            }
-            if touch.wrap {
-                profile.focusWrap = wrap.focusWrapOverride(for: name)
-            }
-            if touch.automatic {
-                profile.floatAutomatically =
-                    automatic.floatAutomaticallyOverride(for: name)
-            }
-            if touch.tiling {
-                writeTilingToggle(
-                    start: start,
-                    hides: hides,
-                    for: name,
-                    into: &profile.settings.tiling
-                )
-            }
+            snapshot.writeOwnValues(of: name, touch, into: &profile)
             if touch.lens {
                 let marks = snapshot.lensReach[name] ?? [:]
                 profile.lensReach = marks.isEmpty ? nil : marks
             }
-            profile.floatRules = touch.floatOverride
-            profile.tileRules = touch.tileOverride
             pending.append(profile)
         }
         var sidecar: GuiConfig?
