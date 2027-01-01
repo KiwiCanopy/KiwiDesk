@@ -13,36 +13,25 @@ extension SettingsModel {
             removal == .everywhere || reachProfile != nil
         else { return }
         let stored = storedLayer(name)
+        turnOffGestures(to: name)
         var edits = reachEdits
         if let stored { edits.deletedLayers[stored] = removal }
-        let off = dropDraftLayer(name, in: &edits)
+        dropDraftLayer(name, in: &edits)
         reachEdits = edits
-        off.forEach { forgetReach(.gesture, $0.spelling) }
     }
 
     /// The page's layer `name` out of the draft, as a delete and a
     /// revert both stage it (#2412): its rows and every row
-    /// switching to it, its edit and its picks. Returns the gestures
-    /// that went back to what `edits` leaves saved, whose reach the
-    /// caller forgets once it stored `edits`.
-    func dropDraftLayer(
-        _ name: String,
-        in edits: inout RuleReachEdits
-    ) -> [LayerGestureKey] {
+    /// switching to it, its edit and its picks. The gestures are the
+    /// caller's.
+    func dropDraftLayer(_ name: String, in edits: inout RuleReachEdits) {
         edits.layers[name] = nil
         config.layers = KeyLayerEdits.deleteLayer(
             in: config.layers,
             named: name
         )
         edits.pruneRows(to: config.layers)
-        let left = config.gesture.removing(
-            name,
-            over: config.shortcutBase,
-            backTo: savedGestures(edits)
-        )
-        config.gesture = left.maps
         LayerGesturePicks.deleted(&edits, layer: name)
-        return left.rows
     }
 
     /// Renames the page's layer, and its switch rows, in every

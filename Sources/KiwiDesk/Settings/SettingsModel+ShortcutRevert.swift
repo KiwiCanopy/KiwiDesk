@@ -117,8 +117,16 @@ extension SettingsModel {
     func revertLayer(stored: String?, page: String?) {
         let sides = layerRevertSides(stored: stored, page: page)
         let baseline = revertBaseline
+        if let page = sides.page {
+            if let stored = sides.stored {
+                // The layer stays, under its saved name.
+                config.gesture = config.gesture.renaming(page, to: stored)
+            } else {
+                turnOffGestures(to: page)
+            }
+        }
         var edits = reachEdits
-        let off = sides.page.map { dropDraftLayer($0, in: &edits) } ?? []
+        if let page = sides.page { dropDraftLayer(page, in: &edits) }
         if let stored = sides.stored {
             edits.deletedLayers[stored] = nil
             if let saved = baseline.first(where: { $0.name == stored }) {
@@ -135,19 +143,12 @@ extension SettingsModel {
                     saved: { renamed[$0]?.stored ?? $0 }
                 )
                 config.layers = back.layers
-                let gestures = savedGestures(edits)
-                config.gesture[stored] = gestures[stored]
-                config.gesture = config.gesture.restoringSwitches(
-                    to: stored,
-                    from: gestures,
-                    on: config.layers.map(\.name)
-                )
+                restoreGestures(of: stored, edits)
                 edits.dropRows(back.rows + saved.bindings.map(\.id))
             }
         }
         edits.pruneRows(to: config.layers)
         reachEdits = edits
-        off.forEach { forgetReach(.gesture, $0.spelling) }
     }
 
     /// One profile's membership of `page` — or the shared base's,

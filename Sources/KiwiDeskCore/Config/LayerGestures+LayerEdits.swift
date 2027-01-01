@@ -94,28 +94,6 @@ extension LayerGestures {
         return (left, new.isEmpty ? nil : new)
     }
 
-    /// The same for a Settings draft over `saved`, its maps as the files
-    /// have them once the delete is through: a gesture the delete turned
-    /// off goes back to its saved entry, so an action the draft had
-    /// replaced stays. `rows` names those gestures.
-    public func removing(
-        _ layer: String,
-        over shortcutBase: ShortcutBase,
-        backTo saved: LayerGestures
-    ) -> (maps: LayerGestures, rows: [LayerGestureKey]) {
-        guard layer != KeyLayer.defaultName else { return (self, []) }
-        var out = removing(layer, over: shortcutBase)
-        var rows: [LayerGestureKey] = []
-        for name in layers where name != layer {
-            for (key, entry) in self[name].entries
-            where entry.action != nil && out[name][key]?.action == nil {
-                out[name][key] = saved[name][key]
-                rows.append(LayerGestureKey(name, key))
-            }
-        }
-        return (out, rows)
-    }
-
     /// These maps with each gesture on `pages` that switches to `layer`
     /// as `saved`, in the page's layer names, has it, where a delete of
     /// the layer turned it off (`SettingsModel.revertLayer`).

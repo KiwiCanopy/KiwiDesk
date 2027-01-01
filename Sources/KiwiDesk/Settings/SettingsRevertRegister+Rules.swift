@@ -164,6 +164,10 @@ extension SettingsRevertRegister {
     private static let layers = RevertWriter.all([
         // Ahead of the layers, whose edits it reads (#4510).
         RevertWriter(paths: []) { model, _ in
+            for (page, edit) in model.reachEdits.layers
+            where edit.stored == nil {
+                model.turnOffGestures(to: page)
+            }
             model.config.gesture = model.gesturesWithoutLayerEdits()
         },
         .leaf(\.layers), .leaf(\.shortcutBase),

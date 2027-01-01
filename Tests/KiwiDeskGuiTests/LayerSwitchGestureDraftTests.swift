@@ -119,33 +119,78 @@ struct LayerSwitchGestureDraftTests {
     /// The files never had the switch, so a tap left empty would read
     /// as a trash of the action they have, for every profile.
     @Test(
-        "a delete gives back the action an unsaved switch replaced",
+        "a delete takes an unsaved switch off this profile alone",
         arguments: [RuleRemoval.here, .everywhere]
     )
-    func deleteGivesBackTheSaved(removal: RuleRemoval) throws {
+    func deleteOfAnUnsavedSwitch(removal: RuleRemoval) throws {
         let model = try model(onTap(other))
         model.config.gesture[KeyLayer.defaultName][tap] =
             .bound(switchTo("Coding"))
         model.deleteLayer("Coding", removal)
+        #expect(page(model) == nil)
+        #expect(try stored(model, "Work") == nil)
+        #expect(try stored(model, "Home") == other)
+        let row = try #require(tapRow(model))
+        model.revert(row)
         #expect(page(model) == other)
         #expect(try stored(model, "Work") == other)
+    }
+
+    /// The rule the row was opened as stays Home's.
+    @Test("a moved gesture that became a switch leaves its rule to others")
+    func deleteOfAMovedSwitch() throws {
+        let model = try model(onTap(other))
+        let target = GestureKey(.tap2, [.option])
+        #expect(model.rekeyGesture(tap, to: target))
+        model.config.gesture[KeyLayer.defaultName][target] =
+            .bound(switchTo("Coding"))
+        model.deleteLayer("Coding", .here)
+        #expect(try stored(model, "Work") == nil)
         #expect(try stored(model, "Home") == other)
     }
 
-    @Test("a layer's revert gives back the action its switch replaced")
-    func revertGivesBackTheSaved() throws {
+    @Test("a rename's revert keeps the switches under the saved name")
+    func renameRevertKeepsNewSwitches() throws {
         let model = try model(onTap(other))
         model.renameLayer("Coding", to: "Code")
         model.config.gesture[KeyLayer.defaultName][tap] =
             .bound(switchTo("Code"))
         model.revertLayer(stored: "Coding", page: "Code")
-        #expect(page(model) == other)
+        #expect(page(model) == switchTo("Coding"))
+    }
+
+    @Test("a new layer's revert takes its switch off this profile alone")
+    func newLayerRevert() throws {
+        let model = try model(onTap(other))
         #expect(model.addLayer("Fresh"))
         model.config.gesture[KeyLayer.defaultName][tap] =
             .bound(switchTo("Fresh"))
         model.revertLayer(stored: nil, page: "Fresh")
-        #expect(page(model) == other)
+        #expect(page(model) == nil)
         #expect(try stored(model, "Home") == other)
+    }
+
+    @Test("a layer's revert leaves a trashed switch off")
+    func revertLeavesATrash() throws {
+        let model = try switching()
+        let key = LayerGestureKey(KeyLayer.defaultName, tap).spelling
+        model.recordRemoval(.gesture, key, .here)
+        model.config.gesture[KeyLayer.defaultName][tap] = nil
+        model.deleteLayer("Coding", .here)
+        model.revertLayer(stored: "Coding", page: nil)
+        #expect(page(model) == nil)
+    }
+
+    @Test("a layer deleted here and joined again keeps its gestures")
+    func rejoinKeepsTheGestures() throws {
+        let model = try model(onTap(other, layer: "Coding"))
+        model.deleteLayer("Coding", .here)
+        #expect(model.addLayer("Coding"))
+        #expect(page(model, "Coding") == other)
+        let gestures = try #require(model.encodedReach).gestures
+        let row = LayerGestureKey("Coding", tap).spelling
+        #expect(gestures.resolved(row, for: "Home") == other)
+        #expect(gestures.resolved(row, for: "Work") == other)
     }
 
     @Test("a revert brings nothing back on a layer that is gone")
@@ -221,6 +266,7 @@ struct LayerSwitchGestureDraftTests {
     func baseRevertKeepsAPinnedSeed() throws {
         let seed = try #require(
             GestureSeeds.seeds(on: .standard, layer: KeyLayer.defaultName)
+                .sorted { $0.key < $1.key }
                 .first { !$0.key.chord.isEmpty }
         )
         var gestures = onTap(switchTo("Coding"))

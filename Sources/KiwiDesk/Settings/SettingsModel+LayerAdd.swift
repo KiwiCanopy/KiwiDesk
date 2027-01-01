@@ -89,6 +89,11 @@ extension SettingsModel {
                 order: layeredReach?.storedKeyBase.map(\.name) ?? []
             )
             recordRejoined(name)
+            // Its delete in this draft took them off the page, which a
+            // Save would read as a trash for every profile.
+            if reachEdits.deletedLayers[name] != nil {
+                config.gesture[name] = savedGestures()[name]
+            }
             return true
         case .new?:
             config.layers.append(
