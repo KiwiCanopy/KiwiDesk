@@ -72,8 +72,8 @@ extension KiwiCore {
     /// waiting out the debounce (the `runSizeBoundProbe` and
     /// `runBorderResync` precedent).
     ///
-    /// Dresses the plates on screen, then re-renders the bars, whose
-    /// overflow marks stack above a plate (#4359). Deliberately not
+    /// Dresses the plates on screen and re-renders the bars, and
+    /// nothing else. Deliberately not
     /// `retile()`: a title carries no geometry, so retiling on
     /// one would re-issue a frame set (and, on an app that
     /// refuses a size, re-teach the #677 ledger) every time a

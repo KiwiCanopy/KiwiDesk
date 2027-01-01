@@ -23820,9 +23820,13 @@ rather than a bespoke flag, so teardown's `cancelAll()` reaches it
 like every other settle (#48), and gated on whether a painted
 bar draws OR announces the title (#937) — so a vertical bar,
 which draws icons alone but announces the title, still
-schedules. A cell plate on screen shows its window's title as
-well, so it schedules the same refresh, which dresses the plate
+schedules.
+
+:::unreleased
+A cell plate on screen shows its window's title as well, so it
+schedules the same refresh, which dresses the plate
 ([#4586](https://github.com/KiwiCanopy/KiwiDesk/issues/4586)).
+:::
 
 **[Principle] One shelf holds both bars on one plate, and a
 field both bars read is stored once, on it.**

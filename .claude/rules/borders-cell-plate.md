@@ -18,7 +18,8 @@ windows plate, and where, is the engine's verdict, never the
 overlay's**: the overlay draws what `updateCellPlates` hands it
 from the pass, in the retile's tail, and decides no floor of its
 own; `redressCellPlates` hands the plates on screen a changed look
-where no pass runs (#4359, [state-and-layout.md](state-and-layout.md)). [state-and-layout-plates.md](state-and-layout-plates.md)
+(#4359, [state-and-layout.md](state-and-layout.md)) or title (#4586,
+[bars-titles.md](bars-titles.md)) where no pass runs. [state-and-layout-plates.md](state-and-layout-plates.md)
 (*In a layout that plates*) owns that verdict, the parking, the
 opening and the plate-motion hold; it does not load under
 `Borders/`. What binds here:
@@ -74,6 +75,12 @@ opening and the plate-motion hold; it does not load under
   ([borders-ring-panel.md](borders-ring-panel.md)) does not bind it (`CellPlateSlidesTests`,
   `CellPlateWiringNeedleTests` ▸ `movedPlateSlides`,
   `placeDropsTheSlide`, `windowsRideTheSharedSpring`).
+- **Only a pass stacks a plate over its window** (#4586): a caller of
+  `sync` outside one hands `restacks: false`, and the plate it redraws
+  owes the order to the next pass (`owesOrder`), whose marks re-stack
+  after it and which lifts it over a window raised meanwhile. An
+  order outside a pass can cover a mark, and costs a WindowServer
+  call for every new title (`CellPlateOrderTests`).
 - **Its panels order in nowhere in a `makeTestCore` twin**
   (`ordersPanels`), and it orders its panels out in its own
   `isolated deinit` (`OverlayPanelDeinitCensusTests`).

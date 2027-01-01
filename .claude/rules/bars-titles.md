@@ -40,10 +40,12 @@ Obligations:
   `BarTitleRefreshOutputTests` pin the announce channel and the
   rebuilt text there, so a downstream re-derivation of the
   retired gate reds one of those three, not zero.
-- A standing cell plate draws and announces its window's title too
-  (#4586), and the same refresh dresses it. Its gate is whether that
-  window's plate is on screen, one lookup, so a title change of any
-  other window stays free (`CellPlateRedressTests` ▸
+- Refresh a standing cell plate's title through this same refresh
+  (#4586), gated on the plate the overlay has on screen
+  (`plateOverlay.plates`), never on the engine's plate record: a
+  window with no plate and no bar showing its title schedules
+  nothing, since some apps retitle many times a second
+  (`CellPlateRedressTests` ▸ `titleReachesThePlate`,
   `titleWithoutAPlateIsFree`).
 - The one place the two channels legitimately diverge is a
   collapsed group (`count > 1`): it draws AND announces its app

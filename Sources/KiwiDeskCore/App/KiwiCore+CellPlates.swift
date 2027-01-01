@@ -106,19 +106,22 @@ extension KiwiCore {
         }
         plateOverlay.sync(
             specs,
-            slide: animated ? tiler.animation.windowSpring : nil
+            slide: animated ? tiler.animation.windowSpring : nil,
+            restacks: true
         )
     }
 
-    /// Hands the plates on screen the current look, for a repaint
-    /// that runs no pass (#4359). It raises no new plate, and takes
-    /// the spring so that a plate mid-slide keeps sliding.
+    /// Hands the plates on screen the current look and title, where
+    /// no pass runs (#4359, #4586). It raises no new plate, and takes
+    /// the spring so that a plate mid-slide keeps sliding. It owes
+    /// the next pass any stacking.
     func redressCellPlates() {
         plateOverlay.sync(
             standingPlateSpecs().filter {
                 plateOverlay.plates[$0.window] != nil
             },
-            slide: tiler.animation.windowSpring
+            slide: tiler.animation.windowSpring,
+            restacks: false
         )
     }
 
