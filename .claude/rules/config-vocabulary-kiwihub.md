@@ -79,16 +79,19 @@ names for it.
   Settings page, titled `destination.kiwihub` as every page is (#4166).
   Retired as its name in a label, a catalog value or a user doc:
   *key panel*, which `docs/design-decisions.md` may still argue in.
-- **KiwiHub window rule** — an app's or a title's `search` or
-  `list` in Jump to window (Lua `kiwihub.set_window_rule`, #4526),
+- **KiwiHub window rule** — an app's or a title's `list`, `more`
+  or `never` in Jump to window (Lua `kiwihub.set_window_rule`, #4526),
   Lua-only. With a title it also reaches a dialog, panel or popup
   (#4539): say it so, never "an extra window". Write it whole: a
   bare *window rule* is `float_rules`, `app_rules` and their kind.
 - **extra window** — a titled window an app floats above its others,
   such as picture-in-picture or a mini player
-  (`ManagedWindow.isExtraWindow`, #4525; Lua
-  `kiwihub.set_extra_window_rule`, #4526), Lua-only. Never *overlay*,
-  which takes in menus and popups.
+  (`ManagedWindow.isExtraWindow`, #4525), a docs word alone. Never
+  *overlay*, which takes in menus and popups.
+- **More windows** — the section of Jump to window that starts closed
+  (`JumpEntry.isUnderMore`, Lua value `more`, #4539). It holds extra
+  windows and whatever a rule puts there, so never *extra windows* as
+  its name.
 - **shortcuts panel** — the key panel's Shortcuts side, the
   read-only list ⌃⌥K opens (#326, #2246); its VoiceOver name.
   Retired as names for it: *shortcuts reference*, *reference

@@ -81,7 +81,7 @@ struct JumpAppRowTests {
         #expect(list.appsStart == windows)
         #expect(list.section(at: windows) == .applications)
         #expect(list.rowCount == windows + 4)
-        #expect(list.digitReaches(windows))
+        #expect(list.row(ofDigit: windows) == windows)
         // The header and the rows are sized in.
         #expect(list.drawnRows == windows + 4)
         #expect(list.sectionCount == 1)
@@ -231,7 +231,7 @@ struct JumpAppRowTests {
         let drawn = try squash("JumpModel+DrawnRows.swift")
         #expect(
             drawn.contains(
-                "ifletapp=list.appRow(index){return.app("
+                "case.app(letapp):return.app("
             )
         )
     }

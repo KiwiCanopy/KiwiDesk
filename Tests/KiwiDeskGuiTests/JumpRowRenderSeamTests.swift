@@ -18,7 +18,7 @@ struct JumpRowRenderSeamTests {
     func rowsObserveNothing() throws {
         for file in [
             "JumpRowView.swift", "JumpAppRowView.swift",
-            "ClipboardRowView.swift",
+            "ClipboardRowView.swift", "JumpMoreRowView.swift",
         ] {
             let row = try Self.squashed(file)
             let needles = [
@@ -36,7 +36,7 @@ struct JumpRowRenderSeamTests {
         let list = try Self.squashed("JumpPanelView+List.swift")
         #expect(list.contains("letdrawn=model.drawnRows()"))
         #expect(list.contains("row(index,drawn[index])"))
-        for row in ["JumpRowView", "JumpAppRowView"] {
+        for row in ["JumpRowView", "JumpAppRowView", "JumpMoreRowView"] {
             let mounts = list.components(separatedBy: "\(row)(").dropFirst()
             #expect(mounts.count == 1, "\(row)")
             for mount in mounts {

@@ -42,8 +42,10 @@ extension JumpModel {
         }
         switch key {
         case .step(let delta):
+            release?.chose = true
             move(by: delta, wrap: !repeated)
         case .page(let direction):
+            release?.chose = true
             move(by: direction * rowCap)
         case .pick(let moveHere):
             if let index = list.selection {
@@ -52,11 +54,11 @@ extension JumpModel {
         case .swapHere:
             if let index = list.selection { pick(index, .swapHere) }
         case .quick(let index, let moveHere):
-            if list.digitReaches(index) {
-                pick(index, moveHere ? .moveHere : .jump)
+            if let row = list.row(ofDigit: index) {
+                pick(row, moveHere ? .moveHere : .jump)
             }
         case .quickSwap(let index):
-            if list.digitReaches(index) { pick(index, .swapHere) }
+            if let row = list.row(ofDigit: index) { pick(row, .swapHere) }
         case .escape:
             if list.query.isEmpty {
                 onClose()

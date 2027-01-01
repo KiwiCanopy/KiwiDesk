@@ -11,6 +11,8 @@ struct JumpPanelFooter: View {
         let selected = model.list.selected?.entry
         // An app row has no window to move or swap (#3704).
         let opens = model.selectionOpens
+        // Nor has the line of More windows (#4539).
+        let onMore = model.list.isOnMore
         return JumpFooterRow(
             footer: JumpFooter(
                 scope: model.scope,
@@ -18,9 +20,12 @@ struct JumpPanelFooter: View {
                 modifiers: model.heldModifiers,
                 heldNow: model.input.pressedModifiers,
                 hasSelection: model.hasSelection,
-                selectionSwaps: !opens && selected?.swapBlock == nil,
-                selectionMoves: !opens && selected?.moveBlock == nil,
+                selectionSwaps: !opens && !onMore
+                    && selected?.swapBlock == nil,
+                selectionMoves: !opens && !onMore
+                    && selected?.moveBlock == nil,
                 selectionOpens: opens,
+                moreOpen: onMore ? model.list.isMoreOpen : nil,
                 opensNewWindow: model.opensNewWindow,
                 quickCount: model.viewQuickCount,
                 turnsOff: model.view?.selectionTurnsOff ?? false,
@@ -32,7 +37,7 @@ struct JumpPanelFooter: View {
                 stripSteps: model.list.snapshot.apps.count > 1,
                 lastAppCombo: model.lastAppCombo,
                 layer: model.layerKeys,
-                release: model.release,
+                release: model.releasePasses ? nil : model.release,
                 acts: model.footerActs,
                 notice: model.acts.notice.map(JumpActText.notice)
                     ?? model.clipboard?.notice.map(ClipboardText.notice)

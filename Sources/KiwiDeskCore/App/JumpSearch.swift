@@ -18,18 +18,17 @@ public enum JumpSearch {
     }
 
     /// `entries` filtered and ranked by `query`; for a blank one
-    /// every entry that needs no query (#4525), in order and
-    /// unmarked.
+    /// every entry in order and unmarked, those under More windows
+    /// together after the open ones (#4539).
     public static func matches(
         _ entries: [JumpEntry],
         query: String
     ) -> [Match] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !isBlank(query) else {
-            return entries.filter { !$0.needsQuery }.enumerated().sorted {
-                let left = section($0.element)
-                let right = section($1.element)
-                return left != right ? left < right : $0.offset < $1.offset
+            return entries.enumerated().sorted {
+                restOrder($0.element, $0.offset)
+                    < restOrder($1.element, $1.offset)
             }.map {
                 Match(entry: $0.element, appRange: nil, titleRange: nil)
             }
@@ -71,6 +70,19 @@ public enum JumpSearch {
     private static func section(_ entry: JumpEntry) -> Int {
         Section(entry).rawValue
             + (entry.isOtherApp ? Section.allCases.count : 0)
+    }
+
+    /// Where `entry` sorts while nothing is typed: by section, with
+    /// More windows one section whatever the lens, after the extra
+    /// windows and ordered inside as the sections are.
+    private static func restOrder(
+        _ entry: JumpEntry,
+        _ offset: Int
+    ) -> (Int, Int, Int) {
+        let own = section(entry)
+        return entry.isUnderMore
+            ? (Section.extra.rawValue * 2 + 1, own, offset)
+            : (own * 2, 0, offset)
     }
 
     /// The tier `entry` ranks in for `needle`, nil where nothing

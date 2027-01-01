@@ -55,13 +55,64 @@ final class FakeClipboardKeys: ClipboardKeyStoring, @unchecked Sendable {
     }
 }
 
+/// What the vault asks before each write: nothing, until a test fills
+/// the disk. Deleting always works, as on a real one.
+final class FakeClipboardDisk: @unchecked Sendable {
+    private let lock = NSLock()
+    private var failure: (any Error)?
+    private var hasRoom: @Sendable () -> Bool = { false }
+    private var markFailure: (any Error)?
+
+    /// Writes fail until `free`, or while `hasRoom` says no.
+    func fill(
+        with error: any Error = CocoaError(.fileWriteOutOfSpace),
+        until hasRoom: @escaping @Sendable () -> Bool = { false }
+    ) {
+        lock.withLock {
+            failure = error
+            self.hasRoom = hasRoom
+        }
+    }
+    func free() { lock.withLock { failure = nil } }
+
+    /// What macOS says of a folder it cannot leave out of Time
+    /// Machine on a full disk, measured on a 40 MB image (#4355).
+    func refuseMark() {
+        let cause = NSError(domain: NSOSStatusErrorDomain, code: -20)
+        let error = CocoaError(
+            .fileWriteUnknown,
+            userInfo: [NSUnderlyingErrorKey: cause]
+        )
+        lock.withLock { markFailure = error }
+    }
+
+    func checkMark() throws {
+        if let error = lock.withLock({ markFailure }) { throw error }
+    }
+
+    func check() throws {
+        let (failure, hasRoom) = lock.withLock { (failure, hasRoom) }
+        if let failure, !hasRoom() { throw failure }
+    }
+}
+
 /// A store over a scratch folder, with its key store.
 struct ClipboardDesk {
     let machine = testTemporaryDirectory.appendingPathComponent(
         "kiwi-clip-\(UUID().uuidString)"
     )
     let keys = FakeClipboardKeys()
-    var vault: ClipboardVault { ClipboardVault(machineDirectory: machine) }
+    let disk = FakeClipboardDisk()
+    var vault: ClipboardVault {
+        var vault = ClipboardVault(machineDirectory: machine)
+        vault.beforeWrite = { [disk] in try disk.check() }
+        let exclude = vault.exclude
+        vault.exclude = { [disk] in
+            try disk.checkMark()
+            try exclude($0)
+        }
+        return vault
+    }
 
     func store(device: String? = "MAC-A") -> ClipboardStore {
         ClipboardStore(vault: vault, keys: keys, device: { device })

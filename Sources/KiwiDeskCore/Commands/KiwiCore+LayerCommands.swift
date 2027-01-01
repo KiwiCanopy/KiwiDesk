@@ -174,7 +174,7 @@ extension KiwiCore {
         return savingLayers(stored, running: isRunning ? new : nil) {
             try $0.renameLayers([old: new])
         } live: {
-            $0.renaming(old, to: new)
+            ($0.renaming(old, to: new), $1?.renaming(old, to: new))
         } then: {
             Self.reached($0.layerHolders(new, in: profiles.list()))
         }
@@ -244,10 +244,14 @@ extension KiwiCore {
         let everywhere = reach == .everyProfile || holders == [page]
         return savingLayers(stored) {
             try $0.deleteLayer(name, from: everywhere ? nil : page)
-        } live: {
-            $0.removing(name)
-        } liveBase: {
-            everywhere
+        } live: { [shortcutBase = stored.gestureShortcutBase] in
+            LayerGestures.removing(
+                name,
+                base: $0,
+                own: $1,
+                fromBase: everywhere,
+                shortcutBase: shortcutBase
+            )
         } then: {
             let left = $0.layerHolders(name, in: profiles.list())
             return .ok(
@@ -265,19 +269,16 @@ extension KiwiCore {
         _ stored: RuleReachSnapshot,
         running: String? = nil,
         _ edit: (inout RuleReachSnapshot) throws -> Void,
-        live: (LayerGestures) -> LayerGestures,
-        liveBase: () -> Bool = { true },
+        live: (_ base: LayerGestures, _ own: LayerGestures?) -> (
+            base: LayerGestures, own: LayerGestures?
+        ),
         then finish: (RuleReachSnapshot) -> CommandResponse
     ) -> CommandResponse {
-        let base = mouse.gestures.base
-        let own = mouse.gestures.profileOverride
+        let moved = live(mouse.gestures.base, mouse.gestures.profileOverride)
         var snapshot = stored
         do {
             try edit(&snapshot)
-            try withLiveGestures(
-                liveBase() ? live(base) : base,
-                own: own.map(live)
-            ) {
+            try withLiveGestures(moved.base, own: moved.own) {
                 try saveRuleReach(
                     snapshot,
                     origin: .outside,

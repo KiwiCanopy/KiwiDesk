@@ -73,9 +73,11 @@ public struct JumpEntry: Sendable, Equatable {
     /// panel or popup a titled rule names (#4539), ranked after the
     /// open ones (#4525).
     public let isExtra: Bool
-    /// Whether only a query lists the row (#4525): it is in no list
-    /// without one, no strip tile and no count.
-    public let needsQuery: Bool
+    /// Where the row is listed (#4526).
+    public let place: KiwiHubWindowRule
+    /// Whether the row sits under More windows, the folded section,
+    /// while nothing is typed (#4539): no strip tile and no count.
+    public var isUnderMore: Bool { place == .more }
 
     public init(
         target: Target,
@@ -93,10 +95,10 @@ public struct JumpEntry: Sendable, Equatable {
         isFloating: Bool = false,
         sticky: StickyScope = .none,
         isExtra: Bool = false,
-        needsQuery: Bool = false
+        place: KiwiHubWindowRule = .list
     ) {
         self.isExtra = isExtra
-        self.needsQuery = needsQuery
+        self.place = place
         self.isFloating = isFloating
         self.sticky = sticky
         self.isOtherApp = isOtherApp
@@ -120,6 +122,9 @@ public struct JumpEntry: Sendable, Equatable {
 /// named with the rows' own reading.
 public struct JumpSnapshot: Sendable, Equatable {
     public let entries: [JumpEntry]
+    /// The windows on `never` (#4539), which no list, count or query
+    /// reads: their app still has a window, and the list is not all.
+    public let leftOut: [JumpEntry]
     public let here: SpaceID?
     public let hereIcon: SpaceGlyph?
     /// Whether your window for a Swap here is in `here`; where that
@@ -143,6 +148,7 @@ public struct JumpSnapshot: Sendable, Equatable {
 
     public init(
         entries: [JumpEntry],
+        leftOut: [JumpEntry] = [],
         here: SpaceID?,
         hereIcon: SpaceGlyph?,
         swapsInHere: Bool = false,
@@ -153,6 +159,7 @@ public struct JumpSnapshot: Sendable, Equatable {
     ) {
         self.running = running
         self.entries = entries
+        self.leftOut = leftOut
         self.here = here
         self.hereIcon = hereIcon
         self.swapsInHere = swapsInHere

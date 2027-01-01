@@ -917,16 +917,17 @@ Settings holds unsaved changes:
   a shared layer by that name, it joins that one again, which keeps
   its own icon, and `rejoined` in the reply is `true`.
 - `layer.rename <name> <new-name>` renames it wherever it is shared,
-  with the shortcuts that switch to it. `profiles` in the reply names
-  the profiles that have it.
+  with the shortcuts and gestures that switch to it. `profiles` in the
+  reply names the profiles that have it.
 - `layer.set_icon <name> <icon>` takes an SF Symbol name or a short
   text; `""` removes the icon. A shared layer's icon changes for every
   profile that shares it; `profiles` in the reply names them.
 - `layer.delete <name> [profile|every_profile]` deletes it with its
-  shortcuts, its gestures and the shortcuts that switch to it, from
-  the live profile (default) or every one. `still_in` in the reply
-  names the profiles that keep it. Deleted from the last profile that
-  has it, a shared layer is gone for good.
+  shortcuts, its gestures and the shortcuts that switch to it, and
+  turns off the gestures that switch to it, from the live profile
+  (default) or every one. `still_in` in the reply names the profiles
+  that keep it. Deleted from the last profile that has it, a shared
+  layer is gone for good.
 
 The default layer can be neither renamed nor deleted.
 [`switch_layer <name>`](lua-reference.md#switch_layer) makes a layer
@@ -1373,16 +1374,13 @@ is open. See [space_overview.show](lua-reference.md#space_overviewshow).
 `space_overview.set_screens` takes `all` or `pointer`. See
 [space_overview.set_space_size](lua-reference.md#space_overviewset_space_size).
 
-`kiwihub.set_window_rule` takes an app, `search` or `list`, and
-optionally a part of a title, and sets which windows the window
-switcher lists before you type: `kiwidesk kiwihub.set_window_rule
-com.apple.finder search`. `kiwihub.remove_window_rule` takes the app
-and, for a titled rule, the same title. See
+`kiwihub.set_window_rule` takes an app, `list`, `more` or `never`,
+and optionally a part of a title, and puts the windows in the window
+switcher's list, under **More windows**, or leaves them out:
+`kiwidesk kiwihub.set_window_rule com.apple.finder more`.
+`kiwihub.remove_window_rule` takes the app and, for a titled rule, the
+same title. See
 [kiwihub.set_window_rule](lua-reference.md#kiwihubset_window_rule--kiwihubremove_window_rule).
-`kiwihub.set_extra_window_rule` takes `search` or `list` for every
-picture-in-picture video, mini player or other extra window without a
-rule of its own. See
-[kiwihub.set_extra_window_rule](lua-reference.md#kiwihubset_extra_window_rule).
 
 `clipboard.switch_history` takes `true` or `false` and turns the
 clipboard history on or off; **off deletes it, favorites and key

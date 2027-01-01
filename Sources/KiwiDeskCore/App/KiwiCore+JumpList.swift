@@ -7,8 +7,8 @@ import AppKit
 /// neither a jump nor Move here does anything for the window the
 /// user is in (owner, 2026-10-12); the snapshot's `yours` names it
 /// instead (#3168, `docs/design-decisions.md`). An extra window,
-/// such as picture-in-picture, rides along for a query (#4525), and
-/// so does a dialog, panel or popup a titled rule names (#4539).
+/// such as picture-in-picture, sits under More windows (#4525), and a
+/// dialog, panel or popup is listed where a titled rule puts it (#4539).
 /// Read once when the panel opens. A ⌘Q, ⌘H or ⌘W reads it again
 /// (#3951), and a gone extra row can drop out of it (#4539).
 extension KiwiCore {
@@ -23,11 +23,13 @@ extension KiwiCore {
         // One read of the running apps for the hidden rows and the
         // Applications section (#3704).
         let live = eventLoop.liveApps(owners: [])
-        let entries = jumpEntries(here: here, hub: hub, live: live)
+        let rows = jumpRows(here: here, hub: hub, live: live)
+        let entries = rows.listed
         let yours = jumpYours(here: here, hub: hub)
         let apps = jumpApps(for: entries, first: yours)
         return JumpSnapshot(
             entries: entries,
+            leftOut: rows.leftOut,
             here: here,
             hereIcon: here.flatMap(configuredSpaceGlyph(of:)),
             swapsInHere: jumpHereFocus(in: here) != nil,
@@ -36,7 +38,7 @@ extension KiwiCore {
             yours: yours,
             running: jumpRunningApps(
                 live,
-                rows: entries + [yours].compactMap { $0 }
+                rows: entries + rows.leftOut + [yours].compactMap { $0 }
             )
         )
     }
@@ -58,17 +60,21 @@ extension KiwiCore {
             here: here,
             hub: hub,
             partner: id,
-            needsQuery: jumpNeedsQuery(window)
+            listed: jumpPlace(window)
         )
     }
 
+    /// The rows the list holds, those on `never` left out.
+    func jumpEntries() -> [JumpEntry] { jumpRows().listed }
+
+    /// Every window but the focused one, those on `never` apart.
     /// `live` is a read of the running apps the caller already made,
     /// read here where none is handed in.
-    func jumpEntries(
+    private func jumpRows(
         here: SpaceID? = nil,
         hub: DisplayID? = nil,
         live: [RunningApp]? = nil
-    ) -> [JumpEntry] {
+    ) -> (listed: [JumpEntry], leftOut: [JumpEntry]) {
         let here = here ?? state.workspaces.activeSpace
         let partner = jumpSwapPartner(in: here)
         // Rows the verb cannot see refuse yours first (#2930).
@@ -77,7 +83,7 @@ extension KiwiCore {
             trackedJumpEntries(here: here, hub: hub, partner: partner)
             + awayJumpEntries(hub: hub, partner: partner)
             + minimizedJumpEntries(here: here, partner: partner)
-        let ordered = windows.enumerated().sorted { lhs, rhs in
+        let ranked = windows.enumerated().sorted { lhs, rhs in
             if lhs.element.tier != rhs.element.tier {
                 return lhs.element.tier < rhs.element.tier
             }
@@ -88,7 +94,7 @@ extension KiwiCore {
         let focused = jumpFocusedWindow().map {
             JumpEntry.Target.window($0)
         }
-        let listed = ordered.map(\.element).filter {
+        let listed = ranked.map(\.element).filter {
             $0.target != focused
         }
         // The pocket after Hidden (#2446).
@@ -99,7 +105,11 @@ extension KiwiCore {
                 yours: yours
             )
             + listed.filter(\.isPocketed)
-        return lensOrdered(rows)
+        let ordered = lensOrdered(rows)
+        return (
+            ordered.filter { $0.place != .never },
+            ordered.filter { $0.place == .never }
+        )
     }
 
     /// The lens's apps' rows first, the rest after, each part
@@ -143,29 +153,29 @@ extension KiwiCore {
         state.windows.all
             .sorted { $0.id.raw < $1.id.raw }
             .compactMap { window in
-                jumpNeedsQuery(window).map {
+                jumpPlace(window).map {
                     trackedJumpEntry(
                         window,
                         here: here,
                         hub: hub,
                         partner: partner,
-                        needsQuery: $0
+                        listed: $0
                     )
                 }
             }
     }
 
-    /// `needsQuery` is `jumpNeedsQuery(_:)`'s answer, nil only for the
+    /// `listed` is `jumpPlace(_:)`'s answer, nil only for the
     /// current window.
     private func trackedJumpEntry(
         _ window: ManagedWindow,
         here: SpaceID?,
         hub: DisplayID?,
         partner: WindowID?,
-        needsQuery: Bool?
+        listed: KiwiHubWindowRule?
     ) -> JumpEntry {
         // Its row allows the jump alone (#4539).
-        let jumpOnly = window.needsTitledRule && needsQuery != nil
+        let jumpOnly = window.needsTitledRule && listed != nil
         let swap = jumpSwapBlock(window.id, partner: partner)
         let move = here.flatMap { jumpMoveBlock(window, into: $0) }
         let space = state.workspaces.space(of: window.id)
@@ -191,8 +201,8 @@ extension KiwiCore {
             screen: status == .shown ? jumpScreen(shownOn, hub: hub) : nil,
             isFloating: window.isFloating,
             sticky: window.stickyScope,
-            isExtra: window.isTransientOverlay && needsQuery != nil,
-            needsQuery: needsQuery ?? false
+            isExtra: window.isTransientOverlay && listed != nil,
+            place: listed ?? .list
         )
     }
 
@@ -240,7 +250,7 @@ extension KiwiCore {
                     display(forUUID: host?.displayUUID),
                     hub: hub
                 ),
-                needsQuery: jumpNeedsQuery(app, title: entry.title)
+                place: jumpPlace(app, title: entry.title)
             )
         }
     }
@@ -286,8 +296,8 @@ extension KiwiCore {
                 moveBlock: moveBlock,
                 isOtherApp: jumpIsOtherApp(app),
                 isExtra: record.isExtra,
-                // An extra one is listed at rest too (#4525).
-                needsQuery: jumpNeedsQuery(app, title: record.title)
+                // An extra one is under Minimized too (#4525).
+                place: jumpPlace(app, title: record.title)
             )
         }
     }
@@ -320,7 +330,7 @@ extension KiwiCore {
                     status: .shown,
                     swapBlock: yours ?? .hiddenApp,
                     isOtherApp: jumpIsOtherApp(app.ref),
-                    needsQuery: jumpNeedsQuery(app.ref, title: nil)
+                    place: jumpPlace(app.ref, title: nil)
                 )
             }
     }

@@ -173,11 +173,7 @@ extension KeyLayer {
     /// `renameLineup` do it.
     fileprivate func renamed(_ names: PageRenames) -> KeyLayer {
         let spaces = PageRenames(spaces: names.spaces)
-        var layer = mappingActions { row in
-            var row = row
-            row.lua = spaces.renamed(row.lua)
-            return row
-        }
+        var layer = mappingActions { $0.running(spaces.renamed($0.lua)) }
         let lineups = names.lineups.sorted { $0.key < $1.key }
         for (at, pair) in lineups.enumerated() {
             layer = LineupLuaArg.renamed(

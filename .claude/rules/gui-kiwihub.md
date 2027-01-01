@@ -330,9 +330,20 @@ is mounted `.equatable()` on the value `JumpModel.drawnRows()`
 builds, and observes nothing (`JumpRowRenderSeamTests`,
 `JumpRowRenderCountTests`).
 
-## A row only typing finds (#4525)
+## More windows (#4539)
 
-**A reader of `JumpSnapshot.entries` here picks `needsQuery` or
+**The section's line is a row of `JumpList.rows` and no pick.** A row
+index counts it and a ⌘ digit does not, so a reader of a place takes
+`windowRow(_:)`, `appRow(_:)`, `row(ofDigit:)` or `place(ofRow:)`, and
+a spoken count takes `pickCount`. A new act on the selection answers
+`isOnMore` first, or it falls through to the strip's app
+(`JumpMoreTests` ▸ `dead`, `numbers`). Letting go of the
+last-app shortcut decides in `landRelease` alone whether it passes the
+selected row over (`JumpList.passedOver`); never clear the selection
+for it, or ↩ dies on a row the user can see (`JumpMoreTests` ▸
+`lastAppAlone`, `heldStep`).
+
+**A reader of `JumpSnapshot.entries` here picks `isUnderMore` or
 `isExtra` by the rule in
 [state-and-layout-kiwihub.md](state-and-layout-kiwihub.md)**, whose
 `paths:` load for Core alone.

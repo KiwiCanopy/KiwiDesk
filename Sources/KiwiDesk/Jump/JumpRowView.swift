@@ -142,7 +142,10 @@ struct JumpRowView: View, Equatable {
     }
 
     @ViewBuilder private var trailing: some View {
-        let place = JumpRowText.place(of: drawn.match.entry)
+        let place = JumpRowText.place(
+            of: drawn.match.entry,
+            inMore: drawn.inMore
+        )
         if let reason = drawn.refusal {
             JumpRefusalView(
                 text: reason,

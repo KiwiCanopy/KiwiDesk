@@ -24,7 +24,7 @@ extension RenameRecord {
                     if let own = had[place],
                         unrenamed(own, at: place) == end.lua
                     {
-                        return LineupLuaArg.running(own, end)
+                        return end.running(own)
                     }
                     return taken(end)
                 } ?? row
@@ -40,7 +40,7 @@ extension RenameRecord {
     private mutating func taken(_ end: KeyBinding) -> KeyBinding {
         let lua = keyHalf.pageNames.renamed(end.lua)
         keyHalf.texts[Place(end)] = Text(was: end.lua, now: lua)
-        return LineupLuaArg.running(lua, end)
+        return end.running(lua)
     }
 
     /// The Space the files give the rule at `place`, as the page has it;

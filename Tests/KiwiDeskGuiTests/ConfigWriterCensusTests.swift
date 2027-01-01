@@ -102,10 +102,12 @@ struct ConfigWriterCensusTests {
                 + "config file (SyncFollowTests)"
         ),
         "ClipboardVault.swift": (
-            1,
+            2,
             "the sealed clipboard history; the store opens nothing, "
                 + "and so writes nothing, over a newer index "
-                + "(ClipboardStoreOpenTests)"
+                + "(ClipboardStoreOpenTests); the other writes zeros "
+                + "under a name of its own, to learn whether the disk "
+                + "is full, and deletes them"
         ),
         "ClipboardSettingsFile.swift": (
             1,

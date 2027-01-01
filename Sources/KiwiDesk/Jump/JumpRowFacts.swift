@@ -6,6 +6,8 @@ import KiwiDeskCore
 struct JumpRowFacts {
     let match: JumpSearch.Match
     let icon: NSImage?
+    /// Under More windows, where no header says the row's state.
+    var inMore = false
     let isSelected: Bool
     /// The pointer lifts this row, grey (#2365).
     var isLifted = false
@@ -76,6 +78,7 @@ struct JumpRowFacts {
         JumpRowDrawn(
             match: match,
             icon: icon,
+            inMore: inMore,
             isSelected: isSelected,
             isLifted: isLifted,
             digit: number.map {
@@ -109,6 +112,7 @@ struct JumpRowDrawn: Equatable {
 
     let match: JumpSearch.Match
     let icon: NSImage?
+    let inMore: Bool
     let isSelected: Bool
     let isLifted: Bool
     /// The digit chord shown while ⌘ is held, nil otherwise.
