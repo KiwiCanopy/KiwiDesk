@@ -128,6 +128,13 @@ extension SpaceOverviewController {
                 pixelsPerPoint: pixels(on: column)
             )
         }
+        let known = Set(wants.map(\.window))
+        let held = (opening.model.lift?.inHand ?? [])
+            .filter { !known.contains($0.id) }
+        wants += SpaceOverviewStreams.held(
+            held,
+            pixelsPerPoint: columns.map(pixels).max() ?? 2
+        )
         guard wants != opening.wants else { return }
         opening.wants = wants
         self.opening = opening

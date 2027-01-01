@@ -170,7 +170,7 @@ struct SpaceOverviewMotionTests {
         let to = try #require(rig.middle(of: 7))
         rig.model.pickUp(WindowID(1), at: from)
         rig.model.drag(to: to)
-        #expect(rig.model.lift?.refusal == .sticky)
+        #expect(rig.model.lift?.answer.refusal == .sticky)
         rig.model.drop()
         #expect(rig.moves.isEmpty)
         #expect(rig.deadKeys == 1)
@@ -181,16 +181,18 @@ struct SpaceOverviewMotionTests {
         #expect(rig.model.refusal == nil)
     }
 
-    @Test("the desk is not read again while a window is in the hand")
+    @Test("the desk is read while a window is in the hand, and it stays")
     func heldRead() throws {
         let rig = rig()
         let from = try #require(rig.middle(of: 1))
         rig.model.pickUp(WindowID(1), at: from)
         rig.desk[0].removeLast()
         rig.model.reload()
-        #expect(rig.model.columns[0].spaces.count == 3)
-        rig.model.drop()
         #expect(rig.model.columns[0].spaces.count == 2)
+        #expect(rig.model.lift?.ids == [WindowID(1)])
+        rig.desk[0][0].windows.removeAll { $0 == 1 }
+        rig.model.reload()
+        #expect(rig.model.lift == nil)
     }
 
     /// Held at an edge, the stack stops wherever it was let go.
@@ -225,9 +227,9 @@ struct SpaceOverviewMotionTests {
         rig.model.drag(to: CGPoint(x: from.x, y: from.y + 300))
         let space = rig.model.columns[0].spaces[0]
         rig.model.drop(cancel: true)
-        #expect(space.flying == WindowID(1))
+        #expect(space.flying == [WindowID(1)])
         rig.rest()
-        #expect(space.flying == nil)
+        #expect(space.flying.isEmpty)
         #expect(space.drawn[WindowID(1)] == space.window(WindowID(1))?.frame)
     }
 

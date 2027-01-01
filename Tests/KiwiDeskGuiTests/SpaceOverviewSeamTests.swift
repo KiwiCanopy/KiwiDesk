@@ -59,6 +59,72 @@ struct SpaceOverviewSeamTests {
         }
     }
 
+    /// Whatever else ran meanwhile would act on a desk that is not.
+    @Test("one place swaps the state, for a preview")
+    func oneStateSwap() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDeskCore")
+        let files = try SourceScan.censusSources(under: root)
+        #expect(files.count > 400)
+        var calls: [String] = []
+        var writes: [String] = []
+        for file in files {
+            let text = try SourceScan.strippedSource(at: file)
+            calls += text.matches(of: #/\bonProbe\(/#)
+                .map { _ in file.lastPathComponent }
+            guard text.contains("extension KiwiCore") else { continue }
+            // A whole new state; a local of that name is none.
+            writes += text.replacing(#/\b(let|var) state = /#, with: "")
+                .matches(of: #/(^|[\s{;]|self\.)state = /#)
+                .map { _ in file.lastPathComponent }
+        }
+        let preview = "KiwiCore+OverviewPreview.swift"
+        #expect(calls == [preview], "its callers: \(calls)")
+        let own = "KiwiCore+StateProbe.swift"
+        #expect(Set(writes) == [own], "\(writes)")
+        let read =
+            try [
+                ("overviewPreview", preview),
+                ("fileUnseen", preview),
+                ("plateFits", "KiwiCore+PlateFit.swift"),
+                ("writePlateFits", "KiwiCore+PlateFit.swift"),
+            ].map {
+                try SourceScan.functionBody(of: $0, in: $1, under: "App")
+            }
+            .joined()
+            + SourceScan.functionBody(
+                of: "place",
+                labeled: "\n        _ windows: [WindowID]",
+                in: "KiwiCore+OverviewDrop.swift",
+                under: "App"
+            )
+            + SourceScan.functionBody(
+                of: "addFocusedToSpace",
+                in: "KiwiCore+SpaceCommands.swift",
+                under: "Commands"
+            )
+            + ["settleAsRetiled", "persistRunHeads"].map {
+                try SourceScan.functionBody(
+                    of: $0,
+                    labeled: $0 == "persistRunHeads" ? "of cover" : "",
+                    in: "KiwiCore+RunRest.swift",
+                    under: "Tiling"
+                )
+            }.joined()
+            + SourceScan.functionBody(
+                of: "persistScrollRest",
+                in: "KiwiCore+ScrollRest.swift",
+                under: "Tiling"
+            )
+        // What draws or records stays out of the swapped turn.
+        for call in [
+            "updateBars", "retile", "execute(", "bus.", ".sync(", "onLog",
+            "noteHistory", "recordingLayoutStep", "fitPlates(in",
+        ] {
+            #expect(!read.contains(call), "\(call)")
+        }
+    }
+
     @Test("a call showing a lineup too stays a Lua binding on import")
     func importedCall() throws {
         let lua = #"KiwiDesk.focus_space_and_show_lineup("1", "Work")"#

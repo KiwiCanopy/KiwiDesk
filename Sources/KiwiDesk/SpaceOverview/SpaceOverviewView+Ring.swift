@@ -65,7 +65,7 @@ extension SpaceOverviewView {
             column === self.column
         else { return [] }
         let space = column.spaces[index]
-        guard id != space.flying, let frame = space.drawn[id],
+        guard !space.flying.contains(id), let frame = space.drawn[id],
             let own = space.windows.firstIndex(where: { $0.id == id })
         else { return [] }
         let whole = geometry.cut(frame, in: index, pan: space.pan.x)
@@ -79,7 +79,7 @@ extension SpaceOverviewView {
             rects.append(rect)
         }
         for window in space.windows[(own + 1)...]
-        where window.id != space.flying {
+        where !space.flying.contains(window.id) {
             guard let over = space.drawn[window.id] else { continue }
             cover(
                 window.id,
@@ -88,10 +88,10 @@ extension SpaceOverviewView {
         }
         // One in flight is over every Space, and uncut.
         for (index, space) in column.spaces.enumerated() {
-            guard let id = space.flying, let over = space.drawn[id] else {
-                continue
+            for id in space.flying {
+                guard let over = space.drawn[id] else { continue }
+                cover(id, geometry.rect(over, in: index, pan: space.pan.x))
             }
-            cover(id, geometry.rect(over, in: index, pan: space.pan.x))
         }
         let share = SpaceOverviewRing.share(
             of: whole,
@@ -105,6 +105,7 @@ extension SpaceOverviewView {
     private var hovered: WindowID? {
         guard model.lift == nil, let id = model.hover,
             id != model.selection?.window,
+            model.standing?.placed.contains(id) != true,
             model.place(of: id)?.column === column
         else { return nil }
         return id
@@ -116,7 +117,7 @@ extension SpaceOverviewView {
         _ geometry: SpaceOverviewGeometry
     ) -> (rect: CGRect, radius: CGFloat)? {
         if let lift = model.lift {
-            guard lift.refusal == nil, let target = lift.target,
+            guard let target = lift.target, takesDrop(target),
                 let index = column.index(of: target)
             else { return nil }
             return (
@@ -135,7 +136,7 @@ extension SpaceOverviewView {
         }
         return space.drawn[id].map {
             (
-                id == space.flying
+                space.flying.contains(id)
                     ? geometry.rect($0, in: index, pan: space.pan.x)
                     : geometry.cut($0, in: index, pan: space.pan.x),
                 radius(geometry)

@@ -31,46 +31,8 @@ extension KiwiCore {
     @discardableResult
     func reanchorFloat(_ id: WindowID, to target: SpaceID) -> Bool {
         guard let window = state.windows[id],
-            EffectiveFloat.applies(
-                isFloating: window.isFloating,
-                mode: state.placementMode(of: target)
-            ),
-            window.stickyScope != .global,
-            tiler.dragExemptWindow != id
+            let clamped = reanchoredFrame(id, to: target)
         else { return false }
-        // A parked float's state frame is the stash corner; the
-        // pending capture is the real frame to translate.
-        let base = tiler.stashOriginal(id) ?? window.frame
-        guard
-            let targetScreen = TilingEngine.screen(
-                for: target,
-                in: state
-            ),
-            let sourceScreen = TilingEngine.screen(
-                containing: base
-            ) ?? ScreenList.mainOrFirst
-        else { return false }
-        let source = GeometryUtils.axVisibleFrame(
-            of: sourceScreen
-        )
-        let dest = GeometryUtils.axVisibleFrame(of: targetScreen)
-        guard source != dest else { return false }
-        let translated = FloatReanchor.target(
-            frame: base,
-            from: source,
-            to: dest,
-            scaleSize: tiler.settings.floatScaleOnDisplayChange
-        )
-        // Clear of the strips painted for the target space TODAY
-        // — the same clamp every float gets (#242). A parked
-        // target paints none, so a deferred delivery may land
-        // under a future bar for a retile; the
-        // `clampFloatsClearOfBars` net corrects it on
-        // activation.
-        let clamped = floatFrameClampedClearOfBars(
-            id,
-            frame: translated
-        )
         // A DISPLAY sticky re-homes across monitors
         // (`stickyMoveRefused` allows it) but never parks — it
         // is stash-exempt on its home display — so a seeded
@@ -119,6 +81,52 @@ extension KiwiCore {
             from: GeometryUtils.axVisibleFrame(of: sourceScreen),
             to: dest,
             scaleSize: tiler.settings.floatScaleOnDisplayChange
+        )
+    }
+
+    /// Where `reanchorFloat` puts `id`, a member of `target` by now;
+    /// nil where it leaves it.
+    func reanchoredFrame(_ id: WindowID, to target: SpaceID) -> CGRect? {
+        guard let window = state.windows[id],
+            EffectiveFloat.applies(
+                isFloating: window.isFloating,
+                mode: state.placementMode(of: target)
+            ),
+            window.stickyScope != .global,
+            tiler.dragExemptWindow != id
+        else { return nil }
+        // A parked float's state frame is the stash corner; the
+        // pending capture is the real frame to translate.
+        let base = tiler.stashOriginal(id) ?? window.frame
+        guard
+            let targetScreen = TilingEngine.screen(
+                for: target,
+                in: state
+            ),
+            let sourceScreen = TilingEngine.screen(
+                containing: base
+            ) ?? ScreenList.mainOrFirst
+        else { return nil }
+        let source = GeometryUtils.axVisibleFrame(
+            of: sourceScreen
+        )
+        let dest = GeometryUtils.axVisibleFrame(of: targetScreen)
+        guard source != dest else { return nil }
+        let translated = FloatReanchor.target(
+            frame: base,
+            from: source,
+            to: dest,
+            scaleSize: tiler.settings.floatScaleOnDisplayChange
+        )
+        // Clear of the strips painted for the target space TODAY
+        // — the same clamp every float gets (#242). A parked
+        // target paints none, so a deferred delivery may land
+        // under a future bar for a retile; the
+        // `clampFloatsClearOfBars` net corrects it on
+        // activation.
+        return floatFrameClampedClearOfBars(
+            id,
+            frame: translated
         )
     }
 

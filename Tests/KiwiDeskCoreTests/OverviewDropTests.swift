@@ -54,8 +54,7 @@ struct OverviewDropTests {
     ) -> [KiwiCore.OverviewDropFailure] {
         core.overviewDrop(
             windows.map(id),
-            beside: id(target),
-            side,
+            at: .init(id(target), side),
             in: space,
             follow: follow
         )
@@ -68,7 +67,11 @@ struct OverviewDropTests {
         _ target: UInt32,
         in space: SpaceID
     ) -> KiwiCore.OverviewLanding {
-        core.overviewLanding(id(window), beside: id(target), side, in: space)
+        core.overviewLanding(
+            id(window),
+            at: .init(id(target), side),
+            in: space
+        )
     }
 
     @Test(
@@ -290,6 +293,24 @@ struct OverviewDropTests {
         #expect(row(core, Self.one) == [1, 2, 3])
         #expect(row(core, Self.two) == [4, 5])
         #expect(row(core, three) == [6])
+    }
+
+    @Test("without a slot they go into the Space together, in order")
+    func intoSpace() {
+        let core = makeCore()
+        #expect(
+            core.overviewDrop(
+                [id(3), id(1)],
+                at: nil,
+                in: Self.two,
+                follow: false
+            )
+            .isEmpty
+        )
+        #expect(row(core, Self.two) == [4, 5, 3, 1])
+        #expect(core.overviewLanding(id(2), at: nil, in: Self.one) == .stays)
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(row(core, Self.one) == [1, 2, 3])
     }
 
     @Test("a swap trades the places, and the shown Space stays")

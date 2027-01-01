@@ -10,11 +10,24 @@ final class SpaceOverviewModel {
     struct Doors {
         var overview: () -> DesktopOverview
         var desk: (SpaceID, WindowID?) -> SpaceDesk?
-        var refusal: (WindowID, SpaceID) -> OverviewMoveRefusal? = { _, _ in
+        /// What a drop of a window does at a place of a Space, or in
+        /// it for none.
+        var landing:
+            (WindowID, KiwiCore.OverviewSlot?, SpaceID)
+                -> KiwiCore.OverviewLanding = { _, _, _ in .gone }
+        /// The Space after that drop, focused on the last.
+        var preview:
+            ([WindowID], KiwiCore.OverviewSlot?, SpaceID, WindowID?)
+                -> SpaceDesk? = { _, _, _, _ in nil }
+        /// Those that did not go.
+        var drop:
+            ([WindowID], KiwiCore.OverviewSlot?, SpaceID)
+                -> [KiwiCore.OverviewDropFailure] = { _, _, _ in [] }
+        var swapRefusal: (WindowID, WindowID) -> JumpSwapBlock? = { _, _ in
             nil
         }
-        /// Whether the window moved.
-        var move: (WindowID, SpaceID) -> Bool = { _, _ in false }
+        /// Whether the two traded places.
+        var swap: (WindowID, WindowID) -> Bool = { _, _ in false }
         /// The Space made behind the one given.
         var newSpace: (SpaceID) -> SpaceID? = { _ in nil }
         /// The marker a new Space would carry, nil for none.
@@ -46,6 +59,13 @@ final class SpaceOverviewModel {
     var query = ""
     var matches: [WindowID] = []
     var lift: SpaceOverviewLift?
+    /// The windows picked up by key or ⌘-click.
+    var carry = WindowCarry()
+    /// Seconds the selection has stood as the carry's target.
+    var carryRested = 0.0
+    var carryRoom: CarryRoom?
+    /// The last place asked about, until the next reading.
+    var carryAsked: CarryTarget?
     var fingers = SpaceOverviewFingers()
     var opener = OpenerModifiers()
     /// Closed: the views that still fade take no act.
@@ -121,6 +141,9 @@ final class SpaceOverviewModel {
     func end() {
         isOver = true
         lift = nil
+        carry.cancel()
+        carryRoom = nil
+        for space in columns.flatMap(\.spaces) { space.endPreview() }
         onPick = { _ in }
         onClose = {}
         onPictures = {}
@@ -129,9 +152,10 @@ final class SpaceOverviewModel {
         onChange = {}
     }
 
-    /// Reads the desk again; held while a window is dragged.
+    /// Reads the desk again, and asks again for what the hand holds.
     func reload() {
-        guard lift == nil else { return }
+        let stood = placedRects()
+        let goes = carryAnswer.landing
         let centred = columns.map { column in
             (
                 index: column.middle,
@@ -151,7 +175,11 @@ final class SpaceOverviewModel {
             column.offset.target += by
         }
         if !query.isEmpty { matches = found() }
+        let hadRoom = carryRoom != nil
+        carryRoom = nil
         settleSelection()
+        reholdLift(from: stood)
+        reholdCarry(goes, from: stood, hadRoom: hadRoom)
         onChange()
     }
 
@@ -200,69 +228,6 @@ final class SpaceOverviewModel {
         )
     }
 
-    /// A selection whose window or Space went lands beside it, on
-    /// another match while searching.
-    private func settleSelection() {
-        if !query.isEmpty, let first = matches.first {
-            let kept = selection?.window.flatMap {
-                matches.contains($0) ? $0 : nil
-            }
-            // A match that went to another Space takes the ring along.
-            guard kept.flatMap({ selectedSpace?.window($0) }) == nil,
-                let (column, index) = place(of: kept ?? first)
-            else { return }
-            return select(kept ?? first, in: index, of: column)
-        }
-        guard let selection else { return }
-        if let column = column(of: selection.display),
-            let index = column.index(of: selection.space)
-        {
-            let space = column.spaces[index]
-            let lives = selection.window.flatMap(space.window) != nil
-            if !query.isEmpty {
-                self.selection?.window = nil
-            } else if !lives {
-                self.selection?.window = space.landing
-            }
-            return
-        }
-        let column = column(of: selection.display) ?? columns.first
-        if let column { land(on: column.middle, in: column) }
-        if !query.isEmpty { self.selection?.window = nil }
-    }
-
-    // MARK: finding
-
-    func column(of display: DisplayID) -> SpaceOverviewColumn? {
-        columns.first { $0.display == display }
-    }
-
-    /// The column whose screen holds the global `point`.
-    func column(at point: CGPoint) -> SpaceOverviewColumn? {
-        columns.first { $0.frame.contains(point) }
-    }
-
-    func place(
-        of id: WindowID
-    ) -> (column: SpaceOverviewColumn, index: Int)? {
-        for column in columns {
-            if let index = column.spaces.firstIndex(where: {
-                $0.window(id) != nil
-            }) {
-                return (column, index)
-            }
-        }
-        return nil
-    }
-
-    var selectedSpace: SpaceOverviewSpace? {
-        selection.flatMap { selection in
-            column(of: selection.display).flatMap { column in
-                column.index(of: selection.space).map { column.spaces[$0] }
-            }
-        }
-    }
-
     // MARK: selecting
 
     /// Selects `id` and draws its Space as it would look with it
@@ -274,6 +239,7 @@ final class SpaceOverviewModel {
         centring: Bool = true
     ) {
         guard column.spaces.indices.contains(index) else { return }
+        closeCarryRoom()
         let space = column.spaces[index]
         let changed =
             selection?.window != id || selection?.space != space.id
@@ -318,7 +284,8 @@ final class SpaceOverviewModel {
 
     /// Moves everything on by `dt`; whether anything still moves.
     func step(_ dt: Double) -> Bool {
-        var busy = stepDragScroll(dt)
+        var busy = stepLift(dt, scrolls: stepDragScroll(dt))
+        if stepCarry(dt) { busy = true }
         if ground.step(dt) { busy = true }
         if chrome.step(dt) { busy = true }
         for column in columns {
