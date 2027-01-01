@@ -19831,6 +19831,25 @@ window redraws its Space around it and leaves the desk alone.
   copy.** Opening any other file can make macOS ask for a folder, a
   question nobody could place. Every other wallpaper, and a centred
   one, gives way to a plain ground.
+- **Each Space wears its own bars (owner, 2027-01-01).** A bar that stays
+  on the desk belongs to what a user finds there, so a Space shows its
+  Space Bar with its own chip lit and its App Bar with its own windows,
+  as if it were in use. Only a bar set to always visible is drawn, and
+  one sharing its edge with such a bar, since it stays too; a bar that
+  hides by itself leaves no line. They are drawn and take no press: one
+  on a bar lands in that Space, as beside its windows. A sticky window
+  is on the App Bar of every Space it goes along to, while the picture
+  draws it once, where it stands. The same bars
+  in every Space were the runner-up, and would have lit the wrong chip.
+- **The bars are still pictures (#4528).** Measured with five Spaces in
+  view, live bars halved the frames of the opening, and did so without
+  their glass too; pictures of them leave it as it is without bars. A
+  picture has nothing behind it to blur, so Liquid Glass shows as its
+  Fill, solid, and glass without a colour as the black or white its
+  items stand out from, like the names. The view it is
+  drawn from is in no window, so it is given the app's light or dark
+  look by hand. The glass goes flat in the first frame and comes back in
+  the last, which is the price.
 - **A held window shows the result, not itself (owner, 2027-01-01).**
   After 250 ms at rest over a place the Space lays itself out as after
   the drop, and the held windows stand in their gaps in their final

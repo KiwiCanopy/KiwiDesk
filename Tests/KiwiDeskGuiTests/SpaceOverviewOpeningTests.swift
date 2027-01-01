@@ -85,6 +85,47 @@ struct SpaceOverviewOpeningTests {
         #expect(fixture.due.count == 1)
     }
 
+    /// The first frame is a picture of the desk, its bars included.
+    @Test("the shown Spaces have their bars in the first frame")
+    func firstFrameBars() throws {
+        let fixture = Fixture()
+        for (id, window) in [(SpaceID("1"), UInt32(1)), ("2", 2)] {
+            fixture.rig.shelves[id] = SpaceOverviewShelvesTests.shelf(
+                id,
+                window: window,
+                bounds: SpaceOverviewRig.frame(Int(window) - 1)
+            )
+        }
+        fixture.controller.draw()
+        let views = try #require(fixture.controller.opening?.views)
+        #expect(views.map(\.shelfBoxes.count) == [1, 1])
+        #expect(
+            fixture.rig.shelfReads.sorted { $0.raw < $1.raw } == ["1", "2"]
+        )
+    }
+
+    @Test("bars are built while the first pictures are awaited")
+    func barsAhead() throws {
+        let fixture = Fixture()
+        for (id, window) in [(SpaceID("1"), UInt32(1)), ("2", 2)] {
+            fixture.rig.shelves[id] = SpaceOverviewShelvesTests.shelf(
+                id,
+                window: window,
+                bounds: SpaceOverviewRig.frame(Int(window) - 1)
+            )
+        }
+        fixture.controller.prepareShelves()
+        // One a turn.
+        #expect(fixture.rig.shelfReads.count == 1)
+        #expect(fixture.due.count == 1)
+        fixture.runDue()
+        #expect(fixture.rig.shelfReads.count == 2)
+        let columns = fixture.rig.model.columns
+        #expect(columns.map { $0.spaces[0].bars.pictures.count } == [1, 1])
+        fixture.controller.draw()
+        #expect(fixture.rig.shelfReads.count == 2)
+    }
+
     @Test("only the key panel's loss of the keyboard closes it")
     func resign() throws {
         let fixture = Fixture()

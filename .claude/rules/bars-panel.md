@@ -16,10 +16,17 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfStrip.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfFrames.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfDivider.swift"
-  - "Sources/KiwiDeskCore/Bar/LookCardShelfView.swift"
+  - "Sources/KiwiDeskCore/Bar/HostedShelfView.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LookCardShelf*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LookCardDesk*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+RestingShelves.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+SpaceShelf.swift"
+  - "Sources/KiwiDeskCore/App/SpaceShelf.swift"
+  - "Sources/KiwiDeskCore/Bar/SpaceShelfPicture.swift"
+  - "Sources/KiwiDesk/SpaceOverview/SpaceOverview*Shel*.swift"
+  - "Sources/KiwiDesk/SpaceOverview/SpaceOverviewBars.swift"
   - "Sources/KiwiDeskCore/Bar/SpaceBarLineup*.swift"
+  - "Sources/KiwiDesk/SpaceOverview/SpaceOverviewController+Drawing.swift"
 ---
 
 # The shelf's panel, plate and sections
@@ -127,11 +134,49 @@ the region the windows fill (`LookCardShelfTests` ▸
   leaves nil (`LookCardShelfTests` ▸ `makesNoPanel`,
   `LookCardShelfTests` ▸ `hostedMountsNoPocket`).
 - **A section is placed through its one `section`**, the live
-  shelf's `relayout` and the card's alike, never a `Section` built
-  beside it; a second construction is review's, since nothing
+  shelf's `relayout` and `HostedShelfView`'s alike, never a `Section`
+  built beside it; a second construction is review's, since nothing
   scans for one.
 - **A card's bar names an app, never a window**: its App Bar items
   carry no title (#3719, `LookCardShelfTests` ▸ `namesTheApp`),
   and neither does the Space Bar's front-app segment
   (`LookCardShelfTests` ▸ `frontAppNamesTheApp`); an Auto bar draws as if revealed (owner 2026-12-02,
   `LookCardShelfTests` ▸ `autoShowsRevealed`).
+
+## The overview draws a Space's own bars (#4528)
+
+`KiwiCore.spaceShelf(of:)` answers what a Space shows at rest as if it
+were in use, and `SpaceShelf.picture` draws one bar of it as a still
+picture. Obligations:
+
+- **Put no live bar into the overview**: with five Spaces in view they
+  halve the opening's frames, with or without glass (measured
+  2027-01-01, `SpaceOverviewSeamTests` ▸ `noLiveBars`).
+- **Take the glass off in `spaceShelf(of:)`, before any content is
+  built, through `LiquidGlassGate.flat`**, so the plate and both bars
+  wear one shelf and Reduce transparency shares the field list
+  (`SpaceShelfPictureTests` ▸ `standsDown`, `SpaceShelfPictureTests` ▸
+  `noColour`, `SpaceShelfPictureTests` ▸ `noGlass`).
+- **Swap `state` in `spaceShelf(of:)` alone, and build values only
+  inside the swap**: a new reader of another Space's bars goes
+  through it (`SpaceOverviewSeamTests` ▸ `oneStateSwap`). A swap
+  spelled another way, or a write beneath `restingShelves`, is
+  review's.
+- **Count a bar as the desk draws it at rest**: always visible there,
+  or sharing its edge with one that is (owner 2027-01-01,
+  `SpaceShelfTests` ▸ `alwaysOnly`, `SpaceShelfTests` ▸ `sharedEdge`).
+- **Put what the draw reads into the value, `BarDrawEnvironment` or
+  `SpaceShelfPicture.Key`, and have its change reach
+  `SpaceOverviewModel.oweShelves` or a `reload`**: keys are compared
+  only once bars are owed, and an equal one draws nothing again
+  (`SpaceShelfPictureTests` ▸ `redraws`, `SpaceOverviewShelvesTests` ▸
+  `appearance`, `SpaceOverviewShelvesTests` ▸ `displaySettings`).
+- **Draw at most one bar per tick, only for a Space in view, and show
+  a Space's bars once all are drawn**
+  (`SpaceOverviewShelvesTests` ▸ `wholeSets`,
+  `SpaceOverviewShelvesTests` ▸ `oneATime`,
+  `SpaceOverviewShelvesTests` ▸ `noBars`,
+  `SpaceOverviewShelvesTests` ▸ `readBetween`,
+  `SpaceOverviewOpeningTests` ▸ `barsAhead`); the Spaces the screens
+  show are built before the first frame
+  (`SpaceOverviewOpeningTests` ▸ `firstFrameBars`).

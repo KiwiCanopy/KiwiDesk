@@ -24,6 +24,22 @@ struct SpaceOverviewSeamTests {
         }
     }
 
+    /// Live ones halve the frames of the opening.
+    @Test("the overview holds no live bar")
+    func noLiveBars() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk/SpaceOverview")
+        let files = try SourceScan.censusSources(under: root)
+        #expect(files.count > 30)
+        for file in files {
+            let text = try SourceScan.strippedSource(at: file)
+            #expect(
+                !text.contains("HostedShelfView"),
+                "\(file.lastPathComponent)"
+            )
+        }
+    }
+
     /// Each is one closure: a second assignment silences the first.
     @Test(
         "Core's one-reader hooks are assigned once in the app",
@@ -60,7 +76,7 @@ struct SpaceOverviewSeamTests {
     }
 
     /// Whatever else ran meanwhile would act on a desk that is not.
-    @Test("one place swaps the state, for a preview")
+    @Test("one place swaps the state, for a Space's bars and a preview")
     func oneStateSwap() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDeskCore")
@@ -78,12 +94,16 @@ struct SpaceOverviewSeamTests {
                 .matches(of: #/(^|[\s{;]|self\.)state = /#)
                 .map { _ in file.lastPathComponent }
         }
+        let bars = "KiwiCore+SpaceShelf.swift"
         let preview = "KiwiCore+OverviewPreview.swift"
-        #expect(calls == [preview], "its callers: \(calls)")
+        #expect(Set(calls) == [bars, preview], "its callers: \(calls)")
+        #expect(calls.count == 2, "\(calls)")
         let own = "KiwiCore+StateProbe.swift"
         #expect(Set(writes) == [own], "\(writes)")
         let read =
             try [
+                ("spaceShelf", bars),
+                ("restingShelves", "KiwiCore+RestingShelves.swift"),
                 ("overviewPreview", preview),
                 ("fileUnseen", preview),
                 ("plateFits", "KiwiCore+PlateFit.swift"),

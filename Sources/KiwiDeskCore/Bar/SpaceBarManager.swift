@@ -5,7 +5,7 @@ import AppKit
 public final class SpaceBarManager {
     /// One area's resolved bar configuration (#3517): an unsplit
     /// screen is its one area.
-    public struct Bar {
+    public struct Bar: Equatable {
         public let placement: PlacementID
         /// The physical screen the area is part of.
         public var display: DisplayID { placement.display }

@@ -99,7 +99,7 @@ extension SpaceOverviewView {
                 width: stays ? bounds.width : whole.width,
                 height: area.height
             ),
-            covers: front
+            covers: front + bars(space, geometry)
                 + countRests[space.id, default: []]
                 .map { $0.insetBy(dx: -4, dy: -4) }
         )
@@ -210,6 +210,34 @@ extension SpaceOverviewView {
             }
         )
         return slot.box
+    }
+
+    /// What each side with a bar takes off the Space: the bar stands
+    /// over the windows there and never slides with them.
+    private func bars(
+        _ space: SpaceOverviewSpace,
+        _ geometry: SpaceOverviewGeometry
+    ) -> [CGRect] {
+        let area = geometry.local(space.area, pan: 0)
+        let open = geometry.local(space.region, pan: 0)
+        return [
+            area.divided(
+                atDistance: open.minX - area.minX,
+                from: .minXEdge
+            ).slice,
+            area.divided(
+                atDistance: area.maxX - open.maxX,
+                from: .maxXEdge
+            ).slice,
+            area.divided(
+                atDistance: open.minY - area.minY,
+                from: .minYEdge
+            ).slice,
+            area.divided(
+                atDistance: area.maxY - open.maxY,
+                from: .maxYEdge
+            ).slice,
+        ]
     }
 
     func layer(of id: WindowID) -> SpaceOverviewWindowLayer {

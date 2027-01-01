@@ -23,6 +23,8 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+ScreenCovering*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+TilingToggle*.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingToggleSettings*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+SpaceShelf.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+RestingShelves.swift"
 ---
 
 # What a bar's Show reads as, and when it stands down

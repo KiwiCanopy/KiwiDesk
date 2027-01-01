@@ -11,15 +11,15 @@ extension SpaceOverviewController {
     }
 
     /// Exhaustive, so a new event is sorted by hand.
-    enum Hearing: Equatable { case read, close, ignore }
+    enum Hearing: Equatable { case read, close }
 
     static func hearing(_ event: KiwiNotification) -> Hearing {
         switch event {
         case .monitorChange: .close
-        case .layerChange: .ignore
-        case .spaceChange, .layoutChange, .focusChange, .desktopChange,
-            .lineupChange, .lookChange, .windowCreated, .windowDestroyed,
-            .windowMovedToSpace:
+        // A layer has its own item on the Space Bar.
+        case .layerChange, .spaceChange, .layoutChange, .focusChange,
+            .desktopChange, .lineupChange, .lookChange, .windowCreated,
+            .windowDestroyed, .windowMovedToSpace:
             .read
         }
     }
@@ -33,7 +33,6 @@ extension SpaceOverviewController {
         case .read: oweRead()
         // The screens are not where the panels are.
         case .close: closeAtOnce()
-        case .ignore: break
         }
     }
 

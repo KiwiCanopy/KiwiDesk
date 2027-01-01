@@ -53,6 +53,7 @@ extension SpaceOverviewView {
         _ geometry: SpaceOverviewGeometry
     ) {
         let rect = geometry.rect(index)
+        let open = geometry.rect(space.region, in: index, pan: 0)
         var parts = [ShelfChipView.Part.text(space.id.raw)]
         if space.line.marker == .temporary {
             parts.append(.symbol("hourglass"))
@@ -60,7 +61,14 @@ extension SpaceOverviewView {
         let face = ShelfChipView.Face(parts, isCurrent: space.line.isShown)
         let area = column.areas[space.id].flatMap(DesktopsText.area)
             .map { ShelfChipView.Face([.text($0)], isBold: false) }
-        let room = rect.width
+        // Nearer its own Space than the one above; at the screen's top
+        // once that gap has scrolled off, below the menu bar.
+        let top = column.spaces.map(\.bounds.minY).min() ?? 0
+        let above = rect.minY - 7 - Self.nameHeight
+        let pinned = top - column.frame.minY + 10
+        // Over its Space it stands beside a bar at the side.
+        let sides = pinned > above ? open : rect
+        let room = sides.width
         let name = chip(space.id, in: &names)
         let areaWidth =
             area.map {
@@ -71,14 +79,11 @@ extension SpaceOverviewView {
             name.width(face, in: look),
             room - (area == nil ? 0 : areaWidth + 8)
         )
-        // Nearer its own Space than the one above; at the screen's top
-        // once that gap has scrolled off, below the menu bar.
-        let top = column.spaces.map(\.bounds.minY).min() ?? 0
+        // And below one at the top, once that has come down to it.
+        let over = min(max((pinned - above) / (Self.nameHeight + 7), 0), 1)
+        let below = max(0, open.minY + 10 - pinned)
         let y = min(
-            max(
-                rect.minY - 7 - Self.nameHeight,
-                top - column.frame.minY + 10
-            ),
+            max(above, pinned + below * over),
             rect.maxY - Self.nameHeight - 10
         )
         let fills = space.windows.filter(isOnFill).compactMap {
@@ -98,18 +103,22 @@ extension SpaceOverviewView {
                 width: width,
                 height: Self.nameHeight
             )
-            // As a count: its plate is the Fill below it.
+            // As a count: its plate is the Fill below it, a bar's too.
+            let over = frame.intersection(rect)
+            let isOnBar =
+                !over.isEmpty
+                && !open.insetBy(dx: -0.5, dy: -0.5).contains(over)
             chip.outline =
-                fills.contains(where: frame.intersects)
+                isOnBar || fills.contains(where: frame.intersects)
                 ? .init(surface.edge) : nil
             place(chip, face, frame, model.chrome.x * space.grow.x)
         }
-        put(name, face, x: rect.minX, width)
+        put(name, face, x: sides.minX, width)
         guard let area else { return }
         put(
             chip(space.id, in: &areaNames),
             area,
-            x: rect.maxX - areaWidth,
+            x: sides.maxX - areaWidth,
             areaWidth
         )
     }
@@ -118,12 +127,13 @@ extension SpaceOverviewView {
         _ chip: ShelfChipView,
         _ face: ShelfChipView.Face,
         _ rect: CGRect,
-        _ alpha: Double
+        _ alpha: Double,
+        look own: SpaceBarLook? = nil
     ) {
         chip.isHidden = !rect.intersects(bounds) || alpha <= 0
         chip.alphaValue = alpha
         guard !chip.isHidden else { return }
-        chip.show(face, look: look)
+        chip.show(face, look: own ?? look)
         chip.frame = backingAlignedRect(rect, options: .alignAllEdgesNearest)
     }
 
@@ -136,6 +146,8 @@ extension SpaceOverviewView {
         where geometry.rect(index).intersects(bounds) {
             let area = geometry.rect(index)
             let own = geometry.restSize(index)
+            // A bar is never under a count.
+            let open = geometry.rect(space.region, in: index, pan: 0)
             for mark in space.marks {
                 guard let frame = space.drawn[mark.anchor] else { continue }
                 let key = "\(space.id.raw)|\(mark.key)"
@@ -144,7 +156,7 @@ extension SpaceOverviewView {
                     mark.count,
                     key,
                     on: geometry.cut(frame, in: index, pan: space.pan.x),
-                    in: area,
+                    in: (area, open),
                     mark.end,
                     depth,
                     space,
@@ -156,7 +168,7 @@ extension SpaceOverviewView {
                         to: CGRect(origin: .zero, size: own)
                     )
                 }
-                noteRest(rest, size, in: own, mark.end, space)
+                noteRest(rest, size, mark.end, space)
             }
             let behind = space.stackedBehind
             if behind > 0,
@@ -170,7 +182,7 @@ extension SpaceOverviewView {
                     behind,
                     key,
                     on: rect,
-                    in: area,
+                    in: (area, open),
                     .top,
                     depth,
                     space,
@@ -179,7 +191,7 @@ extension SpaceOverviewView {
                 let rest = shown.frame.map {
                     geometry.local($0, pan: space.pan.target)
                 }
-                noteRest(rest, size, in: own, .top, space)
+                noteRest(rest, size, .top, space)
             }
         }
         prune(&counts, keep: keep)
@@ -194,20 +206,56 @@ extension SpaceOverviewView {
     private func noteRest(
         _ anchor: CGRect?,
         _ size: CGSize,
-        in area: CGSize,
         _ end: OverflowMark.End,
         _ space: SpaceOverviewSpace
     ) {
         guard let anchor else { return }
-        let slid = -space.pan.target * column.geometry.scale
+        let geometry = column.geometry
         countRests[space.id, default: []].append(
-            OverflowMark.frame(
-                end: end,
-                size: size,
-                anchor: anchor,
-                bounds: CGRect(origin: CGPoint(x: slid, y: 0), size: area)
+            Self.countFrame(
+                end,
+                size,
+                on: anchor,
+                in: (
+                    geometry.local(space.area, pan: 0),
+                    geometry.local(space.region, pan: 0)
+                ),
+                pan: space.pan.target * geometry.scale
             )
         )
+    }
+
+    /// Inside its Space, as the desk's mark is, and with its window
+    /// where the row is scrolled, but never on a bar, which stands
+    /// still: `open` is what the bars leave of `area`.
+    private static func countFrame(
+        _ end: OverflowMark.End,
+        _ size: CGSize,
+        on anchor: CGRect,
+        in space: (area: CGRect, open: CGRect),
+        pan: CGFloat
+    ) -> CGRect {
+        let (area, open) = space
+        var frame = OverflowMark.frame(
+            end: end,
+            size: size,
+            anchor: anchor,
+            bounds: open.offsetBy(dx: -pan, dy: 0)
+        )
+        guard frame.intersects(area) else { return frame }
+        if open.maxX < area.maxX {
+            frame.origin.x = min(frame.minX, open.maxX - size.width)
+        }
+        if open.minX > area.minX {
+            frame.origin.x = max(frame.minX, open.minX)
+        }
+        if open.maxY < area.maxY {
+            frame.origin.y = min(frame.minY, open.maxY - size.height)
+        }
+        if open.minY > area.minY {
+            frame.origin.y = max(frame.minY, open.minY)
+        }
+        return frame
     }
 
     /// Whether `window` is drawn on the Fill a chip wears too.
@@ -220,7 +268,7 @@ extension SpaceOverviewView {
         _ number: Int,
         _ key: String,
         on rect: CGRect,
-        in area: CGRect,
+        in room: (area: CGRect, open: CGRect),
         _ end: OverflowMark.End,
         _ depth: CGFloat,
         _ space: SpaceOverviewSpace,
@@ -241,16 +289,12 @@ extension SpaceOverviewView {
         place(
             chip,
             face,
-            // Inside its Space, as the desk's mark is, and with its
-            // window where the row is scrolled.
-            OverflowMark.frame(
-                end: end,
-                size: size,
-                anchor: rect,
-                bounds: area.offsetBy(
-                    dx: -space.pan.x * column.geometry.drawnScale,
-                    dy: 0
-                )
+            Self.countFrame(
+                end,
+                size,
+                on: rect,
+                in: room,
+                pan: space.pan.x * column.geometry.drawnScale
             ),
             model.chrome.x * space.grow.x
         )

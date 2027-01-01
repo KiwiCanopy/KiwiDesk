@@ -120,7 +120,7 @@ private struct LookPickerRowItem: View {
     let spaceLabels: [SpaceGlyph]
     let activeSpace: Int
     let desk: LookCardDesk?
-    let shelf: LookCardShelfView?
+    let shelf: HostedShelfView?
     let rings: LookCardRingsView?
     let geometry: LookPickerGeometry
     let distance: Int
