@@ -13,11 +13,23 @@ struct FloatRaiseLandingWiringTests {
     @Test("The float raise lands through landFloatRaise")
     func raiseTakesTheLanding() throws {
         let raise = try SourceScan.functionBody(
-            of: "raiseFloatsAndSticky",
+            of: "raiseFloats",
             in: "KiwiCore+ZOrderFloats.swift",
             under: "Commands"
         )
         #expect(raise.contains("self.landFloatRaise("))
+        let landing = try SourceScan.functionBody(
+            of: "raiseLandingFloats",
+            in: "KiwiCore+ZOrderFloats.swift",
+            under: "Commands"
+        )
+        #expect(landing.contains("floatRaisePasses("))
+        // Neither derives a tiled plane of its own (the floor
+        // rule, which `ZOrderSequenceWiringTests` pins).
+        #expect(raise.contains("performZOrderSequence(passes"))
+        #expect(!raise.contains("raiseFloor("))
+        #expect(!raise.contains("effectiveTiledMembers("))
+        #expect(!landing.contains("effectiveTiledMembers("))
     }
 
     /// After the focus hand-back, so nothing the landing does can

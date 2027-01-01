@@ -261,11 +261,16 @@ extension KiwiCore {
     /// `SymbolClassifierSeamTests` holds that — so no surface can
     /// draw a symbol's NAME as text (#1538, #702).
     public static func iconIsSymbol(_ icon: String) -> Bool {
-        NSImage(
-            systemSymbolName: icon,
-            accessibilityDescription: nil
-        ) != nil
+        symbolVerdicts.verdict(of: icon) {
+            NSImage(
+                systemSymbolName: icon,
+                accessibilityDescription: nil
+            ) != nil
+        }
     }
+
+    /// `iconIsSymbol`'s answers so far.
+    static var symbolVerdicts = SymbolVerdicts()
 
     /// A configured icon as a bar glyph — a Space's or a layer's
     /// (`define_layer`'s third argument), one ladder for both.
