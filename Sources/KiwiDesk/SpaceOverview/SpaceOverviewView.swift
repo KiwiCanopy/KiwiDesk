@@ -8,31 +8,39 @@ final class SpaceOverviewView: NSView {
     let model: SpaceOverviewModel
     let column: SpaceOverviewColumn
     let art: SpaceOverviewArt
-    var look: SpaceBarLook { didSet { draw() } }
+    var look: SpaceBarLook { didSet { repaint() } }
     var ringHex: String { didSet { repaint() } }
     /// Whether the line at the bottom stands on this screen.
     let showsLine: Bool
 
     private(set) var paint: SpaceOverviewPaint
+    private(set) var surface: SpaceOverviewSurface
     private let ground = CALayer()
     private let blur = CALayer()
     private let scrim = CALayer()
     private let plates = CALayer()
-    private let windows = CALayer()
+    let windows = CALayer()
     let marks = CALayer()
     private let base = SpaceOverviewLayerView()
     let chips = SpaceOverviewLayerView()
-    private let front = SpaceOverviewLayerView()
+    let front = SpaceOverviewLayerView()
     let ring = CALayer()
     let ringGap = CALayer()
     let hover = CALayer()
-    private let slot = CALayer()
+    let slot = CALayer()
     private var plateLayers: [SpaceID: CALayer] = [:]
-    private var windowLayers: [WindowID: SpaceOverviewWindowLayer] = [:]
+    var windowLayers: [WindowID: SpaceOverviewWindowLayer] = [:]
     var names: [SpaceID: ShelfChipView] = [:]
     var areaNames: [SpaceID: ShelfChipView] = [:]
     var counts: [String: ShelfChipView] = [:]
+    /// Where each Space's counts stand once nothing slides, from its
+    /// top left, whether they are in sight yet or not.
+    var countRests: [SpaceID: [CGRect]] = [:]
     let line = ShelfChipView()
+    /// "Show live previews…", beside the line.
+    let entry = ShelfChipView()
+    var isOnEntry = false
+    private var gateToken: NSObjectProtocol?
     var press: SpaceOverviewPress?
     var elements: [SpaceOverviewElement] = []
 
@@ -54,6 +62,7 @@ final class SpaceOverviewView: NSView {
         self.ringHex = ringHex
         self.showsLine = showsLine
         paint = SpaceOverviewPaint(NSApp.effectiveAppearance, ring: ringHex)
+        surface = SpaceOverviewSurface(look, paint: paint)
         super.init(frame: CGRect(origin: .zero, size: column.frame.size))
         wantsLayer = true
         for view in [base, chips, front] {
@@ -61,7 +70,7 @@ final class SpaceOverviewView: NSView {
             view.autoresizingMask = [.width, .height]
             addSubview(view)
         }
-        chips.addSubview(line)
+        for chip in [line, entry] { chips.addSubview(chip) }
         for layer in [ground, blur, scrim, plates, windows, marks] {
             layer.frame = bounds
             base.layer?.addSublayer(layer)
@@ -79,6 +88,24 @@ final class SpaceOverviewView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
+    /// Repaints when Reduce transparency or Increase Contrast flips.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        dropGate()
+        guard window != nil else { return }
+        gateToken = LiquidGlassGate.observe { [weak self] in
+            self?.repaint()
+        }
+    }
+
+    private func dropGate() {
+        guard let gateToken else { return }
+        NSWorkspace.shared.notificationCenter.removeObserver(gateToken)
+        self.gateToken = nil
+    }
+
+    isolated deinit { dropGate() }
+
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         repaint()
@@ -86,6 +113,7 @@ final class SpaceOverviewView: NSView {
 
     func repaint() {
         paint = SpaceOverviewPaint(effectiveAppearance, ring: ringHex)
+        surface = SpaceOverviewSurface(look, paint: paint)
         draw()
     }
 
@@ -97,10 +125,11 @@ final class SpaceOverviewView: NSView {
         let geometry = column.geometry
         drawGround()
         drawSpaces(geometry)
+        // First, since a panel's title keeps clear of the counts.
+        drawChips(geometry)
         drawWindows(geometry)
         drawLift(geometry)
         drawRing(geometry)
-        drawChips(geometry)
         drawLine()
     }
 
@@ -210,98 +239,6 @@ final class SpaceOverviewView: NSView {
     }
 
     private static let mostRadius: CGFloat = 14
-
-    // MARK: the windows
-
-    func radius(_ geometry: SpaceOverviewGeometry) -> CGFloat {
-        GeometryUtils.systemWindowCornerRadius * geometry.drawnScale
-    }
-
-    private func drawWindows(_ geometry: SpaceOverviewGeometry) {
-        var order: [CALayer] = []
-        var flying: [CALayer] = []
-        var alive = Set<WindowID>()
-        for (index, space) in column.spaces.enumerated() {
-            for window in space.windows {
-                guard let frame = space.drawn[window.id] else { continue }
-                let rect = geometry.rect(frame, in: index, pan: space.pan.x)
-                if window.id == model.lift?.window {
-                    slot.frame = rect
-                    slot.cornerRadius = radius(geometry)
-                    slot.borderColor = paint.edge
-                    slot.backgroundColor = paint.ground.copy(alpha: 0.6)
-                    order.append(slot)
-                    continue
-                }
-                guard rect.intersects(bounds) else { continue }
-                alive.insert(window.id)
-                let layer = layer(of: window.id)
-                draw(window, layer, rect, radius(geometry), lifted: false)
-                layer.box.opacity = Float(space.grow.x)
-                guard window.id != space.flying else {
-                    flying.append(layer.box)
-                    continue
-                }
-                layer.clip(to: geometry.rect(index))
-                order.append(layer.box)
-            }
-        }
-        if let lifted = model.lift?.window { alive.insert(lifted) }
-        for (id, layer) in windowLayers where !alive.contains(id) {
-            layer.box.removeFromSuperlayer()
-            windowLayers[id] = nil
-        }
-        order += flying
-        let same =
-            windows.sublayers?.elementsEqual(order) { $0 === $1 } ?? false
-        if !same { windows.sublayers = order }
-    }
-
-    private func layer(of id: WindowID) -> SpaceOverviewWindowLayer {
-        if let layer = windowLayers[id] { return layer }
-        let layer = SpaceOverviewWindowLayer()
-        windowLayers[id] = layer
-        return layer
-    }
-
-    private func draw(
-        _ window: SpaceOverviewSpace.Window,
-        _ layer: SpaceOverviewWindowLayer,
-        _ rect: CGRect,
-        _ radius: CGFloat,
-        lifted: Bool
-    ) {
-        layer.draw(
-            rect,
-            picture: art.pictures[window.id],
-            icon: art.icon(window.info.pid),
-            look: .init(
-                radius: radius,
-                fades: model.fades(window.id),
-                isLifted: lifted,
-                plate: window.isPlate ? plateFill : nil,
-                showsPlaceholder: art.showsPlaceholders
-            ),
-            paint: paint
-        )
-    }
-
-    /// The window in the hand, on every screen it reaches.
-    private func drawLift(_ geometry: SpaceOverviewGeometry) {
-        guard let lift = model.lift, let place = model.place(of: lift.window),
-            let window = place.column.spaces[place.index].window(lift.window)
-        else { return }
-        let rect = lift.rect.offsetBy(
-            dx: -column.frame.minX,
-            dy: -column.frame.minY
-        )
-        let layer = layer(of: lift.window)
-        layer.box.opacity = 1
-        draw(window, layer, rect, radius(geometry), lifted: true)
-        if layer.box.superlayer !== front.layer {
-            front.layer?.addSublayer(layer.box)
-        }
-    }
 }
 
 /// A flipped, layered host that never takes the pointer.

@@ -19,7 +19,7 @@ extension NSColor {
     }
 
     /// Auto-contrasted black or white glyph color for mark fills (#429).
-    var contrastingGlyph: NSColor {
+    public var contrastingGlyph: NSColor {
         wantsLightInk ? .white : .black
     }
 

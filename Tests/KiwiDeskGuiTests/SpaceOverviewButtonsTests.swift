@@ -1,0 +1,154 @@
+import AppKit
+import Testing
+
+@testable import KiwiDesk
+@testable import KiwiDeskCore
+
+/// The buttons a panel wears at rest (#4528), as its cell plate does.
+extension SpaceOverviewSurfaceTests {
+    @Test("the buttons stand in the panel's corner, clear of the title")
+    func corner() throws {
+        let view = view(.init(id: "1", windows: [1], isShown: true))
+        let pair = try buttons(view, 1)
+        let scale = view.column.geometry.drawnScale
+        #expect(!pair.isHidden)
+        #expect(pair.contents != nil)
+        #expect(abs(pair.frame.minX - 9 * scale) < 0.01)
+        #expect(abs(pair.frame.height - 14 * scale) < 0.01)
+        let block = try #require(try art(view, 1).sublayers?.first)
+        let words = try #require(block.sublayers)
+            .map { block.convert($0.frame, to: block.superlayer) }
+        #expect(!words.contains { $0.intersects(pair.frame) })
+    }
+
+    @Test("a panel with no room for them has none")
+    func narrow() throws {
+        let view = view(
+            .init(id: "1", windows: [1, 2], isShown: true, width: 50)
+        )
+        #expect(try buttons(view, 1).isHidden)
+    }
+
+    /// The desk's plate and the overview's take one colour.
+    @Test("the fill and the ink are the desk plate's")
+    func deskPlate() throws {
+        for hex in ["#14201C66", "#F1F3ED66", "#2F5D8ACC"] {
+            let view = view(
+                .init(id: "1", windows: [1], isShown: true),
+                fill: hex
+            )
+            let desk = CellPlateView()
+            desk.dress(
+                title: "",
+                image: nil,
+                fill: try #require(CellPlateFill(hex: hex))
+            )
+            #expect(
+                try art(view, 1).backgroundColor == desk.layer?.backgroundColor
+            )
+            #expect(view.surface.wantsLightInk == desk.buttons.lightInk)
+        }
+    }
+
+    @Test("they shrink with the panel in the hand")
+    func lifted() throws {
+        let rig = SpaceOverviewRig(
+            [[.init(id: "1", windows: [1], isShown: true)]],
+            lacksPictures: true
+        )
+        rig.open()
+        rig.rest()
+        let view = view(rig)
+        let rest = try buttons(view, 1).frame
+        let whole = try art(view, 1).bounds.width
+        let from = try #require(rig.middle(of: 1))
+        _ = rig.model.pickUp(WindowID(1), at: from)
+        rig.model.drag(to: CGPoint(x: from.x + 90, y: from.y))
+        rig.rest()
+        view.draw()
+        let share = try art(view, 1).bounds.width / whole
+        #expect(share != 1)
+        let held = try buttons(view, 1).frame
+        #expect(abs(held.width - rest.width * share) < 0.01)
+        #expect(abs(held.minX - rest.minX * share) < 0.01)
+    }
+
+    @Test("they grow with the Space from one picture")
+    func grown() throws {
+        let rig = SpaceOverviewRig(
+            [[.init(id: "1", windows: [1], isShown: true)]],
+            lacksPictures: true
+        )
+        rig.open()
+        rig.rest()
+        let view = view(rig)
+        let pair = try buttons(view, 1)
+        let (rest, picture) = (pair.frame, pair.contents as AnyObject)
+        rig.model.columns[0].zoom.jump(to: 0.5)
+        view.draw()
+        let geometry = rig.model.columns[0].geometry
+        let grow = geometry.drawnScale / geometry.scale
+        #expect(grow > 1.1)
+        #expect(abs(pair.frame.width - rest.width * grow) < 0.01)
+        #expect(abs(pair.frame.minX - rest.minX * grow) < 0.01)
+        #expect(pair.contents as AnyObject === picture)
+    }
+
+    /// Its panel keeps the size it had there.
+    @Test("over another screen they keep the scale they came with")
+    func overAnotherScreen() throws {
+        let rig = SpaceOverviewRig(
+            [
+                [.init(id: "1", windows: [1], isShown: true)],
+                [.init(id: "2", windows: [2], isShown: true)],
+            ],
+            lacksPictures: true
+        )
+        rig.open()
+        rig.rest()
+        let from = try #require(rig.middle(of: 1))
+        _ = rig.model.pickUp(WindowID(1), at: from)
+        rig.model.drag(to: CGPoint(x: 1400, y: from.y))
+        rig.rest()
+        let own = try buttons(view(rig), 1).frame
+        rig.model.columns[1].zoom.jump(to: 0.5)
+        #expect(own.width > 0)
+        #expect(try buttons(view(rig, screen: 1), 1).frame == own)
+    }
+
+    /// Drawn only: closing a window is not the overview's.
+    @Test("a click on them goes to the window, as anywhere on the panel")
+    func click() throws {
+        let rig = SpaceOverviewRig(
+            [[.init(id: "1", windows: [1], isShown: true)]],
+            lacksPictures: true
+        )
+        rig.open()
+        rig.rest()
+        let view = view(rig)
+        let layer = try #require(view.windowLayers[WindowID(1)])
+        let pair = try buttons(view, 1).frame
+        let point = CGPoint(
+            x: layer.box.frame.minX + pair.minX + 2,
+            y: layer.box.frame.minY + pair.midY
+        )
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            let event = try #require(
+                NSEvent.mouseEvent(
+                    with: type,
+                    location: view.convert(point, to: nil),
+                    modifierFlags: [],
+                    timestamp: 0,
+                    windowNumber: 0,
+                    context: nil,
+                    eventNumber: 0,
+                    clickCount: 1,
+                    pressure: 1
+                )
+            )
+            type == .leftMouseDown
+                ? view.mouseDown(with: event) : view.mouseUp(with: event)
+        }
+        #expect(rig.picks.map(\.selection.window) == [WindowID(1)])
+    }
+}

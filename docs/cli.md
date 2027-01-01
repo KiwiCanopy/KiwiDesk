@@ -781,6 +781,10 @@ one `define_lineup` declares. CLI only — Lua cannot call them.
 folder's status
 ([`get_config_status`](lua-reference.md#get_config_status)).
 
+:::unreleased
+It also says whether macOS allows live window previews.
+:::
+
 `get_settings [pointer] [space]` reads the live settings back, by
 the same ids `keep_settings` takes
 ([`get_settings`](lua-reference.md#get_settings)):
@@ -1366,6 +1370,11 @@ the ID alone. See
 
 `space_overview.show` opens the Space overview, or closes it when it
 is open. See [space_overview.show](lua-reference.md#space_overviewshow).
+
+`space_overview.open_permission` opens macOS's Screen Recording request
+or its System Settings page, and answers whether live window previews
+are on. Only the user can allow them there. See
+[space_overview.open_permission](lua-reference.md#space_overviewopen_permission).
 
 `space_overview.set_space_size` takes points or a percentage:
 `kiwidesk space_overview.set_space_size 60%`.

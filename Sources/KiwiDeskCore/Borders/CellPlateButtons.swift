@@ -71,7 +71,7 @@ final class CellPlateButtons: NSView {
 
     /// The button under `point`, in the view's own coordinates.
     func button(at point: CGPoint) -> Button? {
-        Button.allCases.first { circle($0).contains(point) }
+        Button.allCases.first { Self.circle($0).contains(point) }
     }
 
     /// Only a shown button takes a click: the gap between them is
@@ -150,7 +150,7 @@ final class CellPlateButtons: NSView {
         for button in Button.allCases {
             CellPlateButtonFace.draw(
                 button,
-                in: circle(button),
+                in: Self.circle(button),
                 lit: lit,
                 held: held == button,
                 on: ground
@@ -195,15 +195,16 @@ final class CellPlateButtons: NSView {
         }
     }
 
-    private func circle(_ button: Button) -> CGRect {
+    /// Where `button` stands in the pair.
+    static func circle(_ button: Button) -> CGRect {
         let index = CGFloat(
             Button.allCases.firstIndex(of: button) ?? 0
         )
         return CGRect(
-            x: index * Self.pitch,
+            x: index * pitch,
             y: 0,
-            width: Self.diameter,
-            height: Self.diameter
+            width: diameter,
+            height: diameter
         )
     }
 }

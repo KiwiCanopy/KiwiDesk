@@ -19720,8 +19720,8 @@ query already answers. `DesktopsSearchTests` and
 nothing real moves before a pick (#4528, owner 2026-12-31).** KiwiHub's
 Spaces side answers where a window is by name. The overview answers it
 by sight: every Space of every screen, its windows where the layout
-puts them, in live pictures. A Space is drawn as you would find it on
-going there, so a Scrolling row runs past its Space, a plate stays a
+puts them, as live previews where macOS allows those. A Space is drawn
+as you would find it on going there, so a Scrolling row runs past its Space, a plate stays a
 plate and a "+n" stands where the desk has one. Stepping onto a hidden
 window redraws its Space around it and leaves the desk alone.
 
@@ -19729,18 +19729,39 @@ window redraws its Space around it and leaves the desk alone.
   desk; the overview covers every screen, as Mission Control does. Its
   Settings card stands on the KiwiHub page, and the card's caption
   says that the two are apart.
-- **Windows carry no name.** Their pictures are the answer, and a label
-  on each would cover it. A Space is named, in the look of the Space
+- **A picture carries no name, a panel does.** A window's picture is the
+  answer, and a label on each would cover it. A Space is named, in the look of the Space
   Bar, and one switch hides the names.
 - **The search finds windows, never Spaces.** The Spaces are all in
   sight or one step away. A window that does not match is covered, not
   see-through, or two of them would mix.
-- **The pictures need Screen Recording, so the overview asks in its own
-  words first.** macOS's prompt cannot say that nothing is stored or
-  sent. The question comes on opening and nowhere in Settings, where it
-  would reach someone who never opens the overview. Icons without the
-  permission would be a second overview to design and keep right, and
-  KiwiHub's Spaces side is that already.
+- **It works without Screen Recording (owner, 2027-01-01).** Where
+  windows are is most of the answer, and no one should have to give a
+  permission for it. Without live previews each window is a panel at its
+  real place and size with its app's icon and title, in the part no
+  other window covers; stepping, searching, dragging and jumping are the
+  same. An opening keeps the kind it began with, so nothing switches under the
+  eyes.
+- **A panel looks as a cell plate does on the desk** (#3808): KiwiShelf's
+  Fill, solid, with a window's close and minimize buttons drawn at rest,
+  since both say "this window, not its content". The Space slide's glass
+  was the runner-up (`ui-designer`, 2027-01-01): a title is read for as
+  long as the overview is open, and through glass a floating window would
+  show the edges beneath it. Panels overlap here where plates do not, so
+  each has a thin edge and a floating one a soft shadow; a Fill of no
+  colour gives way to the overview's own panel colour. The buttons take
+  no press: closing is no part of finding a window.
+- **It offers live previews once, then waits to be asked.** One card,
+  ahead of the first opening, says in KiwiDesk's own words what macOS's
+  prompt cannot: nothing is stored or sent, and no audio is recorded. After
+  that the bottom line, the overview's Settings card and
+  `space_overview.open_permission` lead to the same step, and neither
+  the welcome tour nor the Mac Checklist mentions it. The Settings row
+  shows a state, never a warning, since "Off" is a full choice.
+- **Without live previews, the wallpaper is read only from KiwiDesk's own
+  copy.** Opening any other file can make macOS ask for a folder, a
+  question nobody could place. Every other wallpaper, and a centred
+  one, gives way to a plain ground.
 - **A click on a "+n" reaches the window beneath.** On the desk it opens
   a list; a step here would be a second meaning for one mark.
 - **The size has no row in Settings.** Half the screen suits nearly

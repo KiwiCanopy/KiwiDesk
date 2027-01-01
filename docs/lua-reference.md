@@ -9842,7 +9842,7 @@ kiwihub.set_extra_window_rule("list")
 **Expects:** nothing.
 
 **Does:** opens the **Space overview**, a picture of every Space with
-its windows as they look now, or closes it when it is open. Every
+its windows, or closes it when it is open. Every
 screen shows its own Spaces, one below the other in the Space Bar's
 order.
 
@@ -9863,9 +9863,15 @@ order.
 - **Escape** clears the typing, then closes the overview, as the same
   shortcut or a click beside the Spaces does.
 
-It needs macOS's **Screen & System Audio Recording** permission, and
-asks for it when you open it without that permission. The pictures last only while
-the overview is open: KiwiDesk never stores or sends them.
+Each window shows its app's icon and title, as far as the part of it in
+sight has room, or a live preview of the window once KiwiDesk has
+macOS's **Screen & System Audio Recording** permission. KiwiDesk offers
+to ask for it the first time you open the overview without it; later,
+**Show live previews…** (**⌘P**) at the bottom,
+Settings ▸ KiwiHub ▸ Space overview and
+[`space_overview.open_permission`](#space_overviewopen_permission) do.
+The previews last only while the overview is open: KiwiDesk never
+stores or sends them, and records no audio.
 
 It is seeded on **⌃⌥⌘↑**, and Settings ▸ Shortcuts ▸ Show & hide ▸
 KiwiDesk rebinds or clears it.
@@ -9874,6 +9880,28 @@ KiwiDesk rebinds or clears it.
 
 ```lua
 space_overview.show()
+```
+
+### space_overview.open_permission
+
+**Expects:** nothing.
+
+**Does:** opens the way to live window previews in the
+[Space overview](#space_overviewshow): the first time macOS's own
+request, later the **Screen & System Audio Recording** page in System
+Settings. Only the user can allow it there. Where previews are already
+on it opens nothing.
+
+It answers `window_previews`, whose `allowed` says whether live previews
+are on now, `opened` (`request`, `system_settings` or `none`) and a `note`
+that says the same in words. [`get_config_status`](#get_config_status) tells whether they
+are on without opening anything. It is refused while the config loads,
+so call it from a shortcut, an event or the command line.
+
+**Example:**
+
+```lua
+KiwiDesk.bind("ctrl+alt+cmd+i", function() space_overview.open_permission() end)
 ```
 
 ### space_overview.set_space_size
@@ -13145,6 +13173,10 @@ KiwiDesk wrote.
 :::unreleased
 `following` says whether this Mac keeps that folder in step; `folder`
 stays named while it does not.
+
+The reply also carries `window_previews`, whose `allowed` says whether
+macOS lets the [Space overview](#space_overviewshow) show live previews
+of windows.
 :::
 
 ### get_settings

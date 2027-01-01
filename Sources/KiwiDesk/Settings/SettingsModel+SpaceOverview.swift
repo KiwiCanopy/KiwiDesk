@@ -12,4 +12,15 @@ extension SettingsModel {
         guard guiManaged else { return }
         setAppWide { $0.spaceOverviewScreens = screens }
     }
+
+    /// Read where the Mac Checklist is: macOS tells nobody of a change.
+    func refreshPicturePermission() {
+        let now = core.nextPicturePermissionStep
+        if now != picturePermissionStep { picturePermissionStep = now }
+    }
+
+    func openPicturePermission() {
+        core.openPicturePermission()
+        refreshPicturePermission()
+    }
 }

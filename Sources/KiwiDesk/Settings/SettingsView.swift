@@ -105,6 +105,7 @@ struct SettingsView: View {
         // from System Settings (`SettingsShellSurfacingTests`).
         .onAppear {
             model.refreshMacChecklist()
+            model.refreshPicturePermission()
             model.refreshScreenOffer()
             firstRunVisible = FirstRunState.shouldShow(
                 model.preferences
@@ -118,6 +119,7 @@ struct SettingsView: View {
             )
         ) { _ in
             model.refreshMacChecklist()
+            model.refreshPicturePermission()
             model.refreshScreenOffer()
         }
         // The boxed-in offer reads the live arrangement (#2756).

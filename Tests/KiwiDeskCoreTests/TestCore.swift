@@ -334,6 +334,7 @@ func makeTestCore(
     }
     // No suite spawns `/usr/bin/log` (#4364).
     core.appVerbs.logQuery = LogExport { _ in throw CancellationError() }
+    core.appVerbs.pictures = .refused  // macOS would ask (#4528)
     core.appleShortcuts.tool = "/usr/bin/false"  // no host shortcut, #3526
     return core
 }

@@ -122,12 +122,23 @@ struct SpaceOverviewOpeningTests {
         layer.draw(
             rect,
             picture: nil,
-            icon: nil,
+            standIn: .init(
+                icon: nil,
+                title: nil,
+                ink: .black,
+                room: SpaceOverviewRoom(size: rect.size),
+                scale: 2
+            ),
             look: .init(
                 radius: 8,
                 fades: false,
                 isLifted: false,
-                plate: nil,
+                isPlate: false,
+                fill: .white,
+                edge: .black,
+                edgeWidth: 1,
+                grow: 1,
+                isRaised: false,
                 showsPlaceholder: true
             ),
             paint: SpaceOverviewPaint(

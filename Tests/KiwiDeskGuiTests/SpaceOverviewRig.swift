@@ -18,6 +18,8 @@ final class SpaceOverviewRig {
         var fullScreen: [UInt32] = []
         /// Floats over the tiles, 100 points wide, at the left.
         var floats: [UInt32] = []
+        /// Where they float, in the Space.
+        var floatFrame = CGRect(x: 0, y: 0, width: 100, height: 100)
         /// Parked behind their cells' plates until asked for.
         var plated: Set<UInt32> = []
         /// How wide a window is; nil shares the Space among them.
@@ -42,7 +44,12 @@ final class SpaceOverviewRig {
     var spoken: [String] = []
     private(set) var model: SpaceOverviewModel!
 
-    init(_ desk: [[Space]], names: Bool = true, still: Bool = true) {
+    init(
+        _ desk: [[Space]],
+        names: Bool = true,
+        still: Bool = true,
+        lacksPictures: Bool = false
+    ) {
         self.desk = desk
         var options = SpaceOverviewOptions()
         options.showsNames = names
@@ -57,7 +64,8 @@ final class SpaceOverviewRig {
                 newSpaceSymbol: { [weak self] in self?.newSpaceSymbol }
             ),
             options: options,
-            still: still
+            still: still,
+            lacksPictures: lacksPictures
         )
         model.onPick = { [unowned self] in picks.append($0) }
         model.onClose = { [unowned self] in closes += 1 }
@@ -180,8 +188,11 @@ final class SpaceOverviewRig {
                             id: WindowID($0),
                             place: .shown(
                                 CGRect(
-                                    origin: bounds.origin,
-                                    size: CGSize(width: 100, height: 100)
+                                    origin: CGPoint(
+                                        x: bounds.minX + space.floatFrame.minX,
+                                        y: bounds.minY + space.floatFrame.minY
+                                    ),
+                                    size: space.floatFrame.size
                                 )
                             ),
                             floating: true,

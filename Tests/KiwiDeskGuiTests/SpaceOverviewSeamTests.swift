@@ -27,7 +27,9 @@ struct SpaceOverviewSeamTests {
     /// Each is one closure: a second assignment silences the first.
     @Test(
         "Core's one-reader hooks are assigned once in the app",
-        arguments: ["onRetile", "onScreensRest", "onDesktopsRead"]
+        arguments: [
+            "onRetile", "onScreensRest", "onDesktopsRead", "onTitleChange",
+        ]
     )
     func hooksAssignedOnce(hook: String) throws {
         let root = SourceScan.repoRoot(from: #filePath)
@@ -40,6 +42,20 @@ struct SpaceOverviewSeamTests {
                 .map { _ in file.lastPathComponent }
         }
         #expect(assignments.count == 1, "\(assignments)")
+    }
+
+    /// The card, the line and the Settings row; the command is Core's.
+    @Test("every way to the permission runs Core's one act")
+    func onePermissionAct() throws {
+        for path in [
+            "KiwiDesk/SpaceOverview/SpaceOverviewPermission",
+            "KiwiDesk/SpaceOverview/SpaceOverviewController",
+            "KiwiDesk/Settings/SettingsModel+SpaceOverview",
+            "KiwiDeskCore/Commands/KiwiCore+SpaceOverview",
+        ] {
+            let text = try source("\(path).swift")
+            #expect(text.contains("openPicturePermission()"), "\(path)")
+        }
     }
 
     @Test("a call showing a lineup too stays a Lua binding on import")

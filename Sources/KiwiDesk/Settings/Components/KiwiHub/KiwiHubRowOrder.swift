@@ -8,10 +8,11 @@ enum KiwiHubRowOrder {
         .desktopOverview(.layoutSymbols),
     ]
 
-    /// Where it opens, then what it shows (#4528).
+    /// Where it opens, then what it shows, macOS's part last (#4528).
     static let spaceOverview: [SettingKey] = [
         .spaceOverview(.screens),
         .spaceOverview(.showNames),
+        .spaceOverview(.windowPreviews),
     ]
 
     /// What keeps items, then what gets in, then the clear.

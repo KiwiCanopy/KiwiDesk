@@ -1,14 +1,18 @@
 import AppKit
 import KiwiDeskCore
 
-/// One window in the Space overview (#4528): its picture, or a plate
-/// with its app's icon where there is none, and search's cover.
+/// One window in the Space overview (#4528): its picture, or what
+/// stands in for one with the buttons a plate wears, and search's cover.
 @MainActor
 final class SpaceOverviewWindowLayer {
     let box = CALayer()
     private let art = CALayer()
-    private let icon = CALayer()
+    private let standIn = SpaceOverviewStandIn()
+    private let buttons = CALayer()
     private let cover = CALayer()
+    /// What `buttons` shows; drawn again only for another.
+    private var shownButtons:
+        (picture: CellPlateButtonsPicture, scale: CGFloat)?
     /// Held as long as the layer shows it.
     private var picture: WindowPicture?
 
@@ -16,9 +20,7 @@ final class SpaceOverviewWindowLayer {
         art.masksToBounds = true
         art.contentsGravity = .resize
         art.minificationFilter = .trilinear
-        art.borderWidth = 0.5
-        icon.contentsGravity = .resizeAspect
-        for layer in [icon, cover] { art.addSublayer(layer) }
+        for layer in [standIn.box, buttons, cover] { art.addSublayer(layer) }
         box.addSublayer(art)
     }
 
@@ -27,7 +29,16 @@ final class SpaceOverviewWindowLayer {
         var fades: Bool
         var isLifted: Bool
         /// Set for a plate, which its cell shows in place of the window.
-        var plate: CGColor?
+        var isPlate: Bool
+        /// Under a window with no picture, and a plate.
+        var fill: CGColor
+        var edge: CGColor
+        var edgeWidth: CGFloat
+        /// Drawn at the overview's own scale, which `grow` enlarges.
+        var buttons: CellPlateButtonsPicture?
+        var grow: CGFloat
+        /// A panel over others casts a soft shadow.
+        var isRaised: Bool
         var showsPlaceholder: Bool
     }
 
@@ -60,7 +71,7 @@ final class SpaceOverviewWindowLayer {
     func draw(
         _ rect: CGRect,
         picture new: WindowPicture?,
-        icon image: NSImage?,
+        standIn content: SpaceOverviewStandIn.Content,
         look: Look,
         paint: SpaceOverviewPaint
     ) {
@@ -68,38 +79,67 @@ final class SpaceOverviewWindowLayer {
         box.frame = rect
         art.frame = box.bounds
         art.cornerRadius = look.radius
-        art.borderColor = paint.edge
-        let shown = look.plate == nil ? new : nil
+        art.borderColor = look.edge
+        art.borderWidth = look.edgeWidth
+        let shown = look.isPlate ? nil : new
         picture = shown
         // A stream hands over another surface each time.
         art.contents = shown?.contents
         let isEmpty = shown == nil
-        let draws = !isEmpty || look.plate != nil || look.showsPlaceholder
+        let draws = !isEmpty || look.isPlate || look.showsPlaceholder
         box.isHidden = !draws
-        art.backgroundColor = isEmpty ? look.plate ?? paint.ground : nil
-        icon.isHidden = !isEmpty
+        art.backgroundColor = isEmpty ? look.fill : nil
+        standIn.box.isHidden = !isEmpty
         if isEmpty {
-            icon.contents = image
-            let side = min(64, min(rect.width, rect.height) * 0.4)
-            icon.frame = CGRect(
-                x: (rect.width - side) / 2,
-                y: (rect.height - side) / 2,
-                width: side,
-                height: side
-            )
+            standIn.draw(content, on: rect.size, isLifted: look.isLifted)
         }
+        drawButtons(isEmpty ? look.buttons : nil, content, rect.size, look)
         cover.frame = art.bounds
         cover.backgroundColor = paint.ground
         cover.opacity = look.fades ? 0.65 : 0
-        box.shadowOpacity = look.isLifted ? 0.4 : 0
-        guard look.isLifted else { return }
-        box.shadowRadius = 22
-        box.shadowOffset = CGSize(width: 0, height: 12)
+        box.shadowOpacity = look.isLifted ? 0.4 : look.isRaised ? 0.25 : 0
+        guard box.shadowOpacity > 0 else { return }
+        box.shadowRadius = look.isLifted ? 22 : 8
+        box.shadowOffset = CGSize(width: 0, height: look.isLifted ? 12 : 3)
         box.shadowPath = CGPath(
             roundedRect: box.bounds,
             cornerWidth: min(look.radius, rect.width / 2),
             cornerHeight: min(look.radius, rect.height / 2),
             transform: nil
         )
+    }
+
+    /// In the panel's own corner, whatever covers it. In the hand and
+    /// as the Spaces grow, the one picture scales with it.
+    private func drawButtons(
+        _ picture: CellPlateButtonsPicture?,
+        _ content: SpaceOverviewStandIn.Content,
+        _ size: CGSize,
+        _ look: Look
+    ) {
+        let back = CGAffineTransform(
+            scaleX: 1 / look.grow,
+            y: 1 / look.grow
+        )
+        let rest = (look.isLifted ? content.room.size : size)
+            .applying(back)
+        let place = picture?.frame(
+            on: rest,
+            clearOf: standIn.block.applying(back)
+        )
+        buttons.isHidden = place == nil
+        guard let picture, let place, rest.width > 0 else { return }
+        let share = size.width / rest.width
+        buttons.frame = place.applying(
+            CGAffineTransform(scaleX: share, y: share)
+        )
+        guard
+            shownButtons?.picture != picture
+                || shownButtons?.scale != content.scale
+        else { return }
+        shownButtons = (picture, content.scale)
+        buttons.contentsScale = content.scale
+        buttons.contents = picture.image()
+            .layerContents(forContentsScale: content.scale)
     }
 }
