@@ -30,6 +30,9 @@ jobs:
   rebuild:
     name: Trigger Pages build
     runs-on: ubuntu-latest
+    environment:
+      name: automation
+      deployment: false
     timeout-minutes: 5
     steps:
       # Fails loudly without the secret: a silent skip would leave the

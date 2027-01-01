@@ -39,6 +39,9 @@ jobs:
   announce:
     name: Announce the release on Discord
     runs-on: ubuntu-latest
+    environment:
+      name: automation
+      deployment: false
     permissions:
       contents: read
     steps:

@@ -179,3 +179,13 @@ diagnostic's head
 `WarningGateTests` holds the behaviour and the wiring, and
 the release step refuses the gate as it refuses the flag
 (`WarningRatchetWorkflowTests` ▸ `releaseStepIsExempt`).
+
+**A workflow's own secret lives in the `automation` environment and is
+read only by a job that names it** (`AutomationSecretsTests`), since any
+branch's workflow can read a repository secret. That environment admits
+`main` and `v*` tags alone; the signing keys stay in `release`, which no
+other job needs. Declare such a secret on the job or the step, never in
+a workflow-level `env:`. The owner enters the values. After one changes,
+run `gh workflow run automation-secrets-check.yml` on `main`: it tries
+each for the access it needs, publishes nothing and rebuilds the site
+once. A new secret joins that check in the same change.

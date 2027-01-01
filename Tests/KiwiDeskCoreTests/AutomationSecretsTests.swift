@@ -1,0 +1,85 @@
+import Foundation
+import Testing
+
+/// The secrets the workflows use beside the signing keys sit in the
+/// `automation` environment, which admits only `main` and `v*` tags: a
+/// repository secret can be read from any branch.
+@Suite("Workflow secrets stay in their environment")
+struct AutomationSecretsTests {
+    private static let check = "automation-secrets-check.yml"
+
+    /// Read on purpose as repository secrets. The CLA check gates every
+    /// PR and moves on its own; the relay's receiver is disabled.
+    private static let outside = [
+        "cla.yml ▸ CLA_SIGNATURES_TOKEN",
+        "issue-relay.yml ▸ PLAN_DISPATCH_TOKEN",
+    ]
+
+    private func secrets(in text: String) -> [String] {
+        text.components(separatedBy: "\n")
+            .filter {
+                !$0.trimmingCharacters(in: .whitespaces).hasPrefix("#")
+            }
+            .joined(separator: "\n")
+            .matches(of: #/secrets\.(\w+)/#)
+            .map { String($0.output.1) }
+            .filter { $0 != "GITHUB_TOKEN" }
+    }
+
+    /// Every secret read under `automation`, by file, and every one read
+    /// under no environment.
+    private func census() throws -> (
+        behind: [String: Set<String>], open: Set<String>
+    ) {
+        var behind: [String: Set<String>] = [:]
+        var open: Set<String> = []
+        for file in try workflowFileNames() {
+            let yaml = try workflowSource(file)
+            var inJobs = 0
+            for job in CiPathFilterTests.jobIDs(in: yaml) {
+                let block = try #require(
+                    CiPathFilterTests.jobBlock(job, in: yaml)
+                )
+                let names = secrets(in: block)
+                inJobs += names.count
+                if block.contains("\n    environment: release\n") { continue }
+                if block.contains(
+                    "\n    environment:\n      name: automation\n"
+                ) {
+                    behind[file, default: []].formUnion(names)
+                } else {
+                    open.formUnion(names.map { "\(file) ▸ \($0)" })
+                }
+            }
+            #expect(
+                inJobs == secrets(in: yaml).count,
+                "\(file) reads a secret outside a job"
+            )
+        }
+        return (behind, open)
+    }
+
+    @Test("a secret is read only by a job in its environment")
+    func secretsNeedAnEnvironment() throws {
+        #expect(try census().open.sorted() == Self.outside)
+    }
+
+    /// A secret the check skips would stay untried behind a green run.
+    @Test("the check tries every secret the workflows read")
+    func checkTriesEverySecret() throws {
+        var behind = try census().behind
+        let checked = try #require(behind.removeValue(forKey: Self.check))
+        let used = behind.values.reduce(into: Set()) { $0.formUnion($1) }
+        #expect(used.count >= 6)
+        #expect(checked == used)
+        let script = try String(
+            contentsOf: scriptFixtureRepoRoot()
+                .appendingPathComponent("scripts/check-automation-secrets"),
+            encoding: .utf8
+        )
+        let tried = script.matches(
+            of: #/(?m)^try_(?:deploy_key|token|url) (\w+) /#
+        )
+        #expect(Set(tried.map { String($0.output.1) }) == used)
+    }
+}
