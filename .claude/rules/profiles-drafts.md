@@ -129,19 +129,21 @@ through `RenameRecord.take`, and its gestures through
 rows back from `diffBaseline.layers`: it swaps only a row that is the
 same but for spelling.
 
-**A switch of the base moves nothing onto a held chord (#4579).**
-Held is the chord of every shared row the page does not show
+**A switch of the base moves nothing onto a held chord (#4579).** Held
+is the chord of every shared row the page does not show
 (`RuleReachSnapshot.sharedChords(hiddenFrom:)`, over the encoded draft,
-so no door lists the edits that hide one), and of what a deleted
-layer's or lens's way back returns (`SettingsModel.heldChords`): another
-profile has a row there, or the delete can be undone. Ask a page for a
-gesture through `GuiConfig.showsGesture`, since it leaves a shipped one
-to its seed (`shippedGestureStays`). So a row on the page is always the
-files' row, and no edit beside a switch needs repair. Every door that
-switches a page takes `ShortcutBaseSwitch.apply(_:to:holding:)`, a replay of the
-saved page (`onPageBase`) and the list of rows left too; only the
-user's own recording takes a held chord. A replay puts the base first
-and the deletes after it (`LayerRevertRenameTests` ▸
+so no door lists the edits that hide one), and of what a deleted layer's
+or lens's way back returns (`SettingsModel.heldChords`): another profile
+has a row there, or the delete can be undone. Ask a page for a gesture
+through `GuiConfig.showsGesture`, since it leaves a shipped one to its
+seed (`shippedGestureStays`). The edited profile's own gestures move in
+the files as on the page, or a Save shares them (`ownGesturesStayOwn`).
+So a row on the page is always the files' row, and no edit beside a
+switch needs repair. Every door that switches a page takes
+`ShortcutBaseSwitch.apply(_:to:holding:)`, a replay of the saved page
+(`onPageBase`) and the list of rows left too; only the user's own
+recording takes a held chord. A replay puts the base first and the
+deletes after it (`LayerRevertRenameTests` ▸
 `deleteHereAndSwitchStaysHere`, `editsAfterTheBaseStayApart`,
 `savedDeleteThenSwitch`, `holderMovedHere`, `thereAndBackKeepsHome`).
 

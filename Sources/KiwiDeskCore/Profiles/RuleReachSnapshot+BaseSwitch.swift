@@ -9,9 +9,11 @@ extension RuleReachSnapshot {
     /// the gesture map's keys likewise (#3444): a key the page still
     /// binds is one it kept, a pinned seed included. `moved` names
     /// Spaces the page renamed, and `stored` gives a row as the files
-    /// still have it (#4441).
+    /// still have it (#4441). `editing`, whose page it is, has its own
+    /// gestures moved as the page moved them.
     public mutating func moveBases(
         with page: GuiConfig,
+        for editing: String?,
         moved: Set<SpaceID> = [],
         stored: (KeyBinding) -> KeyBinding = { $0 }
     ) throws {
@@ -26,8 +28,6 @@ extension RuleReachSnapshot {
                     }
             }
         }
-        try moveGestureBase(onto: page.shortcutBase) {
-            page.gesture[$0.layer][$0.key]?.action != nil
-        }
+        try moveGestureBase(onto: page.shortcutBase, with: page, for: editing)
     }
 }

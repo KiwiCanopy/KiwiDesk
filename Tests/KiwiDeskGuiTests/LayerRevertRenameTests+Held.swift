@@ -199,4 +199,42 @@ extension LayerRevertRenameTests {
         #expect(saved?.resolved(for: "Work")[tap4.spelling] == seed)
         #expect(saved?.resolved(for: "Home")[tap4.spelling] != seed)
     }
+
+    /// One beside a shared gesture on its key, and one alone there.
+    @Test("a profile's own gestures stay its own through a base switch")
+    func ownGesturesStayOwn() throws {
+        let model = try makeModel()
+        let core = model.core
+        let beside = GestureKey(.tap3, [.control, .option])
+        let alone = GestureKey(.tap2, [.control, .option])
+        func run(_ lua: String) -> KiwiDeskCore.GestureEntry {
+            .bound(.run(LuaAction(lua: lua, kind: .navigation)))
+        }
+        var config = try #require(core.guiConfigStore.load())
+        config.gesture["Coding"][beside] = run(left)
+        try core.guiConfigStore.save(config)
+        model.reload()
+        let kept = makeTestModel(core: core)
+        kept.reload()
+        kept.setShortcutBase(.hyper)
+        let home = kept.encodedReach?.gestures.resolved(for: "Home")
+        var work = try core.profiles.read(name: "Work")
+        work.gesture = LayerGestures([
+            "Coding": GestureMap([
+                beside: run(space("1")), alone: run(space("1")),
+            ])
+        ])
+        try core.profiles.write(work)
+        model.reload()
+        model.setShortcutBase(.hyper)
+        let saved = model.encodedReach?.gestures
+        #expect(home != nil && saved?.resolved(for: "Home") == home)
+        for input in [GestureInput.tap3, .tap2] {
+            let row = LayerGestureKey("Coding", GestureKey(input, [.hyper]))
+            #expect(
+                saved?.resolved(for: "Work")[row.spelling]
+                    == run(space("1")).action
+            )
+        }
+    }
 }
