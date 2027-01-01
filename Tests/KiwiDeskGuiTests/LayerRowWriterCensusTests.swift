@@ -124,6 +124,13 @@ struct LayerRowWriterCensusTests {
                     + " saved ones, every action whose chord moved"
                     + " taken with it (BindingRevertSetTests)"
             ),
+        "KiwiDesk/Settings/BindingRevertSet+Switches.swift":
+            (
+                1,
+                "a layer's or lens's way back: its rows return where no"
+                    + " other has their chord or action (#4582,"
+                    + " LayerRevertRenameTests)"
+            ),
         "KiwiDeskCore/Config/LineupLuaArg.swift":
             (
                 1,
@@ -209,8 +216,9 @@ struct LayerRowWriterCensusTests {
                 2,
                 "an outside write's rows in place, their Space's name"
                     + " changed: adds none (#4477, SpaceRenameReachTests);"
-                    + " a layer added again takes the dedupe (#4575,"
-                    + " LayerSwitchGestureDraftTests)"
+                    + " a layer added again loses the keys the renames"
+                    + " take off the page, then the dedupe (#4582,"
+                    + " LayerRevertRenameTests)"
             ),
         "KiwiDeskCore/Config/RenameRecord+TakenBack.swift":
             (

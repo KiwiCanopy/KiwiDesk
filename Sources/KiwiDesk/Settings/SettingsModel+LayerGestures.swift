@@ -182,19 +182,20 @@ extension SettingsModel {
 
     /// A gesture that took the place of a switch to `stored`, a layer
     /// whose delete is taken back, stays this profile's own: the others
-    /// still have the switch there (#4582).
-    func keepGesturesHere(over stored: String) {
-        let saved = savedGestures()
-        for layer in saved.layers {
-            for (key, entry) in saved[layer].entries
-            where entry.action?.layerSwitches.contains(stored) == true {
-                let row = LayerGestureKey(layer, key).spelling
-                guard let now = config.gesture[layer][key],
-                    now.action != nil, now != entry,
-                    reachEdits.reach[.gesture]?[row] == nil
-                else { continue }
-                keepHere(row, isOff: false)
-            }
+    /// still have the switch there (#4582). One changed ahead of the
+    /// delete, in `changed`, goes to whom the user meant it for.
+    func keepGesturesHere(
+        over stored: String,
+        besides changed: Set<LayerGestureKey>
+    ) {
+        for saved in savedSwitches(to: stored)
+        where !changed.contains(saved.file) {
+            let row = saved.now.spelling
+            guard let now = config.gesture[saved.now.layer][saved.now.key],
+                now.action != nil, now != saved.entry,
+                reachEdits.reach[.gesture]?[row] == nil
+            else { continue }
+            keepHere(row, isOff: false)
         }
     }
 

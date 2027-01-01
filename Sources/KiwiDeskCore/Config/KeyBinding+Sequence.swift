@@ -152,7 +152,7 @@ extension KeyBinding {
             if let at = keys.firstIndex(where: { $0.id == key.id }) {
                 keys[at] = keys[at].restoringEndKeys(of: key, where: isBack)
             } else if Self.stepKey(holding: key.combo, in: keys) == nil,
-                let back = key.mappingEndKeys({ isBack($0) ? $0 : nil })
+                let back = key.keepingEndKeys(where: isBack)
             {
                 keys.insert(back, at: min(place, keys.count))
             }
@@ -160,5 +160,16 @@ extension KeyBinding {
         var root = self
         root.steps = keys
         return root
+    }
+
+    /// This key with the end keys `isKept` names alone, nil where none is
+    /// left: a branch the user removed never returns empty.
+    private func keepingEndKeys(
+        where isKept: (KeyBinding) -> Bool
+    ) -> KeyBinding? {
+        guard let steps else { return isKept(self) ? self : nil }
+        var node = self
+        node.steps = steps.compactMap { $0.keepingEndKeys(where: isKept) }
+        return node.steps?.isEmpty == false ? node : nil
     }
 }

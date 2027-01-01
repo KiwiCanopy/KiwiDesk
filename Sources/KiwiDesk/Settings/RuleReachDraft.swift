@@ -75,7 +75,7 @@ struct RuleReachEdits: Equatable {
     /// Layer edits (#2022), keyed by the layer's name on the page.
     var layers: [String: LayerEdit] = [:]
     /// Stored layers the draft deleted, and how far.
-    var deletedLayers: [String: RuleRemoval] = [:]
+    var deletedLayers: [String: LayerDelete] = [:]
     /// The lens page's draft (#2103), nil while it changes nothing.
     var lenses: LensEdits?
 

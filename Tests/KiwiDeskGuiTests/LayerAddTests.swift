@@ -157,7 +157,9 @@ struct LayerAddTests {
         #expect(model.layerAdmission("Gaming") == .new)
         #expect(model.addLayer("Gaming"))
         #expect(model.reachEdits.layers["Gaming"]?.stored == nil)
-        #expect(model.reachEdits.deletedLayers["Gaming"] == .everywhere)
+        #expect(
+            model.reachEdits.deletedLayers["Gaming"]?.removal == .everywhere
+        )
     }
 
     @Test("a rename never takes a shared layer's name, loaded page")

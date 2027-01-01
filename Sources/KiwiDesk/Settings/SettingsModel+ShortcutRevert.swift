@@ -166,6 +166,7 @@ extension SettingsModel {
         chordsStay: Bool = false
     ) {
         let sides = layerRevertSides(stored: stored, page: page)
+        let delete = sides.stored.flatMap { reachEdits.deletedLayers[$0] }
         if let page = sides.page {
             turnOffGestures(toAdded: page, stored: sides.stored)
             if let stored = sides.stored {
@@ -207,12 +208,18 @@ extension SettingsModel {
                     config.layers = all.layers
                     back = all.rows
                 }
-                let trashed = (edits.removal[.key] ?? [:]).keys
+                // ↺ means as saved; an add leaves what was gone before.
+                var gone: Set<UUID> = []
+                if chordsStay {
+                    let trashed = (edits.removal[.key] ?? [:]).keys
+                    gone = Set(trashed.compactMap { UUID(uuidString: $0) })
+                        .union(delete?.rows ?? [])
+                }
                 let rest = BindingRevertSet.restoreSwitches(
-                    to: stored,
+                    .layer(stored, of: baseline),
                     draft: config.layers,
                     baseline: baseline,
-                    trashed: Set(trashed.compactMap { UUID(uuidString: $0) })
+                    gone: gone
                 )
                 config.layers = rest.layers
                 takeSavedGestures(of: stored, edits)
@@ -230,7 +237,9 @@ extension SettingsModel {
         }
         edits.pruneRows(to: config.layers)
         reachEdits = edits
-        if let stored = sides.stored { keepGesturesHere(over: stored) }
+        if let stored = sides.stored, let delete {
+            keepGesturesHere(over: stored, besides: delete.gestures)
+        }
     }
 
     /// One profile's membership of `page` — or the shared base's,

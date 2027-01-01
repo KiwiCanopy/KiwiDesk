@@ -62,13 +62,17 @@ extension SettingsModel {
         for name in deleted { files.gesture[name] = GestureMap() }
         var held = HeldChords()
         let shown = Set(config.layers.flatMap(\.bindings).map(\.id))
+        let gone = reachEdits.deletedLayers.values.reduce(Set<UUID>()) {
+            $0.union($1.rows)
+        }
         let left = Set(
             drafted(cleanConfig, reachEdits).flatMap(\.bindings).map(\.id)
         )
         for layer in drafted(files, bare) {
             held.rows[layer.name] = layer.bindings.filter {
                 let row = $0.id.uuidString
-                guard !shown.contains($0.id) else { return false }
+                guard !shown.contains($0.id), !gone.contains($0.id)
+                else { return false }
                 return reachEdits.removal[.key]?[row] == nil
                     ? !left.contains($0.id) : trashed.contains(row)
             }

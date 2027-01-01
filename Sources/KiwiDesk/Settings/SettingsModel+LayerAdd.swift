@@ -10,7 +10,7 @@ extension SettingsModel {
     /// the page already has.
     func layerAdmission(_ name: String) -> LayerAdmission? {
         guard !name.isEmpty, !pageHasLayer(name) else { return nil }
-        if addUndoesDelete(name) { return .rejoin }
+        if layerToReturn(name) != nil { return .rejoin }
         return layeredReach?.layerAdmission(
             name,
             editing: reachProfile,
@@ -56,23 +56,14 @@ extension SettingsModel {
         pageHasLayer(name) ? LayerReachWords.onPage(name) : nil
     }
 
-    /// Whether adding `name` takes back its delete here, which is not
-    /// saved yet: the layer returns as the saved page has it, with the
-    /// profile's own changes (#4582). After a Save it joins the shared
-    /// one.
-    private func addUndoesDelete(_ name: String) -> Bool {
-        reachEdits.deletedLayers[name] == .here
-            && cleanConfig.layers.contains { $0.name == name }
-    }
-
     /// The icon a rejoined shared layer brings, which Add keeps,
     /// empty for none; nil where Add would not rejoin.
     func rejoinedLayerIcon(_ name: String) -> String? {
         guard layerAdmission(name) == .rejoin else { return nil }
         let back =
-            addUndoesDelete(name)
-            ? cleanConfig.layers.first { $0.name == name }
-            : storedSharedLayer(name)
+            layerToReturn(name).flatMap { stored in
+                cleanConfig.layers.first { $0.name == stored }
+            } ?? storedSharedLayer(name)
         return back?.icon ?? ""
     }
 
@@ -94,10 +85,16 @@ extension SettingsModel {
     /// takes `icon`; a rejoined shared one keeps its own.
     @discardableResult
     func addLayer(_ name: String, icon: String? = nil) -> Bool {
-        switch layerAdmission(name) {
-        case .rejoin? where addUndoesDelete(name):
-            revertLayer(stored: name, page: nil, chordsStay: true)
+        // Not saved yet, its delete here is taken back: the layer has the
+        // profile's own changes and its name on the page (#4582).
+        if !name.isEmpty, !pageHasLayer(name),
+            let stored = layerToReturn(name)
+        {
+            revertLayer(stored: stored, page: nil, chordsStay: true)
+            renameLayer(stored, to: name)
             return true
+        }
+        switch layerAdmission(name) {
         case .rejoin?:
             guard let shared = storedSharedLayer(name) else { return false }
             config.layers = KeyLayerEdits.insertLayer(

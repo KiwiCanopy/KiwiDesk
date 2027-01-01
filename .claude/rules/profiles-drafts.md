@@ -14,6 +14,10 @@ paths:
   - "Sources/KiwiDesk/Settings/LensEdits.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+*Revert.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+HeldChords.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+LayerAdd.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+LayerReachEdit.swift"
+  - "Sources/KiwiDesk/Settings/BindingRevertSet*.swift"
+  - "Sources/KiwiDesk/Settings/LayerDelete.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+*Base*.swift"
   - "Sources/KiwiDesk/Settings/SettingsRevertRegister+Rules.swift"
   - "Sources/KiwiDesk/Settings/SettingsDraftDiff.swift"
@@ -110,6 +114,10 @@ as a membership the pass places (`LayerReachLifecycleTests` ▸
 layer (`RuleReachTable.setRows`). A row in a layer the base does
 not share starts on that layer's holders on the loaded page, never
 shared (`LayerReachLifecycleTests` ▸ `listedLayerRowStaysListed`).
+A layer that stops being shared takes the shared gestures that switch
+to it along, each profile keeping them as its own
+(`LayerSwitchGestureDraftTests` ▸ `unsharedLayerTakesItsGestures`,
+#4574).
 
 A row pick is keyed `layer␟lua`, so a layer renamed, deleted or
 narrowed moves, drops or trims its picks through the one
@@ -140,6 +148,15 @@ a held chord kept on `⌃⌥` stays there after the Save, when the list of
 rows left can no longer say why (`LayerRevertRenameTests` ▸
 `deleteHereAndSwitchStaysHere`, `editsAfterTheBaseStayApart`,
 `savedDeleteThenSwitch`, `thereAndBackKeepsHome`).
+
+**Adding back a layer deleted in the same draft is its delete's ↺
+(#4582)**: `addLayer` goes through `revertLayer(chordsStay:)`, never a
+second rebuild. It differs in what it leaves alone: a shortcut or
+gesture that took a switch's place since keeps it, in this profile
+alone, and a switch the user had removed before the delete stays away.
+Both come from `LayerDelete`, recorded at the delete, never guessed
+from the page (`LayerRevertRenameTests` ▸ `addEqualsNoDelete`,
+`changeBeforeStays`, `takenChordStays`).
 
 **The loaded profile's page holds its RESOLVED rules, so the
 draft is not the sidecar.** On the live target the draft's app

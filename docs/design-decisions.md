@@ -15729,7 +15729,10 @@ the chip, which would be a channel only a pointer finds:
   layer holds is refused at Add, since the two layers would merge;
   the name of a shared layer the profile left out rejoins it on
   the loaded page and is refused on a stored one (owner ruling
-  2026-10-08), and a row added to a layer only some profiles have
+  2026-10-08). Added back before the Save, a layer deleted here
+  returns with the profile's own changes, as if it had never been
+  deleted; after the Save the delete is done, and the name joins
+  the shared layer (owner ruling 2027-01-01, #4582). And a row added to a layer only some profiles have
   stays theirs. On a stored page a layer another profile shares is
   read but not renamed, deleted or joined — that is the loaded
   page's, where the change is visible on screen — while a layer

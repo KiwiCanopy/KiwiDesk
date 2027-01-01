@@ -82,6 +82,24 @@ struct LayerRevertRenameTests {
                         steps: [
                             KeyBinding(combo: "c", lua: coding),
                             KeyBinding(combo: "l", lua: left),
+                            KeyBinding(
+                                combo: "w",
+                                lua: KeybindingCatalog.toggleLens("Writing")
+                                    .lua
+                            ),
+                            KeyBinding.sequence(
+                                combo: "m",
+                                label: "Move",
+                                steps: [
+                                    KeyBinding(combo: "c", lua: coding),
+                                    KeyBinding(combo: "l", lua: left),
+                                ]
+                            ),
+                            KeyBinding.sequence(
+                                combo: "n",
+                                label: "No switch",
+                                steps: [KeyBinding(combo: "l", lua: left)]
+                            ),
                         ]
                     ),
                 ]

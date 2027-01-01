@@ -131,7 +131,7 @@ struct KeySequenceReaderCensusTests {
             ),
         "KiwiDeskCore/Config/RenameRecord+Incoming.swift":
             (
-                3,
+                5,
                 "an outside write's texts: a sequence by its end keys"
                     + " (#4477); a layer added again, for the dedupe:"
                     + " a leader has no action (#4575)"

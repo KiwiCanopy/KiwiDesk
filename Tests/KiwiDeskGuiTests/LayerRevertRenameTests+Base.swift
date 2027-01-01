@@ -287,6 +287,23 @@ extension LayerRevertRenameTests {
         #expect(action.layerSwitches == ["Other"])
     }
 
+    /// The user took no chord, so the add keeps nothing off it (#4582).
+    @Test(
+        "a layer added back after a base switch is the base switch alone",
+        arguments: After.allCases
+    )
+    func addAfterTheBase(after: After) throws {
+        let kept = try makeModel()
+        try after.prepare(kept)
+        try after.apply(kept)
+        let model = try makeModel()
+        try after.prepare(model)
+        model.deleteLayer("Other", .here)
+        try after.apply(model)
+        #expect(model.addLayer("Other"))
+        try expectSame(model, kept)
+    }
+
     func expectSame(_ model: SettingsModel, _ kept: SettingsModel) throws {
         #expect(try state(model) == state(kept))
         #expect(model.config.gesture == kept.config.gesture)
