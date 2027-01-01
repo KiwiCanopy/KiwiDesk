@@ -12,15 +12,10 @@ extension SettingsModel {
         let edits = edits ?? reachEdits
         var clean = diffBaseline
         for name in edits.deletedLayers.keys {
-            let map = clean.gesture[name]
             clean.gesture = clean.gesture.removing(
                 name,
                 over: clean.shortcutBase
             )
-            // Deleted here, then joined again: the layer is back.
-            if edits.layers[name]?.stored == name {
-                clean.gesture[name] = map
-            }
         }
         var names: [String: String] = [:]
         for (page, edit) in edits.layers {
@@ -31,36 +26,42 @@ extension SettingsModel {
     }
 
     /// Layer `name` goes out of the draft's gestures, its map and every
-    /// switch to it. A gesture turned off that way is off in this
-    /// profile alone: the files drop the saved switches with the layer
-    /// (`RuleReachSnapshot.dropGestureLayer`), and on a key the draft
-    /// gave a switch they still have the action before it, which no
+    /// switch to it. What that turns off is off in this profile alone:
+    /// the files drop the saved switches with the layer
+    /// (`RuleReachSnapshot.dropGestureLayer`), and where the draft gave
+    /// a gesture a switch they still have the action before it, which no
     /// other profile loses.
     func turnOffGestures(to name: String) {
         let saved = savedGestures()
         let left = config.gesture.removing(name, over: config.shortcutBase)
         for layer in config.gesture.layers where layer != name {
             for (key, entry) in config.gesture[layer].entries
-            where entry.action != nil && left[layer][key]?.action == nil
-                && entry != saved[layer][key]
-            {
-                // Reads the row, so ahead of the write (#4418).
-                recordRemoval(
-                    .gesture,
-                    LayerGestureKey(layer, key).spelling,
-                    .here
-                )
+            where entry != saved[layer][key] && entry != left[layer][key] {
+                let row = LayerGestureKey(layer, key).spelling
+                keepHere(row, isOff: left[layer][key]?.action == nil)
             }
         }
         config.gesture = left
     }
 
-    /// Gives layer `stored`, back on the page, its saved gestures and
-    /// each saved switch to it its delete turned off, save one the draft
-    /// moved or trashed.
-    func restoreGestures(of stored: String, _ edits: RuleReachEdits) {
+    /// Ahead of the write, since a removal reads the row (#4418).
+    private func keepHere(_ row: String, isOff: Bool) {
+        guard let editing = reachProfile else { return }
+        if !isOff {
+            // One direction went; the others stay, here alone too.
+            reachEdits.reach[.gesture, default: [:]][row] =
+                ReachPick(reach: .listed([editing]))
+        } else if reachEdits.removal[.gesture]?[row] == nil {
+            // A trash the user answered stands.
+            recordRemoval(.gesture, row, .here)
+        }
+    }
+
+    /// Each saved switch to `stored`, a layer whose delete is taken
+    /// back, that the delete turned off, save one the draft moved or
+    /// trashed.
+    func restoreSwitchGestures(to stored: String, _ edits: RuleReachEdits) {
         var saved = savedGestures(edits)
-        config.gesture[stored] = saved[stored]
         for layer in saved.layers {
             for key in saved[layer].entries.keys {
                 let row = ReachSubject(
@@ -114,8 +115,7 @@ extension SettingsModel {
     func gesturesWithoutLayerEdits() -> LayerGestures {
         let was = diffBaseline.onShortcutBase(config.shortcutBase).gesture
         let followed = savedGestures()
-        var stored: [String: String] = [:]
-        for (page, edit) in reachEdits.layers { stored[page] = edit.stored }
+        let stored = reachEdits.layers.compactMapValues(\.stored)
         let pages = Dictionary(stored.map { ($1, $0) }) { first, _ in first }
         var out = config.gesture.renaming(stored)
         for layer in was.layers {

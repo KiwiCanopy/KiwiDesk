@@ -164,11 +164,19 @@ extension SettingsRevertRegister {
     private static let layers = RevertWriter.all([
         // Ahead of the layers, whose edits it reads (#4510).
         RevertWriter(paths: []) { model, _ in
+            // The gestures go back to the saved base's keys with it.
+            if model.config.shortcutBase != model.diffBaseline.shortcutBase {
+                shortcutBase.apply(model, nil)
+            }
             for (page, edit) in model.reachEdits.layers
             where edit.stored == nil {
                 model.turnOffGestures(to: page)
             }
             model.config.gesture = model.gesturesWithoutLayerEdits()
+            LayerGesturePicks.renamed(
+                &model.reachEdits,
+                model.reachEdits.layers.compactMapValues(\.stored)
+            )
         },
         .leaf(\.layers), .leaf(\.shortcutBase),
     ]).then { model, _ in
