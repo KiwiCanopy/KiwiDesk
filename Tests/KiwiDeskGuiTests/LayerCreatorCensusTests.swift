@@ -25,8 +25,9 @@ import Testing
         "Settings/SettingsModel+LayerAdd.swift": 2,
         // A layer revert puts back the layer the saved page holds
         // and drops its edit, so the page's layer set is the
-        // stored one again and owes no record (#2412).
-        "Settings/SettingsModel+ShortcutRevert.swift": 1,
+        // stored one again and owes no record (#2412). The way back of
+        // every layer does the same and drops every edit (#4581).
+        "Settings/SettingsModel+ShortcutRevert.swift": 2,
         // The names a filing pass knows, on a copy no page draws.
         "Settings/SettingsModel+LiveShortcuts.swift": 1,
     ]
