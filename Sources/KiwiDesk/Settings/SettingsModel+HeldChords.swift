@@ -85,10 +85,10 @@ extension SettingsModel {
         let before = savedGestures(bare, of: files)
         let after = savedGestures(of: cleanConfig)
         for layer in before.layers {
-            for (key, entry) in before[layer].entries
-            where config.gesture[layer][key]?.action == nil {
-                guard let action = entry.action else { continue }
+            for (key, entry) in before[layer].entries {
                 let row = LayerGestureKey(layer, key)
+                guard let action = entry.action, !config.showsGesture(row)
+                else { continue }
                 let subject = ReachSubject(family: .gesture, key: row.spelling)
                 let isHeld =
                     reachEdits.removal[.gesture]?[row.spelling] == nil
