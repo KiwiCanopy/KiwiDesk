@@ -79,10 +79,13 @@ extension LayerRevertRenameTests {
     /// Home's row stays shared, so its way back is the shared one (#4579).
     @Test("a base switch there and back leaves another profile its rows")
     func thereAndBackKeepsHome() throws {
+        // The delete takes the tick's edit with it: Home has the layer.
         func switched(deleting: Bool) throws -> SettingsModel {
             let model = try makeModel()
-            model.setLayerProfile("Other", "Home", false)
-            if deleting { model.deleteLayer("Other", .here) }
+            if deleting {
+                model.setLayerProfile("Other", "Home", false)
+                model.deleteLayer("Other", .here)
+            }
             try #require(model.saveRuleReach() == .landed)
             model.reload()
             for base in [ShortcutBase.hyper, .standard] {
@@ -94,7 +97,9 @@ extension LayerRevertRenameTests {
         }
         let kept = try switched(deleting: false)
         let model = try switched(deleting: true)
-        #expect(try state(model)[3] == state(kept)[3])
+        let (now, want) = (try state(model)[3], try state(kept)[3])
+        #expect(now == want)
+        #expect(now.contains { $0.contains("switch_layer(\"Other\")") })
         #expect(
             model.encodedReach?.gestures.resolved(for: "Home")
                 == kept.encodedReach?.gestures.resolved(for: "Home")

@@ -17646,12 +17646,7 @@ rebound off the base stays where they put it, and a target another
 row of the page holds is refused and named with its holder, since
 nothing KiwiDesk writes gives an action a second chord in a layer —
 a holder in another profile's own rows is not looked for, the
-residue of moving a keymap that profile only inherits. A shared row
-the page does not show holds its chord too, and so does one that an
-unsaved delete of a layer took off (#4579): the other profiles still
-have a row there, and a shared row moved onto it would take the chord
-from them. The profile's own rows stop for it as well, though they
-would take nothing, so that one rule says what the switch moves. A shared
+residue of moving a keymap that profile only inherits. A shared
 row a profile leaves out moves too, and the mark that leaves it
 out moves with it (owner and ui-designer ruling, 2026-10-20): a
 profile names a left-out row by its chord, so moving the row
@@ -17671,6 +17666,15 @@ user recorded on `✦F` themselves moves back with the rest —
 telling it from a moved one would take the stored list the ruling
 refused, and a list that outlives a re-recording is wrong the
 first time the user edits a row.
+
+:::unreleased
+A shared row the page does not show holds its chord too, and so does
+one that an unsaved delete of a layer took off (#4579): the other
+profiles still have a row there, and a shared row moved onto it would
+take the chord from them. The profile's own rows stop for it as well,
+though they would take nothing, so that one rule says what the switch
+moves.
+:::
 
 **Without a Hyper key the switch is drawn greyed on `⌃⌥`,** since
 the setting that turns it on sits directly above it in the same
@@ -23829,6 +23833,12 @@ like every other settle (#48), and gated on whether a painted
 bar draws OR announces the title (#937) — so a vertical bar,
 which draws icons alone but announces the title, still
 schedules.
+
+:::unreleased
+A cell plate on screen shows its window's title as well, so it
+schedules the same refresh, which dresses the plate
+([#4586](https://github.com/KiwiCanopy/KiwiDesk/issues/4586)).
+:::
 
 **[Principle] One shelf holds both bars on one plate, and a
 field both bars read is stored once, on it.**

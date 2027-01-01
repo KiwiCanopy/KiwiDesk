@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit reviews every pull request but the bots' and only ever
+# comments. packaging-and-release-ci.md says what must stay off.
+# A key that is missing here takes CodeRabbit's default, and many
+# defaults are on.
+inheritance: false
+early_access: false
+
+verify:
+  auto_verify:
+    enabled: false
+
+reviews:
+  auto_review:
+    enabled: true
+    # Ours are drafts until they land, and CI runs meanwhile.
+    drafts: true
+    # Once per pull request: every push would use up the hourly
+    # limit, a merge of main included. AGENTS.md says when to ask.
+    auto_incremental_review: false
+    # The PR's author, exact and case-sensitive.
+    ignore_usernames:
+      - "dependabot[bot]"
+      - "github-actions[bot]"
+
+  path_instructions:
+    - path: "**"
+      instructions: >-
+        Review against AGENTS.md and the .claude/rules file whose
+        paths match, and name the rule a finding breaks. Report
+        defects and broken rules, not matters of taste.
+
+  # No verdict, no check and no commit status.
+  auto_approvals:
+    enabled: false
+  review_progress: false
+  commit_status: false
+  fail_commit_status: false
+  pre_merge_checks:
+    docstrings:
+      mode: "off"
+    title:
+      mode: "off"
+    description:
+      mode: "off"
+    issue_assessment:
+      mode: "off"
+
+  # Nothing written into the pull request itself. A summary that
+  # someone asks for should go into the comment, and the placeholder is
+  # one nobody types: its default, "@coderabbitai" in a title,
+  # rewrites that title.
+  high_level_summary: false
+  high_level_summary_in_walkthrough: true
+  auto_title_placeholder: "[coderabbit-title-is-off]"
+  suggested_labels: false
+  auto_apply_labels: false
+  suggested_reviewers: false
+  auto_assign_reviewers: false
+
+  # Shorter comments.
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  related_issues: false
+  related_prs: false
+  in_progress_fortune: false
+  poem: false
+  slop_detection:
+    enabled: false
+
+  # No commits and no pull requests.
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+
+# Answers only when someone mentions it.
+chat:
+  auto_reply: false
+  art: false
+
+knowledge_base:
+  # Reads AGENTS.md and .claude/rules by itself.
+  code_guidelines:
+    enabled: true
+
+issue_enrichment:
+  auto_enrich:
+    enabled: false
+  planning:
+    enabled: false
+    auto_planning:
+      enabled: false
+  labeling:
+    auto_apply_labels: false

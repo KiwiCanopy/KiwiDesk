@@ -61,9 +61,10 @@ final class DeferredTasks {
         /// deliberately: a refusal riding a drop's part-spent
         /// deadline could fire early and strand a true close.
         case removalRecheck
-        /// Bar re-render on a drawn title change — the one slot
-        /// whose reschedule is the POINT: cancel-and-replace turns
-        /// a keystroke-rate burst into one refresh when it stops.
+        /// Bar and cell plate re-render on a drawn title change —
+        /// the one slot whose reschedule is the POINT:
+        /// cancel-and-replace turns a keystroke-rate burst into one
+        /// refresh when it stops.
         case barTitleRefresh
         /// Bar re-render on a float's own move or resize (#2234):
         /// it changes which tiles an App Bar item finds covered

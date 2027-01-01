@@ -246,10 +246,10 @@ extension KiwiCore {
             if effects.floatFlipped {
                 retile()
             } else {
-                // The bars draw titles, so this is a render
-                // input — but only a render one. Skipped when
-                // the float flip already retiled: that pass
-                // rebuilds the bars itself.
+                // The bars and the cell plates draw titles, so
+                // this is a render input — but only a render one.
+                // Skipped when the float flip already retiled:
+                // that pass rebuilds both itself.
                 handleTitleChangedForBars(id)
             }
         case .appTerminated:
