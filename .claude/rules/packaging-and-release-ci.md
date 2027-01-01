@@ -219,10 +219,11 @@ write each "off" out: a missing key takes its default, and many are on
 `chat.allow_non_org_members` stays on, so that a contributor can
 question a finding, and no key turns off issue creation alone.
 
-**The file is a setting, not a lock** (read 2027-01-01). CodeRabbit
-takes it from the head of a pull request whose author can write here,
-so a change to it counts before it merges; a fork's comes from the
-base. The app holds write access to code, pull requests and workflows,
+**The file is a setting, not a lock.** CodeRabbit takes it from the
+default branch, as its first review here named ("Source mode: Default
+branch", KiwiCanopy/KiwiDesk#4601, 2027-01-01), so a change to it
+counts once it has landed. That choice sits in the app's own settings,
+outside this repository. The app holds write access to code, pull requests and workflows,
 so GitHub's own settings hold it: `main` takes a push or a merge only
 from `scripts/protect-main.sh`'s `MERGERS` (`ProtectMainTests`), and
 the tag ruleset refuses its `v*` tag. **No app and no other account

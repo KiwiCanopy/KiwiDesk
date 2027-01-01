@@ -211,4 +211,57 @@ struct StashOutgoingOnlyTests {
         #expect(c.parksSkipped == 2)
         #expect(c.parksIssued == 1)
     }
+
+    /// A screen's usable area is a WindowServer round trip, so the
+    /// stash reads it a fixed number of times, however many windows
+    /// it parks, those on no screen included.
+    @Test(
+        "Parking more windows reads no screen again",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func stashReadsEachScreenOnce() throws {
+        let (core, _) = makeCore()
+        let fallback = try #require(ScreenList.all.first)
+        let saved = GeometryUtils.appKitVisibleFrameOverride
+        defer { GeometryUtils.appKitVisibleFrameOverride = saved }
+        var reads = 0
+        GeometryUtils.appKitVisibleFrameOverride = { screen in
+            reads += 1
+            return saved?(screen) ?? screen.frame
+        }
+        func stashReads() -> Int {
+            reads = 0
+            core.tiler.stashInactive(
+                state: core.state,
+                fallback: fallback,
+                forcesDepartures: false
+            )
+            return reads
+        }
+        func hide(_ ids: Range<UInt32>, at frame: CGRect) {
+            for id in ids.map({ WindowID($0) }) {
+                core.state.apply(
+                    .windowCreated(
+                        ManagedWindow(
+                            id: id,
+                            pid: 1,
+                            appName: "A",
+                            title: "",
+                            frame: frame
+                        )
+                    )
+                )
+                core.state.workspaces.add(id, to: SpaceID(3))
+            }
+        }
+        let screen = GeometryUtils.axVisibleFrame(of: fallback)
+        let nowhere = CGRect(x: -9e4, y: -9e4, width: 400, height: 300)
+        hide(10..<11, at: screen)
+        hide(20..<21, at: nowhere)
+        let few = stashReads()
+        #expect(few > 0)
+        hide(11..<20, at: screen)
+        hide(21..<30, at: nowhere)
+        #expect(stashReads() == few)
+    }
 }

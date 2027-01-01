@@ -95,10 +95,6 @@ extension KiwiCore {
         guard style.enabled, let space = activeSpace,
             !tilingOffHidesRings(on: space.id)
         else { return [] }
-        // Layout slots identify the active space's tiled windows and
-        // provide fallback geometry; drawing below uses each real
-        // frame so apps that clamp their size still get an exact ring.
-        let targets = tiler.calculatedFrames(state: state)
         // Tiled membership includes tiled-sticky travelers injected
         // into the active space (#414 v2). The focused window is the
         // same `focusAnchor` the App Bar / Scrolling / Monocle already
@@ -131,11 +127,11 @@ extension KiwiCore {
                     || presents(id, at: window.frame)
             }
         )
+        // Each ring wraps the window's REAL frame, which an app may
+        // have clamped larger than the slot it was assigned.
         let slots = (space.windows + travelers).compactMap {
             id -> (id: WindowID, frame: CGRect)? in
-            guard let frame = targets[id] ?? state.windows[id]?.frame
-            else { return nil }
-            return (id: id, frame: frame)
+            state.windows[id].map { (id: id, frame: $0.frame) }
         }
         // While an own key window that is NOT the anchor is
         // active (Sparkle's update alert: the #929 flow
@@ -168,23 +164,18 @@ extension KiwiCore {
             focusedRingSuppressed: suppressed,
             sheen: style.sheen
         )
-        // Draw each ring around the window's REAL frame (its
-        // actual on-screen size, which an app may have clamped
-        // larger than the slot), not the slot it was assigned.
-        // Falls back to the slot only until the first AX echo.
         let carried = stickyReachCarried()
         return chosen.map { spec in
-            let frame = state.windows[spec.window]?.frame ?? spec.frame
-            return BorderManager.Spec(
+            BorderManager.Spec(
                 window: spec.window,
-                frame: frame,
+                frame: spec.frame,
                 colorHex: spec.colorHex,
                 width: spec.width,
                 cornerStyle: spec.cornerStyle,
                 glowBlur: spec.glowBlur,
                 sheen: spec.sheen,
                 spansDesktops: carried.contains(spec.window),
-                desktop: shownDesktop(at: frame)
+                desktop: shownDesktop(at: spec.frame)
             )
         }
     }

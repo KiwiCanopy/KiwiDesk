@@ -36,10 +36,23 @@ extension KiwiCore {
         thenFocus focused: WindowID?,
         emptyHandOff: EmptySwitchHandOff? = nil
     ) {
+        raiseFloats(
+            floatRaisePasses(excluding: focused),
+            thenFocus: focused,
+            emptyHandOff: emptyHandOff
+        )
+    }
+
+    /// `raiseFloatsAndSticky` over passes its caller already built:
+    /// each build reads every float's bounds from the WindowServer.
+    private func raiseFloats(
+        _ passes: [RaisePass],
+        thenFocus focused: WindowID?,
+        emptyHandOff: EmptySwitchHandOff?
+    ) {
         // A raise starting now supersedes one scheduled or owed.
         deferred.cancel(.floatRaise)
         floatRaiseDebt.owed = nil
-        let passes = floatRaisePasses(excluding: focused)
         guard !passes.isEmpty else {
             if let focused {
                 focusWindow(focused, refocusRetile: false, warp: false)
@@ -117,8 +130,9 @@ extension KiwiCore {
     /// pass to raise — the caller has already focused `id`, so the
     /// direct hand-off would focus it twice.
     func raiseLandingFloats(thenFocus id: WindowID) {
-        guard !floatRaisePasses(excluding: id).isEmpty else { return }
-        raiseFloatsAndSticky(thenFocus: id)
+        let passes = floatRaisePasses(excluding: id)
+        guard !passes.isEmpty else { return }
+        raiseFloats(passes, thenFocus: id, emptyHandOff: nil)
     }
 
     /// Re-raises the float layer after focus lands on a tiled
