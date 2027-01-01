@@ -15,7 +15,8 @@ extension SpaceOverviewController {
     static let keysGrace: TimeInterval = 0.8
 
     /// Takes a lost keyboard back for a moment. The card that goes
-    /// hands it to the app behind (measured, macOS 27.3).
+    /// hands it to the app behind, and a window that enters or leaves
+    /// the shown Space moves the focus (measured, macOS 27.3).
     func keepKeys() {
         keepsKeysUntil = JumpActs.uptime() + Self.keysGrace
     }

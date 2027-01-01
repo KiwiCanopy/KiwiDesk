@@ -37,6 +37,29 @@ struct SpaceOverviewKeysKeptTests {
                 field: SpaceOverviewField(frame: .zero)
             )
             JumpActs.uptime = { [unowned self] in now }
+            // Space 1 is the active one.
+            for raw in [UInt32(1), 2] {
+                core.state.apply(.windowCreated(window(raw)))
+            }
+            for raw in [UInt32(3), 4, 5] {
+                core.state.windows.upsert(window(raw))
+                core.state.workspaces.add(WindowID(raw), to: "2")
+            }
+            core.state.workspaces.focus(WindowID(1), in: "1")
+            controller.watch()
+        }
+
+        /// Each of an app of its own.
+        private func window(_ raw: UInt32) -> ManagedWindow {
+            ManagedWindow(
+                id: WindowID(raw),
+                pid: pid_t(90_000 + raw),
+                appName: "App \(raw)"
+            )
+        }
+
+        func run(_ command: String, _ args: JSONValue...) -> Bool {
+            core.execute(command, args: args).isSuccess
         }
 
         func end() { JumpActs.uptime = uptime }
@@ -62,5 +85,63 @@ struct SpaceOverviewKeysKeptTests {
         #expect(fixture.loses() && fixture.keyed == 1)
         fixture.now += 0.2
         #expect(!fixture.loses() && fixture.keyed == 1)
+    }
+
+    enum Way: CaseIterable {
+        case drop, dropBeside, several, swap, out
+        case moveToSpace, moveToWindow
+    }
+
+    @Test("every move into or out of the shown Space", arguments: Way.allCases)
+    func moves(_ way: Way) {
+        let fixture = Fixture()
+        defer { fixture.end() }
+        let core = fixture.core
+        let beside = KiwiCore.OverviewSlot(WindowID(1), .before)
+        func drop(
+            _ ids: [UInt32],
+            _ slot: KiwiCore.OverviewSlot?,
+            _ space: SpaceID = "1"
+        ) -> Bool {
+            core.overviewDrop(
+                ids.map { WindowID($0) },
+                at: slot,
+                in: space,
+                follow: false
+            ).isEmpty
+        }
+        let moved =
+            switch way {
+            case .drop: drop([3], nil)
+            case .dropBeside: drop([3], beside)
+            case .several: drop([3, 4], beside)
+            case .swap: core.overviewSwap(WindowID(3), WindowID(1))
+            case .out: drop([1], nil, "2")
+            case .moveToSpace:
+                fixture.run("move_to_space", .string("1"), .number(3))
+            case .moveToWindow:
+                fixture.run(
+                    "move_to_window",
+                    .number(1),
+                    .string("before"),
+                    .number(3)
+                )
+            }
+        #expect(moved)
+        #expect(fixture.loses() && fixture.keyed == 1)
+    }
+
+    @Test("a move that follows closes it")
+    func follows() {
+        let fixture = Fixture()
+        defer { fixture.end() }
+        #expect(
+            fixture.run(
+                "move_to_space_and_follow",
+                .string("2"),
+                .number(1)
+            )
+        )
+        #expect(!fixture.loses())
     }
 }
