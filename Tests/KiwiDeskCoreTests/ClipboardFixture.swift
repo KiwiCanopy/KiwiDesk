@@ -61,6 +61,7 @@ final class FakeClipboardDisk: @unchecked Sendable {
     private let lock = NSLock()
     private var failure: (any Error)?
     private var hasRoom: @Sendable () -> Bool = { false }
+    private var markFailure: (any Error)?
 
     /// Writes fail until `free`, or while `hasRoom` says no.
     func fill(
@@ -73,6 +74,21 @@ final class FakeClipboardDisk: @unchecked Sendable {
         }
     }
     func free() { lock.withLock { failure = nil } }
+
+    /// What macOS says of a folder it cannot leave out of Time
+    /// Machine on a full disk, measured on a 40 MB image (#4355).
+    func refuseMark() {
+        let cause = NSError(domain: NSOSStatusErrorDomain, code: -20)
+        let error = CocoaError(
+            .fileWriteUnknown,
+            userInfo: [NSUnderlyingErrorKey: cause]
+        )
+        lock.withLock { markFailure = error }
+    }
+
+    func checkMark() throws {
+        if let error = lock.withLock({ markFailure }) { throw error }
+    }
 
     func check() throws {
         let (failure, hasRoom) = lock.withLock { (failure, hasRoom) }
@@ -90,6 +106,11 @@ struct ClipboardDesk {
     var vault: ClipboardVault {
         var vault = ClipboardVault(machineDirectory: machine)
         vault.beforeWrite = { [disk] in try disk.check() }
+        let exclude = vault.exclude
+        vault.exclude = { [disk] in
+            try disk.checkMark()
+            try exclude($0)
+        }
         return vault
     }
 

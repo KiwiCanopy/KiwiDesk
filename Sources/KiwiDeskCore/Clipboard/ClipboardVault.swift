@@ -14,6 +14,8 @@ struct ClipboardVault: Sendable {
     /// Asked before each file is written; a test throws here what a
     /// full disk answers.
     var beforeWrite: @Sendable () throws -> Void = {}
+    /// Leaves a folder out of Time Machine.
+    var exclude: @Sendable (URL) throws -> Void = Self.excludeFromBackup
 
     init(machineDirectory: URL) {
         directory = machineDirectory.appendingPathComponent(
@@ -50,10 +52,28 @@ struct ClipboardVault: Sendable {
     /// leaves it out of Time Machine. `hasHistory` stays as it was.
     func prepareDirectory() throws {
         try create(directory)
+        do {
+            try exclude(directory)
+        } catch {
+            // On a full disk macOS says only that this failed (Cocoa 512
+            // over OSStatus -20), so a write tells (#4355).
+            try tryWriting()
+            throw error
+        }
+    }
+
+    private static func excludeFromBackup(_ folder: URL) throws {
         var excluded = URLResourceValues()
         excluded.isExcludedFromBackup = true
-        var folder = directory
+        var folder = folder
         try folder.setResourceValues(excluded)
+    }
+
+    private func tryWriting() throws {
+        let probe = directory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: probe) }
+        try beforeWrite()
+        try Data(count: 4_096).write(to: probe)
     }
 
     /// The sealed index, nil where there is none. A file that is

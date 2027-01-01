@@ -37,6 +37,23 @@ struct ClipboardFullDiskSwitchTests {
         #expect(next.status == .off)
     }
 
+    /// macOS does not call that failure a full disk.
+    @Test("A folder that lost its Time Machine mark does not stop it")
+    func offUnmarked() async throws {
+        try await begin()
+        bench.desk.disk.refuseMark()
+        #expect(throws: ClipboardSettingsFailure.notWritten) {
+            try recorder.turnOff()
+        }
+        #expect(recorder.isOn)
+        #expect(bench.desk.vault.hasHistory)
+        bench.desk.disk.fill()
+        #expect(try await recorder.turnOff().value)
+        #expect(!recorder.isOn)
+        #expect(!bench.desk.vault.hasHistory)
+        #expect(bench.file.read() == .absent)
+    }
+
     @Test("Off is stored once the history made room")
     func offStored() async throws {
         try await begin()
