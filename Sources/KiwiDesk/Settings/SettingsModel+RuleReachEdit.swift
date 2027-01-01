@@ -211,8 +211,9 @@ extension SettingsModel {
         _ removal: RuleRemoval
     ) {
         let row = ReachSubject(family: family, key: family.key(app))
-        let named = named(
+        let named = ruleNamed(
             removal,
+            row,
             ticked: picked(row) ?? renamedReach(row)?.reach
         )
         // A row the draft added leaves nothing to remove.
@@ -225,22 +226,10 @@ extension SettingsModel {
         leave(row, named)
     }
 
-    /// `removal` for the profiles the trash's label named: the ticked
-    /// ones (#4393, #4418), or those a rename left it (#4441).
-    func named(_ removal: RuleRemoval, ticked: RuleReach?) -> RuleRemoval {
-        guard removal == .everywhere, let editing = reachProfile else {
-            return removal
-        }
-        return .naming(
-            ticked: ticked,
-            editing: editing,
-            of: encodedReach?.keyLayers.profiles ?? []
-        )
-    }
-
     // MARK: - Internals
 
-    private func reading(
+    /// The checklist of `family`'s row for `app`.
+    func reading(
         _ family: RuleFamily,
         _ app: String
     ) -> RuleReachReading? {
@@ -270,15 +259,19 @@ extension SettingsModel {
     ) -> RuleReachReading? {
         guard let editing = reachProfile else { return nil }
         let key = app
-        let value = table.resolved(key, for: editing)
+        // A value of its own is no shared one, equal or not (#4448).
+        let sharers = table.sharers(of: key, editing: editing)
         var own: [String: String] = [:]
         var ownIsShared: Set<String> = []
-        for profile in table.profiles where profile != editing {
-            guard let other = table.resolved(key, for: profile),
-                other != value
+        var equalOwn: Set<String> = []
+        for profile in table.profiles where !sharers.contains(profile) {
+            guard let other = table.resolved(key, for: profile)
             else { continue }
             own[profile] = describe(other)
             if table.follows(key, profile) { ownIsShared.insert(profile) }
+            if other == table.resolved(key, for: editing) {
+                equalOwn.insert(profile)
+            }
         }
         let order = profileMenuOrder.filter(table.profiles.contains)
         var row = RuleReachReading(
@@ -288,17 +281,14 @@ extension SettingsModel {
             unreadable: unreadable,
             shared: table.follows(key, editing),
             hasShared: table.base[key] != nil,
-            users: Set(
-                table.profiles.filter {
-                    value != nil && table.resolved(key, for: $0) == value
-                }
-            ).union([editing]),
+            users: sharers,
             own: own,
             ownIsShared: ownIsShared,
             // Only the shared rule's own row names who left it out.
             leftOut: table.follows(key, editing)
                 ? Set(table.leftOut(key)).subtracting([editing]) : []
         )
+        row.equalOwn = equalOwn
         // A picked list the draft has not given a value yet changes
         // nothing in the table, so the ticks read the pick.
         if case .listed(let members) = picked {

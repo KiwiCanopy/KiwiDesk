@@ -43,18 +43,23 @@ extension RuleReachSnapshot {
             moves[layer] = moved.moves
         }
         var overrides: [(profile: String, override: LayerGestures?)] = []
-        // A gesture equal to the shared one follows it (#4299).
+        // A gesture equal to the shared one moves with it (#4299).
         let following = gestures.withoutCopies()
         for profile in gestures.profiles {
             let old = gestures.gestureOverride(for: profile)
             let own = following.gestureOverride(for: profile)
-            let new = own?.mapLayers { layer, map in
+            var new = own?.mapLayers { layer, map in
                 let followed = map.following(moves[layer] ?? [:])
                 guard profile == editing else { return followed }
                 return map.moved(onto: base, over: followed) {
                     !staying(LayerGestureKey(layer, $0))
                         && page.showsGesture(LayerGestureKey(layer, $1))
                 }
+            }
+            for copy in gestures.movedCopies(of: profile, by: moves)
+            where new?[copy.key.layer][copy.key.key] == nil {
+                new = new ?? LayerGestures()
+                new?[copy.key.layer][copy.key.key] = copy.entry
             }
             if new != old { movedGestureProfiles.insert(profile) }
             overrides.append((profile, new.flatMap { $0.isEmpty ? nil : $0 }))

@@ -54,6 +54,18 @@ struct ReachCommandTests {
         #expect(answer.data?.objectValue?["reach"] == .string("profiles"))
     }
 
+    /// No value moves, but both files now hold it (#4448).
+    @Test("a list names each profile whose value became its own")
+    func listWithoutAMove() throws {
+        let core = try Layers.core()
+        try core.profiles.write(KeepFixture.profile("Third"))
+        let answer = reach(core, "/focus_wrap", "Work", "Home")
+        #expect(answer.isSuccess, "\(answer.error ?? "")")
+        #expect(try wrap(core, "Home") != nil)
+        #expect(try wrap(core, "Third") == nil)
+        #expect(names(answer, "rule_profiles").sorted() == ["Home", "Work"])
+    }
+
     @Test("shared moves the value to the base, live too")
     func shared() throws {
         let core = try wrapping()

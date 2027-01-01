@@ -12,10 +12,11 @@ struct ReachStanding: Equatable {
 extension RuleReachTable {
     /// How `editing`'s value for `key` stands; nil where it has none.
     func standing(_ key: String, editing: String) -> ReachStanding? {
-        guard let value = resolved(key, for: editing) else { return nil }
+        guard resolved(key, for: editing) != nil else { return nil }
+        let sharers = sharers(of: key, editing: editing)
         return ReachStanding(
             isShared: follows(key, editing),
-            users: profiles.filter { resolved(key, for: $0) == value },
+            users: profiles.filter(sharers.contains),
             differing: differing(key, editing: editing)
         )
     }

@@ -25,6 +25,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+LookWallpaperCommand.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile+OwnValues.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+OwnValues.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+RuleTrash.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
   - "Sources/KiwiDeskCore/Config/RenameReach.swift"
   - "Sources/KiwiDeskCore/Config/PageRenames.swift"
@@ -175,9 +177,27 @@ is not rewritten (`RuleReachTableTests` ▸
 table's own entries, never as a difference of resolved values: an
 own value equal to the shared one is still the profile's (#4415,
 `ScrollGestureReachTests` ▸ `editKeepsAnotherOwnValue`), save a
-shortcut's copy, which profiles-keymap.md drops. A write that does
+shortcut's copy, which profiles-keymap.md drops. Ask whether a profile
+follows through `RuleReachTable.follows`, which reads the entry, never
+by comparing its value with the shared one (#4448,
+`RuleReachTableTests` ▸ `equalEntryIsOwn`, `OwnValueStaysTests`); a
+family stored as a difference writes an equal own value explicitly,
+and a tick that moves no value is still a row of the save pill
+(`ReachTickDirtyTests` ▸ `untickIsKept`). A write that does
 diff, a copy's, puts those values back through `Profile.keepOwnValues`,
-and a family new to it joins there (`ProfileCopyOwnValueTests`, #4417).
+and a family new to it joins there (`ProfileCopyOwnValueTests`, #4417);
+what the page's ticks make its own reaches a copy through
+`RuleReachSnapshot.writeOwnValues`, the writer a Save uses
+(`RuleReachFamilyParityTests` ▸ `ownValuesWriteEveryFamily`,
+`ReachTickDirtyTests` ▸ `untickIsCopied`). A trash on a rule records the
+tick its label read off the draft, through `ruleNamed`, since the files
+may still have the value on the other ground: a ticked profile loses the
+rule whatever value it has stored, one left unticked keeps its own, and
+a rule the draft added takes no stored one with it. Never rebuild that
+from a comparison of values (`RuleTrashReachTests` ▸
+`tickedSharedAfterAnEdit`, `RuleTrashReachTests` ▸
+`tickedByHandOverAnother`, `RuleReachGroundTests` ▸
+`tickWithNothingStored`, #4590).
 Move a row to another key through `carryPick`, which records the stored
 rule it was opened as; the encode takes that rule from the profiles
 ticked at the Save. A key can hold one stored rule and another row, so

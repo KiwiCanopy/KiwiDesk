@@ -36,9 +36,8 @@ struct RuleMoveChainTests {
         var base: [String: SpaceID]
         var own: [String: Own]
         var rows: [Row] = []
-        /// Each stored rule trashed: the profiles it was trashed for,
-        /// nil for every one that has its value.
-        var gone: [String: Set<String>?] = [:]
+        /// Each stored rule trashed, with the ticks it had then (#4590).
+        var gone: [String: RuleReach] = [:]
         var log: [String] = []
 
         func held(_ key: String, _ name: String) -> SpaceID? {
@@ -103,7 +102,15 @@ struct RuleMoveChainTests {
 
     private func written(_ row: Row, _ desk: Desk) -> Set<String> {
         guard let stored = row.stored else { return [] }
-        switch row.reach {
+        return written(stored, row.reach, desk)
+    }
+
+    private func written(
+        _ stored: String,
+        _ reach: RuleReach,
+        _ desk: Desk
+    ) -> Set<String> {
+        switch reach {
         case .listed(let members): return members
         case .shared(let joining):
             return Set(
@@ -136,20 +143,14 @@ struct RuleMoveChainTests {
                 own[name]?.removeValue(forKey: key)
             }
         }
-        for (key, names) in desk.gone {
-            let value = desk.held(key, "Work")
-            if names == nil, base[key] == value { dropBase(key) }
-            for name in names ?? Set(Self.names)
-            where desk.held(key, name) == value { lose(key, name) }
-        }
-        let moved = desk.rows.filter {
-            $0.stored != nil && $0.stored != $0.key
-        }
-        for row in moved {
-            guard let key = row.stored else { continue }
-            let losing = written(row, desk)
-            if row.reach.isShared || losing.count == 3 { dropBase(key) }
+        func take(_ key: String, _ reach: RuleReach) {
+            let losing = written(key, reach, desk)
+            if reach.isShared || losing.count == 3 { dropBase(key) }
             for name in losing { lose(key, name) }
+        }
+        for (key, reach) in desk.gone { take(key, reach) }
+        for row in desk.rows where row.stored != row.key {
+            if let key = row.stored { take(key, row.reach) }
         }
         return (base, own)
     }
@@ -251,15 +252,7 @@ struct RuleMoveChainTests {
             let isHere = Bool.random(using: &random)
             desk.log.append("trash \(row.key) here \(isHere)")
             if let stored = row.stored {
-                if isHere {
-                    desk.gone[stored] = .some(["Work"])
-                } else if case .listed(let members) = row.reach,
-                    members.count < 3
-                {
-                    desk.gone[stored] = .some(members)
-                } else {
-                    desk.gone[stored] = .some(nil)
-                }
+                desk.gone[stored] = isHere ? .listed(["Work"]) : row.reach
             }
             let page = Self.fragments.map(Self.row).first {
                 $0.key == row.key

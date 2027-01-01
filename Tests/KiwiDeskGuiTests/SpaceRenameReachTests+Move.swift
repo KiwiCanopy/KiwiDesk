@@ -260,6 +260,24 @@ extension SpaceRenameReachTests {
         #expect(model.copyWaitsOnReach)
     }
 
+    /// Home left the rule on the new key out, so the tick changes Home's
+    /// file alone there; the old key still leaves the shared rules.
+    @Test("a copy waits on a moved row ticked again")
+    func copyWaitsOnATickedMove() throws {
+        let model = try makeModel(editing: "Home") {
+            $0.appRules[Self.otherApp] = "5"
+        }
+        var home = try model.core.profiles.read(name: "Home")
+        home.appRules = AppRuleOverride(rules: [Self.otherApp: nil])
+        try model.core.profiles.write(home)
+        model.reload()
+        #expect(model.config.appRules[Self.otherApp] == nil)
+        move(.rule, model)
+        model.setAllProfiles(.space, Self.otherApp, false)
+        model.setAllProfiles(.space, Self.otherApp, true)
+        #expect(model.copyWaitsOnReach)
+    }
+
     /// The rules landed under the new name, which another profile has.
     @Test("a second rename after a half landed Save starts from the files")
     func renamedAfterAHalfSave() throws {

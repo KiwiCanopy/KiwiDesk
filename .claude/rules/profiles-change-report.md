@@ -72,8 +72,8 @@ fact about its command*. The obligations:
   alone, that value is a leaf under `KeepRoot.shared`, reported in place
   of the value in effect that follows it (`followersDrop`), judged and
   kept without a profile (`sharedWithoutProfile`), and written with
-  `RuleReachTable.setShared`, never `apply(.shared)`, which makes an own
-  value equal to the old one follow (`sharedEqualToOwn`). A live own value
+  `RuleReachTable.setShared`, never `apply(.shared)`, which makes the
+  page's own value follow (`sharedEqualToOwn`). A live own value
   the file holds no entry for is stored only while the shared one is,
   and a shared keep writes it where it would move, both with
   `RuleReachTable.setOwn`, which stores one equal to the shared value too

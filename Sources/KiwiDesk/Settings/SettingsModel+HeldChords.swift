@@ -74,8 +74,13 @@ extension SettingsModel {
         let joined = Set(bare.layers.values.compactMap(\.stored))
         let deleted = bare.deletedLayers.keys.filter { !joined.contains($0) }
         let trashed = [RuleFamily.key, .gesture].flatMap { family in
-            (bare.removal[family] ?? [:]).filter { $0.value != .everywhere }
-                .keys
+            (bare.removal[family] ?? [:]).filter {
+                switch $0.value {
+                case .everywhere, .shared: false
+                case .here, .from: true
+                }
+            }
+            .keys
         }
         guard
             !deleted.isEmpty || bare.lenses?.deleted.isEmpty == false

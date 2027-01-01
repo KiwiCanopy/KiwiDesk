@@ -121,10 +121,11 @@ struct RuleReachEdits: Equatable {
         }
         edits.removal = removal.mapValues { rules in
             rules.mapValues { removal in
-                guard case .from(let names) = removal else {
-                    return removal
+                switch removal {
+                case .here, .everywhere: removal
+                case .from(let names): .from(swap(names))
+                case .shared(let joining): .shared(joining: swap(joining))
                 }
-                return .from(swap(names))
             }
         }
         edits.layers = layers.mapValues { edit in

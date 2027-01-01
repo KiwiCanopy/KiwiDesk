@@ -78,7 +78,11 @@ enum RuleReachWords {
 
     static func label(_ reading: RuleReachReading) -> String {
         if reading.shared { return allProfiles }
-        let users = reading.profiles.filter(reading.users.contains)
+        return listed(reading.profiles.filter(reading.users.contains))
+    }
+
+    /// The label of a value the profiles `users` have as their own.
+    static func listed(_ users: [String]) -> String {
         guard users.count == 1 else { return group(users) }
         return L("app_rules.reach.only", "%1$@ only", users[0])
     }
@@ -207,8 +211,9 @@ enum RuleReachWords {
     }
 
     /// The ⚠ a shared row owes: a profile that differs does not
-    /// follow a change made under All profiles. A list says who it
-    /// reaches already, so it owes none.
+    /// follow a change made under All profiles. An equal value of its
+    /// own owes none until the shared one changes (#4448), and a list
+    /// says who it reaches already.
     static func differing(_ reading: RuleReachReading) -> String? {
         guard reading.shared else { return nil }
         let names = reading.differing
