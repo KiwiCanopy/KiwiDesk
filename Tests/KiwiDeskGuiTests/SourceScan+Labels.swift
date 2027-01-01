@@ -1,4 +1,5 @@
 import Foundation
+import Testing
 
 // Regex extraction shared by the source-scanning guards. The
 // #277 part-1 walkers (`disclosureTitleKeys`,
@@ -14,6 +15,34 @@ import Foundation
 // and not the other over-matches, swallowing exactly the call
 // sites its guard was meant to catch.
 extension SourceScan {
+    /// `pattern` compiled, nil with an issue that names it where it
+    /// does not compile or has fewer than `groups` captures: reading a
+    /// missing one raises an exception that ends the whole run, and
+    /// finding nothing would pass a guard that expects no match
+    /// (#4550).
+    private static func compiled(
+        _ pattern: String,
+        groups: Int,
+        options: NSRegularExpression.Options = []
+    ) -> NSRegularExpression? {
+        guard
+            let regex = try? NSRegularExpression(
+                pattern: pattern,
+                options: options
+            )
+        else {
+            Issue.record("the scan pattern does not compile: \(pattern)")
+            return nil
+        }
+        guard regex.numberOfCaptureGroups >= groups else {
+            Issue.record(
+                "the scan pattern needs \(groups) capture groups: \(pattern)"
+            )
+            return nil
+        }
+        return regex
+    }
+
     /// The FIRST capture of `pattern` in document order.
     /// Deliberately not "collect into a `Set` and take `first`"
     /// — a set's `first` is arbitrary order, which silently
@@ -23,7 +52,7 @@ extension SourceScan {
         pattern: String
     ) -> String? {
         guard
-            let regex = try? NSRegularExpression(pattern: pattern),
+            let regex = compiled(pattern, groups: 1),
             let match = regex.firstMatch(
                 in: source,
                 range: NSRange(source.startIndex..., in: source)
@@ -46,8 +75,9 @@ extension SourceScan {
         options: NSRegularExpression.Options = []
     ) -> [[Int: String]] {
         guard
-            let regex = try? NSRegularExpression(
-                pattern: pattern,
+            let regex = compiled(
+                pattern,
+                groups: groups.max() ?? 0,
                 options: options
             )
         else { return [] }
@@ -76,9 +106,7 @@ extension SourceScan {
         in source: String,
         pattern: String
     ) -> [String] {
-        guard
-            let regex = try? NSRegularExpression(pattern: pattern)
-        else { return [] }
+        guard let regex = compiled(pattern, groups: 1) else { return [] }
         return regex.matches(
             in: source,
             range: NSRange(source.startIndex..., in: source)

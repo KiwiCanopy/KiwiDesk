@@ -39,13 +39,7 @@ struct ReduceMotionReachTests {
         _ pattern: String,
         in text: String
     ) -> Set<String> {
-        let regex = try! NSRegularExpression(pattern: pattern)
-        let range = NSRange(text.startIndex..., in: text)
-        return Set(
-            regex.matches(in: text, range: range).compactMap {
-                Range($0.range(at: 1), in: text).map { String(text[$0]) }
-            }
-        )
+        Set(SourceScan.allMatches(in: text, pattern: pattern))
     }
 
     /// A type that draws: a `View`, a `ViewModifier` or a style.

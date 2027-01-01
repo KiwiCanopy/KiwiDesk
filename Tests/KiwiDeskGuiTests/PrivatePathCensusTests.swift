@@ -80,24 +80,14 @@ struct PrivatePathCensusTests {
         return out
     }
 
-    private func matches(
-        _ pattern: String,
-        in source: String
-    ) throws -> [String] {
-        let regex = try NSRegularExpression(pattern: pattern)
-        let range = NSRange(source.startIndex..., in: source)
-        return regex.matches(in: source, range: range).compactMap {
-            Range($0.range(at: 1), in: source).map { String(source[$0]) }
-        }
-    }
-
     /// Name → file, for every literal a resolver is handed.
     private func resolvedLiterals() throws -> [String: String] {
         var found: [String: String] = [:]
         for (file, source) in try sources() {
             let patterns = Self.resolverPatterns + [Self.operationPattern]
             for pattern in patterns {
-                for name in try matches(pattern, in: source) {
+                for name in SourceScan.allMatches(in: source, pattern: pattern)
+                {
                     found[name] = file.lastPathComponent
                 }
             }
@@ -175,7 +165,8 @@ struct PrivatePathCensusTests {
             else { continue }
             for pattern in Self.resolverPatterns {
                 #expect(
-                    try matches(pattern, in: source).isEmpty,
+                    SourceScan.allMatches(in: source, pattern: pattern)
+                        .isEmpty,
                     "\(name) resolves a symbol itself"
                 )
             }
