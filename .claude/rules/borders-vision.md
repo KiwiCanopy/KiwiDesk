@@ -77,7 +77,8 @@ Obligations:
   connects to the one `WindowServerWatch` under its own
   `Consumer` case** (#2275), whose declaration position is its
   place in every phase's fan-out — the mark ahead of the ring so
-  it stays above a front ring, the plate after it — and calls no
+  it stays above a front ring, the plate after it, the drag markers
+  last, nearest under the dragged window — and calls no
   `SkyLightWindowEvents` door itself; the watch owns the request,
   `isActive` and the one gated bounds read
   (`WindowServerWatchTests` ▸ `phaseOrder`,

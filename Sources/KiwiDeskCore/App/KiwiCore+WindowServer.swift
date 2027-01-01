@@ -51,6 +51,24 @@ extension KiwiCore {
                 }
             )
         )
+        // Heard with the borders off too: a window raised mid-drag
+        // would bury the markers otherwise.
+        windowServer.connect(
+            .drag,
+            WindowServerWatch.Hooks(
+                restack: { [weak self] id in
+                    self?.dragOverlay.restack(beneath: id)
+                }
+            )
+        )
+        dragOverlay.watch = { [weak self] id in
+            guard let server = self?.windowServer else { return false }
+            let wanted = Set([id].compactMap { $0 })
+            if server.requested(by: .drag) != wanted {
+                server.request(wanted, for: .drag)
+            }
+            return id.map { server.hears($0, as: .drag) } ?? false
+        }
         stickyMarks.isWindowServerTracked = { [weak self] id in
             self?.windowServer.hears(id, as: .mark) ?? false
         }
