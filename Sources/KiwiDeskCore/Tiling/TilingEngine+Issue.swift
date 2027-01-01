@@ -5,12 +5,14 @@ extension TilingEngine {
     /// the window already holds or was already sent, else issue
     /// it and record the ask. The layout loop is its one caller,
     /// since only the layout loop records asks (#1694,
-    /// `LayoutAskSeamTests`).
+    /// `LayoutAskSeamTests`). `reissues` is whether THIS window's frame
+    /// goes out past both skips; the probes stay `pass`'s own.
     func issueLayoutFrame(
         _ id: WindowID,
         target: CGRect,
         state: StateCoordinator,
         pass: RetilePass,
+        reissues: Bool,
         animated: Bool,
         isNew: Bool,
         sizing promised: BatchSizing,
@@ -72,6 +74,13 @@ extension TilingEngine {
         // the state frame, here and in the tolerance skip below
         // (#1508, #1912, #2235).
         let parks = looksStashed(target)
+        // On a switch that leaves this window to the tolerance, state
+        // and ask must both read the target: a stale state frame hides
+        // an ask sent elsewhere, and the ask one the app dropped.
+        let sentElsewhere =
+            pass.reissues && sent.map { !Self.close($0, to: target) } == true
+        let unanswered =
+            pass.reissues && !Self.close(current, to: target)
         let leftThePark =
             parks && sent.map { !Self.parked($0, at: target) } == true
         if probe == nil, parks, !leftThePark,
@@ -81,7 +90,7 @@ extension TilingEngine {
             meter.add(\.framesSkipped)
             return
         }
-        if probe == nil, !pass.reissues, let sent,
+        if probe == nil, !reissues, !unanswered, let sent,
             animation.targetFrame(window: id) == nil,
             Self.close(sent, to: target)
         {
@@ -94,7 +103,8 @@ extension TilingEngine {
             animation.drawnFrame(window: id).map {
                 !Self.close($0, to: target)
             } ?? false
-        if probe == nil, !pass.reissues, !leftThePark, !away,
+        if probe == nil, !reissues, !leftThePark, !away,
+            !sentElsewhere,
             Self.close(current, to: target)
                 || sizeBoundExplains(
                     id,

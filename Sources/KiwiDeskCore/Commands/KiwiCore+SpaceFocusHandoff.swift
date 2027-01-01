@@ -51,7 +51,8 @@ extension KiwiCore {
     /// than lengthening or repeating this timer.
     func scheduleSpaceSettle(
         _ target: SpaceID,
-        priorFrontmost: pid_t?
+        priorFrontmost: pid_t?,
+        pass: RetilePass = .spaceSwitch
     ) {
         // Outside the closure: a press after the switch, not after
         // the settle, is the user's (#3913).
@@ -72,14 +73,22 @@ extension KiwiCore {
             // frame lands in one instant set, and a write the
             // plate slide still holds folds into the held one
             // (#1956).
-            self.tiler.meter.settle {
-                self.retile(animated: false, pass: .reissue)
-            }
+            self.settleSpaceSwitch(pass: pass)
             self.reassertSwitchFocus(
                 priorFrontmost: priorFrontmost,
                 since: since,
                 context: "space settle"
             )
+        }
+    }
+
+    /// The settle's pass, which sends every frame of the Spaces that
+    /// arrived since the last one again, or of every one under
+    /// `.reissue`.
+    func settleSpaceSwitch(pass: RetilePass = .spaceSwitch) {
+        tiler.spaceArrivals.settles()
+        tiler.meter.settle {
+            retile(animated: false, pass: pass)
         }
     }
 

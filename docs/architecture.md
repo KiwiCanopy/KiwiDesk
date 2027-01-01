@@ -239,7 +239,8 @@ Every retile an explicit `set_*` triggers is an **apply**
 (`retile(pass: .apply)`): it bypasses the ±2 pt tolerance, so a
 1 pt gap edit moves windows (`state-and-layout.md`), and probes past the learned app
 size bounds once. A Space or Desktop switch is a **reissue** —
-past the tolerance, no probe — and everything event-driven is the
+past the tolerance, no probe; a Space switch spares the windows of a
+Space that stayed shown in its place (`SpaceArrivals`) — and everything event-driven is the
 default `.event` pass (`RetilePass`). A reissue forces the park
 of only the Spaces that just left view; a window parked longer
 keeps its place (`StashDepartures`).

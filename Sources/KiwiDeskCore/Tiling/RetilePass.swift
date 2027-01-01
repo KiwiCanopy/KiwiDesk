@@ -12,16 +12,21 @@ public enum RetilePass: Sendable, Equatable {
     /// where the echo left it, and a corroborated bound is
     /// consumed rather than re-asked.
     case event
-    /// Every frame re-issued — a Space or Desktop switch, whose
-    /// echoes lag and would strand windows mid-transition — with
-    /// bounds still consumed.
+    /// A Space switch the user made, and its settle: every frame of a
+    /// Space that came into view re-issued, whose echoes lag and would
+    /// strand windows mid-transition, while a Space that stayed shown
+    /// in its place keeps the tolerance (`SpaceArrivals`).
+    case spaceSwitch
+    /// Every frame re-issued — a Desktop switch, a wake, a restore —
+    /// with bounds still consumed.
     case reissue
     /// An explicit `set_*` apply (AGENTS.md §5): every frame
     /// re-issued AND every corroborated bound probed once, so the
     /// user's own re-apply clears a stale bound (#1055).
     case apply
 
-    /// Whether the "already there" tolerance is skipped.
+    /// Whether the "already there" tolerance is skipped, for the
+    /// arriving Spaces at least.
     var reissues: Bool { self != .event }
     /// Whether the pass asks past corroborated bounds.
     var probes: Bool { self == .apply }

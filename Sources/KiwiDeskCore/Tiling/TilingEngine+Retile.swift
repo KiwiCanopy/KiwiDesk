@@ -9,10 +9,11 @@ extension TilingEngine {
     /// one frame-set each (Space switches).
     ///
     /// `pass` (#1488): `.reissue` and `.apply` skip the "already
-    /// there" tolerance check and (re)issue every layout frame —
-    /// a Space switch needs that, since the check reads state
-    /// frames whose AX echoes lag during rapid switching and
-    /// strand windows mid-transition — and `.apply` alone probes
+    /// there" tolerance check and (re)issue every layout frame, and
+    /// `.spaceSwitch` those of the Spaces that came into view — a
+    /// switch needs that, since the check reads state frames whose
+    /// AX echoes lag during rapid switching and strand windows
+    /// mid-transition — and `.apply` alone probes
     /// past corroborated bounds once (#1055). The parks they
     /// force are only the ones `StashDepartures` owes (#1508).
     ///
@@ -62,6 +63,7 @@ extension TilingEngine {
             userResizedWindows = userResized
             defer { userResizedWindows = [] }
 
+            let settled = settledSpaces(state: state, pass: pass)
             for (id, target) in frames {
                 // A window in an active drag keeps its user-driven
                 // frame: the pointer owns it. Reframing it here would
@@ -76,6 +78,10 @@ extension TilingEngine {
                     target: target,
                     state: state,
                     pass: pass,
+                    reissues: pass.reissues
+                        && (id == newlyCreatedWindow
+                            || !(state.workspaces.space(of: id)
+                                .map(settled.contains) ?? false)),
                     animated: animated,
                     isNew: id == newlyCreatedWindow,
                     sizing: promised,
@@ -89,5 +95,25 @@ extension TilingEngine {
             )
             restoreStashed(state: state, frames: frames)
         }
+    }
+
+    /// Files the Spaces shown now and answers the ones `pass` leaves
+    /// to the tolerance: on a Space switch those that stayed in place,
+    /// on any other pass none.
+    private func settledSpaces(
+        state: StateCoordinator,
+        pass: RetilePass
+    ) -> Set<SpaceID> {
+        let spaces = state.workspaces
+        var shown: [SpaceID: PlacementID?] = [:]
+        for space in spaces.visibleSpaces {
+            shown.updateValue(spaces.placement(of: space), forKey: space)
+        }
+        let settled = spaceArrivals.pass(
+            shown: shown,
+            reissuing: pass.reissues,
+            switching: motionGate.isSwitching
+        )
+        return pass == .spaceSwitch ? settled : []
     }
 }

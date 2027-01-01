@@ -14,10 +14,11 @@ import Foundation
 /// an inactive desktop's windows, so that path stays instant in
 /// both directions (accepted limitation, #25/#26).
 extension KiwiCore {
-    /// Always a `.reissue` pass (#1488): a switch must push past
-    /// the "already there" tolerance, whose state frames lag
-    /// behind AX echoes during rapid switching, and probes
-    /// nothing — it is not an apply.
+    /// A `.spaceSwitch` pass for a switch the user watches, else a
+    /// `.reissue` one (#1488): an arriving Space must push past the
+    /// "already there" tolerance, whose state frames lag behind AX
+    /// echoes during rapid switching. Neither probes — it is not
+    /// an apply.
     ///
     /// `slide` is the screen an EXPLICIT switch changes, read
     /// before it activated (`spaceSlideIntent`); only navigation
@@ -31,8 +32,10 @@ extension KiwiCore {
     /// `asSwitch` says whether this is a switch the user is
     /// watching, which the motion gate never holds (#804), or a
     /// boot, wake or sweep activation, which waits for the hand.
+    /// `pass` replaces the one it picks (`followSwitch`).
     func spaceSwitchRetile(
         asSwitch: Bool,
+        pass: RetilePass? = nil,
         newcomer: WindowID? = nil,
         slide: SpaceSlideIntent? = nil,
         stateChange: Set<WindowID> = []
@@ -55,18 +58,18 @@ extension KiwiCore {
                 self?.spaceSlide.play?.liftAt
             }
         }
-        let pass = { [self] in
+        let layOut = { [self] in
             retile(
                 animated: false,
-                pass: .reissue,
+                pass: pass ?? (asSwitch ? .spaceSwitch : .reissue),
                 newlyCreatedWindow: newcomer,
                 stateChange: stateChange
             )
         }
         if asSwitch {
-            tiler.motionGate.exemptingSwitch(pass)
+            tiler.motionGate.exemptingSwitch(layOut)
         } else {
-            pass()
+            layOut()
         }
         if let run {
             runSpaceSlide(run)

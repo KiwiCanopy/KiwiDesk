@@ -51,8 +51,9 @@ final class MotionGate {
         private static func rank(_ pass: RetilePass) -> Int {
             switch pass {
             case .event: return 0
-            case .reissue: return 1
-            case .apply: return 2
+            case .spaceSwitch: return 1
+            case .reissue: return 2
+            case .apply: return 3
             }
         }
     }

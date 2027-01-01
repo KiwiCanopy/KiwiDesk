@@ -59,6 +59,10 @@ extension SnapshotStoreCensusTests {
             (.behind, "which Spaces the last park saw shown (#1508)"),
         "tiler.stashDepartures.owed":
             (.behind, "parks a switch still forces (#1508)"),
+        "tiler.spaceArrivals.shown":
+            (.behind, "where the last pass saw each shown Space"),
+        "tiler.spaceArrivals.owed":
+            (.behind, "frames a switch still re-issues"),
         "state.floatFrames":
             (
                 .behind,
