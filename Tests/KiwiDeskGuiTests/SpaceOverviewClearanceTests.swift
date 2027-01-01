@@ -213,6 +213,23 @@ struct SpaceOverviewClearanceTests {
         #expect(try room(view, place) == rest)
     }
 
+    /// Its window ends where the Space does, so a row on its way from
+    /// the left leaves the count a gap it will not have.
+    @Test("a count at its Space's edge takes the room it will rest on")
+    func countAtTheEdge() throws {
+        var space = SpaceOverviewRig.Space(id: "1", windows: [1, 2])
+        space.isShown = true
+        space.width = 500
+        space.hidden = [6]
+        let view = view(rig(space))
+        let rest = try room(view, 1)
+        #expect(rest.free.width > 0)
+        #expect(rest.free.width < rest.size.width)
+        view.column.spaces[0].pan.x = -133.3
+        view.draw()
+        #expect(try room(view, 1) == rest)
+    }
+
     @Test("a window sliding out of sight keeps its icon and title")
     func leaving() throws {
         let view = row()

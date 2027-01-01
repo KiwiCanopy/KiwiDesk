@@ -230,6 +230,13 @@ struct SpaceOverviewSurfaceTests {
             rig.rest()
             let view = view(rig)
             let column = view.column
+            column.areas["1"] = DesktopOverview.Area(
+                key: ScreenAreaKey(fingerprint: "A:1x1"),
+                name: "Left",
+                position: nil,
+                isHere: true,
+                lines: 0..<1
+            )
             // Its gap has scrolled off, its windows have not.
             column.offset.jump(to: 0.5)
             view.draw()
@@ -245,8 +252,11 @@ struct SpaceOverviewSurfaceTests {
         }
         let panels = try desk(true)
         #expect(panels.names["1"]?.outline == .init(panels.surface.edge))
+        #expect(panels.areaNames["1"]?.outline == .init(panels.surface.edge))
         #expect(panels.names["2"]?.isHidden == false)
         #expect(panels.names["2"]?.outline == nil)
-        #expect(try desk(false).names["1"]?.outline == nil)
+        let pictures = try desk(false)
+        #expect(pictures.names["1"]?.outline == nil)
+        #expect(pictures.areaNames["1"]?.outline == nil)
     }
 }
