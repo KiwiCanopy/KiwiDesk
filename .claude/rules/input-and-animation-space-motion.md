@@ -86,6 +86,11 @@ family's shared rules and its index.
   `bothTwinsPinTheReads`). The product ruling is
   `docs/design-decisions.md` ▸ *A Space switch slides, shows the
   Space, or neither*.
+- **A new input of a slide's page joins `Page.Drawing`**, which
+  `replacePage` compares and `pageView` draws from: in a burst the page
+  the last press brought in is the one the next press leaves, and an
+  input left out keeps a page that no longer matches its windows
+  (`SpaceSlidePageReuseTests`).
 - **A screen-sized panel is on screen only while it draws
   (#3944).** Order it in as its play starts and out as the play
   ends, through the overlay's `present` and `dismiss`: macOS's
