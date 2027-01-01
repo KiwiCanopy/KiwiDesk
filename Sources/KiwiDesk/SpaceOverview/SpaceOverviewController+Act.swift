@@ -10,6 +10,16 @@ extension SpaceOverviewController {
         }
     }
 
+    /// Past Core's second raise after a move, 0.3 s on
+    /// (`scheduleMoveSettle`).
+    static let keysGrace: TimeInterval = 0.8
+
+    /// Takes a lost keyboard back for a moment. The card that goes
+    /// hands it to the app behind (measured, macOS 27.3).
+    func keepKeys() {
+        keepsKeysUntil = JumpActs.uptime() + Self.keysGrace
+    }
+
     /// What `event` means. The opener's ⌘ still held counts for the
     /// acts, as in KiwiHub.
     static func key(
@@ -35,7 +45,7 @@ extension SpaceOverviewController {
 }
 
 /// Losing the keyboard closes it, as KiwiHub (#1875), save to an app
-/// one of the acts brought forward.
+/// one of the acts or KiwiDesk itself (`keepKeys`) brought forward.
 extension SpaceOverviewController: NSWindowDelegate {
     func windowDidBecomeKey(_ notification: Notification) {
         // A ⌘ let go while another app held the keys sent nothing.
@@ -47,7 +57,10 @@ extension SpaceOverviewController: NSWindowDelegate {
         guard let opening,
             notification.object as? NSWindow === opening.keys
         else { return }
-        guard JumpActWatch.takesKeysBack(opening.model) else {
+        guard
+            JumpActs.uptime() < keepsKeysUntil
+                || JumpActWatch.takesKeysBack(opening.model)
+        else {
             return close()
         }
         let current = number

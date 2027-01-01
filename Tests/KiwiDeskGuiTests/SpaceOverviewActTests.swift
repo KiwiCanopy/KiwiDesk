@@ -245,7 +245,7 @@ struct SpaceOverviewActTests {
         for needle in [
             "model.actDoors=.core(core){",
             "{self?.actWatch.start(model)}",
-            "guardJumpActWatch.takesKeysBack(opening.model)else{"
+            "||JumpActWatch.takesKeysBack(opening.model)else{"
                 + "returnclose()}",
             "handBack.present(opening.keys)",
             "model.noteModifiers(heldModifiers())",
@@ -254,6 +254,12 @@ struct SpaceOverviewActTests {
         }
         let controller = try source("SpaceOverviewController.swift")
         #expect(controller.contains("wireActs(model)"))
+        #expect(
+            controller.contains(
+                "permission.standsFirst{[weakself]inself?.show()"
+                    + "self?.keepKeys()}"
+            )
+        )
         #expect(controller.contains("Self.key(for:event,in:model)"))
         #expect(
             try source("SpaceOverviewController+Closing.swift")

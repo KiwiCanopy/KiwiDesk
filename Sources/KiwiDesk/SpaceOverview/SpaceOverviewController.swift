@@ -39,6 +39,8 @@ final class SpaceOverviewController: NSObject {
     var owesLateRead = false
     var clock: DisplayLinkDriver?
     let actWatch = JumpActWatch()
+    /// Uptime seconds up to which a lost keyboard is taken back.
+    var keepsKeysUntil: TimeInterval = 0
     lazy var permission = SpaceOverviewPermission(core: core)
 
     // Seams.
@@ -76,7 +78,11 @@ final class SpaceOverviewController: NSObject {
 
     func show() {
         guard opening == nil else { return }
-        if permission.standsFirst({ [weak self] in self?.show() }) { return }
+        let standsFirst = permission.standsFirst { [weak self] in
+            self?.show()
+            self?.keepKeys()
+        }
+        if standsFirst { return }
         permission.close()
         clearLeaving()
         number += 1
