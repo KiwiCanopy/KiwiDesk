@@ -10,6 +10,7 @@ paths:
   - "scripts/rerun-lost-jobs"
   - "scripts/check-automation-secrets"
   - ".claude/skills/verify-gate/SKILL.md"
+  - ".coderabbit.yaml"
 ---
 
 # Packaging: CI jobs, the Xcode pin and the warning ratchet
@@ -202,3 +203,30 @@ secret joins that check in the same change. A release event runs the
 workflow as it stood at the tag, so a tag cut before its workflows named
 the environment reads no secret: dispatch them on `main`, never "Re-run"
 them.
+
+## The CodeRabbit app only comments
+
+**Keep every write but a comment switched off in `.coderabbit.yaml`**
+(owner, 2027-01-01): approvals and requests for changes, checks and
+commit statuses, labels and reviewers, a pull request's title and
+description, commits, pull requests, and planning or enriching issues.
+It reviews other people's pull requests alone, so an account that opens
+ours joins `ignore_usernames`. Turning any of that on is the owner's
+word. Check a changed key against the schema the file names, and write
+each "off" out: a missing key takes its default, and many are on (read
+2027-01-01). A mention can still ask it for a review or a new issue:
+`chat.allow_non_org_members` stays on, so that a contributor can
+question a finding, and no key turns off issue creation alone.
+
+**The file is a setting, not a lock** (read 2027-01-01). CodeRabbit
+takes it from the head of a pull request whose author can write here,
+so a change to it counts before it merges; a fork's comes from the
+base. The app holds write access to code, pull requests and workflows,
+so GitHub's own settings hold it: `main` takes a push or a merge only
+from `scripts/protect-main.sh`'s `MERGERS` (`ProtectMainTests`), and
+the tag ruleset refuses its `v*` tag. **No app and no other account
+joins `MERGERS`, the tag ruleset's bypass or an environment without the
+owner's word.** One way in stays open: a pull request already armed
+merges what an app with write access then pushes to its branch, so arm
+only a finished one. Its open threads hold a merge back, since `main`
+requires conversations to be resolved.

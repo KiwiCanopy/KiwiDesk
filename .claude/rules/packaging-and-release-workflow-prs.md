@@ -89,7 +89,12 @@ workflow file.
 (`SYNC_TOKEN`, read by the checkout that pushes, by every `gh`
 step, and so by the PR and the arming alike). A real actor's
 token fires `pull_request` normally, is not held for approval,
-and arms an auto-merge GitHub honours. It **falls back** to
+and arms an auto-merge GitHub honours, while its account is one of
+`scripts/protect-main.sh`'s `MERGERS`, whom alone `main` lets merge
+besides an administrator:
+after the token or that list changes, run
+`automation-secrets-check.yml`, which compares the two. It **falls
+back** to
 `github.token`, because a repository without the secret must
 still open the PR it opens today — and on that path the
 dispatch is what makes the PR reportable, so the dispatch
@@ -100,7 +105,9 @@ delivers less since the CLA check (#1521):** a `github.token` PR
 fires no `pull_request_target` either, and `cla.yml` cannot be
 dispatched — the action needs a PR event — so on that path the
 sync PR sits blocked on "CLA" and "Build site" until a human pushes
-any commit to its branch, the remedy `app-font.yml`'s fallback PR still states.
+any commit to its branch, the remedy `app-font.yml`'s fallback PR still
+states, and the owner then merges it, since the bot is no `MERGERS`
+account.
 On the PAT path "CLA" passes: the PR's author is the owner, signed
 once, and the `github-actions[bot]` commit author is on the
 allowlist. The sync PR also waits on `Build site` there, whose
