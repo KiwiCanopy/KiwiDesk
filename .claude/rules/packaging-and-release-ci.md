@@ -221,10 +221,10 @@ question a finding, and no key turns off issue creation alone.
 **The file is a setting, not a lock** (read 2027-01-01). CodeRabbit
 takes it from the head of a pull request whose author can write here,
 so a change to it counts before it merges; a fork's comes from the
-base. The app holds write access to code, pull requests and workflows.
-Branch protection refuses its push to `main` and the tag ruleset its
-`v*` tag, but `main` requires no approval, so neither reliably stops it
-merging a pull request of its own. Name it as an exception in neither,
-nor in an environment; if it ever pushes or merges, the owner removes
-it. Its open threads hold a merge back, since `main` requires
-conversations to be resolved.
+base. The app holds write access to code, pull requests and workflows,
+so GitHub's own settings hold it: `main` takes a push or a merge only
+from `scripts/protect-main.sh`'s `MERGERS` (`ProtectMainTests`), and
+the tag ruleset refuses its `v*` tag. **No app and no other account
+joins `MERGERS`, the tag ruleset's bypass or an environment without the
+owner's word.** Its open threads hold a merge back, since `main`
+requires conversations to be resolved.
