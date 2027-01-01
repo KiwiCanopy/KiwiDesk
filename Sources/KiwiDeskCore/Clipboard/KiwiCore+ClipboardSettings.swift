@@ -15,7 +15,7 @@ extension KiwiCore {
 
     /// Why the settings file cannot be changed, nil where it can.
     public var clipboardSettingsProblem: ClipboardSettingsFailure? {
-        switch clipboard.file.readBesideHistory() {
+        switch clipboard.readStored() {
         case .absent, .loaded: nil
         case .corrupt: .unreadable
         case .newer: .newerFormat
@@ -101,7 +101,8 @@ extension KiwiCore {
         await clipboard.tally(scope, includingFavorites: includingFavorites)
     }
 
-    /// Deletes for good. False where nothing could be deleted.
+    /// Deletes for good. False where the history is closed or some of
+    /// it is still on the disk.
     public func clearClipboard(
         _ scope: ClipboardClearScope,
         includingFavorites: Bool
