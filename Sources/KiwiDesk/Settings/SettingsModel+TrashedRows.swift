@@ -95,9 +95,8 @@ extension KeyBinding {
     fileprivate func takingIDs(of old: KeyBinding) -> KeyBinding {
         var row = self
         row.id = old.id
-        row.steps = steps?.map { step in
-            old.steps?.first { KeyCombo.equivalent($0.combo, step.combo) }
-                .map(step.takingIDs) ?? step
+        if let steps, let others = old.steps, steps.count == others.count {
+            row.steps = zip(steps, others).map { $0.takingIDs(of: $1) }
         }
         return row
     }
