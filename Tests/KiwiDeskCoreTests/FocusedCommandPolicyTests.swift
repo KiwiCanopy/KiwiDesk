@@ -132,6 +132,7 @@ struct FocusedCommandPolicyTests {
         "look.set_shared",
         "look.delete",
         "look.show_picker",
+        "space_overview.show",
         "shortcut.restore_defaults",
         "gesture.restore_defaults",
         "layer.add",

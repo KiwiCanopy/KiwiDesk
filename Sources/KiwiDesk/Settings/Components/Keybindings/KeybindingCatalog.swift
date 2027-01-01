@@ -295,4 +295,13 @@ enum KeybindingCatalog {
             L("keybinding.show_look_picker", "Show look picker")
         }
     )
+
+    /// The Space overview (#4528), likewise no KiwiHub side.
+    static let showSpaceOverview = NavCommand(
+        label: "Show Space overview",
+        lua: KiwiCore.spaceOverviewLua,
+        displayLabel: {
+            L("keybinding.show_space_overview", "Show Space overview")
+        }
+    )
 }

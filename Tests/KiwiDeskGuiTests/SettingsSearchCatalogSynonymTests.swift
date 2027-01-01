@@ -88,6 +88,10 @@ struct SettingsSearchCatalogSynonymTests {
                 "desktop-overview",
                 "the side's retired names (#4527)"
             ),
+            SettingsCatalog.kiwiHub.spaceOverview.id: (
+                "space-overview",
+                "the names other systems give the feature (#4528)"
+            ),
             SettingsCatalog.kiwiHub.clipboardHistory.id: (
                 "clipboard-history",
                 "the names other apps give the feature (#4167)"

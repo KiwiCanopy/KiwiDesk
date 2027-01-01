@@ -158,6 +158,8 @@ struct ShortcutsFamilyRows {
             return [KeybindingCatalog.openSettings]
         case .lookPicker:
             return [KeybindingCatalog.showLookPicker]
+        case .spaceOverview:
+            return [KeybindingCatalog.showSpaceOverview]
         case .switchToLayer:
             return
                 layerNames

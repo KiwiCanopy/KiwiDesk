@@ -312,10 +312,9 @@ public enum APIReference {
             "set_start", "set_off_hides_borders", "set_off_hides_bars",
         ],
         "kiwivision": kiwivisionActions,
-        "kiwihub": [
-            "show", "show_last_app", "set_key", "set_side",
-            "set_side_order", "set_space_parts", "set_window_rule",
-            "remove_window_rule", "set_extra_window_rule",
+        "kiwihub": kiwihubActions,
+        "space_overview": [
+            "show", "set_space_size", "set_show_names", "set_screens",
         ],
         "clipboard": [
             "switch_history", "clear_history", "set_remove_after",

@@ -28,6 +28,7 @@ struct LiveSettingNoteTests {
         "GeneralSection+AppWide.swift": "SettingsCatalog+WholeApp.swift",
         "SettingsModel+KiwiHubSides.swift": "KiwiHubSidesCard.swift",
         "SettingsModel+KiwiHubSpaceParts.swift": "DesktopOverviewCard.swift",
+        "SettingsModel+SpaceOverview.swift": "SpaceOverviewCard.swift",
     ]
 
     private func sources() throws -> [String: String] {

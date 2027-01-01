@@ -318,6 +318,11 @@ struct KiwiDeskKeyRows: View {
                 .searchAnchored(
                     SettingsCatalog.shortcuts.openSettingsBinding
                 )
+        case .shortcuts(.spaceOverview):
+            VStack(alignment: .leading, spacing: 8) { family() }
+                .searchAnchored(
+                    SettingsCatalog.shortcuts.spaceOverviewBinding
+                )
         case .shortcuts(.lookPicker):
             VStack(alignment: .leading, spacing: 8) { family() }
                 .searchAnchored(

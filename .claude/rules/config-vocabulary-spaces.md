@@ -2,6 +2,8 @@
 paths:
   - "Sources/KiwiDeskCore/Profiles/**"
   - "Sources/KiwiDeskCore/Models/Screen*.swift"
+  - "Sources/KiwiDeskCore/Config/SpaceOverview*.swift"
+  - "Sources/KiwiDesk/SpaceOverview/**"
   - "Sources/KiwiDeskCore/Models/TemporarySpace*.swift"
   - "Sources/KiwiDeskCore/Models/HeldOrigin*.swift"
   - "Sources/KiwiDeskCore/Config/Lineup*.swift"
@@ -154,6 +156,12 @@ names for it.
   *deck*. The stack layout's direction a zone lines its windows
   up in is its *orientation* (`StackPosition.stackOrientation`,
   `master_orientation`), never a *lineup*.
+- **Space overview** — the full-screen picture of every screen's
+  Spaces (#4528), `space_overview` in Lua, `gui.json` and code. Name it
+  in full; *the overview* may only follow the full name within the
+  same text, since `DesktopOverview` and the key `kiwihub.overview`
+  spend the bare word on KiwiHub's **Spaces side**. Never call it
+  *Mission Control*, which is macOS's own.
 - **setup** — a combination of screens, a **screen setup** (owner,
   #3644 ▸ ruling 2026-12-01; extended by #3757): what a profile
   holds and Known screen setups lists. Copy spends the noun on that alone; the verb sense of

@@ -32,7 +32,6 @@ final class SpaceOverviewController: NSObject {
     var number = 0
     var owesRead = false
     var clock: DisplayLinkDriver?
-    var options = SpaceOverviewOptions()
     lazy var permission = SpaceOverviewPermission(core: core)
 
     // Seams.
@@ -77,12 +76,13 @@ final class SpaceOverviewController: NSObject {
         number += 1
         let still = reduceMotion()
         let hub = core.jumpArea()
+        let options = SpaceOverviewOptions(core.appWide)
         let model = SpaceOverviewModel(
             doors: doors(on: hub),
             options: options,
             still: still
         )
-        model.open(on: screens(on: hub))
+        model.open(on: screens(on: hub, options))
         guard !model.columns.isEmpty else { return }
         let opening = makeOpening(model)
         self.opening = opening
@@ -124,11 +124,12 @@ final class SpaceOverviewController: NSObject {
         )
     }
 
-    /// The connected screens, from left to right.
+    /// The screens the overview covers, from left to right.
     private func screens(
-        on hub: PlacementID?
+        on hub: PlacementID?,
+        _ options: SpaceOverviewOptions
     ) -> [(display: DisplayID, frame: CGRect)] {
-        core.desktopOverview(on: hub).screens
+        options.covered(core.desktopOverview(on: hub).screens)
             .compactMap { screen in
                 core.screen(for: screen.display).map {
                     (

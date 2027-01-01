@@ -165,6 +165,7 @@ enum KeepSetterSamples {
         "kiwihub.set_key": [.string("up"), .string("ctrl+n")],
         "kiwihub.set_side_order": [.string("view")],
         "kiwihub.set_space_parts": [.string("layout")],
+        "space_overview.set_space_size": [.string("60%")],
         "kiwihub.set_window_rule": [app, .string("search")],
         "kiwihub.remove_window_rule": [app],
     ]

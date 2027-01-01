@@ -70,17 +70,17 @@ struct GateReasonPlacementTests {
                 .shortcuts(.modeCue),
                 // #2142: the Desktop switch cue, the same shape.
                 .shortcuts(.desktopCue),
-                // #1870: the Hyper key's recorder, on its own card.
-                .shortcuts(.hyperKey),
+                .shortcuts(.hyperKey),  // #1870, on its own card
                 .shortcuts(.shortcutBase),
                 .shortcuts(.modifierSides),  // #2601, the same card
                 .shortcuts(.kiwiHubSides),  // #4166
                 // #4460, #4167: off by a row of the Sides card.
                 .desktopOverview(.spaceIcons),
-                .desktopOverview(.layoutSymbols),
-                .clipboard(.removeAfter), .clipboard(.historyLimit),
-                .clipboard(.skipLargerThan),
+                .desktopOverview(.layoutSymbols), .clipboard(.removeAfter),
+                .clipboard(.historyLimit), .clipboard(.skipLargerThan),
                 .clipboard(.recordRemoteCopies), .clipboard(.clear),
+                // #4528: greyed by a Lua-owned config alone.
+                .spaceOverview(.screens), .spaceOverview(.showNames),
                 // #3089: the Tiling off hide rows, greyed by the
                 // focus border switch and the bars' Show values,
                 // both on other pages, so each links there.

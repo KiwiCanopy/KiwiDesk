@@ -30,7 +30,8 @@ extension SettingsValueReadout {
             .toggleSpaceBar, .toggleAppBar,
             .toggleSticky, .pocket, .pocketWindow, .pocketList,
             .showShortcuts,
-            .openSettings, .lookPicker, .switchToLayer, .openApplications,
+            .openSettings, .lookPicker, .spaceOverview,
+            .switchToLayer, .openApplications,
             .pocketApps,
             .advanced, .restoreDefaults:
             return []

@@ -53,6 +53,7 @@ extension APIReference {
         "tiling": tilingRecords,
         "kiwivision": kiwivisionRecords,
         "kiwihub": kiwihubRecords,
+        "space_overview": spaceOverviewRecords,
         "clipboard": clipboardRecords,
         "look": lookRecords,
         "palette": paletteRecords,

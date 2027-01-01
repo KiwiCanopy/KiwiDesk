@@ -17,6 +17,7 @@ extension AppWideSettings {
             hyper: hyper,
             kiwihub: kiwihub,
             modifier: modifier,
+            spaceOverview: spaceOverview,
             animations: animations
         )
         return JSONValue(encoding: groups) ?? .object([:])
@@ -47,6 +48,7 @@ extension AppWideSettings {
             hyper: groups.hyper,
             kiwihub: groups.kiwihub,
             modifier: groups.modifier,
+            spaceOverview: groups.spaceOverview,
             animations: groups.animations
         )
     }
@@ -97,6 +99,13 @@ extension AppWideSettings {
         let hyper: Hyper?
         let kiwihub: KiwiHub?
         let modifier: Modifier?
+        let spaceOverview: SpaceOverview?
         let animations: Animations?
+
+        enum CodingKeys: String, CodingKey {
+            case refusal, quit, desktop, space, mode, tiling, kiwivision
+            case hyper, kiwihub, modifier, animations
+            case spaceOverview = "space_overview"
+        }
     }
 }

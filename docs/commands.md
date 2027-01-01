@@ -142,6 +142,12 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 |---|---|
 | [`space_bar.toggle_reveal`](lua-reference.md#space_bartoggle_reveal) | Shows or hides the Space Bar over the windows on the active Space's screen. |
 
+## space_overview
+
+| Action | What it does |
+|---|---|
+| [`space_overview.show`](lua-reference.md#space_overviewshow) | Opens the Space overview, a picture of every Space, or closes it if it is open. |
+
 ## stack
 
 | Action | What it does |

@@ -47,6 +47,8 @@ struct AppWideKeepGroupsTests {
         settings.visionNeverDimmed = ["com.x"]
         settings.visionLenses = [VisionLens(name: "Writing")]
         settings.hyperKey = .capsLock
+        settings.spaceOverviewSize = .points(300)
+        settings.spaceOverviewScreens = other(settings.spaceOverviewScreens)
         return settings
     }
 

@@ -190,9 +190,8 @@ extension AppWideSettings {
     /// present — the file predates #1741 and the crossing is still
     /// owed. The `desktop` (#2142), `space` (#2228), `mode`
     /// (#2144), `kiwivision` (#2103), `hyper` (#1870) and
-    /// `kiwihub` (#2600) and `modifier` (#2601) groups crossed
-    /// nothing, so they never
-    /// decide that.
+    /// `kiwihub` (#2600), `modifier` (#2601) and `space_overview`
+    /// (#4528) groups crossed nothing, so they never decide that.
     init?(
         refusal: Refusal?,
         quit: Quit?,
@@ -204,6 +203,7 @@ extension AppWideSettings {
         hyper: Hyper? = nil,
         kiwihub: KiwiHub? = nil,
         modifier: Modifier? = nil,
+        spaceOverview: SpaceOverview? = nil,
         animations: Animations? = nil
     ) {
         guard refusal != nil || quit != nil else { return nil }
@@ -238,6 +238,7 @@ extension AppWideSettings {
             extra: kiwihub?.extraWindowRule
         )
         if let sides = modifier?.sides { modifierSides = sides }
+        adoptSpaceOverview(spaceOverview)
         if let dim = vision?.dim { visionDim = Self.clampedDim(dim) }
         if let blur = vision?.blur { visionBlur = blur }
         if let appearance = vision?.appearance {

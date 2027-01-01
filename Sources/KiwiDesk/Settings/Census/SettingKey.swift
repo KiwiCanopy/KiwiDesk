@@ -21,6 +21,7 @@ enum SettingKey: Hashable, CaseIterable {
     case profiles(ProfilesKey)
     case shortcuts(ShortcutsKey)
     case spaceBar(SpaceBarKey)
+    case spaceOverview(SpaceOverviewSettingKey)
     case spaces(SpacesKey)
 
     static var allCases: [SettingKey] {
@@ -43,6 +44,7 @@ enum SettingKey: Hashable, CaseIterable {
             + ProfilesKey.allCases.map(Self.profiles)
             + ShortcutsKey.allCases.map(Self.shortcuts)
             + SpaceBarKey.allCases.map(Self.spaceBar)
+            + SpaceOverviewSettingKey.allCases.map(Self.spaceOverview)
             + SpacesKey.allCases.map(Self.spaces)
     }
 
@@ -68,6 +70,7 @@ enum SettingKey: Hashable, CaseIterable {
         case .profiles(let k): return k.rawValue
         case .shortcuts(let k): return k.rawValue
         case .spaceBar(let k): return k.rawValue
+        case .spaceOverview(let k): return k.rawValue
         case .spaces(let k): return k.rawValue
         }
     }
@@ -93,6 +96,7 @@ enum SettingKey: Hashable, CaseIterable {
         case .profiles(let k): return k.placement
         case .shortcuts(let k): return k.placement
         case .spaceBar(let k): return k.placement
+        case .spaceOverview(let k): return k.placement
         case .spaces(let k): return k.placement
         }
     }
@@ -118,6 +122,7 @@ enum SettingKey: Hashable, CaseIterable {
         case .profiles(let k): return k.text
         case .shortcuts(let k): return k.text
         case .spaceBar(let k): return k.text
+        case .spaceOverview(let k): return k.text
         case .spaces(let k): return k.text
         }
     }
