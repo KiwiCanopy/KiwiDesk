@@ -28,6 +28,13 @@ extension TestDeskStub {
     var sizes: URL { root.appendingPathComponent("kiwidesk-test-desk.sizes") }
     var state: URL { root.appendingPathComponent("get_state") }
 
+    /// What `list_windows 1` answers: `cat` reads both words as files.
+    func tiles(_ answer: String) throws {
+        for (name, text) in [("list_windows", answer), ("1", "")] {
+            try Data(text.utf8).write(to: root.appendingPathComponent(name))
+        }
+    }
+
     /// Stands in for scripts/desk-io over the files above.
     static let fakeIO = #"""
         #!/bin/bash

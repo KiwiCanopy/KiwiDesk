@@ -31,6 +31,14 @@ struct ExecTestsTestDeskSizes {
                          "windows": [7, 8], "focused": 7}]}
             """#.utf8
         ).write(to: desk.state)
+        try desk.tiles(
+            #"""
+            [{"id": 7, "frame":
+               {"x": 0, "y": 0, "width": 748, "height": 900}},
+             {"id": 8, "frame":
+               {"x": 758, "y": 0, "width": 748, "height": 900}}]
+            """#
+        )
         let run = try desk.down()
         #expect(run.status == 0, "\(run.stderr)")
         #expect(!run.stdout.contains("owed"), "\(run.stdout)")

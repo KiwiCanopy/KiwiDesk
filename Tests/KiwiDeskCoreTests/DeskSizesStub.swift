@@ -9,7 +9,9 @@ import Foundation
 /// holds Space 1 again (30, 31), all Scrolling, and Space 3 (40, 41), a
 /// BSP one. A Space on a Desktop draws its one `slot`, and a KiwiDesk
 /// that was quit and opened again draws 1439 everywhere. `secondScreen`
-/// moves Desktop 2 to a second screen with Spaces 4 and 5.
+/// moves Desktop 2 to a second screen with Spaces 4 and 5. What
+/// `desk-io` measures is `drawn` where that is set, as of windows that
+/// trail their layout.
 struct DeskSizesStub {
     let root: URL
     let file: URL
@@ -168,9 +170,12 @@ struct DeskSizesStub {
             at = [(0, n * step) if w["vertical"] else (n * step, 0)
                   for n in range(2)] + [None] * 9
             out([{"id": i, "effective_float": i == 5,
-                  "frame": p and {"x": p[0], "y": p[1]}}
+                  "frame": p and dict(zip(
+                      ("x", "y", "width", "height"),
+                      [*p, *size(key, i)]))}
                  for i, p in zip(shown(args[0]), at)])
         elif verb == "frames":
+            w["slots"] = w.get("drawn") or w["slots"]
             out({str(i): size(k, i) for k, v in rows.items() for i in v})
         elif verb == "desktops":
             out(w["screens"])

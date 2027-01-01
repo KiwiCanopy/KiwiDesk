@@ -96,6 +96,37 @@ struct ExecTestsDeskSizes {
         #expect(try resizes(desk).first == "resize y -691")
     }
 
+    /// A reopened KiwiDesk has its layout before the windows follow.
+    @Test("windows that still have their old size are resized once")
+    func trailingWindows() throws {
+        let desk = try DeskSizesStub()
+        defer { desk.remove() }
+        let before = try desk.slots()
+        _ = try desk.run("record")
+        try desk.relaunch()
+        try desk.set(["drawn": before])
+        #expect(try desk.run("restore").status == 0)
+        #expect(try desk.slots()["1/1"] == 748)
+        #expect(try resizes(desk).count == 3)
+    }
+
+    /// No command brings a full-screen app back to the front.
+    @Test("a screen with a full-screen app in front is left alone")
+    func fullScreenIsLeft() throws {
+        let desk = try relaunched()
+        defer { desk.remove() }
+        try desk.set([
+            "screens": [
+                ["display": 1, "numbers": [1, 2], "shown": NSNull()]
+            ]
+        ])
+        let run = try desk.run("restore")
+        #expect(run.status != 0)
+        #expect(run.stdout.contains("full-screen app"), "\(run.stdout)")
+        #expect(try desk.calls().isEmpty)
+        #expect(isOwed(desk))
+    }
+
     @Test("sizes that did not change send no resize")
     func unchangedIsLeft() throws {
         let desk = try DeskSizesStub()
