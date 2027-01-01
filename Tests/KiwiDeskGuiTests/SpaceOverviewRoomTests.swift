@@ -205,6 +205,48 @@ struct SpaceOverviewRoomTests {
         #expect(seen.contains(2))
     }
 
+    /// The icon drawn for a short title on a panel of 300 by 150.
+    private func icon(
+        _ standIn: SpaceOverviewStandIn,
+        _ covers: CGRect...
+    ) throws -> CGRect {
+        let size = CGSize(width: 300, height: 150)
+        let all = CGRect(origin: .zero, size: size)
+        standIn.draw(
+            .init(
+                icon: nil,
+                title: "Notes",
+                ink: .black,
+                room: SpaceOverviewRoom(
+                    whole: all,
+                    within: all,
+                    covers: covers
+                ),
+                scale: 1
+            ),
+            on: size,
+            isLifted: false
+        )
+        return try #require(standIn.parts.first)
+    }
+
+    @Test("a cover beside icon and title leaves them their size")
+    func sizeBesideCover() throws {
+        let bare = try icon(SpaceOverviewStandIn())
+        #expect(bare.size == CGSize(width: 60, height: 60))
+        let low = CGRect(x: 0, y: 126, width: 300, height: 24)
+        #expect(try icon(SpaceOverviewStandIn(), low) == bare)
+    }
+
+    @Test("they move back as the cover goes")
+    func coverGone() throws {
+        let standIn = SpaceOverviewStandIn()
+        let middle = CGRect(x: 120, y: 0, width: 60, height: 150)
+        let beside = try icon(standIn, middle)
+        #expect(!beside.intersects(middle))
+        #expect(try icon(standIn).midX == 150)
+    }
+
     // MARK: the form
 
     private func form(
