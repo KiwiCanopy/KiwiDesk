@@ -108,7 +108,8 @@ struct DefaultKeybindingLadderTests {
     /// The ladder's POSITIONAL grammar, retuned by #1655 (owner
     /// ruling 2026-10-09): an arrow rides the bare base (focus),
     /// `⇧` (act on the window — swap, as `⇧` sends it on a
-    /// digit), or `⌘` (step the Spaces, the ⌃⌥⌘ + scroll base).
+    /// digit), or `⌘` (step the Spaces, the ⌃⌥⌘ + scroll base, and
+    /// on ↑ show them all, #4528).
     /// A `⇧` arrow is a window verb and a `⌘` arrow a Space verb,
     /// derived per row rather than hand-listed, so a verb changing
     /// tier reds here and a new arrow verb joining a tier that
@@ -139,8 +140,10 @@ struct DefaultKeybindingLadderTests {
                 )
             case base.union(.command):
                 #expect(
-                    row.lua.hasPrefix("KiwiDesk.focus_space_"),
-                    "⌘ on an arrow steps the Spaces — \(site)"
+                    row.lua.hasPrefix("KiwiDesk.focus_space_")
+                        || (row.lua == KiwiCore.spaceOverviewLua
+                            && combo.keyCode == 126),
+                    "⌘ on an arrow steps or shows the Spaces — \(site)"
                 )
             default:
                 Issue.record("arrow off its tiers — \(site)")

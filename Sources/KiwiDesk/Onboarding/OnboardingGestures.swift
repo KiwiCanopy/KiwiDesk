@@ -4,9 +4,9 @@ import KiwiDeskCore
 /// The tour's Gestures step rows (#1873 ▸ Ruling 2026-11-15,
 /// preview `tour-gestures-v2`): at most five, in words, each read
 /// from the live bindings, so a row the user unbound is not
-/// taught — move focus, switch Spaces, KiwiHub's Spaces, the
-/// screen (with two or more screens) and KiwiVision — then ⌃⌥K for
-/// the rest.
+/// taught — move focus, switch Spaces, the Space overview (#4528)
+/// or else KiwiHub's Spaces, the screen (with two or more screens)
+/// and KiwiVision — then ⌃⌥K for the rest.
 @MainActor
 enum OnboardingGestures {
     static let limit = 5
@@ -75,12 +75,24 @@ enum OnboardingGestures {
                 )
             )
         }
-        if sides.contains(.spaces),
-            let key = swipe({ action in
-                guard case .lua(let run) = action.step(toward: .up) else {
-                    return false
-                }
-                return run.lua == KiwiHubSide.spaces.lua
+        func runs(_ step: GestureStep?, _ lua: String) -> Bool {
+            guard case .lua(let run) = step else { return false }
+            return run.lua == lua
+        }
+        let overview = KiwiCore.spaceOverviewLua
+        if let key = swipe({ runs($0.step(toward: .up), overview) }) {
+            rows.append(
+                row(
+                    "space_overview",
+                    L("keybinding.show_space_overview", "Show Space overview"),
+                    key,
+                    upward(key),
+                    badge(key, ways(key) { runs($0, overview) })
+                )
+            )
+        } else if sides.contains(.spaces),
+            let key = swipe({
+                runs($0.step(toward: .up), KiwiHubSide.spaces.lua)
             })
         {
             rows.append(
@@ -92,13 +104,7 @@ enum OnboardingGestures {
                     ),
                     key,
                     upward(key),
-                    badge(
-                        key,
-                        ways(key) {
-                            guard case .lua(let run) = $0 else { return false }
-                            return run.lua == KiwiHubSide.spaces.lua
-                        }
-                    )
+                    badge(key, ways(key) { runs($0, KiwiHubSide.spaces.lua) })
                 )
             )
         }

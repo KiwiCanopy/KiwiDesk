@@ -10,6 +10,17 @@ extension AppDelegate {
         core.uiBridge.onSpaceOverviewShow = { [weak overview] in
             overview?.toggle()
         }
+        // A swipe that ends one of the two opens nothing.
+        core.mouse.gestures.closeSpaceOverview = { [weak overview] in
+            guard let overview, overview.isOpen else { return false }
+            overview.close()
+            return true
+        }
+        core.mouse.gestures.closeKiwiHub = { [weak self] in
+            guard let hub = self?.jumpPanel, hub.isUp else { return false }
+            hub.close()
+            return true
+        }
         core.onRetile = { [weak overview] in overview?.oweRead() }
         core.sleepWake.onScreensRest = { [weak overview] in
             overview?.closeAtOnce()
