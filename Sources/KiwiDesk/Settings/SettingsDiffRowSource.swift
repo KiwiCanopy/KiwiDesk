@@ -8,26 +8,29 @@ enum SettingsDiffRowSource {
         for model: SettingsModel
     ) -> [SettingsDiffRow] {
         let diff = model.draftDiff
-        let baseline = model.diffBaseline
+        let saved = model.diffBaseline
         var rows: [SettingsDiffRow] = []
         // One control's edges are one row while they agree (#2450),
         // never over an edge the live rows narrate.
         let liveApart = Set(liveKeys(for: model))
             .subtracting(diff.changedSettings)
         // The switch's own moves are its row's alone, held chords too.
-        let switched = model.onPageBase(baseline)
+        let switched = model.onPageBase(saved)
         for key in SettingKey.summarized(
             diff.changedSettings,
             in: model.config,
             apart: liveApart
         ) {
+            let isMoved =
+                key == .shortcuts(.layers)
+                || key == .shortcuts(.gestureBindings)
+            let baseline = isMoved ? switched : saved
             // A key's own readout rows revert through its writer
             // (#792) unless the producer stated a way of their own
             // (#2412); every other row states its own way back.
             rows += SettingsValueReadout.rows(
                 for: key,
-                old: [.shortcuts(.layers), .shortcuts(.gestureBindings)]
-                    .contains(key) ? switched : baseline,
+                old: baseline,
                 new: model.config,
                 screenOrder: model.screenOrder,
                 baseScreenOrder: model.baseScreenOrder,

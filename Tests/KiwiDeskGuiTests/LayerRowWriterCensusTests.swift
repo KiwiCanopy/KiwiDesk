@@ -173,6 +173,12 @@ struct LayerRowWriterCensusTests {
                     + " and leave again: adds none (#4579,"
                     + " LayerRevertRenameTests)"
             ),
+        "KiwiDesk/Settings/SettingsModel+ShortcutBase.swift":
+            (
+                1,
+                "the rows left on ⌃⌥: a copy with the held rows, never"
+                    + " stored (#4579)"
+            ),
         "KiwiDesk/Settings/SettingsModel+HeldChords.swift":
             (
                 1,
