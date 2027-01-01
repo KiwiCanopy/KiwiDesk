@@ -176,7 +176,8 @@ extension SettingsModel {
                         [editing] + group.profiles,
                         of: encoded.profiles,
                         shared: encoded.shared[app] != nil
-                            && encoded.shared[app] == own.new
+                            && (encoded.isShared(app, editing)
+                                ?? (encoded.shared[app] == own.new))
                     )
                 }
                 appRows.append(row)
@@ -193,7 +194,8 @@ extension SettingsModel {
                     encoded.shared[app] ?? [],
                     by: explained
                 )
-            if wasShared != isShared || baseAlone {
+            let isNoted = wasShared != isShared || baseAlone
+            if isNoted {
                 appRows.append(
                     .note(
                         key,
@@ -203,6 +205,16 @@ extension SettingsModel {
                     )
                 )
             }
+            if !isNoted {
+                appRows += regroundedRows(
+                    key,
+                    app,
+                    name,
+                    stored,
+                    encoded,
+                    editing: editing
+                )
+            }
             // The app's rule and its reach go back as one (#792).
             for var row in appRows {
                 row.revert = revertable(app) ? .ruleReach(app: app) : .none
@@ -210,6 +222,40 @@ extension SettingsModel {
             }
         }
         return result
+    }
+
+    /// The rows of a tick that moved no value (#4448): "All profiles"
+    /// taken off or put on makes it the profile's own or shared again.
+    /// A rule's move can do both at once, each on a row of its own.
+    private func regroundedRows<V>(
+        _ key: SettingKey,
+        _ app: String,
+        _ name: String,
+        _ stored: ReachValues<V>,
+        _ encoded: ReachValues<V>,
+        editing: String
+    ) -> [SettingsDiffRow] {
+        let all = stored.regrounded(app, to: encoded)
+        return [true, false].compactMap { follows in
+            let moved = all.filter { encoded.isShared(app, $0) == follows }
+            guard
+                let first = moved.contains(editing) ? editing : moved.first
+            else { return nil }
+            return .change(
+                key,
+                instance: "ground.\(follows).\(app)",
+                label: first == editing
+                    ? name
+                    : L(
+                        "app_rules.reach.diff.group",
+                        "%1$@ · %2$@",
+                        name,
+                        RuleReachWords.group(moved)
+                    ),
+                old: stored.reachWords(app, first),
+                new: encoded.reachWords(app, first)
+            )
+        }
     }
 
     /// Whether every value that moved is `explained`.
@@ -246,61 +292,6 @@ extension SettingsModel {
         return shared && reached.count == all.count
             ? RuleReachWords.allProfiles
             : RuleReachWords.group(reached)
-    }
-}
-
-extension SettingsModel {
-    /// Whether new profiles get an entry the base gained or lost,
-    /// named by what the entry is (owner eyeball, 2026-10-20).
-    static func newProfilesNote(_ family: RuleFamily, _ gets: Bool) -> String {
-        switch (family, gets) {
-        case (.space, true), (.titledSpace, true), (.float, true),
-            (.tile, true):
-            L(
-                "app_rules.reach.diff.new_profiles_get",
-                "New profiles get this rule"
-            )
-        case (.space, false), (.titledSpace, false), (.float, false),
-            (.tile, false):
-            L(
-                "app_rules.reach.diff.new_profiles_lose",
-                "New profiles won't get this rule"
-            )
-        case (.gesture, true):
-            L(
-                "app_rules.reach.diff.new_profiles_get.gesture",
-                "New profiles get this gesture"
-            )
-        case (.gesture, false):
-            L(
-                "app_rules.reach.diff.new_profiles_lose.gesture",
-                "New profiles won't get this gesture"
-            )
-        case (.key, true):
-            L(
-                "app_rules.reach.diff.new_profiles_get.shortcut",
-                "New profiles get this shortcut"
-            )
-        case (.key, false):
-            L(
-                "app_rules.reach.diff.new_profiles_lose.shortcut",
-                "New profiles won't get this shortcut"
-            )
-        case (.scroll, true), (.history, true), (.wrap, true),
-            (.cycle, true), (.autoFloat, true), (.tilingStart, true),
-            (.tilingOffHides, true):
-            L(
-                "app_rules.reach.diff.new_profiles_get.setting",
-                "New profiles get this setting"
-            )
-        case (.scroll, false), (.history, false), (.wrap, false),
-            (.cycle, false), (.autoFloat, false), (.tilingStart, false),
-            (.tilingOffHides, false):
-            L(
-                "app_rules.reach.diff.new_profiles_lose.setting",
-                "New profiles won't get this setting"
-            )
-        }
     }
 }
 

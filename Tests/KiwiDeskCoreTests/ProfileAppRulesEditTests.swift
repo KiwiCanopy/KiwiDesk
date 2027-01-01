@@ -113,17 +113,43 @@ struct ProfileAppRulesEditTests {
         #expect(saved.appRules == override)
     }
 
-    @Test("Reverting to base clears the override (nil, sparse)")
-    func revertingClearsOverride() throws {
+    /// A value edited back to the shared one is still Work's (#4448).
+    @Test("An edit back to the base keeps the rules the profile's")
+    func editBackToBaseStaysOwn() throws {
         let core = makeGuiCore()
         try saveWorkProfile(core, appRules: override)
 
         var config = try core.loadGuiConfig(editing: "Work")
-        // Put every rule back to its base state.
         config.appRules = [
             "mail": SpaceID(1),
             "music": SpaceID(2),
         ]
+        try core.overwriteProfile(
+            named: "Work",
+            with: config,
+            writingRules: true
+        )
+
+        let saved = try core.profiles.read(name: "Work")
+        #expect(
+            saved.appRules
+                == AppRuleOverride(rules: [
+                    "mail": SpaceID(1),
+                    "music": SpaceID(2),
+                ])
+        )
+    }
+
+    @Test("Removing the last own rule clears the override (nil, sparse)")
+    func removingTheLastClearsOverride() throws {
+        let core = makeGuiCore()
+        try saveWorkProfile(
+            core,
+            appRules: AppRuleOverride(rules: ["safari": SpaceID(4)])
+        )
+
+        var config = try core.loadGuiConfig(editing: "Work")
+        config.appRules["safari"] = nil
         try core.overwriteProfile(
             named: "Work",
             with: config,

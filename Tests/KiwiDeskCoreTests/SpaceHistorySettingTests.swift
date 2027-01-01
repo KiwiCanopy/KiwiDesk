@@ -100,7 +100,7 @@ struct SpaceHistorySettingTests {
         #expect(core.spaceHistory.kind == .allScreens)
     }
 
-    @Test("a stored page resolves the override and diffs it back")
+    @Test("a stored page resolves the override and keeps it its own")
     func storedPageRoundTrips() throws {
         let core = try makeCore()
         var work = try core.profiles.read(name: "Work")
@@ -114,8 +114,11 @@ struct SpaceHistorySettingTests {
             with: page,
             writingRules: true
         )
-        // Back on the base: the key leaves the file.
-        #expect(try core.profiles.read(name: "Work").spaceHistory == nil)
+        // Equal to the base, and still the profile's own (#4448).
+        #expect(
+            try core.profiles.read(name: "Work").spaceHistory
+                == .perScreen
+        )
     }
 
     @Test("a profile apply resolves its override over the base")

@@ -11,7 +11,7 @@ import Testing
 @Suite("A reach tick is an unsaved change (#4381)", .serialized)
 @MainActor
 struct ReachTickDirtyTests {
-    private static let mail = "com.apple.mail"
+    static let mail = "com.apple.mail"
     private static let titled = "com.apple.mail:Inbox"
     private static let gesture = GestureKey(.rightClick, [.control])
     private static let lua = "KiwiDesk.reload_config()"
@@ -68,7 +68,7 @@ struct ReachTickDirtyTests {
             Row(family: .scroll, subject: $0.rawValue)
         }
 
-    private func model(
+    func model(
         base: (inout GuiConfig) -> Void = { _ in },
         work: (inout Profile) -> Void = { _ in },
         others: (inout Profile) -> Void = { _ in }
@@ -162,7 +162,7 @@ struct ReachTickDirtyTests {
     }
 
     /// The base rule a keyed family needs before its value can change.
-    private func sharedRule(_ row: Row, _ config: inout GuiConfig) {
+    func sharedRule(_ row: Row, _ config: inout GuiConfig) {
         switch row.family {
         case .space: config.appRules = [Self.mail: "1"]
         case .titledSpace: config.titledAppRules = [Self.titled: "1"]

@@ -149,7 +149,7 @@ struct KeepFamilyTests {
     func sharedEqualToOwn(id: String) throws {
         let core = try KeepFixture.core()
         var other = KeepFixture.profile("Other")
-        // The old shared value, which a reach over all would drop.
+        // Equal to the old shared value, still Other's own (#4448).
         other.focusWrap = .allScreens
         try core.profiles.save(other)
         KeepFixture.load("Work", core)

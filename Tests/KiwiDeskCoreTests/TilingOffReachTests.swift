@@ -238,8 +238,8 @@ struct TilingOffReachTests {
         #expect(core.tiler.settings.tiling.offHidesBars == true)
     }
 
-    @Test("a shared write collapses a profile's equal tick")
-    func sharedWriteCollapses() throws {
+    @Test("a shared write leaves a profile's equal tick (#4448)")
+    func sharedWriteKeepsEqualTick() throws {
         let core = try makeCore()
         var home = try core.profiles.read(name: "Home")
         home.settings.tiling.offHidesBorders = false
@@ -254,6 +254,6 @@ struct TilingOffReachTests {
         try core.saveRuleReach(snapshot)
         #expect(core.appWide.tilingOffHidesBorders)
         let reread = try core.profiles.read(name: "Home")
-        #expect(reread.settings.tiling.offHidesBorders == nil)
+        #expect(reread.settings.tiling.offHidesBorders == false)
     }
 }

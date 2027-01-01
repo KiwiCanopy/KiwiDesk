@@ -90,8 +90,8 @@ struct RuleReachParityTests {
         #expect(table.leftOut("mail") == ["Home"])
     }
 
-    @Test("A shared move takes an entry equal to the old base along")
-    func sharedMoveDropsRedundant() {
+    @Test("A shared move leaves an own value equal to the old one (#4448)")
+    func sharedMoveKeepsEqualOwn() {
         var table = RuleReachTable<SpaceID>.appRules(
             base: ["mail": 1],
             overrides: [
@@ -105,7 +105,7 @@ struct RuleReachParityTests {
             reach: .shared(joining: []),
             editing: "Work"
         )
-        #expect(table.resolved("mail", for: "Home") == 2)
+        #expect(table.resolved("mail", for: "Home") == 1)
     }
 
     @Test("An untouched Space rule keeps its stored spelling")

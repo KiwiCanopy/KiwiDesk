@@ -37,8 +37,24 @@ extension RuleReachTable where Value == GestureAction {
         )
     }
 
+    /// `profile`'s own values equal to the shared one, on the keys a
+    /// base switch moves the shared ones to: they move with them and
+    /// stay the profile's (#4299, #4448).
+    func movedCopies(
+        of profile: String,
+        by moves: [String: [GestureKey: GestureBaseSwitch.Move]]
+    ) -> [(key: LayerGestureKey, entry: GestureEntry)] {
+        (entries[profile] ?? [:]).compactMap { spelling, value in
+            guard let value, value == base[spelling],
+                let key = LayerGestureKey(spelling: spelling)
+            else { return nil }
+            let to = moves[key.layer]?[key.key]?.to ?? key.key
+            return (LayerGestureKey(key.layer, to), .bound(value))
+        }
+    }
+
     /// This table less every own value equal to the shared one, which
-    /// follows it (#4299).
+    /// a base switch moves apart (`movedCopies`).
     func withoutCopies() -> Self {
         Self(
             base: base,
