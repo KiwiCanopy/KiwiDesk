@@ -6,9 +6,10 @@ import Foundation
 ///
 /// Desktop 1 holds Space 1 (windows 7, 8 and 9, of which 8 is never
 /// narrower than 800, and a floating 5) and Space 2 (20, 21), Desktop 2
-/// holds Space 1 again (30, 31), all Scrolling, and Space 3 (40), a BSP
-/// one. A Space on a Desktop draws its one `slot`; one KiwiDesk was
-/// quit and opened again draws 1439 everywhere.
+/// holds Space 1 again (30, 31), all Scrolling, and Space 3 (40, 41), a
+/// BSP one. A Space on a Desktop draws its one `slot`, and a KiwiDesk
+/// that was quit and opened again draws 1439 everywhere. `secondScreen`
+/// moves Desktop 2 to a second screen with Spaces 4 and 5.
 struct DeskSizesStub {
     let root: URL
     let file: URL
@@ -34,17 +35,37 @@ struct DeskSizesStub {
             )
         }
         try set([
-            "desktop": 1, "active": "1", "idle": 9999, "held": [Int](),
-            "calls": [String](), "sticks": false, "refuses": false,
-            "closed": [Int](),
-            "slots": [
-                "1/1": 748, "1/2": 600, "2/1": 500, "2/3": 900,
-            ],
+            "screens": [["display": 1, "numbers": [1, 2], "shown": 1]],
+            "spaceOn": ["1": "1"], "active": "1", "focus": 7,
+            "idle": 9999, "control": false, "calls": [String](),
+            "sticks": false, "refuses": false, "vertical": false,
+            "height": 1000, "closed": [Int](), "late": [Int](),
+            "slots": ["1/1": 748, "1/2": 600, "2/1": 500, "2/3": 900],
             "rows": [
                 "1/1": [7, 8, 9, 5], "1/2": [20, 21], "2/1": [30, 31],
-                "2/3": [40],
+                "2/3": [40, 41],
             ],
         ])
+    }
+
+    /// Screen 2 shows Desktop 3, which is empty, over Space 5; its
+    /// Desktop 2 holds Space 4.
+    func secondScreen() throws {
+        try set([
+            "screens": [
+                ["display": 1, "numbers": [1], "shown": 1],
+                ["display": 2, "numbers": [2, 3], "shown": 3],
+            ],
+            "spaceOn": ["1": "1", "2": "5"],
+            "slots": ["1/1": 748, "2/4": 500],
+            "rows": ["1/1": [7, 8, 9, 5], "2/4": [30, 31]],
+        ])
+    }
+
+    /// The Desktop each screen shows, in screen order.
+    func shown() throws -> [Int] {
+        (try read()["screens"] as? [[String: Any]] ?? [])
+            .compactMap { $0["shown"] as? Int }
     }
 
     func read() throws -> [String: Any] {
@@ -103,50 +124,77 @@ struct DeskSizesStub {
         PATH = "\#(world)"
         w = json.load(open(PATH))
         verb, args = sys.argv[1], sys.argv[2:]
-        rows = {k: [i for i in v if i not in w["closed"]]
+        gone = w["closed"]
+        rows = {k: [i for i in v if i not in gone]
                 for k, v in w["rows"].items()}
-        modes = {"1": "scrolling", "2": "scrolling", "3": "bsp"}
-        here = f"{w['desktop']}/{w['active']}"
+        modes = {"1": "scrolling", "2": "scrolling", "3": "bsp",
+                 "4": "scrolling", "5": "bsp"}
+        front = {str(s["display"]): s["shown"] for s in w["screens"]}
+        place = lambda s: "2" if s in "45" and "2" in front else "1"
 
-        def width(key, id):
-            return 300 if id == 5 else max(w["slots"][key],
-                                           800 if id == 8 else 0)
+        def size(key, id):
+            along = 300 if id == 5 else max(w["slots"][key],
+                                            800 if id == 8 else 0)
+            return [1600, along] if w["vertical"] else [along, w["height"]]
+
+        def shown(s):
+            return [i for i in rows.get(f"{front[place(s)]}/{s}", [])
+                    if i not in w["late"]]
+
+        def away(s):
+            return [i for k, v in rows.items() for i in v
+                    if k.endswith("/" + s) and int(k[0]) not in front.values()]
+
+        def out(x):
+            print(json.dumps(x))
 
         if verb == "get_state":
-            shown = lambda s: rows.get(f"{w['desktop']}/{s}", [])
-            away = lambda s: [i for k, v in rows.items() for i in v
-                              if k.endswith("/" + s)
-                              and not k.startswith(f"{w['desktop']}/")]
-            print(json.dumps({
-                "desktop": w["desktop"], "active_space": w["active"],
-                "spaces": [{"id": s, "mode": m, "windows": shown(s),
-                            "focused": (shown(s) or [None])[0],
-                            "away_windows": away(s)}
-                           for s, m in modes.items()],
-                "windows": [{"id": i, "floating": i == 5}
-                            for s in modes for i in shown(s)],
-                "away_windows": [{"id": i, "desktop": int(k[0])}
-                                 for k, v in rows.items() for i in v
-                                 if int(k[0]) != w["desktop"]]}))
+            out({"desktop": front["1"], "active_space": w["active"],
+                 "spaces": [{
+                     "id": s, "mode": m, "windows": shown(s),
+                     "focused": w["focus"] if w["focus"] in shown(s)
+                     else (shown(s) or [None])[0],
+                     "display": int(place(s)),
+                     "shown": w["spaceOn"][place(s)] == s,
+                     "away_windows": away(s)} for s, m in modes.items()],
+                 "windows": [{"id": i, "floating": i == 5}
+                             for s in modes for i in shown(s)],
+                 "away_windows": [{"id": i, "desktop": int(k[0])}
+                                  for k, v in rows.items() for i in v
+                                  if int(k[0]) not in front.values()]})
+        elif verb == "list_windows":
+            key = f"{front[place(args[0])]}/{args[0]}"
+            step = w["slots"][key]
+            at = [(0, n * step) if w["vertical"] else (n * step, 0)
+                  for n in range(2)] + [None] * 9
+            out([{"id": i, "effective_float": i == 5,
+                  "frame": p and {"x": p[0], "y": p[1]}}
+                 for i, p in zip(shown(args[0]), at)])
         elif verb == "frames":
-            print(json.dumps({str(i): [width(k, i), 1000]
-                              for k, v in rows.items() for i in v}))
+            out({str(i): size(k, i) for k, v in rows.items() for i in v})
+        elif verb == "desktops":
+            out(w["screens"])
         elif verb == "idle":
             print(w["idle"])
-        elif verb == "keys":
-            print(*w["held"])
+        elif verb == "control":
+            print("held" if w["control"] else "")
         else:
             w["calls"].append(" ".join([verb, *args]))
             if verb == "focus_desktop":
-                w["desktop"] = int(args[0])
-                if w["sticks"]:
-                    w["held"].append(59)
+                for s in w["screens"]:
+                    if int(args[0]) in s["numbers"]:
+                        s["shown"] = int(args[0])
+                w["control"] = w["control"] or w["sticks"]
             elif verb == "release":
-                w["held"] = [k for k in w["held"] if str(k) not in args]
+                w["control"] = False
             elif verb == "focus_space":
-                w["active"] = args[0]
+                w["active"] = w["spaceOn"][place(args[0])] = args[0]
+            elif verb == "focus_window":
+                w["focus"] = int(args[0])
             elif verb == "resize" and not w["refuses"]:
-                w["slots"][here] += int(args[1])
+                # Along the scroll axis, whichever one it is given.
+                key = f"{front[place(w['active'])]}/{w['active']}"
+                w["slots"][key] += int(args[1])
             json.dump(w, open(PATH, "w"))
             if verb == "resize" and w["refuses"]:
                 sys.exit("resize: refused")

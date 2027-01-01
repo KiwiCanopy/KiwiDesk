@@ -9,8 +9,11 @@ struct ExecTestsTestDeskSizes {
     /// The stub's windows already have their size, so nothing is sent.
     private func file(_ desk: TestDeskStub) throws {
         try Data(
-            #"[{"desktop": 1, "space": "1", "sizes": {"7": [748, 900]}}]"#
-                .utf8
+            #"""
+            [{"desktop": 1, "space": "1",
+              "sizes": {"7": [748, 900], "8": [748, 900]}}]
+            """#
+            .utf8
         ).write(to: desk.sizes)
     }
 
@@ -22,9 +25,10 @@ struct ExecTestsTestDeskSizes {
         try Data(
             #"""
             {"desktop": 1, "active_space": "1",
-             "windows": [{"id": 7, "floating": false}],
+             "windows": [{"id": 7, "floating": false},
+                         {"id": 8, "floating": false}],
              "spaces": [{"id": "1", "mode": "scrolling",
-                         "windows": [7], "focused": 7}]}
+                         "windows": [7, 8], "focused": 7}]}
             """#.utf8
         ).write(to: desk.state)
         let run = try desk.down()
@@ -49,29 +53,36 @@ struct ExecTestsTestDeskSizes {
     func downLeavesAHand() throws {
         let desk = try TestDeskStub()
         defer { desk.remove() }
-        try desk.hold([59], idle: 1)
+        try desk.holdControl(idle: 1)
         #expect(try desk.down().stderr.contains("the Mac in use"))
-        #expect(desk.held == ["59"])
+        #expect(desk.controlHeld)
     }
 
     @Test("down lets go of a Control key nobody holds")
     func downReleasesIdle() throws {
         let desk = try TestDeskStub()
         defer { desk.remove() }
-        try desk.hold([59], idle: 30)
+        try desk.holdControl(idle: 30)
         _ = try desk.down()
-        #expect(desk.held.isEmpty)
+        #expect(!desk.controlHeld)
     }
 
-    @Test("cli focus_desktop lets go of the key it left alone")
+    @Test("cli focus_desktop lets go of the Control it left")
     func cliLetsGo() throws {
         let desk = try TestDeskStub()
         defer { desk.remove() }
-        try desk.hold([56], idle: 0)
-        try Data("56 59 ".utf8)
-            .write(to: desk.root.appendingPathComponent("sticks"))
+        try desk.sticksControl()
         let run = try desk.cli(["focus_desktop"])
         #expect(run.status != 0, "the CLI's own status was lost")
-        #expect(desk.held == ["56"])
+        #expect(!desk.controlHeld)
+    }
+
+    @Test("cli focus_desktop keeps a Control held before it")
+    func cliKeepsAHand() throws {
+        let desk = try TestDeskStub()
+        defer { desk.remove() }
+        try desk.holdControl(idle: 30)
+        _ = try desk.cli(["focus_desktop"])
+        #expect(desk.controlHeld)
     }
 }

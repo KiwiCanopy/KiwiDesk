@@ -70,16 +70,18 @@ off, which only one instance owns at a time.
 A quit drops every size the owner set by hand. `up` records the sizes
 of their Scrolling Spaces, on every Desktop, before it stops their
 KiwiDesk, and `down` gives them back once it runs again, one resize a
-Space: it shows each of those Spaces and Desktops for a moment and
-returns to the one in front. It stops at the first input and says
-"sizes still owed"; run `scripts/test-desk sizes` once nobody is at the
-Mac, and before the next `up`, which records anew. Sizes set by hand
-in another layout are not recorded: note them yourself.
+Space: it shows each of those Spaces and Desktops for a moment, then
+puts back the Desktop and Space each screen showed. At the first input
+it stops where it is. When it says "sizes still owed", run
+`scripts/test-desk sizes` once nobody is at the Mac, and before the
+next `up`, which records anew. Sizes set by hand in another layout, or
+in a Space with one window, are not recorded: note them yourself.
 
 KiwiDesk 6.3.0 to 6.4.0 leave Control held after `focus_desktop`
-(#4522). `up`, `down` and `cli focus_desktop` let go of it. After a
-`focus_desktop` sent straight to the owner's KiwiDesk, run
-`scripts/desk-io release`, never with somebody at the Mac.
+(#4522). `up`, `down` and `cli focus_desktop` let go of it, `up` and
+`down` only after two seconds without input. After a `focus_desktop`
+sent straight to the owner's KiwiDesk, run `scripts/desk-io release`,
+never with somebody at the Mac.
 
 To swap a rebuilt bundle in mid-run, quit the desk's instance and
 run `open --env KIWIDESK_HOME=<root> <bundle>`, with `<root>`

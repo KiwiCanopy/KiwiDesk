@@ -5,14 +5,16 @@ Usage: scripts/desk-sizes record <KiwiDesk.app> <file>
        scripts/desk-sizes restore <KiwiDesk.app> <file>
 
 KiwiDesk drops a size set by hand when it quits, by design. `record`
-files the size of every window in a Scrolling Space, on every Desktop.
-`restore` goes to each of those Spaces, resizes one window where the
-size differs, and goes back. One window is enough: a whole Scrolling
-Space shares one size, and a window its app keeps larger would be
-measured wrong, so the size most of them share is the one compared.
+files the windows' sizes of every Scrolling Space with at least two
+windows, on every Desktop; a file still there is replaced once KiwiDesk
+has answered. `restore` shows each of those Spaces, resizes one window
+where the size differs, and goes back. One window is enough: a whole
+Scrolling Space shares one size. A window its app keeps larger says
+nothing about it, so the size most windows had is the one compared.
 
-`restore` stops at any input that is not its own and deletes the file
-only once every size is back. `scripts/test-desk` runs both.
+`restore` stops where it is at any input that is not its own. What did
+not come back stays in the file; the file goes once nothing is owed.
+`scripts/test-desk` runs both.
 """
 import json
 import os
@@ -27,12 +29,12 @@ PACE = float(os.environ.get("KIWIDESK_DESK_PACE") or 1)
 NEAR = 2  # points two sizes may differ and still be one
 
 
-class Stop(Exception):
-    """Ends the run."""
+class Somebody(Exception):
+    """Somebody uses the Mac: leave everything where it is."""
 
 
-class Refused(Exception):
-    """Ends the one Space or Desktop it was about."""
+class Failed(Exception):
+    """Ends the Space or Desktop it was about, never the way back."""
 
 
 def say(*words):
@@ -46,64 +48,87 @@ def wait(seconds):
 def io(*args):
     run = subprocess.run([IO, *args], capture_output=True, text=True)
     if run.returncode:
-        raise Stop(run.stderr.strip() or f"{args[0]} failed")
+        raise Failed(run.stderr.strip() or f"desk-io {args[0]} failed")
     return run.stdout
 
 
 def ask(app, *args):
+    words = [str(a) for a in args]
     try:
-        return subprocess.run(
-            [f"{app}/Contents/MacOS/KiwiDesk", *map(str, args)],
-            capture_output=True, text=True, timeout=20)
-    except subprocess.TimeoutExpired:
-        raise Stop(f"KiwiDesk did not answer {args[0]}")
+        run = subprocess.run([f"{app}/Contents/MacOS/KiwiDesk", *words],
+                             capture_output=True, text=True, timeout=20)
+    except (subprocess.TimeoutExpired, OSError):
+        raise Failed(f"KiwiDesk did not answer {words[0]}")
+    if run.returncode:
+        why = (run.stderr or run.stdout).strip()
+        raise Failed(f"{' '.join(words)}: {why}")
+    return run.stdout
 
 
-def state(app):
-    """`get_state`'s answer, None where KiwiDesk gives none."""
+def query(app, *args):
     try:
-        run = ask(app, "get_state")
-        return json.loads(run.stdout) if run.returncode == 0 else None
-    except (Stop, ValueError):
-        return None
-
-
-def must_state(app):
-    now = state(app)
-    if now is None:
-        raise Stop("KiwiDesk does not answer")
-    return now
+        return json.loads(ask(app, *args))
+    except ValueError:
+        raise Failed(f"KiwiDesk's answer to {args[0]} could not be read")
 
 
 def frames():
     return json.loads(io("frames"))
 
 
+def desktops():
+    """The Desktop each screen shows, by the screen's number; macOS
+    names no screen where all of them switch Desktops together."""
+    return {row["display"]: row["shown"] for row in json.loads(io("desktops"))}
+
+
+def shown_on(front, display):
+    return front.get(display, front.get(None))
+
+
+def axis_of(app, space):
+    """0 where the row runs across, 1 where it runs down, None where
+    fewer than two of its windows show. `resize` takes any size along
+    that axis, whichever one it is given."""
+    at = [w["frame"] for w in query(app, "list_windows", space)
+          if w.get("frame") and not w.get("effective_float")]
+    across = len({round(f["x"]) for f in at}) > 1
+    down = len({round(f["y"]) for f in at}) > 1
+    return None if across == down else int(down)
+
+
 def record(app, file):
-    now = state(app)
-    if now is None:
-        raise Stop("KiwiDesk does not answer; its sizes are not recorded")
-    sizes = frames()
+    now = query(app, "get_state")
+    sizes, front = frames(), desktops()
+    floats = {w["id"] for w in now["windows"] if w.get("floating")}
     away = {w["id"]: w.get("desktop") for w in now.get("away_windows") or []}
-    rows = {}
+    owed = []
     for space in now["spaces"]:
         if space["mode"] != "scrolling":
             continue
+        rows = {}
+        here = shown_on(front, space.get("display"))
         for id in space["windows"]:
-            rows.setdefault((now.get("desktop"), space["id"]), []).append(id)
+            rows.setdefault(here, []).append(id)
         for id in space.get("away_windows") or []:
-            # None: on a full-screen Space, which no command shows.
-            if away.get(id) is not None:
-                rows.setdefault((away[id], space["id"]), []).append(id)
-    owed = [
-        {"desktop": desktop, "space": space,
-         "sizes": {str(i): sizes[str(i)] for i in ids if str(i) in sizes}}
-        for (desktop, space), ids in rows.items()
-    ]
-    owed = [row for row in owed if row["sizes"]]
+            rows.setdefault(away.get(id), []).append(id)
+        for desktop, ids in rows.items():
+            tiled = {str(i): sizes[str(i)] for i in ids
+                     if i not in floats and str(i) in sizes}
+            # No number: on a full-screen Space, which no command shows.
+            if desktop is not None and len(tiled) > 1:
+                owed.append({"desktop": desktop, "space": space["id"],
+                             "sizes": tiled})
     if owed:
-        with open(file, "w") as f:
-            json.dump(owed, f)
+        keep(file, owed)
+    elif os.path.exists(file):
+        os.remove(file)
+
+
+def keep(file, owed):
+    with open(file + ".new", "w") as f:
+        json.dump(owed, f)
+    os.replace(file + ".new", file)
 
 
 class Desk:
@@ -111,35 +136,33 @@ class Desk:
         self.app = app
         self.since = time.time()  # input after this is somebody's
 
-    def alone(self):
-        if float(io("idle")) < time.time() - self.since:
-            raise Stop("somebody is at the Mac")
+    def state(self):
+        return query(self.app, "get_state")
 
     def do(self, *args):
-        self.alone()
-        run = ask(self.app, *args)
-        if run.returncode:
-            raise Refused(f"{' '.join(map(str, args))}: "
-                          + (run.stderr or run.stdout).strip())
+        if float(io("idle")) < time.time() - self.since:
+            raise Somebody("somebody is at the Mac")
+        ask(self.app, *args)
 
     def go(self, desktop):
-        """Shows `desktop` and lets go of the keys 6.4.0 leaves held."""
-        self.alone()
-        before = io("keys").split()
-        try:
-            self.do("focus_desktop", desktop)
-            for _ in range(20):
-                wait(0.25)
-                if must_state(self.app).get("desktop") == desktop:
-                    break
-            else:
-                raise Refused(f"Desktop {desktop} did not come")
-            wait(1.5)  # its windows return, and a Space follows them
-        finally:
-            stuck = [k for k in io("keys").split() if k not in before]
-            if stuck:
-                io("release", *stuck)
-            self.since = time.time()
+        """Shows `desktop` on its screen and lets go of the Control
+        KiwiDesk 6.4.0 leaves held."""
+        before = io("control").strip()
+        self.do("focus_desktop", desktop)
+        wait(0.3)
+        if not before and io("control").strip():
+            try:
+                io("release")
+            except Failed as why:
+                say(str(why))
+        self.since = time.time()
+        for _ in range(20):
+            if desktop in desktops().values():
+                break
+            wait(0.25)
+        else:
+            raise Failed(f"Desktop {desktop} did not come")
+        wait(1.5)  # its windows return, and a Space follows them
 
     def settled(self):
         """The frames once two readings agree."""
@@ -152,89 +175,133 @@ class Desk:
             last = now
         return now
 
-    def space(self, id):
-        now = must_state(self.app)
+    def members(self, id):
+        now = self.state()
         floats = {w["id"] for w in now["windows"] if w.get("floating")}
         space = next((s for s in now["spaces"] if s["id"] == id), None)
         if not space or space["mode"] != "scrolling":
-            return [], None
+            return None, None
         return ([str(i) for i in space["windows"] if i not in floats],
                 space.get("focused"))
 
+    def known(self, id, want):
+        """The recorded windows the Space has, once none is missing
+        that is still open."""
+        for _ in range(20):
+            members, focused = self.members(id)
+            if members is None:
+                return [], None, True
+            known = [w for w in members if w in want]
+            whole = not (want.keys() & frames().keys()) - set(members)
+            if whole:
+                break
+            wait(0.5)
+        return known, focused, whole
+
+    def resize(self, space, window, axis, off):
+        """Only where the keys would land on `window`."""
+        self.do("focus_window", window)
+        for _ in range(10):
+            wait(0.3)
+            now = self.state()
+            row = next(s for s in now["spaces"] if s["id"] == space)
+            if now.get("active_space") == space \
+                    and str(row.get("focused")) == window:
+                self.do("resize", "xy"[axis], off)
+                return
+        raise Failed(f"Space {space}: window {window} did not get the focus")
+
     def give_back(self, row):
-        """True once the Space draws its recorded size; None where its
-        windows no longer say what that was."""
+        """Draws the Space at its recorded size. False while it is still
+        owed, None where its windows no longer say what it was."""
         id, want = row["space"], row["sizes"]
-        if must_state(self.app).get("active_space") != id:
+        if self.state().get("active_space") != id:
             self.do("focus_space", id)
-        members, focused = self.space(id)
-        known = [w for w in members if w in want]
+        known, focused, whole = self.known(id, want)
         # A lone window may fill the screen, which says nothing.
-        if not known or (len(members) < 2 <= len(want)):
-            return None
-        sizes = [tuple(want[w]) for w in known]
+        if len(known) < 2:
+            return None if whole else False
+        now = self.settled()
+        known = [w for w in known if w in now]
+        if all(abs(want[w][a] - now[w][a]) <= NEAR
+               for w in known for a in (0, 1)):
+            return True
+        axis = axis_of(self.app, id)
+        if axis is None:
+            return False
+        sizes = [want[w][axis] for w in known]
         # The smallest of equals: an app's minimum only adds to it.
         size = min(sizes, key=lambda s: (-sizes.count(s), s))
         window = known[sizes.index(size)]
         done, off = False, None
         for _ in range(4):
-            now = self.settled().get(window)
-            if now is None:
-                return None
-            left = [want[window][a] - now[a] for a in (0, 1)]
-            axis = 0 if abs(left[0]) > NEAR else 1
-            if abs(left[axis]) <= NEAR:
+            left = size - now[window][axis]
+            if abs(left) <= NEAR:
                 done = True
                 break
-            if off is not None and abs(left[axis]) >= abs(off):
+            if off is not None and abs(left) >= abs(off):
                 break  # refused: another try would only store more
-            off = left[axis]
-            self.do("focus_window", window)
-            wait(0.5)
-            self.do("resize", "xy"[axis], round(off))
-            say(f"Space {id}: size {round(now[axis])} set back to",
-                round(want[window][axis]))
+            off = left
+            self.resize(id, window, axis, round(off))
+            say(f"Desktop {row['desktop']}, Space {id}:",
+                f"{round(now[window][axis])} set back to {round(size)}")
+            now = self.settled()
+            if window not in now:
+                break
         if off is not None and focused and str(focused) != window:
             self.do("focus_window", focused)
         return done
 
+    def visit(self, rows, left):
+        """Gives back each of `rows`, all on a Desktop in front, takes
+        what is settled off `left`, and shows every screen's Space
+        again."""
+        now = self.state()
+        active = now.get("active_space")
+        shown = [s["id"] for s in now["spaces"] if s.get("shown")]
+        for row in rows:
+            name = f"Desktop {row['desktop']}, Space {row['space']}:"
+            try:
+                done = self.give_back(row)
+            except Failed as why:
+                say(str(why))
+                done = False
+            if done is None:
+                say(name, "its windows changed; its size is left as it is")
+            elif not done:
+                say(name, "the size did not come back")
+            if done is not False:
+                left.remove(row)
+        self.show(shown, active)
 
-def returned(app, owed):
+    def show(self, spaces, active):
+        now = self.state()
+        hidden = [s["id"] for s in now["spaces"]
+                  if s["id"] in spaces and not s.get("shown")]
+        for id in hidden:
+            self.do("focus_space", id)
+        if active and (hidden or now.get("active_space") != active) \
+                and hidden[-1:] != [active]:
+            self.do("focus_space", active)
+
+
+def answering(app, owed):
     """Waits until KiwiDesk knows the recorded windows still open."""
     want = {id for row in owed for id in row["sizes"]}
     now = None
     for _ in range(40):
-        now = state(app)
-        if now is not None:
+        try:
+            now = query(app, "get_state")
             known = {str(w["id"]) for key in ("windows", "away_windows")
                      for w in now.get(key) or []}
             if (want & frames().keys()) <= known:
                 break
+        except Failed:
+            pass
         wait(0.5)
     if now is None:
-        raise Stop("KiwiDesk does not answer")
+        raise Failed("KiwiDesk does not answer")
     return now
-
-
-def visit(desk, rows, left):
-    """Gives back each of `rows`, all on the Desktop in front, and takes
-    what is settled off `left`."""
-    first = must_state(desk.app).get("active_space")
-    for row in rows:
-        try:
-            done = desk.give_back(row)
-        except Refused as why:
-            say(str(why))
-            done = False
-        if done is None:
-            say(f"Space {row['space']}: its windows changed;",
-                "its size is left as it is")
-        elif not done:
-            say(f"Space {row['space']}: the size did not come back")
-        if done is not False:
-            left.remove(row)
-    if must_state(desk.app).get("active_space") != first:
-        desk.do("focus_space", first)
 
 
 def restore(app, file):
@@ -242,28 +309,31 @@ def restore(app, file):
         return True
     with open(file) as f:
         owed = json.load(f)
-    desk = Desk(app)
-    home = returned(app, owed).get("desktop")
     left = list(owed)
+    desk = Desk(app)
     try:
-        # The Desktop in front first, then each other one once.
+        start, home = answering(app, owed), desktops()
+        # The Desktops in front first, then each other one once.
         for desktop in sorted({r["desktop"] for r in owed},
-                              key=lambda d: (d != home, d or 0)):
-            rows = [r for r in owed if r["desktop"] == desktop]
+                              key=lambda d: (d not in home.values(), d)):
             try:
-                if desktop != must_state(app).get("desktop"):
+                if desktop not in desktops().values():
                     desk.go(desktop)
-                visit(desk, rows, left)
-            except Refused as why:
+                desk.visit([r for r in owed if r["desktop"] == desktop], left)
+            except Failed as why:
                 say(str(why))
-        if must_state(app).get("desktop") != home:
-            desk.go(home)
-    except Refused as why:
-        say(str(why))
+        # Each screen back to its own Desktop, then the Space in front.
+        for display, desktop in home.items():
+            if desktop is not None and desktops().get(display) != desktop:
+                try:
+                    desk.go(desktop)
+                except Failed as why:
+                    say(str(why))
+        desk.show([s["id"] for s in start["spaces"] if s.get("shown")],
+                  start.get("active_space"))
     finally:
         if left:
-            with open(file, "w") as f:
-                json.dump(left, f)
+            keep(file, left)
         else:
             os.remove(file)
     return not left
@@ -274,6 +344,6 @@ if len(sys.argv) != 4 or sys.argv[1] not in ("record", "restore"):
 try:
     verb = record if sys.argv[1] == "record" else restore
     sys.exit(0 if verb(*sys.argv[2:]) in (None, True) else 1)
-except Stop as why:
+except (Somebody, Failed) as why:
     say(str(why))
     sys.exit(1)

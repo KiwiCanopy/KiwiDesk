@@ -97,9 +97,9 @@ its path or name, which the owner's may share; the owner's is only ever
 asked to quit (`ExecTestsTestDeskDown` ▸ `heldQuitIsEnded`,
 `otherHomeIsLeft`).
 
-**A desk tool that quits the owner's KiwiDesk gives back what the quit
-drops**: it runs `scripts/desk-sizes record` before the stop and
-`restore` after the reopen, and reads or posts a key through
+**`scripts/test-desk` gives back what its quit of the owner's KiwiDesk
+drops**: keep `scripts/desk-sizes record` ahead of the stop and
+`restore` after the reopen, and read or post a key through
 `scripts/desk-io` alone, which a test replaces through
 `KIWIDESK_DESK_IO` (`ExecTestsDeskSizes`, `ExecTestsTestDeskSizes`;
 the stop's order, `TestDeskScriptTests` ▸ `recordsBeforeTheStop`).

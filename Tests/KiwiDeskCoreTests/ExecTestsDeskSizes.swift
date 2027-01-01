@@ -6,40 +6,94 @@ import Testing
 /// `DeskSizesStub`'s made-up desk.
 @Suite("desk-sizes gives the owner's sizes back")
 struct ExecTestsDeskSizes {
+    /// A desk recorded, then quit and opened again.
+    private func relaunched(
+        _ changes: [String: Any] = [:],
+        secondScreen: Bool = false
+    ) throws -> DeskSizesStub {
+        let desk = try DeskSizesStub()
+        if secondScreen { try desk.secondScreen() }
+        try desk.set(changes)
+        let run = try desk.run("record")
+        try #require(run.status == 0, "\(run.stdout)\(run.stderr)")
+        try desk.relaunch()
+        return desk
+    }
+
+    private func resizes(_ desk: DeskSizesStub) throws -> [String] {
+        try desk.calls().filter { $0.hasPrefix("resize") }
+    }
+
+    private func isOwed(_ desk: DeskSizesStub) -> Bool {
+        FileManager.default.fileExists(atPath: desk.file.path)
+    }
+
     /// One resize a Space: a second window's would shrink the size
     /// they share again.
     @Test("each Space on each Desktop gets its size from one resize")
     func givesBack() throws {
-        let desk = try DeskSizesStub()
+        let desk = try relaunched()
         defer { desk.remove() }
-        let before = try desk.slots()
-        let recorded = try desk.run("record")
-        #expect(recorded.status == 0, "\(recorded.stdout)")
-        try desk.relaunch()
         let run = try desk.run("restore")
         #expect(run.status == 0, "\(run.stdout)\(run.stderr)")
-        var want = before
-        want["2/3"] = 1439  // BSP: not a shared size
+        // BSP Space 3 shares no size, so it is not recorded.
+        let want = ["1/1": 748, "1/2": 600, "2/1": 500, "2/3": 1439]
         #expect(try desk.slots() == want)
-        let calls = try desk.calls()
-        #expect(calls.filter { $0.hasPrefix("resize") }.count == 3)
-        // Back where it started.
-        let now = try desk.read()
-        #expect(now["desktop"] as? Int == 1)
-        #expect(now["active"] as? String == "1")
-        #expect(!FileManager.default.fileExists(atPath: desk.file.path))
+        #expect(try resizes(desk).count == 3)
+        #expect(try desk.shown() == [1])
+        #expect(try desk.read()["active"] as? String == "1")
+        #expect(!isOwed(desk))
     }
 
-    /// Window 8's app keeps it at 800, so its width is not the Space's.
-    @Test("the size most windows share is the one given back")
+    /// Screen 2's Desktop is never `get_state`'s `desktop`, and its
+    /// Space is never the active one.
+    @Test("a second screen gets its size, its Desktop and its Space back")
+    func secondScreen() throws {
+        let desk = try relaunched(secondScreen: true)
+        defer { desk.remove() }
+        let run = try desk.run("restore")
+        #expect(run.status == 0, "\(run.stdout)\(run.stderr)")
+        #expect(try desk.slots() == ["1/1": 748, "2/4": 500])
+        #expect(try desk.shown() == [1, 3])
+        let now = try desk.read()
+        #expect(now["spaceOn"] as? [String: String] == ["1": "1", "2": "5"])
+        #expect(now["active"] as? String == "1")
+    }
+
+    /// Window 8's app keeps it at 800; here the others are wider, so
+    /// the smallest width is not the Space's.
+    @Test("the size most windows had is the one given back")
     func sharedSizeWins() throws {
         let desk = try DeskSizesStub()
         defer { desk.remove() }
-        try desk.set(["closed": [7]])
-        _ = try desk.run("record")
-        try desk.relaunch()
+        let odd = #"""
+            [{"desktop": 1, "space": "1", "sizes":
+              {"7": [900, 1000], "8": [800, 1000], "9": [900, 1000]}}]
+            """#
+        try Data(odd.utf8).write(to: desk.file)
+        #expect(try desk.run("restore").status == 0)
+        #expect(try desk.slots()["1/1"] == 900)
+    }
+
+    /// `resize` takes a height for a width in a row that runs across.
+    @Test("a height that changed moves no width")
+    func otherAxisIsLeft() throws {
+        let desk = try relaunched()
+        defer { desk.remove() }
+        try desk.set(["height": 960])
         _ = try desk.run("restore")
         #expect(try desk.slots()["1/1"] == 748)
+        #expect(try resizes(desk).count == 3)
+    }
+
+    @Test("a row that runs down gets its height back")
+    func verticalRow() throws {
+        let desk = try relaunched(["vertical": true])
+        defer { desk.remove() }
+        let run = try desk.run("restore")
+        #expect(run.status == 0, "\(run.stdout)")
+        #expect(try desk.slots()["1/1"] == 748)
+        #expect(try resizes(desk).first == "resize y -691")
     }
 
     @Test("sizes that did not change send no resize")
@@ -47,18 +101,15 @@ struct ExecTestsDeskSizes {
         let desk = try DeskSizesStub()
         defer { desk.remove() }
         _ = try desk.run("record")
-        let run = try desk.run("restore")
-        #expect(run.status == 0, "\(run.stdout)")
-        #expect(try desk.calls().allSatisfy { !$0.hasPrefix("resize") })
+        #expect(try desk.run("restore").status == 0)
+        #expect(try resizes(desk).isEmpty)
     }
 
     @Test("input by somebody else stops it and keeps the record")
     func standsDown() throws {
-        let desk = try DeskSizesStub()
+        let desk = try relaunched()
         defer { desk.remove() }
-        _ = try desk.run("record")
-        try desk.relaunch()
-        try desk.set(["idle": -1])
+        try desk.set(["idle": -1, "active": "2", "spaceOn": ["1": "2"]])
         let run = try desk.run("restore")
         #expect(run.status != 0)
         #expect(run.stdout.contains("somebody is at the Mac"))
@@ -69,46 +120,73 @@ struct ExecTestsDeskSizes {
     }
 
     /// KiwiDesk 6.4.0 leaves Control held after `focus_desktop`
-    /// (#4522); a Shift held before it is somebody's own.
-    @Test("a Control left held is let go, a key held before is not")
-    func letsGoOfControl() throws {
-        let desk = try DeskSizesStub()
+    /// (#4522); one held before it is a hand's.
+    @Test(
+        "a Control the switch left is let go, one held before is not",
+        arguments: [false, true]
+    )
+    func letsGoOfControl(heldBefore: Bool) throws {
+        let desk = try relaunched()
         defer { desk.remove() }
-        _ = try desk.run("record")
-        try desk.relaunch()
-        try desk.set(["sticks": true, "held": [56]])
+        try desk.set(["sticks": true, "control": heldBefore])
         _ = try desk.run("restore")
         #expect(try desk.calls().contains("focus_desktop 2"))
-        #expect(try desk.read()["held"] as? [Int] == [56])
+        #expect(try desk.read()["control"] as? Bool == heldBefore)
     }
 
     @Test("a refused resize is tried once a Space and stays owed")
     func refusalStaysOwed() throws {
-        let desk = try DeskSizesStub()
+        let desk = try relaunched()
         defer { desk.remove() }
-        _ = try desk.run("record")
-        try desk.relaunch()
         try desk.set(["refuses": true])
         let run = try desk.run("restore")
         #expect(run.status != 0)
         #expect(run.stdout.contains("did not come back"), "\(run.stdout)")
-        let calls = try desk.calls()
-        #expect(calls.filter { $0.hasPrefix("resize") }.count == 3)
-        #expect(try desk.read()["desktop"] as? Int == 1)
-        #expect(FileManager.default.fileExists(atPath: desk.file.path))
+        #expect(try resizes(desk).count == 3)
+        #expect(try desk.shown() == [1])
+        #expect(isOwed(desk))
+    }
+
+    @Test("a window still on its way back keeps the size owed")
+    func lateWindowStaysOwed() throws {
+        let desk = try relaunched()
+        defer { desk.remove() }
+        try desk.set(["late": [21]])
+        #expect(try desk.run("restore").status != 0)
+        #expect(try desk.slots()["1/2"] == 1439)
+        try desk.set(["late": [Int]()])
+        #expect(try desk.run("restore").status == 0)
+        #expect(try desk.slots()["1/2"] == 600)
     }
 
     /// A lone window may fill the screen, so its width says nothing.
-    @Test("a Space down to one window is left alone")
+    @Test("a Space that had or has one window is left alone")
     func loneWindowIsLeft() throws {
-        let desk = try DeskSizesStub()
+        let desk = try relaunched()
         defer { desk.remove() }
-        _ = try desk.run("record")
-        try desk.relaunch()
         try desk.set(["closed": [21]])
         let run = try desk.run("restore")
         #expect(run.status == 0, "\(run.stdout)")
         #expect(run.stdout.contains("Space 2: its windows changed"))
         #expect(try desk.slots()["1/2"] == 1439)
+
+        let lone = try relaunched(["closed": [21]])
+        defer { lone.remove() }
+        try lone.set(["closed": [Int]()])
+        #expect(try lone.run("restore").status == 0)
+        #expect(try lone.slots()["1/2"] == 1439)
+    }
+
+    /// The sizes still owed are the only copy until then.
+    @Test("a KiwiDesk that does not answer leaves the last record")
+    func failedRecordKeepsTheLast() throws {
+        let desk = try relaunched()
+        defer { desk.remove() }
+        let before = try Data(contentsOf: desk.file)
+        try FileManager.default.removeItem(
+            at: desk.root.appendingPathComponent("KiwiDesk.app/Contents")
+        )
+        #expect(try desk.run("record").status != 0)
+        #expect(try Data(contentsOf: desk.file) == before)
     }
 }

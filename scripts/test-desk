@@ -159,13 +159,13 @@ reap_subjects() {  # stop root $1's subjects; never dies, so `down`
     return 1
 }
 
-let_go_idle() {  # release a Control 6.4.0 left held (#4522), unless
+let_go_idle() {  # of a Control 6.4.0 left held (#4522), unless
                  # somebody is at the Mac: theirs reads the same
     local idle
-    [ -n "$("$IO" keys)" ] || return 0
+    [ -n "$("$IO" control)" ] || return 0
     idle=$("$IO" idle) || return 0
     if [ "${idle%%.*}" -lt 2 ]; then
-        echo "test-desk: a modifier key is held and the Mac in use;" \
+        echo "test-desk: Control is held and the Mac in use;" \
             "left as it is" >&2
         return 0
     fi
@@ -213,10 +213,9 @@ up)
     PREV="$(running)"
     printf 'prev=%s\nmine=%s\n' "$PREV" "$MINE" > "$ROOT/state"
     echo "$ROOT" > "$POINTER"
-    [ -f "$SIZES" ] && echo "test-desk: sizes still owed from the last" \
-        "desk are dropped; recording anew"
-    rm -f "$SIZES"
     if [ -n "$PREV" ]; then
+        [ -f "$SIZES" ] && echo "test-desk: sizes still owed from the" \
+            "last desk are recorded anew"
         "$HERE/scripts/desk-sizes" record "$PREV" "$SIZES"
         stop pids_of "$PREV"
     fi
@@ -263,13 +262,11 @@ cli)
     shift
     case "${1:-}" in
     focus_desktop*)
-        # Only what the press left: a key the user holds stays.
-        before=" $("$IO" keys) "
+        # Only a Control the press left: one held before is a hand's.
+        before=$("$IO" control)
         desk_cli "$@"; status=$?
         sleep 0.3
-        for key in $("$IO" keys); do
-            [[ "$before" = *" $key "* ]] || "$IO" release "$key"
-        done
+        [ -z "$before" ] && [ -n "$("$IO" control)" ] && "$IO" release
         exit "$status" ;;
     esac
     desk_cli "$@"
@@ -308,6 +305,7 @@ down)
         done
         [ -n "$back" ] || die "$PREV did not start; open it by hand"
         echo "running: $PREV"
+        let_go_idle
         give_back_sizes "$PREV"
     fi
     let_go_idle
@@ -318,6 +316,6 @@ regen)
         swift test --filter TestDeskFixtureTests
     ;;
 *)
-    sed -n 2,31p "$0"; exit 2
+    sed -n 2,29p "$0"; exit 2
     ;;
 esac
