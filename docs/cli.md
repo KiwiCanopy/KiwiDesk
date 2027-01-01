@@ -1003,6 +1003,8 @@ every lens with why it cannot turn on.
 | | `focus_space_back` / `focus_space_forward` | — (the Spaces you visited; see `set_space_history`) |
 | | `move_to_space` | space id |
 | | `move_to_space_and_follow` | space id |
+| | `move_to_window` | window id, `before\|after` — puts the window directly next to that one |
+| | `move_to_window_and_follow` | window id, `before\|after` — the same, and goes to the window |
 | | `focus_space_and_show_lineup` | space id, [lineup name] — goes to the Space and shows a lineup holding it |
 | | `move_to_space_and_follow_lineup` | space id, [lineup name] — moves the window there and shows a lineup holding that Space |
 | | `focus_desktop` | Desktop number, counted across every screen ([which count](spaces-and-desktops.md#how-desktops-are-numbered)) |
@@ -1469,6 +1471,9 @@ window carries (`kiwidesk make_floating 4711`).
 `move_to_space_and_follow_lineup` takes the same window `id`, after
 the lineup's name. Ahead of an id, an empty string leaves the lineup
 out: `kiwidesk move_to_space_and_follow_lineup mail "" 4711`.
+
+`move_to_window` and `move_to_window_and_follow` take it after the
+side: `kiwidesk move_to_window 1234 after 4711`.
 :::
 
 `move_to_desktop` and `move_to_desktop_and_follow` take the same
@@ -1910,6 +1915,11 @@ there is no `window_moved_to_space` at all: the window is
 reported `vanished` and comes back with `window_created`,
 `reason: returned`, already in the named Space
 ([#1150](https://github.com/KiwiCanopy/KiwiDesk/issues/1150)).
+
+:::unreleased
+`move_to_window` and `move_to_window_and_follow` emit it too where the
+window comes from another space.
+:::
 
 A window already on a hidden Desktop was reported `vanished` when it
 left, so a move emits nothing until it reaches a Desktop on screen,

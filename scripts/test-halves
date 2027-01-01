@@ -38,6 +38,7 @@ it was.
 The second process prints once both are done, so no line mixes the two.
 """
 
+import contextlib
 import functools
 import json
 import os
@@ -170,9 +171,27 @@ def main_thread(pid, target):
     return (own or lines)[:SHOWN]
 
 
+def leave(signum, _=None):
+    """Only leaves: a wait in here could never get the lock the
+    interrupted wait holds. A second signal never stops the clean-up."""
+    for other in SIGNALS:
+        signal.signal(other, signal.SIG_IGN)
+    sys.exit(128 + signum)
+
+
 def start(command, **options):
-    process = subprocess.Popen(command, **options)
-    CHILDREN.append(process)
+    """A signal counts once the process is listed, or it would live on."""
+    came = []
+    for signum in SIGNALS:
+        signal.signal(signum, lambda signum, _: came.append(signum))
+    try:
+        process = subprocess.Popen(command, **options)
+        CHILDREN.append(process)
+    finally:
+        for signum in SIGNALS:
+            signal.signal(signum, leave)
+    if came:
+        leave(came[0])
     return process
 
 
@@ -257,6 +276,8 @@ def clean_up(halves):
             child.wait(3)
         except subprocess.TimeoutExpired:
             child.kill()
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                child.wait(3)
     for half in halves:
         half.show()
 
@@ -264,16 +285,16 @@ def clean_up(halves):
 def main():
     halves = []
     for signum in SIGNALS:
-        # Only leaves: a wait in the handler could never get the lock
-        # the interrupted wait holds.
-        signal.signal(signum, lambda signum, _: sys.exit(128 + signum))
-    try:
-        run(sys.argv[1:], halves)
-    finally:
-        clean_up(halves)
+        signal.signal(signum, leave)
+    # Deleted last: a process still writing into it fails the deletion.
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            run(sys.argv[1:], halves, Path(folder))
+        finally:
+            clean_up(halves)
 
 
-def run(build, halves):
+def run(build, halves, folder):
     if MOVES_BUILD & {argument.split("=")[0] for argument in build}:
         stop("the debug build in .build is the one that runs")
     if build[:2] != ["swift", "test"]:
@@ -295,20 +316,17 @@ def run(build, halves):
     )
     wanted = list_tests(target, skip)
 
-    with tempfile.TemporaryDirectory() as folder:
-        for name, choice in (("A-L", "--skip"), ("M-Z", "--filter")):
-            late = {test for test in wanted if re.search(SECOND, test)}
-            part = late if halves else wanted - late
-            choice = ["--skip", skip, choice, SECOND]
-            half = Half(
-                name, target, part, choice, Path(folder), bool(halves)
-            )
-            halves.append(half)
-        while not all([half.poll() for half in halves]):
-            time.sleep(0.2)
-        for half in halves:
-            half.read(wanted)
-            half.show()
+    for name, choice in (("A-L", "--skip"), ("M-Z", "--filter")):
+        late = {test for test in wanted if re.search(SECOND, test)}
+        part = late if halves else wanted - late
+        choice = ["--skip", skip, choice, SECOND]
+        half = Half(name, target, part, choice, folder, bool(halves))
+        halves.append(half)
+    while not all([half.poll() for half in halves]):
+        time.sleep(0.2)
+    for half in halves:
+        half.read(wanted)
+        half.show()
 
     first, second = halves
     failed = any(half.failed for half in halves)

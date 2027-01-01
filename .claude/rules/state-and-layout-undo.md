@@ -7,6 +7,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+RekeyEvent.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+HoldGlide.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+OverviewDrop.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ButtonGestures.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Config.swift"
   - "Sources/KiwiDeskCore/State/LayoutUndoStacks.swift"
