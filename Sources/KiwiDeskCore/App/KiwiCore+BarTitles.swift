@@ -1,6 +1,7 @@
 import Foundation
 
-/// Keeping drawn window titles current.
+/// Keeping drawn window titles current, on the bars and on a
+/// standing cell plate (#4586).
 ///
 /// The bars are driven from `retile()`, which fires on every
 /// structural, focus, mode and settings change — and a title
@@ -45,7 +46,8 @@ extension KiwiCore {
     /// the bar refresh before one is forced (#900).
     static let barTitleRefreshMaxWait = Duration.seconds(1)
 
-    /// Folds a `.windowTitleChanged` into the bars, or drops it.
+    /// Folds a `.windowTitleChanged` into the bars and the window's
+    /// cell plate, or drops it where neither shows the title.
     ///
     /// Dropping is the common case and has to stay cheap: most
     /// title events belong to a window on another Desktop, to a
@@ -55,7 +57,8 @@ extension KiwiCore {
     /// title it does not draw, so those events ride the
     /// debounce above instead of being dropped.
     func handleTitleChangedForBars(_ id: WindowID) {
-        guard barsShowTitle(of: id) else { return }
+        guard plateOverlay.plates[id] != nil || barsShowTitle(of: id)
+        else { return }
         deferred.schedule(
             .barTitleRefresh,
             after: Self.barTitleRefreshDelay,
@@ -69,12 +72,14 @@ extension KiwiCore {
     /// waiting out the debounce (the `runSizeBoundProbe` and
     /// `runBorderResync` precedent).
     ///
-    /// Re-renders the bars and nothing else. Deliberately not
+    /// Dresses the plates on screen and re-renders the bars, and
+    /// nothing else. Deliberately not
     /// `retile()`: a title carries no geometry, so retiling on
     /// one would re-issue a frame set (and, on an app that
     /// refuses a size, re-teach the #677 ledger) every time a
     /// tab was renamed.
     func runBarTitleRefresh() {
+        redressCellPlates()
         updateBars()
     }
 

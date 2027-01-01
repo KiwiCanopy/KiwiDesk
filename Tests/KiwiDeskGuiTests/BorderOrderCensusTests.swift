@@ -166,7 +166,9 @@ struct BorderOrderCensusTests {
         func count(_ needle: String) -> Int {
             overlay.components(separatedBy: needle).count - 1
         }
+        // The seam's default, and its one call, in `show` (#4586).
         #expect(count(".order(") == 1)
+        #expect(count("orderPanel(") == 1)
         #expect(count("private func show(") == 1)
         // The play's two starts — a cover with its window, an
         // opening under the shelf — the sync behind its gate, and
