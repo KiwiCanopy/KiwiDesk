@@ -68,9 +68,7 @@ extension SettingsModel {
                     } ?? false
                 }
             ).moves
-            let page =
-                reachEdits.layers.first { $0.value.stored == layer }?.key
-                ?? layer
+            let page = reachEdits.pageLayer(of: layer)
             for key in map.entries.keys {
                 let now = LayerGestureKey(page, moves[key]?.to ?? key)
                 guard let entry = saved[page][now.key],

@@ -21,6 +21,7 @@ extension RuleReachSnapshot {
     /// profile `alone`, or with nil from every file holding such a
     /// layer or row, and the base. `trashed` stay for the row encode: a
     /// trash's answer reaches nobody once `alone` no longer has the row.
+    /// A delete from every file leaves none.
     public mutating func deleteLayers(
         _ names: Set<String>,
         from alone: String?,

@@ -16,6 +16,7 @@ extension SettingsModel {
         let delete = layerDelete(of: name, removal)
         turnOffGestures(to: name)
         var edits = reachEdits
+        dropTakenBack(by: name, in: &edits)
         if let stored {
             for other in edits.deletedLayers.keys
             where edits.deletedLayers[other]?.page == name {

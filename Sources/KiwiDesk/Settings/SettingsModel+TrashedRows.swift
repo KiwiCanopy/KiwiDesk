@@ -21,7 +21,9 @@ extension SettingsModel {
 
     /// The gestures trashed ahead of the delete, by their keys in the
     /// files. The draft files the trash under the page's layer name and
-    /// shortcut base.
+    /// shortcut base. Either base's key counts: while the base switches,
+    /// the trash is still on the key of the one it leaves, and
+    /// `carryGestures` moves it only where this finds the gesture.
     private func trashedSwitches(_ edits: RuleReachEdits)
         -> Set<LayerGestureKey>
     {
@@ -31,15 +33,44 @@ extension SettingsModel {
             Set<LayerGestureKey>()
         ) { $0.union($1.gestures) }
         return changed.filter { file in
-            let page =
-                edits.layers.first { $0.value.stored == file.layer }?.key
-                ?? file.layer
-            let moved = switchedShortcutBase.flatMap {
+            let page = edits.pageLayer(of: file.layer)
+            let moved = ShortcutBase.allCases.compactMap {
                 ShortcutBase.moved(file.key, to: $0)
             }
-            return [file.key, moved].compactMap { $0 }.contains {
+            return ([file.key] + moved).contains {
                 trashed[LayerGestureKey(page, $0).spelling] != nil
             }
         }
+    }
+
+    /// Drops the trash of each shortcut the page has again, where the
+    /// delete of layer `name` is about to take it: a row added again has
+    /// another id, and only the page tells that it is back.
+    func dropTakenBack(by name: String, in edits: inout RuleReachEdits) {
+        guard let trashed = edits.removal[.key], !trashed.isEmpty
+        else { return }
+        let switchTo = KeyLayerEdits.switchLua(name)
+        func rows(_ layers: [KeyLayer]) -> [KeyRow] {
+            layers.flatMap { layer in
+                layer.bindings.map { KeyRow(layer: layer.name, binding: $0) }
+            }
+        }
+        let leaving = rows(config.layers).filter {
+            KeyLayer(name: name, bindings: [$0.binding]).actionBindings
+                .contains { $0.lua == switchTo }
+        }
+        for row in rows(drafted(cleanConfig, edits))
+        where trashed[row.binding.id.uuidString] != nil
+            && leaving.contains(where: { $0.runsAs(row) })
+        {
+            edits.removal[.key]?[row.binding.id.uuidString] = nil
+        }
+    }
+}
+
+extension RuleReachEdits {
+    /// The page's name of the layer the files have as `stored`.
+    func pageLayer(of stored: String) -> String {
+        layers.first { $0.value.stored == stored }?.key ?? stored
     }
 }

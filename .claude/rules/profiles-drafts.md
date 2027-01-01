@@ -18,6 +18,8 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+LayerReachEdit.swift"
   - "Sources/KiwiDesk/Settings/BindingRevertSet*.swift"
   - "Sources/KiwiDesk/Settings/LayerDelete.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+TrashedRows.swift"
+  - "Sources/KiwiDeskCore/Profiles/TrashedRows.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+ShortcutBase.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+*Base*.swift"
   - "Sources/KiwiDeskCore/Config/HeldChords.swift"
@@ -164,6 +166,12 @@ alone, and a switch the user had removed before the delete stays away.
 Both come from `LayerDelete`, recorded at the delete, never guessed
 from the page (`LayerRevertRenameTests` ▸ `addEqualsNoDelete`,
 `changeBeforeStays`, `takenChordStays`).
+
+**A layer pass that takes rows from the edited profile alone leaves it
+those the draft trashed (#4604)**, through
+`deleteLayers(_:from:leaving:)`: the row encode applies a trash's answer
+only to a row that profile still has (`LayerRevertRenameTests` ▸
+`trashThenDelete`).
 
 **The loaded profile's page holds its RESOLVED rules, so the
 draft is not the sidecar.** On the live target the draft's app
