@@ -70,6 +70,45 @@ struct ResizeStepImportTests {
         #expect(after.step == 50)
     }
 
+    @Test("A resize without a key runs nothing and is left alone")
+    func keylessRowStays() {
+        var config = config(lua: "KiwiDesk.resize(\"x\", 10)")
+        config.layers[0].bindings[0].kind = .navigation
+        config.layers[0].bindings[0].combo = ""
+        KeybindingImportClassifier.classify(&config)
+        #expect(config.layers[0].bindings[0].kind == .navigation)
+    }
+
+    @Test("The row being typed in stays as it is")
+    func openRowStays() {
+        var config = config(lua: "KiwiDesk.resize(\"x\", 10)")
+        config.layers[0].bindings[0].kind = .navigation
+        KeybindingImportClassifier.classify(
+            &config,
+            open: config.layers[0].bindings[0].id
+        )
+        #expect(config.layers[0].bindings[0].kind == .navigation)
+    }
+
+    @Test("An outside write under a changed step keeps both steps filed")
+    func draftedStepKeepsBothFiled() {
+        let model = makeTestModel(core: makeTestCore())
+        var page = config(luas: [
+            "KiwiDesk.resize(\"x\", 50)", "KiwiDesk.resize(\"x\", 60)",
+            "KiwiDesk.resize(\"x\", 70)",
+        ])
+        model.cleanConfig = page
+        page.settings.resizeStep = 60
+        model.config = page
+        model.fileShortcuts()
+        for side in [model.config, model.cleanConfig] {
+            #expect(
+                side.layers[0].bindings.map(\.kind)
+                    == [.navigation, .navigation, .custom]
+            )
+        }
+    }
+
     @Test("A sequence's end key of another step is a Lua one too")
     func otherStepInASequence() {
         var config = config(luas: [])

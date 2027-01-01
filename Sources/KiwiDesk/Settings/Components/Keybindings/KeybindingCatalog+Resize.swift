@@ -320,13 +320,6 @@ extension KeybindingCatalog {
         }
     )
 
-    /// The Size & float row that draws `lua`, which runs `step` and no
-    /// other: nil for a resize no row draws (#4456).
-    static func resizeCommand(from lua: String, step: Int) -> NavCommand? {
-        ResizeRow.allCases.map { resizeRow($0, step: step) }
-            .first { $0.lua == lua }
-    }
-
     /// Whether `lua` is a single-axis resize of any step (#56, #58).
     static func isResize(_ lua: String) -> Bool {
         let suffix = ")"
