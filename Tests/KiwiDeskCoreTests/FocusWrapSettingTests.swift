@@ -100,7 +100,7 @@ struct FocusWrapSettingTests {
         #expect(core.focusWrap.mode == .off)
     }
 
-    @Test("a stored page resolves the override and diffs it back")
+    @Test("a stored page resolves the override and keeps it its own")
     func storedPageRoundTrips() throws {
         let core = try makeCore()
         var work = try core.profiles.read(name: "Work")
@@ -114,8 +114,11 @@ struct FocusWrapSettingTests {
             with: page,
             writingRules: true
         )
-        // Back on the base: the key leaves the file.
-        #expect(try core.profiles.read(name: "Work").focusWrap == nil)
+        // Equal to the base, and still the profile's own (#4448).
+        #expect(
+            try core.profiles.read(name: "Work").focusWrap
+                == .allScreens
+        )
     }
 
     /// A checklist Save writes the rule families through the reach

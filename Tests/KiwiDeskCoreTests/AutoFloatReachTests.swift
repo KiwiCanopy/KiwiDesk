@@ -94,7 +94,7 @@ struct AutoFloatReachTests {
         #expect(core.guiConfigStore.load()?.floatAutomatically == true)
     }
 
-    @Test("a stored page resolves both and diffs them back")
+    @Test("a stored page resolves both and writes its edits")
     func storedPageRoundTrips() throws {
         let core = try makeCore()
         var work = try core.profiles.read(name: "Work")
@@ -112,7 +112,8 @@ struct AutoFloatReachTests {
             writingRules: true
         )
         let back = try core.profiles.read(name: "Work")
-        #expect(back.floatAutomatically == nil)
+        // Equal to the base, and still the profile's own (#4448).
+        #expect(back.floatAutomatically == true)
         #expect(back.tileRules == nil)
     }
 
