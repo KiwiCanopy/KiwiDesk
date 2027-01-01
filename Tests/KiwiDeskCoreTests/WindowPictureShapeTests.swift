@@ -46,6 +46,18 @@ struct WindowPictureShapeTests {
         pictures.want([])
     }
 
+    @Test("A small change of its shape counts as well")
+    func barelyReshaped() async {
+        let pictures = makePictures()
+        pictures.want([want(800, 500)])
+        #expect(await pollUntil { capture.running == [window] })
+        await drain()
+        pictures.want([want(800, 504)])
+        #expect(await pollUntil { capture.stops == [window] })
+        #expect(await pollUntil { capture.running == [window] })
+        pictures.want([])
+    }
+
     /// The numbers are whole pixels, so equal shapes differ a little.
     @Test(
         "One that only grows keeps its stream",
