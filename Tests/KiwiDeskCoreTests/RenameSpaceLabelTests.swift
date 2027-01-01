@@ -88,10 +88,13 @@ struct RenameSpaceLabelTests {
         return (was, page, record)
     }
 
+    /// What `name` has after the Save.
     private func labels(_ files: RuleReachSnapshot, _ name: String)
         -> [String]
     {
-        files.storedKeyLayers(for: name).flatMap(\.bindings).map(\.label)
+        let over = files.keyOverride(for: name) ?? KeyLayerOverride()
+        return over.resolved(onto: files.keyBase).flatMap(\.bindings)
+            .map(\.label)
     }
 
     @Test("rename_space carries the label (#4517)")
