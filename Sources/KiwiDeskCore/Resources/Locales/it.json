@@ -1081,6 +1081,7 @@
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ Mostra",
   "jump.footer.swap_here": "%1$@ Scambia qui",
+  "jump.more.ax.count": "Altre finestre: %1$d",
   "jump.more.ax.pair": "%1$@, %2$@",
   "jump.panel.ax_label": "Selettore di finestre",
   "jump.place.away": "%1$@ · Scrivania %2$d",

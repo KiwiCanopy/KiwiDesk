@@ -1081,6 +1081,7 @@
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ Показать",
   "jump.footer.swap_here": "%1$@ Поменять местами здесь",
+  "jump.more.ax.count": "Другие окна: %1$d",
   "jump.more.ax.pair": "%1$@, %2$@",
   "jump.panel.ax_label": "Переключатель окон",
   "jump.place.away": "%1$@ · Рабочий стол %2$d",

@@ -8,13 +8,11 @@ enum JumpMoreText {
 
     /// The line as VoiceOver names it.
     static func label(_ count: Int) -> String {
-        L("bar.peek.more", "More windows: %1$d", count)
+        L("jump.more.ax.count", "More windows: %1$d", count)
     }
 
     static func state(open: Bool) -> String {
-        open
-            ? L("settings.disclosure.ax_expanded", "expanded")
-            : L("settings.disclosure.ax_collapsed", "collapsed")
+        SettingsDisclosureState.spoken(open)
     }
 
     /// The line as a step onto it announces it.

@@ -334,8 +334,8 @@ builds, and observes nothing (`JumpRowRenderSeamTests`,
 
 **The section's line is a row of `JumpList.rows` and no pick.** A row
 index counts it and a ⌘ digit does not, so a reader of a place takes
-`windowRow(_:)`, `appRow(_:)`, `row(ofDigit:)` or `place(ofRow:)`, never
-an index into `results`, and a new act on the selection answers
+`windowRow(_:)`, `appRow(_:)`, `row(ofDigit:)` or `place(ofRow:)`, and
+a spoken count takes `pickCount`. A new act on the selection answers
 `isOnMore` first, or it falls through to the strip's app
 (`JumpMoreTests` ▸ `dead`, `numbers`).
 

@@ -20273,8 +20273,8 @@ Its windows give their app no strip tile and no count, since both are
 slices of the list, and the last-app shortcut never lands on one. Under
 a query they rank after the open windows, under no header. Move here
 and Swap here refuse an extra window: it is no member of a layout to
-file or trade. On the section's line every key but ↩ is dead, ⌘Q
-included, which would otherwise act on the strip's app. Letting go of
+file or trade. On the section's line ↩ is the one key that acts; ⌘Q and
+the others are dead, since they would otherwise act on the strip's app. Letting go of
 the shortcut there opens the section and leaves KiwiHub up
 (ui-designer): a let-go never acts on a window the user did not see.
 
@@ -20310,7 +20310,8 @@ in.
 to have less in the list, so KiwiHub shows no note about it. The greyed
 current window still shows, since it says where the user is, and the
 Spaces side and the commands do not ask the rules. The Applications
-section offers no "Reopen" for an app whose windows are all left out.
+section offers no "Reopen" for an app whose normal windows are all left
+out.
 
 **A titled window rule also lists a dialog, a panel or a popup (#4539,
 owner ruling 2026-12-31; architect-reviewer).** [Rationale] A title
@@ -20332,8 +20333,8 @@ no filter: it says no of a dialog in plain view.
 stays open, and More windows does not show them all (#4539, owner
 ruling 2027-01-01).** [Trade-off] The section answers a user who wants
 to see the extra windows without knowing their names: it shows each one
-that has a title. Dialogs, panels, popups and untitled windows are not
-in it. A value listing those too was asked for, then checked with a test
+that has a title. Without a rule, dialogs, panels, popups and untitled
+windows are not in it. A value listing those too was asked for, then checked with a test
 app and the recorded dumps. Most rows it adds carry the app's name
 alone, so a dialog, an untitled panel and a helper window nobody can see
 read the same, and a popup's row is often gone as KiwiHub opens. A size

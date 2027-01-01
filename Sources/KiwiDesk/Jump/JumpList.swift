@@ -86,12 +86,15 @@ struct JumpList {
     }
 
     /// Opens More windows on its first row, or closes it with the
-    /// selection on its line (#4539).
-    mutating func toggleMore() {
+    /// selection on its line (#4539), dropping the rows of `gone`,
+    /// which may not change what the press was meant to do.
+    mutating func toggleMore(dropping gone: Set<JumpEntry.Target> = []) {
+        let opens = !isMoreOpen
+        drop(gone)
         guard moreIndex != nil else { return }
-        moreToggled = !isMoreOpen
+        moreToggled = opens
         build()
-        selection = moreIndex.map { isMoreOpen ? $0 + 1 : $0 }
+        selection = moreIndex.map { opens ? $0 + 1 : $0 }
     }
 
     /// The list over a later reading (#3951): the query, the strip
@@ -121,8 +124,11 @@ struct JumpList {
     }
 
     private mutating func settle(from before: JumpList) {
-        // Open stays open where a window joins the list beside it.
-        moreToggled = before.moreToggled ?? (before.isMoreOpen ? true : nil)
+        // Open stays open where a window joins the list beside it; a
+        // tile's own default is not the whole list's.
+        moreToggled =
+            before.moreToggled
+            ?? (before.tile == 0 && before.isMoreOpen ? true : nil)
         query = before.query
         build()
         let tiles = snapshot.apps.map(\.pid)
@@ -137,7 +143,8 @@ struct JumpList {
         }
         stripShown = before.stripShown
         guard before.selection != nil else {
-            selection = preselected
+            // None though there were rows is `pickLastApp`'s answer.
+            selection = before.rows.isEmpty ? preselected : nil
             return
         }
         selection = Self.settled(
@@ -150,7 +157,11 @@ struct JumpList {
     /// Moves the selection by `delta` rows, clamped at both ends;
     /// with `wrap`, one row past an end lands on the other (#2897).
     mutating func step(_ delta: Int, wrap: Bool = false) {
-        guard let selection, rowCount > 0 else { return }
+        guard rowCount > 0 else { return }
+        guard let selection else {
+            self.selection = preselected
+            return
+        }
         self.selection = Self.stepped(
             selection,
             by: delta,
@@ -173,6 +184,9 @@ struct JumpList {
         }
         return min(max(next, 0), count - 1)
     }
+
+    /// Selects nothing until a step or a pick.
+    mutating func deselect() { selection = nil }
 
     /// Selects row `index` where one exists.
     mutating func select(_ index: Int) {

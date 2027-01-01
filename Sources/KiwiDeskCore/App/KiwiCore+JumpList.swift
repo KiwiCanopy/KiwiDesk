@@ -24,13 +24,12 @@ extension KiwiCore {
         // Applications section (#3704).
         let live = eventLoop.liveApps(owners: [])
         let rows = jumpRows(here: here, hub: hub, live: live)
-        let entries = rows.filter { $0.place != .never }
-        let leftOut = rows.filter { $0.place == .never }
+        let entries = rows.listed
         let yours = jumpYours(here: here, hub: hub)
         let apps = jumpApps(for: entries, first: yours)
         return JumpSnapshot(
             entries: entries,
-            leftOut: leftOut,
+            leftOut: rows.leftOut,
             here: here,
             hereIcon: here.flatMap(configuredSpaceGlyph(of:)),
             swapsInHere: jumpHereFocus(in: here) != nil,
@@ -39,7 +38,7 @@ extension KiwiCore {
             yours: yours,
             running: jumpRunningApps(
                 live,
-                rows: rows + [yours].compactMap { $0 }
+                rows: entries + rows.leftOut + [yours].compactMap { $0 }
             )
         )
     }
@@ -66,18 +65,16 @@ extension KiwiCore {
     }
 
     /// The rows the list holds, those on `never` left out.
-    func jumpEntries() -> [JumpEntry] {
-        jumpRows().filter { $0.place != .never }
-    }
+    func jumpEntries() -> [JumpEntry] { jumpRows().listed }
 
-    /// Every window but the focused one, those on `never` included.
+    /// Every window but the focused one, those on `never` apart.
     /// `live` is a read of the running apps the caller already made,
     /// read here where none is handed in.
     private func jumpRows(
         here: SpaceID? = nil,
         hub: DisplayID? = nil,
         live: [RunningApp]? = nil
-    ) -> [JumpEntry] {
+    ) -> (listed: [JumpEntry], leftOut: [JumpEntry]) {
         let here = here ?? state.workspaces.activeSpace
         let partner = jumpSwapPartner(in: here)
         // Rows the verb cannot see refuse yours first (#2930).
@@ -86,7 +83,7 @@ extension KiwiCore {
             trackedJumpEntries(here: here, hub: hub, partner: partner)
             + awayJumpEntries(hub: hub, partner: partner)
             + minimizedJumpEntries(here: here, partner: partner)
-        let ordered = windows.enumerated().sorted { lhs, rhs in
+        let ranked = windows.enumerated().sorted { lhs, rhs in
             if lhs.element.tier != rhs.element.tier {
                 return lhs.element.tier < rhs.element.tier
             }
@@ -97,7 +94,7 @@ extension KiwiCore {
         let focused = jumpFocusedWindow().map {
             JumpEntry.Target.window($0)
         }
-        let listed = ordered.map(\.element).filter {
+        let listed = ranked.map(\.element).filter {
             $0.target != focused
         }
         // The pocket after Hidden (#2446).
@@ -108,7 +105,11 @@ extension KiwiCore {
                 yours: yours
             )
             + listed.filter(\.isPocketed)
-        return lensOrdered(rows)
+        let ordered = lensOrdered(rows)
+        return (
+            ordered.filter { $0.place != .never },
+            ordered.filter { $0.place == .never }
+        )
     }
 
     /// The lens's apps' rows first, the rest after, each part

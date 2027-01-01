@@ -1081,6 +1081,7 @@
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ Mostrar",
   "jump.footer.swap_here": "%1$@ Intercambiar aquí",
+  "jump.more.ax.count": "Más ventanas: %1$d",
   "jump.more.ax.pair": "%1$@, %2$@",
   "jump.panel.ax_label": "Selector de ventanas",
   "jump.place.away": "%1$@ · Escritorio %2$d",

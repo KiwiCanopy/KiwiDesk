@@ -136,7 +136,9 @@ family's shared rules and its index.
   (`KiwiHubTitledRuleTests` ▸ `otherSidesStand`, `jumpOnly`). Every builder of a row asks
   `jumpPlace` for the flag, and one of an extra window that is not
   minimized says so through `openExtra`
-  (`KiwiHubWindowRuleListTests` ▸ `minimizedExtra`). A window on
-  `never` is in `JumpSnapshot.leftOut` and no entry; only a reader that
-  says an app or the list has no window asks it, as the Applications
-  section does (`KiwiHubNeverRuleTests`).
+  (`KiwiHubWindowRuleListTests` ▸ `minimizedExtra`). Never list,
+  count, rank or search `JumpSnapshot.leftOut`, the windows on `never`;
+  a reader that concludes an app or the list has no window counts them,
+  and a re-read of `yours` looks there too (`KiwiHubNeverRuleTests`,
+  `JumpLeftOutTests`). A dialog, panel or popup on `never` is in neither
+  list, as without a rule.

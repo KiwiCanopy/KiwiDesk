@@ -12,7 +12,7 @@ extension JumpModel {
             return L(
                 "jump.ax.results",
                 "Results: %1$d",
-                list.rowCount
+                list.pickCount
             )
         }
         return emptyText

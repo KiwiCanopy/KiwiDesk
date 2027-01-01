@@ -1081,6 +1081,7 @@
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ Mostrar",
   "jump.footer.swap_here": "%1$@ Trocar para cá",
+  "jump.more.ax.count": "Mais janelas: %1$d",
   "jump.more.ax.pair": "%1$@, %2$@",
   "jump.panel.ax_label": "Seletor de janelas",
   "jump.place.away": "%1$@ · Mesa %2$d",

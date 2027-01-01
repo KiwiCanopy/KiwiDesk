@@ -13,21 +13,10 @@ extension JumpList {
         case app(JumpAppMatch)
     }
 
-    /// The window rows drawn now, those of a closed More windows left
-    /// out.
-    var results: [JumpSearch.Match] {
-        rows.compactMap {
-            if case .window(let match) = $0 { match } else { nil }
-        }
-    }
-
-    /// The Applications rows under a query on All, after the window
-    /// rows; the selection and the ⌘ digits run on through them.
-    var appResults: [JumpAppMatch] {
-        rows.compactMap { if case .app(let app) = $0 { app } else { nil } }
-    }
-
     var rowCount: Int { rows.count }
+
+    /// The rows a pick can take, so without the line of More windows.
+    var pickCount: Int { rows.count - (moreIndex == nil ? 0 : 1) }
 
     /// The window at row `index`; nil on any other row.
     func windowRow(_ index: Int) -> JumpSearch.Match? {

@@ -66,20 +66,28 @@ extension JumpList {
         self = JumpList(snapshot: snapshot, candidates: candidates)
     }
 
+    /// The first listed window that is no extra one (#4525).
+    private var firstWorkedIn: JumpEntry.Target? {
+        rows.indices.compactMap { windowRow($0)?.entry }
+            .first { !$0.isExtra && !isInMore($0) }?.target
+    }
+
     /// Puts the strip on the app of the window used last — Core's
     /// `lastUsed`, else row 1 — and selects that window: the opener
-    /// for the last app (#3135), so ↩ goes back.
+    /// for the last app (#3135), so ↩ goes back. With none to go back
+    /// to it selects no window of More windows, or a quick let-go
+    /// would jump to one unseen (#4539).
     mutating func pickLastApp() {
         guard
-            let target = snapshot.lastUsed
-                ?? results.first(where: {
-                    !$0.entry.isExtra && !isInMore($0.entry)
-                })?.entry.target,
+            let target = snapshot.lastUsed ?? firstWorkedIn,
             let entry = snapshot.entries.first(where: { $0.target == target }),
             let index = snapshot.apps.firstIndex(where: {
                 $0.pid == entry.pid
             })
-        else { return }
+        else {
+            if let selected, isInMore(selected.entry) { deselect() }
+            return
+        }
         pickTile(index + 1)
         if let row = rowIDs.firstIndex(of: .entry(target)) { select(row) }
     }

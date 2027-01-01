@@ -1081,6 +1081,7 @@
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ 보기",
   "jump.footer.swap_here": "%1$@ 여기와 교체",
+  "jump.more.ax.count": "그 밖의 윈도우: %1$d",
   "jump.more.ax.pair": "%1$@, %2$@",
   "jump.panel.ax_label": "윈도우 전환기",
   "jump.place.away": "%1$@ · 데스크탑 %2$d",

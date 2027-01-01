@@ -1081,6 +1081,7 @@
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ Einblenden",
   "jump.footer.swap_here": "%1$@ Hierher tauschen",
+  "jump.more.ax.count": "Weitere Fenster: %1$d",
   "jump.more.ax.pair": "%1$@, %2$@",
   "jump.panel.ax_label": "Fensterumschalter",
   "jump.place.away": "%1$@ · Schreibtisch %2$d",

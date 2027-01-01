@@ -9,7 +9,7 @@ import Testing
 @MainActor
 @Suite("More windows in Jump to window (#4539)")
 struct JumpMoreTests {
-    private static func row(
+    static func row(
         _ id: UInt32,
         pid: pid_t = 10,
         more: Bool = false,
@@ -30,21 +30,21 @@ struct JumpMoreTests {
     }
 
     /// Two open windows, two under More windows and a minimized one.
-    private static let all = [
+    static let all = [
         row(1), row(2, pid: 20), row(3, more: true),
         row(4, pid: 20, more: true), row(5, status: .minimized),
     ]
 
-    private static func snapshot(_ rows: [JumpEntry]) -> JumpSnapshot {
+    static func snapshot(_ rows: [JumpEntry]) -> JumpSnapshot {
         JumpSnapshot(entries: rows, here: "1", hereIcon: nil)
     }
 
-    private func list(_ rows: [JumpEntry] = Self.all) -> JumpList {
+    func list(_ rows: [JumpEntry] = Self.all) -> JumpList {
         JumpList(snapshot: Self.snapshot(rows))
     }
 
     /// A window's ID, or 0 for the line.
-    private func drawn(_ list: JumpList) -> [UInt32] {
+    func drawn(_ list: JumpList) -> [UInt32] {
         list.rows.indices.map { index in
             guard case .window(let id)? = list.windowRow(index)?.entry.target
             else { return 0 }
@@ -52,7 +52,7 @@ struct JumpMoreTests {
         }
     }
 
-    private final class Log {
+    final class Log {
         var dead = 0
         var closed = 0
         var picks: [JumpEntry.Target] = []
@@ -61,7 +61,7 @@ struct JumpMoreTests {
         var slides = 0
     }
 
-    private func model(
+    func model(
         _ rows: [JumpEntry] = Self.all
     ) -> (JumpModel, Log) {
         LocalizationManager.shared.select("en")
@@ -180,107 +180,5 @@ struct JumpMoreTests {
         list.toggleMore()
         #expect(drawn(list) == [1, 0, 3, 4, 2])
         #expect(list.otherAppsStart == 4)
-    }
-
-    // MARK: - The keys
-
-    @Test("↩ and a click open and close it, and pick nothing")
-    func toggles() {
-        let (model, log) = model()
-        model.handle(.step(1), repeated: false)
-        model.handle(.step(1), repeated: false)
-        #expect(log.spoken.last == "More windows: 2, collapsed")
-        model.handle(.pick(moveHere: false), repeated: false)
-        #expect(model.list.isMoreOpen)
-        #expect(log.spoken.last?.hasPrefix("expanded, App 10") == true)
-        #expect(log.slides == 1)
-        model.clickRow(2, pick: .jump)
-        #expect(!model.list.isMoreOpen)
-        #expect(log.spoken.last == "More windows: 2, collapsed")
-        #expect(log.picks.isEmpty && log.dead == 0 && log.closed == 0)
-        // The ⌘ number after the line picks the window it is drawn on.
-        model.handle(.quick(2, moveHere: false), repeated: false)
-        #expect(log.picks == [.window(WindowID(5))])
-    }
-
-    @Test("every other act is dead on the line")
-    func dead() {
-        let (model, log) = model()
-        // A tile's app must not be what ⌘Q falls back to.
-        model.moveStrip { $0.pickTile(1) }
-        model.moveStrip { $0.select($0.moreIndex ?? 0) }
-        #expect(model.list.isOnMore && model.list.stripApp != nil)
-        for key in [.pick(moveHere: true), .swapHere, .newWindow]
-            as [JumpKey]
-        {
-            model.handle(key, repeated: false)
-        }
-        #expect(log.dead == 3)
-        for act in [.quit, .hide, .close] as [JumpAct] {
-            #expect(!model.acts(act))
-            model.handle(.act(act), repeated: false)
-        }
-        #expect(log.dead == 6)
-        #expect(!model.opensNewWindow)
-        #expect(!model.list.isMoreOpen && log.picks.isEmpty)
-    }
-
-    /// A let-go never acts on a window here, and KiwiHub stays for the
-    /// next pick.
-    @Test("letting go of the opener on the line opens it and stays")
-    func release() {
-        let (model, log) = model()
-        model.release = JumpRelease(KeyCombo.parse("opt+tab"))
-        model.moveStrip { $0.select(2) }
-        #expect(model.noteRelease([]))
-        model.landRelease()
-        #expect(model.list.isMoreOpen)
-        #expect(model.release == nil)
-        #expect(log.closed == 0 && log.picks.isEmpty)
-    }
-
-    // MARK: - The words
-
-    @Test("the footer says what ↩ does there")
-    func footer() {
-        LocalizationManager.shared.select("en")
-        var footer = JumpFooter(scope: .windows)
-        #expect(footer.pickHint == "↩ Jump")
-        footer.moreOpen = false
-        #expect(footer.pickHint == "↩ Expand")
-        footer.moreOpen = true
-        #expect(footer.pickHint == "↩ Collapse")
-    }
-
-    @Test("a row under it says the state no header says for it")
-    func stateWords() {
-        LocalizationManager.shared.select("en")
-        let entry = Self.row(1, more: true, status: .minimized)
-        let place = JumpRowText.place(of: entry, inMore: true)
-        #expect(place?.text == "Minimized")
-        #expect(JumpRowText.place(of: entry)?.text != "Minimized")
-        let (model, _) = model([Self.row(2), entry])
-        model.toggleMore()
-        guard case .window(let drawn)? = model.drawnRows().last else {
-            Issue.record("no row")
-            return
-        }
-        #expect(drawn.inMore)
-    }
-
-    @Test("the line draws its count, its state and the selection")
-    func drawnLine() {
-        let (model, _) = model()
-        model.moveStrip { $0.select(2) }
-        #expect(
-            model.drawnRows()[2]
-                == .more(
-                    JumpMoreRowDrawn(
-                        count: 2,
-                        isOpen: false,
-                        isSelected: true
-                    )
-                )
-        )
     }
 }

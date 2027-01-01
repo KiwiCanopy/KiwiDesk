@@ -9238,8 +9238,7 @@ apps**, while you type too. Moving the mouse over a row selects it.
 :::unreleased
 Picture-in-picture videos, mini players and other extra windows that
 have a title are under **More windows**, a closed section after the
-open windows. Press **Return** on its line, or click it, to open or
-close it. Each time KiwiHub opens the section is closed, unless there
+open windows. Each time KiwiHub opens the section is closed, unless there
 is nothing else to list. Typing finds its windows by app name or title,
 after the open windows. A minimized extra window is under
 **Minimized**, and one on a macOS Desktop no screen shows is not listed.
@@ -9248,8 +9247,8 @@ Spaces side moves none.
 
 A window under **More windows** gives its app no strip tile and no
 count, and [kiwihub.show_last_app](#kiwihubshow_last_app) never selects
-it. An app with no other window is still listed under **Applications**,
-marked **Reopen**. A
+it. An app whose only window is an extra one is still listed under
+**Applications**, marked **Reopen**. A
 [KiwiHub window rule](#kiwihubset_window_rule--kiwihubremove_window_rule)
 puts a window in the list or under **More windows**, or leaves it out.
 :::
@@ -9604,6 +9603,11 @@ window, as macOS's **⌘⇥** does; with several, once the last one is
 let go. With nothing selected it closes KiwiHub. A quick press
 switches without showing KiwiHub.
 
+:::unreleased
+On the line of **More windows** letting go opens the section instead,
+and KiwiHub stays open.
+:::
+
 KiwiHub stays open, and **Return** switches:
 
 - after **⌘Q**, **⌘H**, **⌘W**, a refused pick, a switch to another
@@ -9755,8 +9759,7 @@ kiwihub.set_space_parts({ "icon", "layout" })
 none; for `set_window_rule` then `"list"`, `"more"` or
 `"never"`; optionally a text the window's title contains.
 
-**Does:** decides where the window switcher lists a window before you
-type.
+**Does:** decides where the window switcher lists a window, if at all.
 
 - `"list"` puts it in the list, such as a picture-in-picture video, and
   the app strip counts it. An extra window comes after the open windows.
@@ -9765,8 +9768,8 @@ type.
   other listed window has no tile, and
   [kiwihub.show_last_app](#kiwihubshow_last_app) never selects it.
 - `"never"` leaves it out of the window switcher, and typing does not
-  find it either. An app with no other window has no row under
-  **Applications**.
+  find it either. An app whose normal windows are all on `"never"` has
+  no row under **Applications**.
 
 Without a rule, the list is as [kiwihub.show](#kiwihubshow) describes.
 The app's case does not matter; the title's does. A
@@ -9776,7 +9779,8 @@ title, since KiwiDesk knows no titles there.
 
 A rule with a title also reaches a dialog, a floating panel or a popup
 whose title contains the text, such as a browser's screen sharing bar.
-On `"list"` its row comes after the open windows. You can jump to it, but Move here
+On `"list"` its row comes after the open windows. On `"list"` and
+`"more"` you can jump to it, but Move here
 and Swap here are refused, and
 [kiwihub.show_last_app](#kiwihubshow_last_app) never takes it for the
 window you used last. A rule without a title does not add one. A window with no title cannot be

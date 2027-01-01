@@ -1081,6 +1081,7 @@
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ Show",
   "jump.footer.swap_here": "%1$@ Swap here",
+  "jump.more.ax.count": "More windows: %1$d",
   "jump.more.ax.pair": "%1$@, %2$@",
   "jump.panel.ax_label": "Window switcher",
   "jump.place.away": "%1$@ · Desktop %2$d",

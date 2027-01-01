@@ -1081,6 +1081,7 @@
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ 顯示",
   "jump.footer.swap_here": "%1$@ 互換到這裡",
+  "jump.more.ax.count": "更多視窗：%1$d",
   "jump.more.ax.pair": "%1$@，%2$@",
   "jump.panel.ax_label": "視窗切換器",
   "jump.place.away": "%1$@ · 桌面 %2$d",

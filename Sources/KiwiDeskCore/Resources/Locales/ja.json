@@ -1081,6 +1081,7 @@
   "jump.footer.scope": "%1$@ %2$@",
   "jump.footer.show": "%1$@ 表示",
   "jump.footer.swap_here": "%1$@ ここと入れ替え",
+  "jump.more.ax.count": "その他のウインドウ：%1$d",
   "jump.more.ax.pair": "%1$@、%2$@",
   "jump.panel.ax_label": "ウインドウスイッチャー",
   "jump.place.away": "%1$@ · デスクトップ%2$d",
