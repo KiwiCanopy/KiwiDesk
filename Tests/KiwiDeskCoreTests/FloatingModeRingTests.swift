@@ -24,8 +24,7 @@ struct FloatingModeRingTests {
                 "kiwidesk-tests-\(UUID().uuidString)"
             )
         let core = makeTestCore(configDirectory: directory)
-        // Pin the display (#531): the ring reads each window's
-        // real frame, and the slots fall back to it.
+        // Pin the display (#531).
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 0, width: 1600, height: 1000)
         }
@@ -144,5 +143,28 @@ struct FloatingModeRingTests {
             core.state.workspaces.focus(WindowID(2), in: "1")
             #expect(rings(core)[WindowID(2)] == nil, "\(mode)")
         }
+    }
+
+    /// The ring wraps the real frame, so its sync lays nothing out.
+    @Test("A ring wraps the real frame and reads no layout bounds")
+    func ringReadsNoLayout() {
+        let core = makeCore()
+        seed(core, mode: .bsp)
+        var reads = 0
+        core.tiler.visibleBounds = { _ in
+            reads += 1
+            return CGRect(x: 0, y: 0, width: 1600, height: 1000)
+        }
+        let slots = core.tiler.calculatedFrames(state: core.state)
+        #expect(reads > 0)
+        reads = 0
+        let specs = core.desiredBorderSpecs()
+        #expect(specs.count == 2)
+        for spec in specs {
+            let real = core.state.windows[spec.window]?.frame
+            #expect(spec.frame == real)
+            #expect(spec.frame != slots[spec.window])
+        }
+        #expect(reads == 0)
     }
 }
