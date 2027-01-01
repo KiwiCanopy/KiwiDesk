@@ -230,6 +230,37 @@ struct BootAppBudgetTests {
         #expect(loop.observes(pid: pids[0]))
     }
 
+    /// An app without a window is first attached by the sweep: one
+    /// that spends its budget there is asked for no window list in
+    /// the same step.
+    @Test("a slow app first attached by the sweep is asked once")
+    func sweepAsksASlowNewcomerOnce() {
+        let (loop, box) = makeLoop()
+        let seen = pids[0]
+        loop.visiblePIDs = { [seen] }
+        #expect(loop.beginScan())
+        defer { loop.stop() }
+        loop.scanChunk(budget: nil)
+        #expect(!loop.observes(pid: pids[1]))
+        loop.detach(pid: seen, as: .exited)
+        loop.runningApplications = {
+            [
+                RunningApp(
+                    pid: self.pids[1],
+                    activationPolicy: .regular,
+                    ref: self.ref(2)
+                )
+            ]
+        }
+        box.step = .milliseconds(600)
+        box.windowQueries = 0
+        #expect(loop.beginSweep())
+        loop.scanChunk(budget: nil)
+        #expect(loop.observes(pid: pids[1]))
+        #expect(box.windowQueries == 0)
+        #expect(Array(loop.takeDeferredBootApps().keys) == [pids[1]])
+    }
+
     /// The dangerous half of the abort, and the reason the
     /// reconcile checkpoints return where they do: the sweep at
     /// the end of `reconcile` derives destroys from the live list

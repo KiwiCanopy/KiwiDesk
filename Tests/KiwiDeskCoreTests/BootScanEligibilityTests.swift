@@ -115,6 +115,37 @@ struct BootScanEligibilityTests {
         )
     }
 
+    @Test("an app without a window waits for the sweep")
+    func windowlessAppWaitsForTheSweep() {
+        let (loop, box) = makeLoop(apps: [
+            Self.app(1, policy: .regular),
+            Self.app(2, policy: .regular),
+        ])
+        loop.visiblePIDs = { [600_002] }
+        #expect(loop.beginScan())
+        defer { loop.stop() }
+        #expect(loop.bootScan.total == 1)
+        #expect(loop.scanChunk(budget: nil).finished)
+        #expect(box.attached == [600_002])
+
+        #expect(loop.beginSweep())
+        #expect(loop.scanChunk(budget: nil).finished)
+        #expect(box.attached == [600_002, 600_001])
+    }
+
+    @Test("a census that names nobody leaves no app out")
+    func emptyCensusQueuesEveryApp() {
+        let (loop, box) = makeLoop(apps: [
+            Self.app(1, policy: .regular),
+            Self.app(2, policy: .regular),
+        ])
+        loop.visiblePIDs = { [] }
+        #expect(loop.beginScan())
+        defer { loop.stop() }
+        #expect(loop.scanChunk(budget: nil).finished)
+        #expect(box.attached == [600_001, 600_002])
+    }
+
     @Test("the sweep still visits an attached app the rules now ignore")
     func sweepVisitsAnAttachedAppTheRulesNowIgnore() {
         let apps = [Self.app(1, policy: .regular)]

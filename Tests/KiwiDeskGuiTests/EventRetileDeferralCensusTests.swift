@@ -36,4 +36,40 @@ struct EventRetileDeferralCensusTests {
         }
         #expect(writes == Self.allowed)
     }
+
+    /// Who reads the flag, and how often. A door that skips a
+    /// retile for it raises `deferredEventRetile` too, or what it
+    /// skipped waits for the sweep's end; the other two skip none.
+    private static let readers: [String: (reads: Int, owes: Bool)] = [
+        "KiwiCore+Events.swift": (2, true),
+        "KiwiCore+UnsolicitedResize.swift": (1, true),
+        "KiwiCore+MonitorSettle.swift": (1, true),
+        // A float's placement and a launch follow, no retile.
+        "KiwiCore+DetectedFlip.swift": (1, false),
+        "KiwiCore+LaunchFollow.swift": (1, false),
+    ]
+
+    @Test("a door that skips a retile owes the chunk one")
+    func skippersOweThePass() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDeskCore")
+        var reads: [String: Int] = [:]
+        for url in try SourceScan.censusSources(under: root) {
+            let source = SourceScan.stripComments(
+                try String(contentsOf: url, encoding: .utf8)
+            )
+            let name = url.lastPathComponent
+            let hits =
+                source.occurrences(of: "defersEventRetiles")
+                - source.occurrences(of: "defersEventRetiles =")
+            if hits > 0 { reads[name] = hits }
+            if Self.readers[name]?.owes == true {
+                #expect(
+                    source.contains("deferredEventRetile = true"),
+                    "\(name)"
+                )
+            }
+        }
+        #expect(reads == Self.readers.mapValues(\.reads))
+    }
 }

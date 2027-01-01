@@ -57,10 +57,10 @@ public final class KiwiCore {
     var defersWindowRuleReconcileToSweep = false
     /// A bound Desktop switch's apply; its sweep follows (#2347).
     var defersRuleSweepToSwitchPass = false
-    /// Boot and the startup sweep surface N windows in one burst
-    /// (#672): while raised, `handle` skips its structural retile
-    /// and the raiser runs one after lowering it.
-    var defersEventRetiles = false
+    /// Raised for boot's and the startup sweep's bursts (#672), whose
+    /// raiser runs the one retile; a door that skips its own for it
+    /// sets the second.
+    var defersEventRetiles = false, deferredEventRetile = false
     /// A re-sync folded into one pass (`+ResyncFold`).
     var resyncFold: ResyncFold?
     /// A z-order restore is waiting for the current animations
