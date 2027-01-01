@@ -21,14 +21,14 @@ extension KiwiCore {
     }
 
     /// The verb's move once its window and Space are known, shared
-    /// with the screen moves (#3117). `placement` is the end of a
-    /// non-Track target's order the window enters at (#3756), and
-    /// `lineup` the one a follow shows beside it (#4472).
+    /// with the screen moves (#3117). `slot` is where in the target's
+    /// order the window enters, and `lineup` the one a follow shows
+    /// beside it (#4472).
     func moveToSpace(
         _ window: WindowID,
         _ target: SpaceID,
         follow: Bool,
-        at placement: SpawnPlacement? = nil,
+        at slot: FilingSlot? = nil,
         showing lineup: String? = nil
     ) -> CommandResponse {
         if let refusal = spaceMoveRefusal(window) { return refusal }
@@ -56,7 +56,7 @@ extension KiwiCore {
             window,
             to: target,
             follow: follow,
-            at: placement,
+            at: slot,
             origin: origin,
             showing: lineup
         )
@@ -119,7 +119,7 @@ extension KiwiCore {
     /// choke point and has two callers. `trading` sends that
     /// window the other way, into `window`'s slot (#2509); its
     /// caller asks the sticky gate for it, `swapWindows` the one.
-    /// `placement` rides a plain move to `addFocusedToSpace`.
+    /// `slot` rides a plain move to `addFocusedToSpace`.
     /// `origin` has no default: every move door states whether it
     /// acts or declares, and one value feeds gate and landing (#3805).
     /// `lineup` rides a follow to `followSwitch` (#4472).
@@ -129,7 +129,7 @@ extension KiwiCore {
         follow: Bool,
         trading partner: WindowID? = nil,
         floatTrade: FloatTrade? = nil,
-        at placement: SpawnPlacement? = nil,
+        at slot: FilingSlot? = nil,
         origin: SpaceCreationOrigin,
         showing lineup: String? = nil
     ) {
@@ -175,7 +175,7 @@ extension KiwiCore {
                 window,
                 into: target,
                 from: from,
-                at: placement,
+                at: slot,
                 origin: origin
             )
         }

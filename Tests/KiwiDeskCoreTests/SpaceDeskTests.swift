@@ -76,6 +76,27 @@ struct SpaceDeskTests {
 
     struct Missing: Error {}
 
+    /// A sticky window of Space 2 is drawn here, in no order of ours.
+    @Test("a window says which way its order runs, a visitor nothing")
+    func flow() throws {
+        let core = makeCore("bsp", count: 2)
+        core.state.windows.upsert(
+            ManagedWindow(
+                id: WindowID(9),
+                pid: 900_709,
+                appName: "Visitor",
+                stickyScope: .global
+            )
+        )
+        core.state.workspaces.add(WindowID(9), to: SpaceID("2"))
+        let desk = try desk(core)
+        func flow(_ id: UInt32) throws -> DropFlow? {
+            try #require(desk.windows.first { $0.id == WindowID(id) }).flow
+        }
+        #expect(try flow(1) == DropFlow(horizontal: true))
+        #expect(try flow(9) == nil)
+    }
+
     /// Scrolling aside, whose row runs on past the edges, and
     /// Floating, which places nothing.
     @Test(

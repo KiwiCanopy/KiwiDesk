@@ -60,8 +60,9 @@ struct MotionScopeCensusTests {
         // KiwiHub's Applications row opens an app (#3704).
         "KiwiDeskCore/App/KiwiCore+JumpOpenApp.swift": 1,
         "KiwiDeskCore/App/KiwiCore+JumpNewWindow.swift": 1,
-        // KiwiHub's Swap here (#2885).
+        // KiwiHub's Swap here (#2885), the Space overview's drop (#4528).
         "KiwiDeskCore/App/KiwiCore+JumpSwap.swift": 1,
+        "KiwiDeskCore/App/KiwiCore+OverviewDrop.swift": 1,
         // KiwiHub's Spaces side sends its verbs through one
         // scoped door (#1229).
         "KiwiDeskCore/App/KiwiCore+DesktopOverviewMoves.swift": 1,
@@ -69,9 +70,8 @@ struct MotionScopeCensusTests {
         // reader's and a bound mouse button's (#1656, #1873, #3199,
         // #3281).
         "KiwiDeskCore/App/KiwiCore+GestureRunner.swift": 3,
-        // Hover focus at the resting pointer (#1869).
+        // Hover focus (#1869), the modifier grab's every phase (#2447).
         "KiwiDeskCore/App/KiwiCore+HoverFocus.swift": 1,
-        // The modifier grab's every phase (#2447).
         "KiwiDeskCore/Tiling/KiwiCore+ModifierGrab.swift": 1,
         // The window drag: its moves and its drop, a live display
         // crossing, the Space Bar spring switch.

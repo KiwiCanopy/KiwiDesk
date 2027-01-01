@@ -12,6 +12,7 @@ struct SpaceDeskLayout {
     /// Monocle's unshown ones, a vertical row's scrolled-out ones.
     var behind: Set<WindowID>
     var marks: [OverflowMark]
+    var flows: [WindowID: DropFlow] = [:]
 }
 
 extension TilingEngine {
@@ -55,7 +56,12 @@ extension TilingEngine {
             frames: frames,
             plates: plates,
             behind: behind,
-            marks: marks
+            marks: marks,
+            flows: DropFlow.flows(
+                of: input.tiled,
+                mode: input.space.mode,
+                in: input.context
+            )
         )
     }
 

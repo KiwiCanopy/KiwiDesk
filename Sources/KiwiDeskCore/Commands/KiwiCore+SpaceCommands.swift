@@ -111,7 +111,7 @@ extension KiwiCore {
         into target: SpaceID,
         from: SpaceID?,
         restoring: Bool = false,
-        at placement: SpawnPlacement? = nil,
+        at slot: FilingSlot? = nil,
         origin: SpaceCreationOrigin = .declaration
     ) {
         // Read before the filing: only a window that was no
@@ -133,7 +133,7 @@ extension KiwiCore {
             addFocusedToSpace(
                 window,
                 to: target,
-                at: placement,
+                at: slot,
                 restoring: restoring
             )
             settleFiling(
@@ -208,7 +208,7 @@ extension KiwiCore {
     /// slot). Without this a `move_to_space` into a track space
     /// silently dropped the window into the last track. `after`
     /// places it behind a member outside a track target (a drop),
-    /// `placement` at an end of the order (#3756), never both.
+    /// `slot` at an end of the order or beside a member, never both.
     /// A user filing seam: every filing not `restoring` stamps
     /// the cross-session match here (#1385), a trade in
     /// `fileTrade`.
@@ -216,18 +216,28 @@ extension KiwiCore {
         _ window: WindowID,
         to target: SpaceID,
         after anchor: WindowID? = nil,
-        at placement: SpawnPlacement? = nil,
+        at slot: FilingSlot? = nil,
         restoring: Bool = false
     ) {
         if !restoring { state.stampUserFiling(window) }
         if let home = state.workspaces.space(of: window), home != target {
             state.returnLentWidth(heldBy: window, in: home)  // #4236
         }
+        let tiles = tilesInOrder
+        if case .beside(let neighbor, let side) = slot {
+            return state.workspaces.add(
+                window,
+                to: target,
+                side,
+                neighbor,
+                isTiled: tiles
+            )
+        }
         let floating = state.windows[window]?.isFloating == true
         guard !floating,
             state.workspaces[target]?.mode == .track
         else {
-            if let placement {
+            if case .end(let placement) = slot {
                 state.workspaces.add(
                     window,
                     to: target,
@@ -239,7 +249,6 @@ extension KiwiCore {
             return
         }
         let params = tiler.settings.resolvedTrack(for: target)
-        let windows = state.windows
         // A traveler is an explicit placement (#437): it joins the
         // focused track and piles if full — `spillCapacity: nil`
         // suppresses the fill-then-spill, so the move is never
@@ -251,15 +260,7 @@ extension KiwiCore {
             trackPosition: params.newWindowPosition,
             spillCapacity: nil,
             trackCap: params.trackCap,
-            isTiled: { id in
-                guard let window = windows[id] else {
-                    return false
-                }
-                // Mirrors the create fold's occupancy (#670):
-                // a fullscreen member fills no track slot.
-                return !window.isFloating
-                    && !window.isFullscreen
-            }
+            isTiled: tiles
         )
     }
 }

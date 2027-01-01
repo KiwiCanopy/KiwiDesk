@@ -22,6 +22,9 @@ public struct SpaceDesk: Sendable, Equatable {
         /// Core's own: which window has the focus is
         /// `DesktopOverview`'s answer.
         let focused: Bool
+        /// Which of its edges is before it and which after; nil
+        /// where nothing is next to it.
+        public var flow: DropFlow?
     }
 
     let space: SpaceID

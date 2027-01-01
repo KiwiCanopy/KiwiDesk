@@ -65,6 +65,7 @@ struct SpaceShowDoorCensusTests {
         "Commands/KiwiCore+DisplayFocus.swift": [1, 0],
         "Commands/KiwiCore+FocusEdge.swift": [2, 0],
         "Commands/KiwiCore+LaunchCycle.swift": [1, 0],
+        "Commands/KiwiCore+MoveToWindow.swift": [1, 0],
         "Commands/KiwiCore+MoveWindow.swift": [2, 0],
         "Profiles/KiwiCore+RestoreFollow.swift": [1, 1],
         "Profiles/KiwiCore+UnplugFocus.swift": [1, 1],

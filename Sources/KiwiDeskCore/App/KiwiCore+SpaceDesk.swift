@@ -38,7 +38,10 @@ extension KiwiCore {
                 id: id,
                 place: place,
                 floating: floating,
-                focused: id == focused
+                focused: id == focused,
+                // A visitor has no place in this Space's order.
+                flow: state.workspaces.space(of: id) == space
+                    ? laid.flows[id] : nil
             )
         }
         return SpaceDesk(
