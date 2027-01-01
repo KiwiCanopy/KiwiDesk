@@ -36,7 +36,7 @@ final class SpaceOverviewController: NSObject {
     /// This opening's number; a timer of an earlier one finds another.
     var number = 0
     var owesRead = false
-    var owesTitles = false
+    var owesLateRead = false
     var clock: DisplayLinkDriver?
     lazy var permission = SpaceOverviewPermission(core: core)
 

@@ -83,12 +83,7 @@ extension KiwiCore {
     /// plated window the pass did not open; one moving cells slides
     /// with the windows where the pass `animated`.
     func updateCellPlates(animated: Bool) {
-        var specs: [WindowID: CellPlateOverlay.Spec] = [:]
-        for (id, frame) in tiler.standingPlates() {
-            if let spec = plateSpec(id, frame: frame) {
-                specs[id] = spec
-            }
-        }
+        let specs = standingPlateSpecs()
         let flight = BriefPocketPlan.flight(
             durationMS: tiler.settings.animations.windowMS(at: appWide)
         )
@@ -110,9 +105,27 @@ extension KiwiCore {
             plateOverlay.play(motion, spec: spec, flight: flight)
         }
         plateOverlay.sync(
-            Array(specs.values),
+            specs,
             slide: animated ? tiler.animation.windowSpring : nil
         )
+    }
+
+    /// Hands the plates on screen the current look, for a repaint
+    /// that runs no pass (#4359). It raises no new plate, and takes
+    /// the spring so that a plate mid-slide keeps sliding.
+    func redressCellPlates() {
+        plateOverlay.sync(
+            standingPlateSpecs().filter {
+                plateOverlay.plates[$0.window] != nil
+            },
+            slide: tiler.animation.windowSpring
+        )
+    }
+
+    private func standingPlateSpecs() -> [CellPlateOverlay.Spec] {
+        tiler.standingPlates().compactMap { id, frame in
+            plateSpec(id, frame: frame)
+        }
     }
 
     private func plateSpec(

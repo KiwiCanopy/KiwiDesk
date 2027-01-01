@@ -178,13 +178,11 @@ struct FieldBufferTests {
         in text: String,
         whole: Bool = false
     ) -> [String] {
-        guard let regex = try? NSRegularExpression(pattern: pattern)
-        else { return [] }
-        let range = NSRange(text.startIndex..., in: text)
-        return regex.matches(in: text, range: range).compactMap {
-            Range($0.range(at: whole ? 0 : 1), in: text).map {
-                String(text[$0])
-            }
-        }
+        let group = whole ? 0 : 1
+        return SourceScan.allMatchGroups(
+            in: text,
+            pattern: pattern,
+            groups: [group]
+        ).compactMap { $0[group] }
     }
 }

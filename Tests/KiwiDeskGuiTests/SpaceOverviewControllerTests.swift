@@ -46,6 +46,8 @@ struct SpaceOverviewControllerTests {
         let own = try source("AppDelegate+SpaceOverview.swift")
         #expect(own.contains("core.onRetile ="))
         #expect(own.contains("core.onTitleChange ="))
+        #expect(own.contains("core.onWindowResize ="))
+        #expect(own.contains("overview?.windowResized()"))
         #expect(own.contains("sleepWake.onScreensRest ="))
         #expect(own.contains("overview?.closeAtOnce()"))
         let shared = try source("AppDelegate+SettingsReaders.swift")
