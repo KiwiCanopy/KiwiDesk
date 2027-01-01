@@ -9,7 +9,8 @@ public struct WindowFacts {
     public let subrole: String
     /// The WindowServer layer; nil where the server lists none.
     public let layer: Int?
-    /// Asked only where structure tiles: live, a round trip.
+    /// Asked only where structure tiles and a title rule names the
+    /// app: live, a round trip.
     public let title: () -> String
     /// Whether the zoom button is enabled (#2070): false for a
     /// window that cannot be resized, nil where it has no zoom

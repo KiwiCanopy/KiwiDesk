@@ -103,4 +103,32 @@ struct WindowFactsTests {
             ) == .floats(.rule)
         )
     }
+
+    /// The title is a round trip on a live window: asked once where
+    /// a title rule of the app decides, and nowhere else.
+    @Test(
+        "the title is read only where a title rule decides",
+        arguments: [
+            ([], 0, nil),
+            (["com.other.app:Title"], 0, nil),
+            (["com.example.app"], 0, .rule),
+            (["com.example.app:No", "com.example.app"], 0, .rule),
+            (["com.example.app:No", "com.example.app:Nor"], 1, nil),
+            (["com.example.app:No", "com.example.app:Title"], 1, .rule),
+        ] as [([String], Int, AutoFloatReason?)]
+    )
+    func titleReadOnlyForATitleRule(
+        rules: [String],
+        reads: Int,
+        reason: AutoFloatReason?
+    ) {
+        var asked = 0
+        let verdict = FloatDetection.autoFloatReason(
+            Self.facts(subrole: kAXStandardWindowSubrole) { asked += 1 },
+            app: "com.example.app",
+            rules: FloatRules(rules)
+        )
+        #expect(verdict == reason)
+        #expect(asked == reads)
+    }
 }
