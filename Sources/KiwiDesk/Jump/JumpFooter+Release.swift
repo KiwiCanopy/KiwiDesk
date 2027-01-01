@@ -5,6 +5,7 @@ import KiwiDeskCore
 extension JumpFooter {
     /// The first hint: what ↩ does, or what letting go does.
     var pickHint: String {
+        if let moreOpen { return JumpMoreText.footer(open: moreOpen) }
         if let release {
             return L(
                 "jump.footer.release",

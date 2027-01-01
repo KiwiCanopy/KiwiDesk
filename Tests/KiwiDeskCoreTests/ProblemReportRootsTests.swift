@@ -106,8 +106,7 @@ struct ProblemReportRootsTests {
     func windowRulesStayOut() {
         let core = makeTestCore()
         core.setAppWide(persisting: false) {
-            $0.kiwiHubWindowRules.set(.search, at: "com.secret:Salary")
-            $0.kiwiHubWindowRules.setExtra(.list)
+            $0.kiwiHubWindowRules.set(.more, at: "com.secret:Salary")
             $0.kiwiHubSpaceParts.set([])
         }
         let header = core.logExportHeader
@@ -117,6 +116,5 @@ struct ProblemReportRootsTests {
         #expect(header.contains("\(group)/window_rule = 1 entry\n"))
         // The group's other values stay in it.
         #expect(header.contains("\(group)/space_parts = []"))
-        #expect(header.contains("\(group)/extra_window_rule = \"list\""))
     }
 }

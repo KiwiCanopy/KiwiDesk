@@ -117,6 +117,12 @@ extension SettingsModel {
     func revertLayer(stored: String?, page: String?) {
         let sides = layerRevertSides(stored: stored, page: page)
         let baseline = revertBaseline
+        if let page = sides.page {
+            turnOffGestures(toAdded: page, stored: sides.stored)
+            if let stored = sides.stored {
+                config.gesture = config.gesture.renaming(page, to: stored)
+            }
+        }
         var edits = reachEdits
         if let page = sides.page { dropDraftLayer(page, in: &edits) }
         if let stored = sides.stored {
@@ -135,9 +141,10 @@ extension SettingsModel {
                     saved: { renamed[$0]?.stored ?? $0 }
                 )
                 config.layers = back.layers
-                config.gesture[stored] =
-                    diffBaseline.onShortcutBase(config.shortcutBase)
-                    .gesture[stored]
+                config.gesture[stored] = savedGestures(edits)[stored]
+                if reachEdits.deletedLayers[stored] != nil {
+                    restoreSwitchGestures(to: stored, edits)
+                }
                 edits.dropRows(back.rows + saved.bindings.map(\.id))
             }
         }
@@ -181,7 +188,7 @@ extension SettingsModel {
 
     /// A draft layer holding the name wins over a deleted one of
     /// that name, whose ↺ a reused name blocks.
-    private func layerEditRevert(_ name: String) -> SettingsRowRevert? {
+    func layerEditRevert(_ name: String) -> SettingsRowRevert? {
         if let edit = reachEdits.layers[name], edit.stored != name {
             return .layer(stored: edit.stored, page: name)
         }

@@ -65,9 +65,7 @@ extension RenameRecord {
         for at in page.layers.indices {
             page.layers[at].bindings = page.layers[at].bindings.map { row in
                 row.mappingEndKeys { end in
-                    var end = end
-                    end.lua = lua(end.lua, Place(end))
-                    return end
+                    end.running(lua(end.lua, Place(end)))
                 } ?? row
             }
             page.layers[at].bindings += back[at].filter {

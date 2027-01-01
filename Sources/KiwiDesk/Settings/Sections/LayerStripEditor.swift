@@ -230,6 +230,7 @@ struct LayerStripEditor: View {
         deleteRequest = LayerDeleteRequest(
             layer: name,
             count: model.layerDeleteCount(name),
+            gestures: model.config.gesture.switches(to: name),
             reading: model.layerReach(name),
             holders: model.layerHolders(name)
         )

@@ -166,7 +166,7 @@ enum KeepSetterSamples {
         "kiwihub.set_side_order": [.string("view")],
         "kiwihub.set_space_parts": [.string("layout")],
         "space_overview.set_space_size": [.string("60%")],
-        "kiwihub.set_window_rule": [app, .string("search")],
+        "kiwihub.set_window_rule": [app, .string("more")],
         "kiwihub.remove_window_rule": [app],
     ]
 
@@ -180,7 +180,7 @@ enum KeepSetterSamples {
         "app_rule.remove_space": [Call("app_rule.set_space", [app, one])],
         "app_rule.remove_float": [Call("app_rule.set_float", [app])],
         "kiwihub.remove_window_rule": [
-            Call("kiwihub.set_window_rule", [app, .string("search")])
+            Call("kiwihub.set_window_rule", [app, .string("more")])
         ],
         "app_rule.remove_tile": [Call("app_rule.set_tile", [app])],
         KiwiCore.restoreGesturesCommand: [

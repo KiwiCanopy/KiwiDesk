@@ -120,8 +120,8 @@ extension SettingsRevertRegister {
                 subject
             )
         case .gesture:
-            // Against the saved map on the draft's base (#3444).
-            let saved = clean.onShortcutBase(config.shortcutBase).gesture
+            // On the draft's base and layer names (#3444, #4510).
+            let saved = model.savedGestures()
             if let key = LayerGestureKey(spelling: subject) {
                 config.gesture[key.layer][key.key] =
                     saved[key.layer][key.key]
@@ -162,6 +162,21 @@ extension SettingsRevertRegister {
     /// row, which names no binding or layer. A binding's or a
     /// layer's own row reverts through its own case (#2412).
     private static let layers = RevertWriter.all([
+        // Ahead of the layers, whose edits it reads (#4510).
+        RevertWriter(paths: []) { model, _ in
+            // The gestures go back to the saved base's keys with it.
+            if model.config.shortcutBase != model.diffBaseline.shortcutBase {
+                shortcutBase.apply(model, nil)
+            }
+            for (page, edit) in model.reachEdits.layers {
+                model.turnOffGestures(toAdded: page, stored: edit.stored)
+            }
+            model.config.gesture = model.gesturesWithoutLayerEdits()
+            LayerGesturePicks.renamed(
+                &model.reachEdits,
+                model.reachEdits.layers.compactMapValues(\.stored)
+            )
+        },
         .leaf(\.layers), .leaf(\.shortcutBase),
     ]).then { model, _ in
         model.reachEdits.reach[.key] = nil
@@ -197,10 +212,9 @@ extension SettingsRevertRegister {
         // Gestures the user left as the switch moved them go back
         // to the saved map whole, a pinned seed included (#3444).
         let gesturesUntouched =
-            model.config.gesture
-            == clean.onShortcutBase(model.config.shortcutBase).gesture
+            model.config.gesture == model.savedGestures()
         model.setShortcutBase(clean.shortcutBase)
-        if gesturesUntouched { model.config.gesture = clean.gesture }
+        if gesturesUntouched { model.config.gesture = model.savedGestures() }
         for at in model.config.layers.indices {
             let saved = model.savedLayerName(model.config.layers[at].name)
             let was = clean.layers.first { $0.name == saved }?.bindings ?? []
@@ -227,27 +241,6 @@ extension SettingsRevertRegister {
                 ?? false)
     }
 
-    /// A gesture row back to the baseline: every key its instance
-    /// names — a re-key's two together — or the whole map for a row
-    /// that names none (#3183), each key's reach settling with it
-    /// (#3225).
-    private static let gestureRow = RevertWriter(
-        paths: ["config.gesture"]
-    ) { model, instance in
-        let saved = model.diffBaseline
-            .onShortcutBase(model.config.shortcutBase).gesture
-        guard let row = instance.flatMap(GestureRowInstance.init) else {
-            model.config.gesture = saved
-            settle(model, .gesture, nil)
-            return
-        }
-        for key in row.keys {
-            model.config.gesture[key.layer][key.key] =
-                saved[key.layer][key.key]
-            settle(model, .gesture, key.spelling)
-        }
-    }
-
     private static func scroll<V>(
         _ path: WritableKeyPath<GuiConfig, V>,
         _ field: ScrollGestureField
@@ -259,16 +252,18 @@ extension SettingsRevertRegister {
 
     /// A family's reach goes where its rules are the baseline's
     /// again: one subject's, or the whole family's.
-    private static func settle(
+    static func settle(
         _ model: SettingsModel,
         _ family: RuleFamily,
         _ subject: String?
     ) {
+        var clean = model.diffBaseline
+        if family == .gesture { clean.gesture = model.savedGestures() }
         guard let subject else {
             guard
                 RuleFamilyField.of(family)?.same(
                     model.config,
-                    model.diffBaseline
+                    clean
                 ) == true
             else { return }
             model.forgetReach(family)
@@ -276,7 +271,7 @@ extension SettingsRevertRegister {
         }
         guard
             rules(of: subject, family, in: model.config)
-                == rules(of: subject, family, in: model.diffBaseline)
+                == rules(of: subject, family, in: clean)
         else { return }
         model.forgetReach(family, subject)
     }

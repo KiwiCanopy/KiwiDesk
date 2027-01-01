@@ -47,7 +47,7 @@ extension JumpModel {
     /// Whether ⌘↩ has an app: a selected row, or the strip's tile
     /// (#3704).
     var opensNewWindow: Bool {
-        guard scope == .windows else { return false }
+        guard scope == .windows, !list.isOnMore else { return false }
         if let entry = list.selected?.entry {
             return JumpAppText.opensNewWindow(entry.pid)
         }

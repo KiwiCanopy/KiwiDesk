@@ -28,6 +28,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
   - "Sources/KiwiDeskCore/Config/RenameReach.swift"
   - "Sources/KiwiDeskCore/Config/PageRenames.swift"
+  - "Sources/KiwiDeskCore/Config/KeyBinding+Running.swift"
   - "Sources/KiwiDeskCore/Config/RenameRecord*.swift"
   - "Sources/KiwiDeskCore/Profiles/RenamedEntries.swift"
   - "Sources/KiwiDeskCore/Config/KeyRowTable+Renamed.swift"
@@ -184,10 +185,12 @@ ask `storedRule(of:)` or `isForeign`, never the key alone, what a row is
 (`RuleMoveOracleTests`, `RuleMoveChainTests`, #4419). Read a draft's
 trashes through `standingEdits`, which leaves out one whose rule was
 added back as it was (`RuleAddedBackTests`). Ask `RenameReach` whom a
-renamed Space or lineup reaches, and rename outside a draft through
-`RuleReachSnapshot.carryRenames`, never a loop over a family of your
-own: a shared entry stays while another profile has the old name
-(`SpaceRenameReachTests`, `KeyRowRenamedTests`, #4441, #4442). A call
+renamed Space or lineup reaches, give a row its renamed Lua through
+`KeyBinding.running` so its label follows (#4517), and rename outside
+a draft through `RuleReachSnapshot.carryRenames`, never a loop over a
+family of your own: a shared entry stays while another profile has the
+old name (`SpaceRenameReachTests`, `KeyRowRenamedTests`, #4441, #4442).
+A call
 may name a Space and a lineup: read the lineup a rename reaches through
 `LineupLuaArg.named(in:)`, never `target(of:)`, and never stop at the
 first name found (`LineupMoveRenameTests`, #4472). The

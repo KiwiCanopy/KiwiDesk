@@ -178,9 +178,7 @@ extension KeyLayer {
     private static func renamed(_ row: KeyBinding, _ names: PageRenames)
         -> KeyBinding
     {
-        row.mappingEndKeys { end in
-            LineupLuaArg.running(names.renamed(end.lua), end)
-        } ?? row
+        row.mappingEndKeys { $0.running(names.renamed($0.lua)) } ?? row
     }
 }
 

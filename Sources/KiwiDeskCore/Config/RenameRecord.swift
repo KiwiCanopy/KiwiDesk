@@ -189,7 +189,7 @@ extension RenameRecord {
     /// `row`, a sequence's every end key included.
     public func unrenamed(_ row: KeyBinding) -> KeyBinding {
         row.mappingEndKeys { end in
-            LineupLuaArg.running(unrenamed(end.lua, at: Place(end)), end)
+            end.running(unrenamed(end.lua, at: Place(end)))
         } ?? row
     }
 

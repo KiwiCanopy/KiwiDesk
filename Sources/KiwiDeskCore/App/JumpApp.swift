@@ -17,7 +17,7 @@ public struct JumpApp: Sendable, Equatable {
 extension JumpApp {
     /// One app per process the rows list, in the rows' order — a
     /// snapshot built with no strip of its own, as a test's is. A
-    /// row only a query lists gives its app no tile (#4525); `yours`
+    /// row under More windows gives its app no tile (#4525); `yours`
     /// always does, first.
     public static func listed(
         in entries: [JumpEntry],
@@ -25,7 +25,7 @@ extension JumpApp {
     ) -> [JumpApp] {
         var seen = Set<pid_t>()
         let rows =
-            [yours].compactMap { $0 } + entries.filter { !$0.needsQuery }
+            [yours].compactMap { $0 } + entries.filter { !$0.isUnderMore }
         return rows.compactMap { entry in
             seen.insert(entry.pid).inserted
                 ? JumpApp(pid: entry.pid, name: entry.app) : nil

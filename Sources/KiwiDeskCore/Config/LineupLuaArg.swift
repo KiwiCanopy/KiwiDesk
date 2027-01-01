@@ -40,21 +40,14 @@ public enum LineupLuaArg {
             layer.bindings.removeAll { target(of: $0.lua) == new }
         }
         return layer.mappingActions { binding in
-            running(renamed(binding.lua, from: old, to: new), binding)
+            binding.running(renamed(binding.lua, from: old, to: new))
         }
     }
 
-    /// `row` running `lua`: where both show a lineup, the catalogue's
-    /// label follows the name.
-    static func running(_ lua: String, _ row: KeyBinding) -> KeyBinding {
-        var row = row
-        if let old = target(of: row.lua), let new = target(of: lua),
-            row.label == label(old)
-        {
-            row.label = label(new)
-        }
-        row.lua = lua
-        return row
+    /// The catalogue label of the row running `lua`; nil where that
+    /// shows no lineup.
+    static func label(of lua: String) -> String? {
+        target(of: lua).map { label($0) }
     }
 
     /// The lineup `lua` names: the one it shows, or the second argument

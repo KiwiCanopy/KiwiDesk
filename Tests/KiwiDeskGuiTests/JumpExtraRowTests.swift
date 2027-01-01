@@ -4,11 +4,12 @@ import Testing
 
 @testable import KiwiDesk
 
-/// A row only a query lists (#4525) in KiwiHub's window list: absent
-/// at rest and from the strip and its counts, and after the open
-/// windows under a query, ahead of the Minimized header.
+/// A row under More windows (#4525) in KiwiHub's window list: behind
+/// the closed line at rest, absent from the strip and its counts, and
+/// after the open windows under a query, ahead of the Minimized
+/// header.
 @MainActor
-@Suite("KiwiHub rows that need a query (#4525)")
+@Suite("KiwiHub rows under More windows (#4525)")
 struct JumpExtraRowTests {
     private func row(
         _ id: UInt32,
@@ -16,7 +17,7 @@ struct JumpExtraRowTests {
         _ title: String,
         status: JumpEntry.Status = .shown,
         extra: Bool = false,
-        needsQuery: Bool? = nil
+        isUnderMore: Bool? = nil
     ) -> JumpEntry {
         JumpEntry(
             target: .window(WindowID(id)),
@@ -27,7 +28,7 @@ struct JumpExtraRowTests {
             spaceIcon: nil,
             status: status,
             isExtra: extra,
-            needsQuery: needsQuery ?? extra
+            place: (isUnderMore ?? extra) ? .more : .list
         )
     }
 
@@ -76,17 +77,17 @@ struct JumpExtraRowTests {
         #expect(ids(list) == [.window(WindowID(1))])
     }
 
-    /// A normal window that needs a query, and an extra one that
-    /// does not: what a row is and when it is listed are two answers.
+    /// A normal window under More windows, and an extra one in the
+    /// list: what a row is and where it is listed are two answers.
     @Test("each reader asks its own flag of the two")
     func fieldsAreApart() {
         let first = snapshot([
-            row(1, pid: 10, "video", extra: true, needsQuery: false),
-            row(2, pid: 20, "video", needsQuery: true),
+            row(1, pid: 10, "video", extra: true, isUnderMore: false),
+            row(2, pid: 20, "video", isUnderMore: true),
             row(3, pid: 30, "video"),
         ])
         var list = JumpList(snapshot: first)
-        // Listing, tiles and counts ask whether it needs a query.
+        // Listing, tiles and counts ask where it is listed.
         #expect(ids(list) == [3, 1].map { .window(WindowID($0)) })
         #expect(first.apps.map(\.pid) == [10, 30])
         #expect(list.windowCount(of: first.apps[0]) == 1)
@@ -113,8 +114,8 @@ struct JumpExtraRowTests {
         #expect(ids(list) == [.window(WindowID(2))])
     }
 
-    @Test("a re-read adds one for a query alone")
-    func refreshAddsForAQuery() {
+    @Test("a re-read adds one behind the closed line")
+    func refreshAddsBehindTheLine() {
         let page = row(1, pid: 10, "Page")
         let video = row(2, pid: 20, "Video", extra: true)
         let again = snapshot([page]).refreshed(by: snapshot([page, video]))
@@ -137,7 +138,7 @@ struct JumpExtraRowTests {
                     "Video",
                     status: .minimized,
                     extra: true,
-                    needsQuery: false
+                    isUnderMore: false
                 ),
                 row(2, pid: 20, "Page", status: .minimized),
             ])
@@ -152,28 +153,6 @@ struct JumpExtraRowTests {
         let first = snapshot([row(2, pid: 20, "Page")], yours: mine)
         #expect(first.apps.map(\.pid) == [10, 20])
         #expect(first.refreshed(by: first).apps.map(\.pid) == [10, 20])
-    }
-
-    @Test("a list of nothing but such rows says there are no windows")
-    func emptyAtRest() {
-        LocalizationManager.shared.select("en")
-        // The second is a normal window that needs a query.
-        for extra in [true, false] {
-            let video = row(
-                1,
-                pid: 10,
-                "Video",
-                extra: extra,
-                needsQuery: true
-            )
-            let model = JumpModel(
-                snapshot: snapshot([video]),
-                icons: [:],
-                rowCap: 6
-            )
-            #expect(model.list.selection == nil)
-            #expect(model.emptyText == "No other windows")
-        }
     }
 
     @Test("its app's row never says the app has no windows")
