@@ -21,6 +21,18 @@ public struct HeldChords: Equatable, Sendable {
     }
 }
 
+extension GuiConfig {
+    /// Whether `row` has a gesture here. A page leaves a shipped one to
+    /// its seed, so only an unbound entry says there is none.
+    public func showsGesture(_ row: LayerGestureKey) -> Bool {
+        if let entry = gesture[row.layer][row.key] {
+            return entry.action != nil
+        }
+        return GestureSeeds.seeds(on: shortcutBase, layer: row.layer)[row.key]
+            != nil
+    }
+}
+
 extension ShortcutBaseSwitch {
     /// A layer no page has, for the switch a held gesture stands as.
     private static let nobody = "\u{1F}held"
@@ -45,7 +57,7 @@ extension ShortcutBaseSwitch {
             LuaAction(lua: KeyLayerEdits.switchLua(nobody))
         )
         for row in held.gestures.keys
-        where config.gesture[row.layer][row.key]?.action == nil {
+        where !config.showsGesture(row) {
             config.gesture[row.layer][row.key] = .bound(taken)
         }
         apply(base, to: &config)
@@ -82,10 +94,10 @@ extension RuleReachSnapshot {
         )
         for layer in shared.layers {
             for (key, entry) in shared[layer].entries {
-                guard let action = entry.action,
-                    page.gesture[layer][key]?.action == nil
+                let row = LayerGestureKey(layer, key)
+                guard let action = entry.action, !page.showsGesture(row)
                 else { continue }
-                held.gestures[LayerGestureKey(layer, key)] = action
+                held.gestures[row] = action
             }
         }
         return held

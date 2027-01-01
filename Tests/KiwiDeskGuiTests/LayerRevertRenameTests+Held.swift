@@ -164,4 +164,39 @@ extension LayerRevertRenameTests {
                 == kept.encodedReach?.gestures.resolved(for: "Home")
         )
     }
+
+    /// The page has no entry for it, which is no gesture left out.
+    @Test("a shipped gesture kept here outlives the shared one's change")
+    func shippedGestureStays() throws {
+        let model = try makeModel()
+        let core = model.core
+        let tap4 = GestureKey(.tap4)
+        let seed = try #require(GestureSeeds.seeds(on: .standard)[tap4])
+        var config = try #require(core.guiConfigStore.load())
+        config.gesture[KeyLayer.defaultName][tap4] = .bound(
+            .run(LuaAction(lua: left, kind: .navigation))
+        )
+        try core.guiConfigStore.save(config)
+        var work = try core.profiles.read(name: "Work")
+        work.gesture = LayerGestures(
+            defaultLayer: GestureMap([tap4: .bound(seed)])
+        )
+        try core.profiles.write(work)
+        model.reload()
+        func shown() -> GestureAction? {
+            GestureSeeds.resolved(
+                base: model.config.gesture[KeyLayer.defaultName],
+                profile: nil,
+                shortcutBase: model.config.shortcutBase,
+                layer: KeyLayer.defaultName
+            )[tap4]
+        }
+        try #require(model.config.gesture[KeyLayer.defaultName][tap4] == nil)
+        try #require(shown() == seed)
+        model.setShortcutBase(.hyper)
+        #expect(shown() == seed)
+        let saved = model.encodedReach?.gestures
+        #expect(saved?.resolved(for: "Work")[tap4.spelling] == seed)
+        #expect(saved?.resolved(for: "Home")[tap4.spelling] != seed)
+    }
 }

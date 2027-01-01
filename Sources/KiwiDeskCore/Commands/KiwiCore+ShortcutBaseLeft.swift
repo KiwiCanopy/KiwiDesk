@@ -119,7 +119,7 @@ extension KiwiCore {
         var holders = page.gesture
         let held = snapshot.sharedChords(hiddenFrom: page).gestures
         for (row, action) in held
-        where holders[row.layer][row.key]?.action == nil {
+        where !page.showsGesture(row) {
             holders[row.layer][row.key] = .bound(action)
         }
         let shown = stays(holders).filter { key, layer in
