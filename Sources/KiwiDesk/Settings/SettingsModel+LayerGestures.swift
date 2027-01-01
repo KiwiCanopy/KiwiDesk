@@ -5,15 +5,17 @@ import KiwiDeskCore
 /// gesture goes back to, and the layer edit a gesture row is part of.
 extension SettingsModel {
     /// The page's saved gestures on the draft's shortcut base, in the
-    /// page's layer names, in the layer pass's order: a deleted layer's,
-    /// and the switches to it, are gone. One the draft joined again has
-    /// the shared gestures, as its shortcut rows are the shared ones
-    /// (#4575). Never go back to the saved maps themselves, which may
-    /// name a layer the page no longer has. `saved` is the saved page,
-    /// `diffBaseline` by default.
+    /// page's layer names: a deleted layer's, and the switches to it, are
+    /// gone. The base goes first, as in `drafted`; `deletesFirst` is how
+    /// the page reads where the draft deleted a layer ahead of it. One
+    /// the draft joined again has the shared gestures, as its shortcut
+    /// rows are the shared ones (#4575). Never go back to the saved maps
+    /// themselves, which may name a layer the page no longer has.
+    /// `saved` is the saved page, `diffBaseline` by default.
     func savedGestures(
         _ edits: RuleReachEdits? = nil,
-        of saved: GuiConfig? = nil
+        of saved: GuiConfig? = nil,
+        deletesFirst: Bool = false
     ) -> LayerGestures {
         let edits = edits ?? reachEdits
         var clean = saved ?? diffBaseline
@@ -21,35 +23,24 @@ extension SettingsModel {
         let joined = edits.layers.values.compactMap(\.stored)
             .filter { edits.deletedLayers[$0] != nil }
         let shared = joined.isEmpty ? LayerGestures() : sharedGestures
-        let here = deleted.filter { edits.deletedLayers[$0] == .here }
-        func removing(
-            _ names: [String],
-            _ maps: LayerGestures
-        ) -> LayerGestures {
-            names.reduce(maps) {
+        for name in joined { clean.gesture[name] = shared[name] }
+        if !deletesFirst { clean = clean.onShortcutBase(config.shortcutBase) }
+        let whole = clean.gesture
+        func without(_ names: [String]) -> LayerGestures {
+            names.reduce(whole) {
                 $0.removing($1, over: clean.shortcutBase)
             }
         }
-        let gone = deleted.filter { !here.contains($0) }
-        clean.gesture = removing(gone, clean.gesture)
+        clean.gesture = without(deleted)
         for name in joined {
-            clean.gesture[name] =
-                removing(gone.filter { $0 != name }, shared)[name]
-        }
-        // A layer deleted here alone goes after the base, as in
-        // `drafted`.
-        clean = clean.onShortcutBase(config.shortcutBase)
-        let based = clean.gesture
-        clean.gesture = removing(here, based)
-        for name in joined {
-            clean.gesture[name] =
-                removing(here.filter { $0 != name }, based)[name]
+            clean.gesture[name] = without(deleted.filter { $0 != name })[name]
         }
         var names: [String: String] = [:]
         for (page, edit) in edits.layers {
             if let stored = edit.stored { names[stored] = page }
         }
-        return clean.gesture.renaming(names)
+        clean.gesture = clean.gesture.renaming(names)
+        return clean.onShortcutBase(config.shortcutBase).gesture
     }
 
     /// The files' shared maps under the page's names, as

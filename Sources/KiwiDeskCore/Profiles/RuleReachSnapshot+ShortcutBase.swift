@@ -17,6 +17,7 @@ extension RuleReachSnapshot {
     ) throws {
         try refuseAfterRowEncode()
         var moves: [String: [String: KeyBinding]] = [:]
+        var blocked: [ShortcutBaseSwitch.Kept] = []
         storedKeyBase = storedKeyBase.map { layer in
             let next = ShortcutBaseSwitch.move(
                 layer,
@@ -24,11 +25,12 @@ extension RuleReachSnapshot {
                 liveSpaces: liveSpaces
             ) { staying(layer.name, $0) }
             if !next.moves.isEmpty { moves[layer.name] = next.moves }
+            blocked += next.blocked
             return next.layer
         }
-        guard !moves.isEmpty else { return }
+        guard !moves.isEmpty || !blocked.isEmpty else { return }
         storedKeyOverrides = storedKeyOverrides.mapValues {
-            $0.following(moves)
+            $0.following(moves).moving(blocked)
         }
         rebuildKeyTable()
     }
@@ -74,6 +76,39 @@ extension KeyLayerOverride {
                 layers[at].bindings += kept
             } else {
                 layers.append(KeyLayer(name: layer, bindings: kept))
+            }
+        }
+        return KeyLayerOverride(
+            layers: layers,
+            removed: removed,
+            leftOut: leftOut
+        )
+    }
+
+    /// Each shared row that stayed for a holder this profile leaves out
+    /// moves here all the same, as its own row: its page moved it, and
+    /// an edit of the shared one would take the holder's chord in every
+    /// profile (#4579). It keeps the shared row's id, by which the page
+    /// finds it.
+    func moving(_ blocked: [ShortcutBaseSwitch.Kept]) -> KeyLayerOverride {
+        var removed = self.removed
+        var layers = self.layers
+        for stuck in blocked where !leftOut.contains(stuck.layer) {
+            let gone = removed[stuck.layer] ?? []
+            let at = layers.firstIndex { $0.name == stuck.layer }
+            let own = at.map { layers[$0].bindings.map(\.combo) } ?? []
+            let chords = [stuck.row.combo, stuck.holder.combo, stuck.target]
+            guard gone.contains(stuck.holder.combo),
+                !gone.contains(stuck.row.combo),
+                !chords.contains(where: own.contains)
+            else { continue }
+            removed[stuck.layer] = gone + [stuck.row.combo]
+            var row = stuck.row
+            row.combo = stuck.target
+            if let at {
+                layers[at].bindings.append(row)
+            } else {
+                layers.append(KeyLayer(name: stuck.layer, bindings: [row]))
             }
         }
         return KeyLayerOverride(

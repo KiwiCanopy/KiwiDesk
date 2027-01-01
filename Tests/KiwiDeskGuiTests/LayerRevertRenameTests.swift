@@ -14,12 +14,13 @@ struct LayerRevertRenameTests {
     enum Edit: CaseIterable {
         case none, layer, layerSwap, lens, lensDeleted, space, leftover
         case lineup, otherDeleted, otherGone, base, baseOtherDeleted
+        case baseOtherGone
 
         /// Whether the whole-layers way back takes the edit with it.
         var isOfLayers: Bool {
             switch self {
             case .layer, .layerSwap, .otherDeleted, .otherGone: true
-            case .base, .baseOtherDeleted: true
+            case .base, .baseOtherDeleted, .baseOtherGone: true
             default: false
             }
         }
@@ -43,24 +44,27 @@ struct LayerRevertRenameTests {
             case .baseOtherDeleted:
                 model.setShortcutBase(.hyper)
                 model.deleteLayer("Other", .here)
+            case .baseOtherGone:
+                model.setShortcutBase(.hyper)
+                model.deleteLayer("Other", .everywhere)
             }
         }
     }
 
-    private let tap = GestureKey(.tap5)
-    private let held = GestureKey(.tap4, [.control, .option])
-    private let hyper = GestureKey(.tap4, [.hyper])
-    private let left = "KiwiDesk.focus(\"left\")"
+    let tap = GestureKey(.tap5)
+    let held = GestureKey(.tap4, [.control, .option])
+    let hyper = GestureKey(.tap4, [.hyper])
+    let left = "KiwiDesk.focus(\"left\")"
 
-    private func row(_ key: String, _ lua: String) -> KeyBinding {
+    func row(_ key: String, _ lua: String) -> KeyBinding {
         KeyBinding(combo: "ctrl+alt+\(key)", lua: lua, kind: .navigation)
     }
 
-    private func space(_ name: String) -> String {
+    func space(_ name: String) -> String {
         "KiwiDesk.focus_space(\"\(name)\")"
     }
 
-    private func makeModel() throws -> SettingsModel {
+    func makeModel() throws -> SettingsModel {
         let core = makeTestCore()
         var config = GuiConfig()
         config.spaces = [SpaceID("1")]
@@ -100,6 +104,8 @@ struct LayerRevertRenameTests {
                 tap: run(LineupLuaArg.focus("Desk")),
                 held: run(left),
                 hyper: run(KeyLayerEdits.switchLua("Other")),
+                // The user's own on `✦`, which no switch put there.
+                GestureKey(.tap5, [.hyper]): run(left),
             ])
         ])
         try core.guiConfigStore.save(config)
@@ -126,7 +132,7 @@ struct LayerRevertRenameTests {
         return model
     }
 
-    private func rows(_ layers: [KeyLayer]) -> [String] {
+    func rows(_ layers: [KeyLayer]) -> [String] {
         layers.flatMap { layer in
             [layer.name]
                 + layer.bindings.map { "  \($0.combo) \($0.lua)" }.sorted()
@@ -134,7 +140,7 @@ struct LayerRevertRenameTests {
     }
 
     /// The page, then what each profile and the shared rows would store.
-    private func state(_ model: SettingsModel) throws -> [[String]] {
+    func state(_ model: SettingsModel) throws -> [[String]] {
         let files = try #require(model.encodedReach)
         return [
             rows(model.config.layers),

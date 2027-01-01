@@ -12,13 +12,12 @@ extension SettingsModel {
     /// shared row has too.
     var revertBaseline: [KeyLayer] { drafted(diffBaseline, reachEdits) }
 
-    /// `saved`'s layers once `edits` are through, as the layer pass
-    /// leaves the shared rows. A layer deleted here alone goes after the
-    /// base: its switch is still in the shared rows, where it keeps its
-    /// chord from a row the base would move there. One deleted and added
-    /// again stays: the page has it.
+    /// `saved`'s layers once `edits` are through. The base goes first: a
+    /// row that a later delete takes away kept its chord from one the
+    /// base would move there, and still does in the files. A layer
+    /// deleted and added again stays: the page has it.
     func drafted(_ saved: GuiConfig, _ edits: RuleReachEdits) -> [KeyLayer] {
-        var saved = saved
+        var saved = saved.onShortcutBase(config.shortcutBase)
         if let lenses = edits.lenses {
             saved.layers = lenses.drafted(saved.layers)
         }
@@ -26,18 +25,12 @@ extension SettingsModel {
         for (page, edit) in edits.layers {
             if let stored = edit.stored { names[stored] = page }
         }
-        func delete(_ removal: RuleRemoval) {
-            for (name, its) in edits.deletedLayers
-            where its == removal && names[name] == nil {
-                saved.layers = KeyLayerEdits.deleteLayer(
-                    in: saved.layers,
-                    named: name
-                )
-            }
+        for name in edits.deletedLayers.keys where names[name] == nil {
+            saved.layers = KeyLayerEdits.deleteLayer(
+                in: saved.layers,
+                named: name
+            )
         }
-        delete(.everywhere)
-        saved = saved.onShortcutBase(config.shortcutBase)
-        delete(.here)
         return KeyLayerEdits.renamingLayers(saved.layers, names)
     }
 
