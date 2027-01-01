@@ -12,7 +12,7 @@ extension JumpModel {
             return L(
                 "jump.ax.results",
                 "Results: %1$d",
-                list.rowCount
+                list.pickCount
             )
         }
         return emptyText
@@ -24,7 +24,8 @@ extension JumpModel {
         if !JumpSearch.isBlank(list.query), list.tile == 0 {
             return JumpAppText.noResults
         }
-        return list.snapshot.entries.allSatisfy(\.needsQuery)
+        return list.snapshot.entries.isEmpty
+            && list.snapshot.leftOut.isEmpty
             ? L("jump.empty.other", "No other windows")
             : L("jump.empty.no_match", "No open windows match")
     }
@@ -43,7 +44,9 @@ extension JumpModel {
     func stepTile(_ delta: Int, wrap: Bool) {
         let before = list.tile
         moveStrip { $0.stepTile(delta, wrap: wrap) }
-        if list.tile != before { announceTile() }
+        guard list.tile != before else { return }
+        release?.chose = false
+        announceTile()
     }
 
     /// A click on tile `index`; a tile the query dims takes none.
@@ -67,7 +70,7 @@ extension JumpModel {
     private func announceTile() {
         let name = list.stripApp.map(\.name) ?? JumpStripText.allName
         let row =
-            list.selected.map { JumpRowText.spoken($0.entry) }
+            list.selection.map { _ in selectionSpoken }
             ?? list.yours.map(JumpStripText.yoursSpoken)
         onAnnounce(JumpStripText.moved(tile: name, row: row ?? emptyText))
     }

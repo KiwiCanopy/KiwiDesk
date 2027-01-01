@@ -1008,3 +1008,18 @@ goes through the temporary Spaces. A setup from before keeps its key.
 Reach the Space from the Space Bar, or give it a key under **Settings ▸
 Shortcuts**.
 :::
+
+:::unreleased
+**Jump to window does not list every dialog, panel or popup**, and
+neither does its **More windows** section
+([#4539](https://github.com/KiwiCanopy/KiwiDesk/issues/4539)): many have
+no title, and KiwiDesk cannot tell a useful one from a tooltip. Add one
+that has a title with a
+[KiwiHub window rule](lua-reference.md#kiwihubset_window_rule--kiwihubremove_window_rule),
+such as, for an English Chrome's sharing bar,
+`kiwihub.set_window_rule("com.google.Chrome", "list", "is sharing")`.
+Slack's huddle toolbar while you share your screen stays out even then,
+because KiwiDesk ignores that window
+([#2069](https://github.com/KiwiCanopy/KiwiDesk/issues/2069)).
+Why: [design decisions](design-decisions.md#shortcuts).
+:::

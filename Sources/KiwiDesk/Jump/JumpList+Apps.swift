@@ -53,19 +53,17 @@ extension JumpList {
     /// The most Applications rows a query lists (#3704).
     static let appCap = 5
 
-    /// Every row the keys reach: the windows', then the apps'.
-    var rowCount: Int { results.count + appResults.count }
-
     /// Where the Applications section starts, nil without one.
-    var appsStart: Int? { appResults.isEmpty ? nil : results.count }
+    var appsStart: Int? { rows.indices.first { appRow($0) != nil } }
 
-    /// The app row at list index `index`, nil on a window row.
+    /// The app row at list index `index`, nil on any other.
     func appRow(_ index: Int) -> JumpAppMatch? {
-        let at = index - results.count
-        return appResults.indices.contains(at) ? appResults[at] : nil
+        guard rows.indices.contains(index), case .app(let app) = rows[index]
+        else { return nil }
+        return app
     }
 
-    /// The selected app row; nil on a window row.
+    /// The selected app row; nil on any other.
     var selectedApp: JumpAppMatch? { selection.flatMap(appRow) }
 
     /// `candidates` matching `query` by name through Core's one

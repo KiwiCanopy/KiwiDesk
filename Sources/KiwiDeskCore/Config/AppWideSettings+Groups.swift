@@ -142,15 +142,12 @@ extension AppWideSettings {
         /// `app` or `app:title` to a rule's name (#4526); absent is
         /// none.
         var windowRule: [String: String]?
-        /// The rule for every extra window; absent is `search`.
-        var extraWindowRule: String?
 
         enum CodingKeys: String, CodingKey {
             case key, side
             case sideOrder = "side_order"
             case spaceParts = "space_parts"
             case windowRule = "window_rule"
-            case extraWindowRule = "extra_window_rule"
         }
     }
 
@@ -234,8 +231,7 @@ extension AppWideSettings {
         )
         kiwiHubSpaceParts = KiwiHubSpaceParts(stored: kiwihub?.spaceParts)
         kiwiHubWindowRules = KiwiHubWindowRules(
-            stored: kiwihub?.windowRule,
-            extra: kiwihub?.extraWindowRule
+            stored: kiwihub?.windowRule
         )
         if let sides = modifier?.sides { modifierSides = sides }
         adoptSpaceOverview(spaceOverview)
@@ -320,8 +316,7 @@ extension AppWideSettings {
             sideOrder: sides.order.isEmpty ? nil : sides.order,
             side: sides.enabled.isEmpty ? nil : sides.enabled,
             spaceParts: kiwiHubSpaceParts.stored,
-            windowRule: rules.stored.isEmpty ? nil : rules.stored,
-            extraWindowRule: rules.storedExtra
+            windowRule: rules.stored.isEmpty ? nil : rules.stored
         )
     }
     var modifier: Modifier { Modifier(sides: modifierSides) }
