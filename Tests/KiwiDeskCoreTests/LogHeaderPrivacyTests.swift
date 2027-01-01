@@ -278,11 +278,15 @@ struct LogHeaderPrivacyTests {
             var header = headerLines(core)
             for args in calls {
                 ran = core.execute(verb, args: args).isSuccess || ran
-                let before = (document, header)
-                document = core.keepDocument
+                let before = header
                 header = headerLines(core)
-                changed = changed || document != before.0
-                said = said || header != before.1
+                said = said || header != before
+                // The dear read, and moot once the header said it.
+                if !said {
+                    let now = core.keepDocument
+                    changed = changed || now != document
+                    document = now
+                }
                 for line in header {
                     let name = line.components(separatedBy: " = ")[0]
                     if let slot = name.range(
