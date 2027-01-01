@@ -89,9 +89,9 @@ struct LayerAddTests {
 
         let work = try layers(model, "Work")
         #expect(work.contains { $0.name == "Gaming" })
-        // The switch rows the delete took stay gone, here alone.
+        // The add takes the delete back, its switch rows too (#4582).
         #expect(
-            !work.flatMap(\.bindings).contains { $0.lua == switchRow.lua }
+            work.flatMap(\.bindings).contains { $0.lua == switchRow.lua }
         )
         let base = model.core.guiConfigStore.load()?.layers ?? []
         #expect(base.contains { $0.name == "Gaming" })

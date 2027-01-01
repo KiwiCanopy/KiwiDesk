@@ -60,7 +60,7 @@ extension LayerSwitchGestureDraftTests {
         model.deleteLayer("Coding", .here)
         rejoin(model, "Coding")
         if !renamedFirst { rename() }
-        #expect(page(model, "Coding") == focus("Office"))
+        #expect(page(model, "Coding") == nil)
         #expect(model.savedGestures() == model.config.gesture)
         #expect(try stored(model, "Home", "Coding") == focus("Desk"))
         model.takeTheirs(.shortcuts(.layers))

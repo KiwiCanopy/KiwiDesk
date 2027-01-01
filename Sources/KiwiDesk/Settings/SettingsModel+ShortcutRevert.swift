@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 
 /// A shortcut row's ↺ (#2412): one binding with the bindings its
@@ -48,7 +49,9 @@ extension SettingsModel {
         // One by one onto the page so far: a record of a row whose twin
         // is not on it is dropped.
         for layer in drafted(cleanConfig, edits) {
-            page.layers.append(draftLog.renames.take(layer, onto: page))
+            page.layers.append(
+                draftLog.renames.take(layer, onto: page, from: cleanConfig)
+            )
         }
         config.layers = page.layers
     }
@@ -155,8 +158,13 @@ extension SettingsModel {
     /// The layer a row names back as saved: the page's copy and
     /// every row switching to it go through the delete's own
     /// staging, the saved layer and its switch rows return, with the
-    /// bindings their chords moved between.
-    func revertLayer(stored: String?, page: String?) {
+    /// bindings their chords moved between. With `chordsStay`, an add of
+    /// the layer (#4582), a shortcut that took a switch's chord keeps it.
+    func revertLayer(
+        stored: String?,
+        page: String?,
+        chordsStay: Bool = false
+    ) {
         let sides = layerRevertSides(stored: stored, page: page)
         if let page = sides.page {
             turnOffGestures(toAdded: page, stored: sides.stored)
@@ -176,28 +184,53 @@ extension SettingsModel {
                 var renames = draftLog.renames
                 var bare = config
                 bare.layers = []
-                let baseline = files.map { renames.take($0, onto: bare) }
+                let baseline = files.map {
+                    renames.take($0, onto: bare, from: cleanConfig)
+                }
                 config.layers = KeyLayerEdits.insertLayer(
-                    draftLog.renames.take(saved, onto: config),
+                    draftLog.renames.take(
+                        saved,
+                        onto: config,
+                        from: cleanConfig
+                    ),
                     into: config.layers,
                     order: baseline.map(\.name)
                 )
-                let back = BindingRevertSet.restoreEverywhere(
-                    KeybindingCatalog.switchLayerCommand(stored).lua,
+                var back: [UUID] = []
+                if !chordsStay {
+                    let all = BindingRevertSet.restoreEverywhere(
+                        KeybindingCatalog.switchLayerCommand(stored).lua,
+                        draft: config.layers,
+                        baseline: baseline,
+                        saved: { $0 }
+                    )
+                    config.layers = all.layers
+                    back = all.rows
+                }
+                let trashed = (edits.removal[.key] ?? [:]).keys
+                let rest = BindingRevertSet.restoreSwitches(
+                    to: stored,
                     draft: config.layers,
                     baseline: baseline,
-                    saved: { $0 }
+                    trashed: Set(trashed.compactMap { UUID(uuidString: $0) })
                 )
-                config.layers = back.layers
+                config.layers = rest.layers
                 takeSavedGestures(of: stored, edits)
                 if reachEdits.deletedLayers[stored] != nil {
                     restoreSwitchGestures(to: stored, edits)
                 }
-                edits.dropRows(back.rows + saved.bindings.map(\.id))
+                edits.dropRows(
+                    back + rest.back + rest.taken + saved.bindings.map(\.id)
+                )
+                // The other profiles keep the switch.
+                for id in rest.taken where reachProfile != nil {
+                    edits.removal[.key, default: [:]][id.uuidString] = .here
+                }
             }
         }
         edits.pruneRows(to: config.layers)
         reachEdits = edits
+        if let stored = sides.stored { keepGesturesHere(over: stored) }
     }
 
     /// One profile's membership of `page` — or the shared base's,

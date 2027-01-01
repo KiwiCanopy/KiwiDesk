@@ -55,6 +55,7 @@ struct LayerRevertRenameTests {
     let held = GestureKey(.tap4, [.control, .option])
     let hyper = GestureKey(.tap4, [.hyper])
     let left = "KiwiDesk.focus(\"left\")"
+    let coding = KeyLayerEdits.switchLua("Coding")
 
     func row(_ key: String, _ lua: String) -> KeyBinding {
         KeyBinding(combo: "ctrl+alt+\(key)", lua: lua, kind: .navigation)
@@ -75,6 +76,14 @@ struct LayerRevertRenameTests {
                     row("c", KeyLayerEdits.switchLua("Coding")),
                     row("o", KeyLayerEdits.switchLua("Other")),
                     row("s", space("1")),
+                    KeyBinding.sequence(
+                        combo: "ctrl+alt+k",
+                        label: "More",
+                        steps: [
+                            KeyBinding(combo: "c", lua: coding),
+                            KeyBinding(combo: "l", lua: left),
+                        ]
+                    ),
                 ]
             ),
             // The switch has the chord `⌃⌥O` would take on `✦`.
@@ -91,6 +100,8 @@ struct LayerRevertRenameTests {
                     row("w", KeybindingCatalog.toggleLens("Writing").lua),
                     row("1", space("1")),
                     row("g", space("Old")),
+                    // A lineup that is gone; a rename takes its name.
+                    row("f", LineupLuaArg.focus("Office")),
                     row("d", LineupLuaArg.focus("Desk")),
                 ]
             ),
@@ -135,7 +146,7 @@ struct LayerRevertRenameTests {
     func rows(_ layers: [KeyLayer]) -> [String] {
         layers.flatMap { layer in
             [layer.name]
-                + layer.bindings.map { "  \($0.combo) \($0.lua)" }.sorted()
+                + layer.bindings.map { "  " + $0.shortcutShape }.sorted()
         }
     }
 
