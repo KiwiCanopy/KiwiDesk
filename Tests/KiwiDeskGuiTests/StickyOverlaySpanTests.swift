@@ -171,7 +171,9 @@ struct StickyOverlaySpanTests {
             )
         )
         #expect(core.contains("spansDesktops: carried.contains(spec.window)"))
-        #expect(core.contains("desktop: shownDesktop(at: frame)"))
+        // The Desktop is read at the frame the ring is drawn at.
+        #expect(core.contains("frame: spec.frame,"))
+        #expect(core.contains("desktop: shownDesktop(at: spec.frame)"))
         let sync = SourceScan.stripComments(
             try String(
                 contentsOf: Self.root.appendingPathComponent(
