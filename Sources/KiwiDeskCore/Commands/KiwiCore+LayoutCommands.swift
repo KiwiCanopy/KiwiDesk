@@ -76,7 +76,10 @@ extension KiwiCore {
             // strips can still move at a corner
             // (#1524, `BarReserveCoreTests` ▸
             // `unchangedReservationSkipsTheRetile` and
-            // ▸ `skippedPassReclampsFloats`).
+            // ▸ `skippedPassReclampsFloats`). The plates go ahead
+            // of the bars, as in a pass: the overflow marks sync with
+            // the bars and stack above a plate (#4359).
+            redressCellPlates()
             repaintBarsAndFloatNet(
                 animated: tiler.settings.animations.onRelayout
             ) {
