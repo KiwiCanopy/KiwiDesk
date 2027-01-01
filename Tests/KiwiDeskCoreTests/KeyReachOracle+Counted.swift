@@ -54,7 +54,8 @@ extension KeyReachOracle {
         let opened = was.rows(page)
         let shown = Set(items.compactMap(\.tag) + items.compactMap(known))
         for item in items where item.isShared && known(item) == nil {
-            guard let new = item.tag, shared[new] != nil else { continue }
+            guard let new = item.tag, shared[new] == item.now
+            else { continue }
             let isFurther = items.contains {
                 known($0) != nil && $0.now.action == item.now.action
             }
@@ -65,7 +66,9 @@ extension KeyReachOracle {
                 let others = profiles.keys.filter {
                     $0 != page && rows($0)[.shared(tag)] != nil
                 }
-                let getting = others.filter { rows($0)[.shared(new)] != nil }
+                let getting = others.filter {
+                    rows($0).values.contains(item.now)
+                }
                 for name in getting { profiles[name]?.refused.insert(tag) }
                 if getting.count == others.count { shared[tag] = nil }
             }

@@ -92,6 +92,20 @@ struct KeyRowOneKeyTests {
         #expect(desk.runs(nil) == ["alt+f safari()"])
     }
 
+    /// Home had ⌥F for it already, beside the shared ⌥S.
+    @Test("a profile with the new key of its own loses the old one")
+    func ownCopyInHome() throws {
+        var desk = desk(home: own([("alt+f", Self.safari)]))
+        var page = desk.page("Work")
+        page.drop(try #require(page.id(Self.safari, "alt+s")), .here)
+        let new = KeyBinding(combo: "alt+f", lua: Self.safari)
+        page.add(new, to: KeyLayer.defaultName)
+        page.picks[new.id] = .shared(joining: [])
+        desk.save(page)
+        #expect(desk.runs("Home") == ["alt+f safari()"])
+        #expect(desk.runs(nil) == ["alt+f safari()"])
+    }
+
     /// Home's own row sits on the new chord, so Home never gets it.
     @Test("a profile the new key does not reach keeps the old one")
     func coveredInHome() throws {

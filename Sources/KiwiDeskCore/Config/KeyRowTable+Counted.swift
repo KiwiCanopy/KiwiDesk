@@ -78,8 +78,8 @@ extension KeyPageEdit {
     /// A row that turns shared takes the place of the shared ones of its
     /// action the page no longer has: one key for one action (#4395,
     /// #4457). Beside another the page still shows it is a further key,
-    /// and replaces only what left in this Save. A profile it does not
-    /// get to, as a row of its own is on that chord, keeps the old one.
+    /// and replaces only what left in this Save. A profile that runs
+    /// another row on that chord keeps the old one.
     mutating func settleReplaced() {
         let onPage = Set(link.rows.compactMap(\.sharedID))
             .union(written.values)
@@ -100,8 +100,10 @@ extension KeyPageEdit {
             guard !old.isEmpty else { continue }
             var kept: Set<UUID> = []
             for profile in table.profiles where profile != editing {
-                let runs = Set(table.rows(for: profile).map(\.id))
-                if runs.contains(id) {
+                let held = table.rows(for: profile)
+                let runs = Set(held.map(\.id))
+                // A row of its own that runs the same is that key too.
+                if held.contains(where: { $0.runsAs(new) }) {
                     table.marks[profile, default: []].formUnion(
                         old.intersection(runs)
                     )
