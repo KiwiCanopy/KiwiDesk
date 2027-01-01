@@ -13,11 +13,11 @@ enum KeybindingImportClassifier {
         case filed
     }
 
-    /// Reclassifies custom rows in config in-place, never
-    /// `resize.step`: a magnitude baked into a stray row must not
-    /// overwrite the setting (#58 review). `names` holds the Spaces
-    /// and layers a row may name, `config`'s own by default, and the
-    /// row `open` is being typed in and stays as it is (#4518).
+    /// Reclassifies rows in config in-place, never `resize.step`: a
+    /// magnitude baked into a stray row must not overwrite the setting
+    /// (#58 review). `names` holds the Spaces, the layers and the step
+    /// a row may name, `config`'s own by default, and the row `open` is
+    /// being typed in and stays as it is (#4518).
     static func classify(
         _ config: inout GuiConfig,
         secondKeys: SecondKeys = .listed,
@@ -25,8 +25,12 @@ enum KeybindingImportClassifier {
         open: UUID? = nil
     ) {
         let navigation = navigationLabels(for: names ?? config)
+        let step = Int((names ?? config).settings.resizeStep)
         // A key sequence's end keys are filed as its rows are (#1871).
         config.layers = config.layers.map { layer in
+            let layer = layer.mappingActions { row in
+                row.id == open ? row : listingOtherSteps(row, step: step)
+            }
             let unfiled = unfiled(
                 in: layer,
                 navigation: navigation,
@@ -42,6 +46,22 @@ enum KeybindingImportClassifier {
                 return row
             }
         }
+    }
+
+    /// A resize filed under its row while the step was another: no row
+    /// draws it now, so it is a Lua binding again (#4456). One without a
+    /// key runs nothing and is left alone.
+    private static func listingOtherSteps(
+        _ row: KeyBinding,
+        step: Int
+    ) -> KeyBinding {
+        guard row.kind == .navigation, !row.combo.isEmpty,
+            KeybindingCatalog.isResize(row.lua),
+            KeybindingCatalog.resizeCommand(from: row.lua, step: step) == nil
+        else { return row }
+        var row = row
+        row.kind = .custom
+        return row
     }
 
     /// What an adoption classifies by, the button's and
@@ -122,6 +142,12 @@ enum KeybindingImportClassifier {
             let command = KeybindingCatalog.switchLayerCommand(name)
             map[command.lua] = command.label
         }
+        // A resize of another step has no row, so it stays Lua (#4456).
+        let step = Int(config.settings.resizeStep)
+        for row in KeybindingCatalog.ResizeRow.allCases {
+            let command = KeybindingCatalog.resizeRow(row, step: step)
+            map[command.lua] = command.label
+        }
         // Desktop rows are absent on purpose, matched by SHAPE in
         // `reclassify`: this map is built from the config, which
         // records no Desktops — a live list would strand a binding
@@ -140,11 +166,6 @@ enum KeybindingImportClassifier {
         navigation: [String: String]
     ) {
         guard binding.kind == .custom else { return }
-        if let label = KeybindingCatalog.resizeLabel(from: binding.lua) {
-            binding.kind = .navigation
-            binding.label = label
-            return
-        }
         // A lens toggle is matched by shape, as a Desktop row is:
         // the config records no lens a session defined; so is an
         // app's Pocket key (#2612 ▸ 6) and a lineup's (#3821).
