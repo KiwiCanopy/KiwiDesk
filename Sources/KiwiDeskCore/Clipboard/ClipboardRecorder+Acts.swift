@@ -101,8 +101,8 @@ extension ClipboardRecorder {
         )
     }
 
-    /// False where the history is closed or the change was not
-    /// written.
+    /// False where the history is closed or some of it is still on
+    /// the disk.
     func clear(
         _ scope: ClipboardClearScope,
         includingFavorites: Bool
@@ -180,7 +180,8 @@ extension ClipboardRecorder {
         if refusal == .favoritesFillLimit { refusal = nil }
     }
 
-    /// nil where the history is closed or the change was not written.
+    /// nil where the history is closed or the change was not written
+    /// whole.
     private func change<T: Sendable>(
         _ act: () async throws -> T,
         _ changed: (T) -> Bool
@@ -192,6 +193,8 @@ extension ClipboardRecorder {
         } catch is ClipboardStore.NotOpen {
             return nil
         } catch {
+            let left = error as? ClipboardStore.Incomplete
+            if left?.changed == true { onChange() }
             noteFailure("a change could not be written")
             return nil
         }
