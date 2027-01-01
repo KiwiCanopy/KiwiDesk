@@ -4,9 +4,10 @@ import Testing
 @testable import KiwiDeskCore
 
 /// A shelf fill set by command, alone or with a palette, reaches the
-/// plates on screen with no layout pass (#4359). One window plated by
+/// plates on screen with no layout pass (#4359), and so does its
+/// window's new title (#4586). One window plated by
 /// hand; no panel orders in and no window is real.
-@Suite("A look command dresses the standing plates (#4359)", .serialized)
+@Suite("The standing plates take a change with no pass", .serialized)
 @MainActor
 struct CellPlateRedressTests {
     private let plated = WindowID(3)
@@ -84,6 +85,34 @@ struct CellPlateRedressTests {
         paint(core, "palette.apply", palette.name)
         let after = try #require(core.plateOverlay.plates[plated])
         #expect(after.spec.fill == palette.colors["kiwishelf.fill_color"])
+    }
+
+    /// No bar is painted here, so the plate alone asks for the
+    /// refresh.
+    @Test("A title change reaches a standing plate (#4586)")
+    func titleReachesThePlate() throws {
+        let core = try makeCore()
+        let meter = WorkMeter(now: { 0 })
+        core.tiler.meter = meter
+        core.handle(.windowTitleChanged(plated, "New title"))
+        #expect(core.deferred.task(for: .barTitleRefresh) != nil)
+        core.runBarTitleRefresh()
+        let plate = try #require(core.plateOverlay.plates[plated])
+        #expect(plate.spec.title == "New title")
+        #expect(plate.view.accessibilityLabel() == "New title")
+        let counts = meter.snapshot(reset: false).counts
+        #expect(counts.retiles + counts.passesHeld == 0)
+    }
+
+    /// Some apps retitle many times a second (#4586).
+    @Test("A title change with no plate of its own schedules nothing")
+    func titleWithoutAPlateIsFree() throws {
+        let core = try makeCore()
+        core.handle(.windowTitleChanged(other, "New title"))
+        #expect(core.deferred.task(for: .barTitleRefresh) == nil)
+        let bare = try makeCore(shown: false)
+        bare.handle(.windowTitleChanged(plated, "New title"))
+        #expect(bare.deferred.task(for: .barTitleRefresh) == nil)
     }
 
     /// The overlay is empty while management stops, though the last
