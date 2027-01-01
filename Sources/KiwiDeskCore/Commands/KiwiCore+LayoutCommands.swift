@@ -76,15 +76,8 @@ extension KiwiCore {
             // strips can still move at a corner
             // (#1524, `BarReserveCoreTests` ▸
             // `unchangedReservationSkipsTheRetile` and
-            // ▸ `skippedPassReclampsFloats`). The plates go ahead
-            // of the bars, as in a pass: the overflow marks sync with
-            // the bars and stack above a plate (#4359).
-            redressCellPlates()
-            repaintBarsAndFloatNet(
-                animated: tiler.settings.animations.onRelayout
-            ) {
-                updateRingsAndMarks()
-            }
+            // ▸ `skippedPassReclampsFloats`).
+            repaintWithoutPass()
         } else if response.isSuccess {
             // Forced: these are explicit config applies from
             // Lua/CLI (AGENTS.md §5) — un-forced, the engine's
@@ -101,6 +94,19 @@ extension KiwiCore {
             }
         }
         return response
+    }
+
+    /// Draws a changed look where no window moves: every surface a
+    /// pass would have handed it to. The plates go first, as in a
+    /// pass: the overflow marks sync with the bars and stack above
+    /// a plate (#4359).
+    func repaintWithoutPass() {
+        redressCellPlates()
+        repaintBarsAndFloatNet(
+            animated: tiler.settings.animations.onRelayout
+        ) {
+            updateRingsAndMarks()
+        }
     }
 
     /// Namespaces whose setters change a look, or a bar whose strip

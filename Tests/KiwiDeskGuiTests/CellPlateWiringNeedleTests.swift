@@ -147,13 +147,13 @@ struct CellPlateWiringNeedleTests {
             under: "App"
         )
         #expect(redress.contains("slide:tiler.animation.windowSpring)"))
-        let command = try flat(
-            "layoutCommand",
+        let repaint = try flat(
+            "repaintWithoutPass",
             in: "KiwiCore+LayoutCommands.swift",
             under: "Commands"
         )
         #expect(
-            command.contains("redressCellPlates()repaintBarsAndFloatNet(")
+            repaint.contains("redressCellPlates()repaintBarsAndFloatNet(")
         )
     }
 

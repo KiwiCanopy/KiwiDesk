@@ -17,7 +17,8 @@ family's shared rules and its index.
 windows plate, and where, is the engine's verdict, never the
 overlay's**: the overlay draws what `updateCellPlates` hands it
 from the pass, in the retile's tail, and decides no floor of its
-own. [state-and-layout-plates.md](state-and-layout-plates.md)
+own; `redressCellPlates` hands the plates on screen a changed look
+where no pass runs (#4359, [state-and-layout.md](state-and-layout.md)). [state-and-layout-plates.md](state-and-layout-plates.md)
 (*In a layout that plates*) owns that verdict, the parking, the
 opening and the plate-motion hold; it does not load under
 `Borders/`. What binds here:
@@ -36,12 +37,6 @@ opening and the plate-motion hold; it does not load under
   view: a face drawn otherwise — a glass view, a face cached at
   `dress` — owes the same solid stand-down and trigger
   (`CellPlateButtonsGlassTests` ▸ `solidFallback`, `flipRedraws`).
-- **A repaint that runs no pass and can change a plate's look calls
-  `redressCellPlates`, ahead of the bars** (#4359): it dresses the
-  plates on screen, raises none and keeps a slide going. A new
-  setting a plate wears joins `plateSpec`, so both doors carry it
-  (`CellPlateRedressTests`, `CellPlateWiringNeedleTests` ▸
-  `repaintKeepsTheSlide`).
 - **The Space overview draws a window without a picture as a cell
   plate** (#4528). Both take the fill and its ink from
   `CellPlateFill`, never deriving either beside it; for a Fill of no

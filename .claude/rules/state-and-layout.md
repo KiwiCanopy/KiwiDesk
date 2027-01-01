@@ -112,12 +112,15 @@ row its doors fall under, and add the file to each sibling's
   `set_min_window_size`, `set_mode`, the whole `layoutCommand`
   dispatch — save that a write `KiwiCore.repaints` answers for (a bar
   or a look, #4327) may skip the pass, running the one
-  `repaintBarsAndFloatNet` tail (the bars, the rings and marks, then
-  every strip reader) instead, only while it leaves every layout's
+  `repaintWithoutPass` (the cell plates, the bars, the rings and marks,
+  then every strip reader) instead, only while it leaves every layout's
   `TilingSettings.shelfReservation(in:on:pocketAtRest:)` on every
   connected screen — the whole input
   `layoutBounds(from:mode:on:pocketAtRest:)` reads — unchanged (#1524, #1948,
   `BarReserveCoreTests` ▸ `unchangedReservationSkipsTheRetile`).
+  A door outside `layoutCommand` that changes a drawn setting and runs
+  no pass, as `palette.apply` does, calls that one repaint, which is
+  review's (#4359, `CellPlateRedressTests`).
   A setter that moves no window runs no pass, since one probes past
   learned size bounds (#4003): dispatch it through
   `quietSettingCommand` where its value is read later, and have
