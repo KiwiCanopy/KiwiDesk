@@ -107,6 +107,42 @@ struct ShortcutBaseCommandTests {
         #expect(try chords(core, "Work")["t()"] == "control+option+t")
     }
 
+    /// Home still has a row and a gesture on them (#4579).
+    @Test("nothing moves onto a chord the live profile leaves out")
+    func leftOutChordHolds() throws {
+        let core = try desk()
+        var config = try #require(core.guiConfigStore.load())
+        config.gesture[KeyLayer.defaultName][dragOnHyper] = .bound(
+            .run(LuaAction(lua: "h()"))
+        )
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
+        var work = try core.profiles.read(name: "Work")
+        work.layers = KeyLayerOverride(
+            layers: [],
+            removed: [KeyLayer.defaultName: ["hyper+t"]]
+        )
+        work.gesture = LayerGestures(
+            defaultLayer: GestureMap([dragOnHyper: .unbound])
+        )
+        try core.profiles.write(work)
+        KeepFixture.load("Work", core)
+        let answer = move(core, "hyper")
+        #expect(answer.isSuccess, "\(answer.error ?? "")")
+        #expect(try chords(core, "Work")["t()"] == "control+option+t")
+        let home = try chords(core, "Home")
+        #expect(home[taker] == "hyper+t")
+        #expect(home["t()"] == "control+option+t")
+        let file = try #require(core.guiConfigStore.load())
+        let shared = file.gesture[KeyLayer.defaultName]
+        #expect(shared[drag]?.action != nil)
+        #expect(shared[dragOnHyper]?.action != nil)
+        let left = answer.data?.objectValue?["left"]?.arrayValue ?? []
+        let taken = left.compactMap(\.objectValue).filter {
+            $0["reason"] == .string("taken")
+        }
+        #expect(taken.count == 2)
+    }
+
     /// Work leaves the shared gesture out, and its Hyper key is taken.
     @Test("a shared gesture the live profile hides is listed too")
     func hiddenGestureLeft() throws {
