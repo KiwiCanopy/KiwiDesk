@@ -210,11 +210,12 @@ them.
 (owner, 2027-01-01): approvals and requests for changes, checks and
 commit statuses, labels and reviewers, a pull request's title and
 description, commits, pull requests, and planning or enriching issues.
-It reviews every pull request but a bot's, drafts included, so a bot
-that opens ours joins `ignore_usernames`. Turning any of that on is the owner's
-word. Check a changed key against the schema the file names, and write
-each "off" out: a missing key takes its default, and many are on (read
-2027-01-01). A mention can still ask it for a review or a new issue:
+Turning any of that on is the owner's word. It reviews every pull
+request but a bot's once, when it opens, drafts included, so a bot that
+opens ours joins `ignore_usernames`; AGENTS.md §3 says when to ask for
+another. Check a changed key against the schema the file names, and
+write each "off" out: a missing key takes its default, and many are on
+(read 2027-01-01). A mention can still ask it for a review or a new issue:
 `chat.allow_non_org_members` stays on, so that a contributor can
 question a finding, and no key turns off issue creation alone.
 

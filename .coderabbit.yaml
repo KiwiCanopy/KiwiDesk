@@ -16,6 +16,9 @@ reviews:
     enabled: true
     # Ours are drafts until they land, and CI runs meanwhile.
     drafts: true
+    # Once per pull request: every push would use up the hourly
+    # limit, a merge of main included. AGENTS.md says when to ask.
+    auto_incremental_review: false
     # The PR's author, exact and case-sensitive.
     ignore_usernames:
       - "dependabot[bot]"
