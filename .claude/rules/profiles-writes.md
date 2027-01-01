@@ -189,10 +189,13 @@ and a family new to it joins there (`ProfileCopyOwnValueTests`, #4417);
 what the page's ticks make its own reaches a copy through
 `RuleReachSnapshot.writeOwnValues`, the writer a Save uses
 (`RuleReachFamilyParityTests` ▸ `ownValuesWriteEveryFamily`,
-`ReachTickDirtyTests` ▸ `untickIsCopied`). A trash on a rule names the
-profiles its label reads off the draft, through `ruleNamed`, since the
-files may still have the value on the other ground
-(`RuleTrashReachTests` ▸ `tickedSharedFirst`).
+`ReachTickDirtyTests` ▸ `untickIsCopied`). A trash on a rule records the
+tick its label read off the draft, through `RuleRemoval.namingRule`,
+since the files may still have the value on the other ground: after an
+unsaved "All profiles" it takes the shared rule and spares every own
+value the tick did not join. Never rebuild that from a list of names
+compared by value (`RuleTrashReachTests` ▸ `tickedSharedOverAnother`,
+`RuleTrashReachTests` ▸ `tickedSharedAfterAnEdit`, #4590).
 Move a row to another key through `carryPick`, which records the stored
 rule it was opened as; the encode takes that rule from the profiles
 ticked at the Save. A key can hold one stored rule and another row, so

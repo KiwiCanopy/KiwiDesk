@@ -211,10 +211,10 @@ extension SettingsModel {
         _ removal: RuleRemoval
     ) {
         let row = ReachSubject(family: family, key: family.key(app))
-        let named = ruleNamed(
+        let named = named(
             removal,
-            row,
-            ticked: picked(row) ?? renamedReach(row)?.reach
+            ticked: picked(row) ?? renamedReach(row)?.reach,
+            by: RuleRemoval.namingRule
         )
         // A row the draft added leaves nothing to remove.
         guard family.canMove, storedRule(of: row) != row else {

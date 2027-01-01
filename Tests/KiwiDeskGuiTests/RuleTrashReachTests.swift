@@ -213,6 +213,19 @@ struct RuleTrashReachTests {
         #expect(try left(model) == [])
     }
 
+    /// A Save as New off the Starter hands its edits to the new profile.
+    @Test("a handed-over trash names the new profile")
+    func handedOver() {
+        var edits = RuleReachEdits()
+        edits.removal[.space] = [
+            "a": .from(["Starter", "Work"]),
+            "b": .shared(joining: ["Starter"]),
+        ]
+        let handed = edits.handing("Starter", to: "Mine").removal[.space]
+        #expect(handed?["a"] == .from(["Mine", "Work"]))
+        #expect(handed?["b"] == .shared(joining: ["Mine"]))
+    }
+
     /// Ticked for this profile alone, the trash asks nothing.
     @Test("a rule ticked here alone goes here alone")
     func tickedHereAlone() throws {

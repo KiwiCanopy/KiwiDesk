@@ -35,6 +35,10 @@ public enum RuleRemoval: Hashable, Sendable {
     /// shared or their own; the others and the base keep theirs
     /// (#4393), save that naming every profile takes an equal base too.
     case from(Set<String>)
+    /// The shared rule, where "All profiles" was ticked on the page:
+    /// gone for the edited profile, those `joining` it and every
+    /// follower. An own value the tick did not join stays (#4590).
+    case shared(joining: Set<String>)
 }
 
 /// One rule family across the shared base and every profile's
@@ -255,6 +259,14 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
                     leaveOut(key, [profile])
                 }
             }
+        case .shared(let joining):
+            // A rule the files never gave the page is not the one ticked.
+            guard old != nil else { return }
+            _ = release(
+                key,
+                reach: .shared(joining: joining),
+                editing: editing
+            )
         case .everywhere:
             // An own value takes an equal shared one with it only where
             // every profile owns it: the trash names its owners (#4448).

@@ -15558,6 +15558,11 @@ semantics are the storage model's, read aloud:**
   Unticking All profiles alone moves no value, but makes the value
   the ticked profiles' own (#4448, `RuleReachTableTests` ▸
   `untickAloneOwns`).
+
+  The trash answers for the ticks on the page, saved or not. After All
+  profiles was ticked it takes the shared rule from everyone who
+  follows or joined it; a profile left unticked keeps its own rule
+  (#4590, `RuleTrashReachTests` ▸ `tickedSharedBesideAnUnticked`).
   :::
 - **The edited profile's box is ticked and locked.** A page shows
   what its profile resolves, so a row that left its own profile

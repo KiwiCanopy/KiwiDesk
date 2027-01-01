@@ -107,6 +107,35 @@ struct RuleReachGroundTests {
         #expect(t.resolved("slack", for: "Away") == 3)
     }
 
+    /// The trash after an unsaved "All profiles" (#4590).
+    @Test("A shared tick's removal spares the own values it did not join")
+    func sharedTickRemovesTheBase() {
+        for work in [nil, own(2), own(3)] {
+            let t = removed(
+                [
+                    ("Work", work), ("Home", own(2)), ("Away", nil),
+                    ("Desk", own(3)), ("Den", own(nil)),
+                ],
+                .shared(joining: ["Desk"])
+            )
+            #expect(t.base["slack"] == nil)
+            for name in ["Work", "Away", "Desk", "Den"] {
+                #expect(t.ownKeys(of: name).isEmpty, "\(name)")
+            }
+            #expect(t.resolved("slack", for: "Home") == 2)
+        }
+    }
+
+    /// What was ticked was the page's own new rule.
+    @Test("A shared tick's removal leaves a rule the page left out")
+    func sharedTickWithNothingStored() {
+        let t = removed(
+            [("Work", own(nil)), ("Home", nil)],
+            .shared(joining: [])
+        )
+        #expect(t.resolved("slack", for: "Home") == 2)
+    }
+
     @Test("A profile that changed ground alone counts as changed")
     func groundCountsAsAChange() {
         let old = RuleReachTable<SpaceID>.appRules(
