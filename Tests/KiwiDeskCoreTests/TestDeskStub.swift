@@ -38,6 +38,7 @@ struct TestDeskStub {
             ("open", Self.fakeOpen), ("defaults", "#!/bin/sh\nexit 0\n"),
             ("swiftc", "#!/bin/sh\nexit 1\n"),
             ("codesign", "#!/bin/sh\nexit 1\n"),
+            ("desk-io", Self.fakeIO),
         ] {
             let tool = bin.appendingPathComponent(name)
             try Data(text.utf8).write(to: tool)
@@ -88,6 +89,9 @@ struct TestDeskStub {
         env["HOME"] = root.appendingPathComponent("home").path
         env["STUB_DIR"] = root.path
         env["STUB_OPEN"] = mode
+        // Never the real one: it would read and release real keys.
+        env["KIWIDESK_DESK_IO"] = bin.appendingPathComponent("desk-io").path
+        env["KIWIDESK_DESK_PACE"] = "0"
         return env
     }
 
@@ -146,7 +150,7 @@ struct TestDeskStub {
         // spawn() clears KIWIDESK_HOME, so the shell exports it.
         let line = """
             [ -n "$1" ] && export KIWIDESK_HOME="$1"
-            shift; exec /bin/bash "$@"
+            shift; cd "$STUB_DIR"; exec /bin/bash "$@"
             """
         return try spawn(
             "/bin/bash",

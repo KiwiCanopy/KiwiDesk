@@ -41,6 +41,25 @@ struct TestDeskScriptTests {
         }
     }
 
+    /// Once stopped, the owner's KiwiDesk has no sizes left to record.
+    /// `up` itself runs in no test: it would stop the real one.
+    @Test("up records the owner's sizes before it stops their KiwiDesk")
+    func recordsBeforeTheStop() throws {
+        let text = try String(contentsOf: Self.script, encoding: .utf8)
+        let start = try #require(text.range(of: "\nup)\n"))
+        let end = try #require(text.range(of: "\nwindows)\n"))
+        let up = text[start.upperBound..<end.lowerBound]
+            .split(separator: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        let record = try #require(
+            up.firstIndex(
+                of: #""$HERE/scripts/desk-sizes" record "$PREV" "$SIZES""#
+            )
+        )
+        let stop = try #require(up.firstIndex(of: #"stop pids_of "$PREV""#))
+        #expect(record < stop)
+    }
+
     /// The desk tools open only the subject a run builds (#4203): a
     /// stock app holds the owner's documents, and AppleScript's word
     /// on its windows is what misreported one. Needles are spelled in
