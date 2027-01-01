@@ -143,12 +143,16 @@ struct SpaceOverviewRingTests {
 
     @Test("a window flying home passes over another Space's ring")
     func flying() throws {
-        let rig = SpaceOverviewRig([
+        let rig = SpaceOverviewRig(
             [
-                .init(id: "1", windows: [1], isShown: true),
-                .init(id: "2", windows: [2]),
-            ]
-        ])
+                [
+                    .init(id: "1", windows: [1], isShown: true),
+                    .init(id: "2", windows: [2]),
+                ]
+            ],
+            // With Reduce motion on, nothing flies.
+            still: false
+        )
         rig.open()
         rig.rest()
         let view = view(rig)

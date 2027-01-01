@@ -130,8 +130,10 @@ struct SpaceOverviewPanelsOpeningTests {
         fixture.controller.readWallpaper = { _ in Task { picture } }
         fixture.controller.askFirst()
         #expect(fixture.controller.opening?.isDrawn == false)
-        for _ in 0..<40 { await Task.yield() }
-        #expect(fixture.controller.opening?.isDrawn == true)
+        let isDrawn = await pollUntil {
+            fixture.controller.opening?.isDrawn == true
+        }
+        #expect(isDrawn)
         #expect(fixture.controller.opening?.art.wallpapers.count == 2)
     }
 
@@ -155,7 +157,10 @@ struct SpaceOverviewPanelsOpeningTests {
             }
         }
         fixture.controller.findWallpapers()
-        for _ in 0..<80 { await Task.yield() }
+        let isRead = await pollUntil {
+            fixture.controller.opening?.readsWallpapers.isEmpty == true
+        }
+        #expect(isRead)
         let read = try #require(fixture.controller.opening?.art.wallpapers)
         #expect(Array(read.keys) == [DisplayID(2)])
     }
