@@ -53,8 +53,10 @@ struct ExecTestsOwnerSizes {
               "at": \(then.timeIntervalSince1970)}]
             """
         try Data(old.utf8).write(to: desk.file)
-        try desk.set(["slots": ["1/1": 900, "1/2": 600, "2/1": 500]])
-        _ = try desk.run("record")
+        var slots = try desk.slots()
+        slots["1/1"] = 900
+        try desk.set(["slots": slots])
+        #expect(try desk.run("record").status == 0)
         try desk.relaunch()
         #expect(try desk.run("restore").status == 0)
         #expect(try desk.slots()["1/1"] == 900)
@@ -65,7 +67,7 @@ struct ExecTestsOwnerSizes {
     func lateWindowsStayOwed() throws {
         let desk = try DeskSizesStub()
         defer { desk.remove() }
-        _ = try desk.run("record")
+        #expect(try desk.run("record").status == 0)
         try desk.relaunch()
         try desk.set(["late": [7, 8, 9, 20, 21]])
         #expect(try desk.run("record").status == 0)
