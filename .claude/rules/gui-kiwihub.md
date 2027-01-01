@@ -337,11 +337,11 @@ index counts it and a ⌘ digit does not, so a reader of a place takes
 `windowRow(_:)`, `appRow(_:)`, `row(ofDigit:)` or `place(ofRow:)`, and
 a spoken count takes `pickCount`. A new act on the selection answers
 `isOnMore` first, or it falls through to the strip's app
-(`JumpMoreTests` ▸ `dead`, `numbers`). Never read a nil `selection` as
-an empty list: `JumpList.withholdExtra` takes it from an extra window
-the held last-app shortcut would jump to unseen, and a new door that
-preselects while `release` is set calls it (`JumpMoreTests` ▸
-`heldStep`, `withheldEnds`).
+(`JumpMoreTests` ▸ `dead`, `numbers`). Letting go of the
+last-app shortcut decides in `landRelease` alone whether it passes the
+selected row over (`JumpList.passedOver`); never clear the selection
+for it, or ↩ dies on a row the user can see (`JumpMoreTests` ▸
+`lastAppAlone`, `heldStep`).
 
 **A reader of `JumpSnapshot.entries` here picks `isUnderMore` or
 `isExtra` by the rule in

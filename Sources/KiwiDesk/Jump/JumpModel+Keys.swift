@@ -42,8 +42,10 @@ extension JumpModel {
         }
         switch key {
         case .step(let delta):
+            release?.chose = true
             move(by: delta, wrap: !repeated)
         case .page(let direction):
+            release?.chose = true
             move(by: direction * rowCap)
         case .pick(let moveHere):
             if let index = list.selection {

@@ -66,6 +66,16 @@ extension JumpList {
         self = JumpList(snapshot: snapshot, candidates: candidates)
     }
 
+    /// Whether letting go of the last-app shortcut passes the selected
+    /// row over, unless an arrow key chose it: KiwiHub may not be
+    /// drawn yet, and an extra window is none to go back to (#4539).
+    /// An app's own tile asks for the app, so its listed row counts.
+    var passedOver: Bool {
+        guard JumpSearch.isBlank(query), let entry = selected?.entry
+        else { return false }
+        return entry.isUnderMore || (entry.isExtra && tile == 0)
+    }
+
     /// The first listed window that is no extra one (#4525).
     private var firstWorkedIn: JumpEntry.Target? {
         rows.indices.compactMap { windowRow($0)?.entry }
@@ -82,7 +92,7 @@ extension JumpList {
             let index = snapshot.apps.firstIndex(where: {
                 $0.pid == entry.pid
             })
-        else { return withholdExtra() }
+        else { return }
         pickTile(index + 1)
         if let row = rowIDs.firstIndex(of: .entry(target)) { select(row) }
     }

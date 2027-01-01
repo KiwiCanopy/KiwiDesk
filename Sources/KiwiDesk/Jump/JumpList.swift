@@ -10,8 +10,7 @@ struct JumpList {
     private(set) var query = ""
     /// Every row the keys reach, in the order drawn.
     private(set) var rows: [Row] = []
-    /// Index into `rows`; nil while there are none, and where
-    /// `withholdExtra` took it from an extra window.
+    /// Index into `rows`; nil only while there are none.
     private(set) var selection: Int?
     /// Whether the user opened or closed More windows (#4539); nil
     /// until they do, which leaves it to `isMoreOpen`'s default.
@@ -145,7 +144,6 @@ struct JumpList {
         stripShown = before.stripShown
         guard before.selection != nil else {
             selection = preselected
-            withholdExtra()
             return
         }
         selection = Self.settled(
@@ -158,11 +156,7 @@ struct JumpList {
     /// Moves the selection by `delta` rows, clamped at both ends;
     /// with `wrap`, one row past an end lands on the other (#2897).
     mutating func step(_ delta: Int, wrap: Bool = false) {
-        guard rowCount > 0 else { return }
-        guard let selection else {
-            self.selection = preselected
-            return
-        }
+        guard let selection, rowCount > 0 else { return }
         self.selection = Self.stepped(
             selection,
             by: delta,
@@ -184,13 +178,6 @@ struct JumpList {
             return delta < 0 ? count - 1 : 0
         }
         return min(max(next, 0), count - 1)
-    }
-
-    /// Selects no extra window unasked while the last-app shortcut is
-    /// held: a let-go can come before the list is drawn (#4539).
-    mutating func withholdExtra() {
-        guard let entry = selected?.entry else { return }
-        if entry.isExtra || isInMore(entry) { selection = nil }
     }
 
     /// Selects row `index` where one exists.

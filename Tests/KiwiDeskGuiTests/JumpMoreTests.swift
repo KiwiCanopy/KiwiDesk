@@ -37,8 +37,11 @@ struct JumpMoreTests {
         row(4, pid: 20, more: true), row(5, status: .minimized),
     ]
 
-    static func snapshot(_ rows: [JumpEntry]) -> JumpSnapshot {
-        JumpSnapshot(entries: rows, here: "1", hereIcon: nil)
+    static func snapshot(
+        _ rows: [JumpEntry],
+        yours: JumpEntry? = nil
+    ) -> JumpSnapshot {
+        JumpSnapshot(entries: rows, here: "1", hereIcon: nil, yours: yours)
     }
 
     func list(_ rows: [JumpEntry] = Self.all) -> JumpList {
@@ -64,12 +67,13 @@ struct JumpMoreTests {
     }
 
     func model(
-        _ rows: [JumpEntry] = Self.all
+        _ rows: [JumpEntry] = Self.all,
+        yours: JumpEntry? = nil
     ) -> (JumpModel, Log) {
         LocalizationManager.shared.select("en")
         let log = Log()
         let model = JumpModel(
-            snapshot: Self.snapshot(rows),
+            snapshot: Self.snapshot(rows, yours: yours),
             icons: [:],
             rowCap: 9,
             pointer: .zero

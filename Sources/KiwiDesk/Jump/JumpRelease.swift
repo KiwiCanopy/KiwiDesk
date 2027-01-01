@@ -14,6 +14,9 @@ struct JumpRelease: Equatable {
     private(set) var hyper: Bool
     /// All of them have been let go; the pick lands a beat later.
     var letGo = false
+    /// An arrow key chose the selected row, which the let-go then
+    /// takes whatever it is (`JumpList.passedOver`).
+    var chose = false
 
     /// nil where nothing stays held: a bare key, a modifier tap, or
     /// no chord at all.
@@ -87,12 +90,15 @@ extension JumpModel {
         return true
     }
 
-    /// Does what ↩ does, whatever else is held; with nothing selected
-    /// KiwiHub closes. A step that kept it open meanwhile wins.
+    /// Does what ↩ does, whatever else is held; with nothing selected,
+    /// or a row it passes over, KiwiHub closes. A step that kept it
+    /// open meanwhile wins.
     func landRelease() {
         guard !leaving, release?.letGo == true else { return }
+        let chose = release?.chose == true
         stayOpen()
-        guard let index = list.selection else { return onClose() }
+        guard let index = list.selection, chose || !list.passedOver
+        else { return onClose() }
         pick(index, .jump)
     }
 

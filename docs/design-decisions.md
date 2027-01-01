@@ -20282,7 +20282,9 @@ so the same key opens the same list, and it opens by itself only where
 there is nothing else to list.
 
 Its windows give their app no strip tile and no count, since both are
-slices of the list, and the last-app shortcut never lands on one. Under
+slices of the list. Letting go of the last-app shortcut jumps to one
+only where an arrow key selected it, since a quick press lets go before
+the list is drawn. Under
 a query they rank after the open windows, under no header. Move here
 and Swap here refuse an extra window: it is no member of a layout to
 file or trade. On the section's line ↩ is the one key that acts; ⌘Q and

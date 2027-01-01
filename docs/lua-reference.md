@@ -9774,7 +9774,8 @@ none; for `set_window_rule` then `"list"`, `"more"` or
 - `"more"` puts it under **More windows**, the closed section, where
   typing still finds it. The app strip does not count it, an app with no
   other listed window has no tile, and
-  [kiwihub.show_last_app](#kiwihubshow_last_app) never selects it.
+  letting go of [kiwihub.show_last_app](#kiwihubshow_last_app) jumps to
+  it only where an arrow key selected it.
 - `"never"` leaves it out of the window switcher, and typing does not
   find it either. An app whose normal windows are all on `"never"` has
   no row under **Applications**.

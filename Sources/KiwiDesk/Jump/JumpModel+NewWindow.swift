@@ -5,7 +5,7 @@ import KiwiDeskCore
 /// Core at the press (#2885) like every other Windows pick.
 extension JumpModel {
     /// ⌘↩: the selected row's app, else the strip's app on a tile
-    /// with none selected; dead on All with nothing selected.
+    /// with no row; dead on All with nothing selected.
     func pickNewWindow() {
         if let index = list.selection {
             pick(index, .newWindow)

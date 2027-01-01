@@ -64,109 +64,72 @@ extension JumpMoreTests {
         #expect(log.closed == 0 && log.picks.isEmpty)
     }
 
-    /// Nothing selected is for the extra window alone, never for the
-    /// rows a re-read brings.
-    @Test("a re-read that brings an open window selects it")
-    func withheldEnds() {
-        let alone = [Self.row(3, more: true)]
-        var joined = JumpList(snapshot: Self.snapshot(alone))
-        joined.pickLastApp()
-        #expect(joined.selection == nil)
-        joined.refresh(
-            Self.snapshot([Self.row(1)] + alone),
-            candidates: []
-        )
-        #expect(joined.selected?.entry.target == .window(WindowID(1)))
-
-        // Your app quits on its tile, and the strip moves on.
-        let other = Self.row(1, pid: 20)
-        var left = JumpList(
-            snapshot: JumpSnapshot(
-                entries: [other] + alone,
-                here: "1",
-                hereIcon: nil,
-                yours: Self.row(2)
-            )
-        )
-        left.stepTile(1, wrap: true)
-        left.withholdExtra()
-        #expect(left.stripApp?.pid == 10 && left.selection == nil)
-        left.refresh(Self.snapshot([other]), candidates: [])
-        #expect(left.selected?.entry.target == .window(WindowID(1)))
-    }
-
-    private func openedOnLastApp(
-        _ rows: [JumpEntry]
+    /// KiwiHub opened by the last-app shortcut, still held.
+    private func opened(
+        _ rows: [JumpEntry],
+        yours: JumpEntry? = nil
     ) -> (JumpModel, Log) {
-        let (model, log) = model(rows)
+        let (model, log) = model(rows, yours: yours)
         model.openOnLastApp()
         model.release = JumpRelease(KeyCombo.parse("opt+tab"))
         return (model, log)
     }
 
-    /// Picture-in-picture beside the window you are in: a quick press
-    /// of the last-app shortcut has nowhere to go back to.
-    @Test("the last-app shortcut alone with the section picks nothing")
-    func lastAppAlone() {
-        let alone = [Self.row(3, more: true)]
-        let (model, log) = openedOnLastApp(alone)
-        #expect(model.list.selection == nil && model.list.isMoreOpen)
-        // A re-read selects none either.
-        model.moveStrip { $0.refresh(Self.snapshot(alone), candidates: []) }
-        #expect(model.list.selection == nil)
+    private func letGo(_ model: JumpModel) {
         #expect(model.noteRelease([]))
         model.landRelease()
-        #expect(log.closed == 1 && log.picks.isEmpty)
-        // An arrow key still starts on the first window.
-        let (held, _) = openedOnLastApp(alone)
-        held.handle(.step(1), repeated: false)
-        #expect(held.list.selection == 1)
     }
 
-    @Test("nor an extra window a rule put in the list")
-    func lastAppListedExtra() {
-        let (model, log) = openedOnLastApp([Self.row(3, extra: true)])
-        #expect(model.list.selection == nil)
-        #expect(model.noteRelease([]))
-        model.landRelease()
+    /// Picture-in-picture beside the window you are in: a quick press
+    /// has nowhere to go back to.
+    @Test(
+        "letting go jumps to no extra window by itself",
+        arguments: [
+            JumpMoreTests.row(3, more: true),
+            JumpMoreTests.row(3, extra: true),
+        ]
+    )
+    func lastAppAlone(extra: JumpEntry) {
+        let (model, log) = opened([extra])
+        letGo(model)
         #expect(log.closed == 1 && log.picks.isEmpty)
+        // An arrow key chooses it, and ↩ takes it as it stands.
+        let (chosen, picked) = opened([extra])
+        chosen.handle(.step(1), repeated: true)
+        letGo(chosen)
+        #expect(picked.closed == 0 && picked.picks == [extra.target])
+        let (entered, taken) = opened([extra])
+        entered.handle(.pick(moveHere: false), repeated: false)
+        #expect(taken.picks == [extra.target])
     }
 
     /// A second press steps to your own app's tile, which may hold its
     /// video alone, before KiwiHub is drawn.
-    @Test("a held step to a tile with only the section picks nothing")
+    @Test("nor after a step to your own app's tile")
     func heldStep() {
-        let snapshot = JumpSnapshot(
-            entries: [Self.row(3, more: true)],
-            here: "1",
-            hereIcon: nil,
+        let (model, log) = opened(
+            [Self.row(3, more: true)],
             yours: Self.row(2)
         )
-        func stepped(held: Bool, extra: Bool = false) -> JumpModel {
-            let (model, _) = model([])
-            let listed = JumpSnapshot(
-                entries: [Self.row(3, extra: true)],
-                here: "1",
-                hereIcon: nil,
-                yours: Self.row(2)
-            )
-            model.moveStrip {
-                $0.refresh(extra ? listed : snapshot, candidates: [])
-            }
-            if held { model.release = JumpRelease(KeyCombo.parse("opt+tab")) }
-            model.stepTile(1, wrap: true)
-            return model
+        model.handle(.step(1), repeated: false)
+        model.stepTile(1, wrap: true)
+        #expect(model.list.tile == 1 && model.list.selection == 1)
+        letGo(model)
+        #expect(log.closed == 1 && log.picks.isEmpty)
+    }
+
+    /// A rule put it in the list, so its app has a tile to ask for it.
+    @Test("a step to an app's tile reaches its listed extra window")
+    func heldStepListed() {
+        let mini = Self.row(3, pid: 30, extra: true)
+        let (model, log) = opened([mini], yours: Self.row(2))
+        while model.list.stripApp?.pid != 30 {
+            model.stepTile(1, wrap: false)
+            guard model.list.tile < model.list.tileCount - 1 else { break }
         }
-        let held = stepped(held: true)
-        #expect(held.list.tile == 1 && held.list.isMoreOpen)
-        #expect(held.list.selection == nil)
-        #expect(stepped(held: false).list.selection == 1)
-        #expect(stepped(held: true, extra: true).list.selection == nil)
-        // One reached with an arrow key stays through a step that
-        // finds no other tile.
-        held.handle(.step(1), repeated: false)
-        held.stepTile(1, wrap: false)
-        #expect(held.list.tile == 1 && held.list.selection == 1)
+        #expect(model.list.stripApp?.pid == 30)
+        letGo(model)
+        #expect(log.picks == [mini.target])
     }
 
     @Test("↩ on the closed line opens it though the rest just left")
