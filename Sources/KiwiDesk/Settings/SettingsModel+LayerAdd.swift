@@ -84,11 +84,14 @@ extension SettingsModel {
         case .rejoin?:
             guard let shared = storedSharedLayer(name) else { return false }
             config.layers = KeyLayerEdits.insertLayer(
-                shared,
+                draftLog.renames.take(shared, onto: config),
                 into: config.layers,
                 order: layeredReach?.storedKeyBase.map(\.name) ?? []
             )
             recordRejoined(name)
+            if reachEdits.deletedLayers[name] != nil {
+                takeStoredGestures(of: name)
+            }
             return true
         case .new?:
             config.layers.append(

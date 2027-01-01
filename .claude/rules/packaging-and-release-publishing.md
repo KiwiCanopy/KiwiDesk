@@ -38,11 +38,12 @@ publication gets its post once the body is fixed — it writes an
 `Announce-Release: <tag>` line into the PR body and passes that
 body to the auto-merge arming as the squash commit's body, never
 leaving it to a repository default; the line alone names the tag.
-A plain rebuild writes none and never posts. Where no merge can
-carry the ask — the `github.token` fallback, whose merge fires no
-push workflow, or a tag with nothing left to sync — the sync job
+A plain rebuild writes none and never posts. Where the merge may
+not carry the ask — the `github.token` fallback, which the owner
+merges by hand, or a tag with nothing left to sync — the sync job
 says so in a notice, and a dispatch of the announce workflow
-posts the tag behind the same feed wait. The script reads the
+posts the tag behind the same feed wait. Dispatch it only when the
+merge commit lacks the line, or the release is posted twice. The script reads the
 body through `changelog-sync`'s parser, never the generated list,
 and it may not fail a run a re-run would post again: the post
 step continues on error, and an unset

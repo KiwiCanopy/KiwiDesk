@@ -17,22 +17,27 @@ public enum LayerAdmission: Equatable, Sendable {
 /// new one's name would do there. Ahead of the row encode, like every
 /// layer pass.
 extension RuleReachSnapshot {
-    /// Deletes layer `name`, and every row switching to it, from
-    /// profile `alone`, or with nil from every file holding the layer
-    /// or such a row, and the base.
-    public mutating func deleteLayer(
-        _ name: String,
+    /// Deletes the layers `names`, and every row switching to one, from
+    /// profile `alone`, or with nil from every file holding such a
+    /// layer or row, and the base.
+    public mutating func deleteLayers(
+        _ names: Set<String>,
         from alone: String?
     ) throws {
-        let drop = { KeyLayerEdits.deleteLayer(in: $0, named: name) }
-        let switchTo = KeyLayerEdits.switchLua(name)
+        guard !names.isEmpty else { return }
+        let drop = { layers in
+            names.reduce(layers) {
+                KeyLayerEdits.deleteLayer(in: $0, named: $1)
+            }
+        }
+        let switches = Set(names.map(KeyLayerEdits.switchLua))
         let reached =
             alone.map { [$0] }
             ?? keyLayers.profiles.filter { profile in
                 storedKeyLayers(for: profile).contains {
-                    $0.name == name
+                    names.contains($0.name)
                         || $0.actionBindings.contains {
-                            $0.lua == switchTo
+                            switches.contains($0.lua)
                         }
                 }
             }
@@ -40,9 +45,9 @@ extension RuleReachSnapshot {
             Dictionary(uniqueKeysWithValues: reached.map { ($0, drop) }),
             base: alone == nil ? drop : nil
         )
-        // Every profile on a delete everywhere: one holding the
+        // Every profile on a delete everywhere: one holding a
         // layer's gestures alone too (#3535).
-        try dropGestureLayer(name, profiles: alone.map { [$0] })
+        try dropGestureLayers(names, profiles: alone.map { [$0] })
     }
 
     /// Applies every rename of `map`, stored name to new, at once in
@@ -204,6 +209,6 @@ extension RuleReachSnapshot {
         try rewriteLayers(transforms, base: base)
         // A profile leaving the layer leaves its gestures there too;
         // the shared base stays for the members (#3535).
-        try dropGestureLayer(name, profiles: leaving)
+        try dropGestureLayers([name], profiles: leaving)
     }
 }

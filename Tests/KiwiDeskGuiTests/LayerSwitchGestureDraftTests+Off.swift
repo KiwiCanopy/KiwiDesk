@@ -210,8 +210,25 @@ extension LayerSwitchGestureDraftTests {
         #expect(try stored(model, "Home") == switchTo("Coding"))
     }
 
+    @Test(
+        "a joined layer taken back drops the edits of its gestures",
+        arguments: [false, true]
+    )
+    func joinedLayerRevertDropsItsEdits(whole: Bool) throws {
+        let model = try leftOut(onTap(other, layer: "Coding"))
+        #expect(model.addLayer("Coding"))
+        model.config.gesture["Coding"][tap] = .bound(switchTo("Other"))
+        if whole {
+            model.takeTheirs(.shortcuts(.layers))
+        } else {
+            model.revertLayer(stored: nil, page: "Coding")
+        }
+        #expect(page(model, "Coding") == other)
+        #expect(try stored(model, "Home", "Coding") == other)
+    }
+
     /// Work leaves the shared layer "Coding" out.
-    private func leftOut(_ gestures: LayerGestures) throws -> SettingsModel {
+    func leftOut(_ gestures: LayerGestures) throws -> SettingsModel {
         let model = try model(gestures)
         var work = profile("Work")
         work.layers = KeyLayerOverride(leftOut: ["Coding"])

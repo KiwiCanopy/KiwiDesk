@@ -119,14 +119,10 @@ extension SettingsModel {
         _ edits: RuleReachEdits,
         editing: String?
     ) throws {
-        for (name, removal) in edits.deletedLayers.sorted(by: {
-            $0.key < $1.key
-        }) {
-            try snapshot.deleteLayer(
-                name,
-                from: removal == .here ? editing : nil
-            )
-        }
+        let here = edits.deletedLayers.filter { $0.value == .here }.keys
+        let gone = Set(edits.deletedLayers.keys)
+        try snapshot.deleteLayers(gone.subtracting(here), from: nil)
+        try snapshot.deleteLayers(Set(here), from: editing)
     }
 
     /// Every rename as ONE stored → page name map, applied at once,

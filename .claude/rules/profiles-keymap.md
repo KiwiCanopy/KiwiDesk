@@ -226,10 +226,10 @@ rules and its index.
   `GestureKey(spelling:` reads `default`'s rows and silently drops every
   other layer's. The parse is guarded (`GestureKeySpellingDoorTests`); a
   mint is review's. Every layer edit — rename, delete, revert, a profile
-  leaving the layer — carries the layer's gesture maps, and every
+  leaving or joining the layer — carries the layer's gesture maps, and every
   gesture that switches to it (#4510), in the draft
   (`LayerGestures.renaming` / `removing`), the layer pass
-  (`RuleReachSnapshot.renameGestureLayers` / `dropGestureLayer`) and the
+  (`RuleReachSnapshot.renameGestureLayers` / `dropGestureLayers`) and the
   running maps alike (`LayerSwitchGestureTests`). A draft's gesture goes
   back to `savedGestures`, never the saved maps, and what a delete turns
   off besides goes off in this profile alone, through `turnOffGestures`

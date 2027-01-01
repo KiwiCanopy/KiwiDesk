@@ -20,6 +20,9 @@ final class CellPlateOverlay {
         let panel: NSPanel
         let view: CellPlateView
         var spec: Spec
+        /// It is new or changed since it was last stacked; a pass
+        /// pays (#4586).
+        var owesOrder = true
     }
 
     /// Written only here and in `CellPlateOverlay+Slide.swift`.
@@ -45,6 +48,10 @@ final class CellPlateOverlay {
 
     /// Off in `makeTestCore`: no panel orders in during a suite.
     var ordersPanels = true
+    /// Stacks a plate's panel; a test records it instead.
+    var orderPanel: @MainActor (NSPanel, _ above: Int) -> Void = {
+        $0.order(.above, relativeTo: $1)
+    }
     /// The Reduce Motion read, named where the motion starts.
     var reduceMotion: @MainActor () -> Bool = { ReduceMotion.isOn }
     /// Whether a plate change plays: panels order in and motion is
@@ -76,8 +83,11 @@ final class CellPlateOverlay {
     /// Shows a plate for each spec and drops every other, save one
     /// mid-motion, which its landing settles. A shown plate moving
     /// cells rides `slide`, the windows' spring, where motion plays
-    /// (#4069); a new one appears in place.
-    func sync(_ specs: [Spec], slide: Spring? = nil) {
+    /// (#4069); a new one appears in place. A plate new or changed is
+    /// stacked over its window where `restacks`, which a pass hands:
+    /// the marks above it re-stack there. Otherwise it owes that to
+    /// the next pass (#4586).
+    func sync(_ specs: [Spec], slide: Spring?, restacks: Bool) {
         wanted = Dictionary(
             specs.map { ($0.window, $0) },
             uniquingKeysWith: { a, _ in a }
@@ -91,14 +101,14 @@ final class CellPlateOverlay {
         for spec in wanted.values {
             let shown = plates[spec.window] != nil
             var plate = plates[spec.window] ?? make(spec)
-            // An order is a WindowServer round trip (#1962): only a
-            // plate new or changed takes one.
-            let needsOrder =
-                plate.spec != spec || plates[spec.window] == nil
-            if needsOrder {
+            if !shown || plate.spec != spec {
                 dress(plate.view, spec)
                 plate.spec = spec
+                plate.owesOrder = true
             }
+            // An order is a WindowServer round trip (#1962): only a
+            // plate new or changed takes one.
+            let needsOrder = restacks && plate.owesOrder
             plates[spec.window] = plate
             guard playing[spec.window] == nil else { continue }
             if shown, let slide, playsMotion {
@@ -255,7 +265,8 @@ final class CellPlateOverlay {
     ) {
         guard ordersPanels else { return }
         panel.level = front ? BarPanel.belowShelf : .normal
-        panel.order(.above, relativeTo: front ? 0 : Int(id.raw))
+        orderPanel(panel, front ? 0 : Int(id.raw))
+        plates[id]?.owesOrder = false
         onOrdered(id)
     }
 
