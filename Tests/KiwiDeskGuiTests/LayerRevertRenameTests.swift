@@ -137,8 +137,10 @@ struct LayerRevertRenameTests {
         layers.flatMap { layer in
             [layer.name]
                 + layer.bindings.map {
-                    let combo = KeyCombo.parse($0.combo)?.comboString()
-                    return "  \(combo ?? $0.combo) \($0.lua)"
+                    var row = $0
+                    let combo = KeyCombo.parse(row.combo)?.comboString()
+                    row.combo = combo ?? row.combo
+                    return "  " + row.shortcutShape
                 }.sorted()
         }
     }

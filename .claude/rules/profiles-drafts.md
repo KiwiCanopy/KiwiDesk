@@ -14,6 +14,7 @@ paths:
   - "Sources/KiwiDesk/Settings/LensEdits.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+*Revert.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+HeldChords.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+ShortcutBase.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+*Base*.swift"
   - "Sources/KiwiDeskCore/Config/HeldChords.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ShortcutBase*.swift"
