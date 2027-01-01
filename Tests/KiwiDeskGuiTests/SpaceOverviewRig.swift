@@ -16,6 +16,8 @@ final class SpaceOverviewRig {
         /// The windows the layout hides past the last shown one.
         var hidden: [UInt32] = []
         var fullScreen: [UInt32] = []
+        /// Whether its layout hides a window that comes in.
+        var hidesArrivals = false
         /// Floats over the tiles, 100 points wide, at the left.
         var floats: [UInt32] = []
         /// Where they float, in the Space.
@@ -29,6 +31,8 @@ final class SpaceOverviewRig {
     }
 
     static let screen = CGSize(width: 1000, height: 800)
+    /// Two Spaces stand on the screen whole: for a pointer over both.
+    static let pairSize = SpaceOverviewSize.share(0.3)
 
     /// One list per screen, the screens left to right.
     var desk: [[Space]]
@@ -38,6 +42,18 @@ final class SpaceOverviewRig {
     var moveLineups: [SpaceID: String] = [:]
     var refusal: OverviewMoveRefusal?
     var moves: [(WindowID, SpaceID)] = []
+    /// Whether the windows have edges to drop on, and trade places.
+    var hasEdges = false
+    /// Why no two trade places, where one is set.
+    var swapBlock: JumpSwapBlock?
+    /// Windows a layout leaves behind its "+n" on arrival.
+    var hides: Set<UInt32> = []
+    /// How often Core was asked about a place.
+    var asks = 0
+    var swaps: [(WindowID, WindowID)] = []
+    /// What each drop and each preview was asked for.
+    var drops: [(ids: [UInt32], slot: KiwiCore.OverviewSlot?)] = []
+    var previews = 0
     var picks: [SpaceOverviewModel.Pick] = []
     var makesSpaces = true
     var newSpaceSymbol: String?
@@ -50,17 +66,31 @@ final class SpaceOverviewRig {
         _ desk: [[Space]],
         names: Bool = true,
         still: Bool = true,
-        lacksPictures: Bool = false
+        lacksPictures: Bool = false,
+        size: SpaceOverviewSize = .byDefault
     ) {
         self.desk = desk
         var options = SpaceOverviewOptions()
         options.showsNames = names
+        options.size = size
         model = SpaceOverviewModel(
             doors: .init(
                 overview: { [unowned self] in overview },
                 desk: { [unowned self] in picture(of: $0, focusing: $1) },
-                refusal: { [unowned self] _, _ in refusal },
-                move: { [unowned self] in move($0, into: $1) },
+                landing: { [unowned self] in
+                    asks += 1
+                    return landing($0, $1, $2)
+                },
+                preview: { [unowned self] in preview($0, $1, $2, $3) },
+                drop: { [unowned self] in drop($0, $1, $2) },
+                swapRefusal: { [unowned self] _, _ in
+                    hasEdges ? swapBlock : .unfiled
+                },
+                swap: { [unowned self] in
+                    swaps.append(($0, $1))
+                    trade($0, $1)
+                    return true
+                },
                 newSpace: { [unowned self] in made(beside: $0) },
                 // Read as the view draws, which may outlast the rig.
                 newSpaceSymbol: { [weak self] in self?.newSpaceSymbol }
@@ -132,7 +162,7 @@ final class SpaceOverviewRig {
 
     /// The windows side by side. A hidden window asked for takes the
     /// last shown one's place, as the layout would bring it in.
-    private func picture(
+    func picture(
         of id: SpaceID,
         focusing focus: WindowID?
     ) -> SpaceDesk? {
@@ -169,7 +199,8 @@ final class SpaceOverviewRig {
                     place: isPlate ? .plate(frame) : .shown(frame),
                     floating: false,
                     size: space.sizes[raw] ?? frame.size,
-                    focused: WindowID(raw) == focus
+                    focused: WindowID(raw) == focus,
+                    flow: hasEdges ? DropFlow(horizontal: true) : nil
                 )
             }
             let mark = shown.last.map {
@@ -217,19 +248,6 @@ final class SpaceOverviewRig {
             )
         }
         return nil
-    }
-
-    private func move(_ id: WindowID, into target: SpaceID) -> Bool {
-        moves.append((id, target))
-        for screen in desk.indices {
-            for space in desk[screen].indices {
-                desk[screen][space].windows.removeAll { $0 == id.raw }
-                if desk[screen][space].id == target {
-                    desk[screen][space].windows.append(id.raw)
-                }
-            }
-        }
-        return true
     }
 
     private func made(beside id: SpaceID) -> SpaceID? {

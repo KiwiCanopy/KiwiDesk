@@ -11,11 +11,12 @@ enum SpaceOverviewLine {
         _ model: SpaceOverviewModel
     ) -> [ShelfChipView.Part] {
         if let lift = model.lift {
-            return lift.refusal.map {
+            return lift.answer.refusal.map {
                 [.text(DesktopsText.moveRefusal($0))]
             } ?? []
         }
         if let refusal = model.refusal { return [.text(refusal)] }
+        if model.carry.isActive { return carrying(model) }
         guard model.query.isEmpty else { return [] }
         if model.showsLineups { return lineups(model) }
         var groups: [[ShelfChipView.Part]] = [
@@ -27,6 +28,11 @@ enum SpaceOverviewLine {
                 .text(SpaceOverviewText.jumpShowing(cut(lineup))),
             ])
         }
+        if let id = model.selection?.window,
+            model.selectedSpace?.window(id)?.info.block == nil
+        {
+            groups.append([.text(DesktopsText.pickUp)])
+        }
         groups += [
             [.symbol("magnifyingglass"), .text(SpaceOverviewText.search)],
             [.text("⌘N")]
@@ -35,6 +41,34 @@ enum SpaceOverviewLine {
             [.text("Esc"), .text(SpaceOverviewText.close)],
         ]
         return joined(groups)
+    }
+
+    /// How many are picked up, and the keys that work on them here.
+    private static func carrying(
+        _ model: SpaceOverviewModel
+    ) -> [ShelfChipView.Part] {
+        var words = [DesktopsText.moving(model.carry.ids.count)]
+        if model.carryAnswer.landing != nil {
+            words.append(DesktopsText.drop)
+            if model.carrySwap != nil { words.append(SpaceOverviewText.swap) }
+            words.append(DesktopsText.dropFollow)
+        } else if model.carrySwap != nil {
+            words.append(SpaceOverviewText.swap)
+        }
+        if let id = model.selection?.window,
+            let window = model.selectedSpace?.window(id)
+        {
+            if model.carry.contains(id) {
+                words.append(DesktopsText.putBack)
+            } else if window.info.block == nil {
+                words.append(DesktopsText.pickUp)
+            }
+        }
+        words.append(
+            model.query.isEmpty
+                ? DesktopsText.cancel : SpaceOverviewText.clearSearch
+        )
+        return joined(words.map { [.text($0)] })
     }
 
     /// Beside the line, a press of its own.

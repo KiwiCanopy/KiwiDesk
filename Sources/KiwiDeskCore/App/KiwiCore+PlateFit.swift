@@ -20,33 +20,10 @@ extension KiwiCore {
     ) -> Set<SpaceID> {
         var fitted: Set<SpaceID> = []
         for id in spaces {
-            // A Space pinned to a gone screen would fit another's.
-            let pinned = state.workspaces.display(of: id)
-            guard let space = state.workspaces[id],
-                state.placementMode(of: space) == .bsp,
-                pinned.map({ TilingEngine.screen(for: $0) != nil })
-                    ?? true,
-                let screen = TilingEngine.screen(for: id, in: state)
-            else { continue }
-            let input = tiler.layoutInput(
-                state: state,
-                space: space,
-                screen: screen
-            )
-            let writes = BspPlateFit.fits(
-                windows: input.tiled,
-                in: input.context,
-                borrower: borrower,
-                store: Self.storedBspRatio
-            )
+            let writes = plateFits(in: id, borrower: borrower)
             if !writes.isEmpty { noteHistoryAtFit(id) }
+            writePlateFits(writes, in: id)
             for write in writes {
-                writeBspSplit(
-                    write.ratio,
-                    owner: write.owner,
-                    sideBySide: write.sideBySide,
-                    for: id
-                )
                 onLog(
                     "plate fit: w\(write.borrower.raw) borrows from "
                         + "w\(write.lender.raw) on space \(id)"
@@ -56,6 +33,44 @@ extension KiwiCore {
         }
         plateFit.eventFits.formUnion(fitted)
         return fitted
+    }
+
+    /// The writes that would fit `id` now; none where its windows are
+    /// not placed as BSP.
+    func plateFits(
+        in id: SpaceID,
+        borrower: WindowID? = nil
+    ) -> [BspPlateFit.Write] {
+        // A Space pinned to a gone screen would fit another's.
+        let pinned = state.workspaces.display(of: id)
+        guard let space = state.workspaces[id],
+            state.placementMode(of: space) == .bsp,
+            pinned.map({ TilingEngine.screen(for: $0) != nil }) ?? true,
+            let screen = TilingEngine.screen(for: id, in: state)
+        else { return [] }
+        let input = tiler.layoutInput(
+            state: state,
+            space: space,
+            screen: screen
+        )
+        return BspPlateFit.fits(
+            windows: input.tiled,
+            in: input.context,
+            borrower: borrower,
+            store: Self.storedBspRatio
+        )
+    }
+
+    /// The session sizes alone; an act owes the rest (`fitPlates`).
+    func writePlateFits(_ writes: [BspPlateFit.Write], in id: SpaceID) {
+        for write in writes {
+            writeBspSplit(
+                write.ratio,
+                owner: write.owner,
+                sideBySide: write.sideBySide,
+                for: id
+            )
+        }
     }
 
     /// Runs an act's `body`, then fits each of `spaces` whose tiled

@@ -40,6 +40,23 @@ enum SpaceOverviewStreams {
         }
     }
 
+    /// The windows in the hand, whose Space may be out of view.
+    static func held(
+        _ items: [SpaceOverviewLift.Item],
+        pixelsPerPoint: CGFloat
+    ) -> [WindowPictures.Want] {
+        items.map {
+            WindowPictures.Want(
+                window: $0.id,
+                size: pictureSize(
+                    of: $0.window.size,
+                    filling: $0.start.size,
+                    scale: pixelsPerPoint
+                )
+            )
+        }
+    }
+
     /// The pixels to ask a picture in: the real window's proportions,
     /// since macOS fills any other with empty bands, and large enough
     /// to fill its place, though never past the window itself (#4576).

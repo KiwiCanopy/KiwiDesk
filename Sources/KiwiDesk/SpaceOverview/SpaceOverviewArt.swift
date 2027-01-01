@@ -93,30 +93,36 @@ struct SpaceOverviewPaint {
     let hover: CGColor
     let ringGap: CGColor
     let ring: CGColor
+    /// Of the marks that are never the focus colour.
+    let strong: CGColor
     let panel: CGColor
     let panelEdge: CGColor
     /// On a panel.
     let ink: CGColor
     let isPlain: Bool
+    /// Increase Contrast.
+    let isStrong: Bool
 
     init(_ appearance: NSAppearance, ring hex: String) {
         isPlain = LiquidGlassGate.reducesTransparency
-        let strong = LiquidGlassGate.increasesContrast
+        let isStrong = LiquidGlassGate.increasesContrast
+        self.isStrong = isStrong
         var colors: [CGColor] = []
         appearance.performAsCurrentDrawingAppearance {
             colors = [
                 SettingsTheme.overviewGround,
-                strong
+                isStrong
                     ? SettingsTheme.overviewStrongEdge
                     : SettingsTheme.overviewEdge,
                 SettingsTheme.overviewHover,
                 SettingsTheme.overviewRingGap,
                 Color(kiwiHex: hex),
                 SettingsTheme.overviewPanel,
-                strong
+                isStrong
                     ? SettingsTheme.overviewStrongEdge
                     : SettingsTheme.overviewPanelEdge,
                 SettingsTheme.ink,
+                SettingsTheme.overviewStrongEdge,
             ].map { NSColor($0).cgColor }
         }
         ground = colors[0]
@@ -127,5 +133,6 @@ struct SpaceOverviewPaint {
         panel = colors[5]
         panelEdge = colors[6]
         ink = colors[7]
+        strong = colors[8]
     }
 }

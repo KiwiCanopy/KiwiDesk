@@ -57,7 +57,7 @@ extension KiwiCore {
         }
     }
 
-    private func healSessionWeights(of space: Space) {
+    func healSessionWeights(of space: Space) {
         guard
             let screen = TilingEngine.screen(
                 for: space.id,

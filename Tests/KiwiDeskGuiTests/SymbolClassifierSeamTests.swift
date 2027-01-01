@@ -76,6 +76,8 @@ struct SymbolClassifierSeamTests {
             "builds a chip's symbols from its host's fixed names",
         "Sources/KiwiDesk/SpaceOverview/SpaceOverviewField.swift":
             "builds the search field's glass from a fixed name",
+        "Sources/KiwiDesk/SpaceOverview/SpaceOverviewBadge.swift":
+            "builds the held window's badge from fixed names",
         "Sources/KiwiDeskCore/Bar/ShelfCountView.swift":
             "builds the overflow count's chevron from a fixed name",
         "Sources/KiwiDeskCore/Bar/FloatBreakMark.swift":

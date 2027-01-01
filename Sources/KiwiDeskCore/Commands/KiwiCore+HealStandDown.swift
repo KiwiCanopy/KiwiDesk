@@ -14,13 +14,17 @@ extension KiwiCore {
     /// read and one host read per member. It never decides
     /// membership, the away ledger or a sweep.
     func healStandsDown(for members: [WindowID]) -> Bool {
-        let sinceSwitch = Date().timeIntervalSince(lastDesktopSwitch)
-        if sinceSwitch >= 0,
-            sinceSwitch < EventLoop.spaceSwitchCoalesceGrace
-        {
+        if isInHealGrace {
             oweApplySettlePass()
             return true
         }
         return desktopMemory.readOffShown(members)
+    }
+
+    /// A Desktop switch has just run.
+    var isInHealGrace: Bool {
+        let sinceSwitch = Date().timeIntervalSince(lastDesktopSwitch)
+        return sinceSwitch >= 0
+            && sinceSwitch < EventLoop.spaceSwitchCoalesceGrace
     }
 }

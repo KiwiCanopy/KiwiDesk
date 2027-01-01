@@ -37,11 +37,7 @@ extension DesktopsText {
         // An untitled window is its app, spoken once.
         guard !window.title.isEmpty else {
             return picked
-                ? L(
-                    "desktop_overview.ax.app_picked",
-                    "%1$@, picked up",
-                    window.app
-                )
+                ? pickedUp(window.app)
                 : window.app
         }
         return picked
@@ -98,5 +94,10 @@ extension DesktopsText {
                 column,
                 count
             )
+    }
+
+    /// `name`, an app's or a window's, as one picked up.
+    static func pickedUp(_ name: String) -> String {
+        L("desktop_overview.ax.app_picked", "%1$@, picked up", name)
     }
 }

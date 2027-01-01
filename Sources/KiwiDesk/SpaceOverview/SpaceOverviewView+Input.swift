@@ -122,6 +122,12 @@ extension SpaceOverviewView {
             hypot(point.x - press.at.x, point.y - press.at.y)
                 <= PressDrag.threshold
         else { return }
+        // ⌘ still held from the opener is none.
+        if model.opener.fresh(event.modifierFlags).contains(.command),
+            let window = press.window
+        {
+            return model.togglePick(window)
+        }
         if let space = press.space {
             model.click(space, press.window, of: column)
         } else if press.isGround {

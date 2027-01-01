@@ -5,40 +5,6 @@ import KiwiDeskCore
 /// picture keeps between two readings of them.
 @MainActor
 final class SpaceOverviewSpace {
-    /// One window of it. Frames are the desk's points, from the top
-    /// left of the Space's area.
-    struct Window: Equatable, Identifiable {
-        enum Place: Equatable {
-            case shown(CGRect)
-            case plate(CGRect)
-            /// Left out by the layout, behind a "+n".
-            case behind
-            /// In macOS full screen: last in the Space's row.
-            case fullScreen(CGRect)
-        }
-
-        let info: DesktopOverview.Window
-        let place: Place
-        let isFloating: Bool
-        /// Its real size, which its place need not have (`SpaceDesk`).
-        let size: CGSize
-        var id: WindowID { info.id }
-
-        /// Where the picture draws it, nil where it does not.
-        var frame: CGRect? {
-            switch place {
-            case .shown(let frame), .plate(let frame),
-                .fullScreen(let frame):
-                frame
-            case .behind: nil
-            }
-        }
-
-        var isPlate: Bool {
-            if case .plate = place { true } else { false }
-        }
-    }
-
     let id: SpaceID
     private(set) var line: DesktopOverview.SpaceLine
     /// The Space's area on its screen, AX coordinates.
@@ -46,13 +12,17 @@ final class SpaceOverviewSpace {
     /// Back to front, the left-out ones last.
     private(set) var windows: [Window] = []
     private(set) var marks: [OverflowMark] = []
+    /// The windows and the marks without the room made for a drop,
+    /// while `windows` and `marks` are with it.
+    private var resting: (windows: [Window], marks: [OverflowMark])?
     /// The window it is drawn focused on, which a search match or a
     /// step may have picked; nil draws it as it stands.
     private(set) var focus: WindowID?
     /// Where each window is drawn now, on its way to its frame.
     var drawn: [WindowID: CGRect] = [:]
-    /// On its way back from a drop, over other Spaces: never cut.
-    var flying: WindowID?
+    /// On their way between the hand and here, over other Spaces:
+    /// never cut.
+    var flying: Set<WindowID> = []
     /// How far its row is scrolled sideways, in the desk's points.
     var pan = SpaceOverviewMotion(0, response: 0.38, slack: 0.3)
     /// 0 as it is made, 1 once it has its place.
@@ -130,21 +100,38 @@ final class SpaceOverviewSpace {
         desk: SpaceDesk,
         focus: WindowID?
     ) {
-        let before = focus.flatMap(window)?.frame
+        // Making room moved the row too, which is no new layout.
+        let before = atRest.first { $0.id == focus }?.frame
         defer { if let before { keepStill(focus, from: before) } }
         self.line = line
         self.focus = focus
+        resting = nil
         bounds = desk.bounds
         marks = desk.marks
+        windows = Self.windows(of: desk, line.windows)
+        appendFullScreen(line.windows.filter { $0.block == .fullScreen })
+        forgetGone()
+    }
+
+    private func forgetGone() {
+        let ids = Set(windows.map(\.id))
+        drawn = drawn.filter { ids.contains($0.key) }
+        flying.formIntersection(ids)
+    }
+
+    private static func windows(
+        of desk: SpaceDesk,
+        _ listed: [DesktopOverview.Window]
+    ) -> [Window] {
         let infos = Dictionary(
-            line.windows.map { ($0.id, $0) },
+            listed.map { ($0.id, $0) },
             uniquingKeysWith: { first, _ in first }
         )
         let origin = desk.bounds.origin
         func local(_ frame: CGRect) -> CGRect {
             frame.offsetBy(dx: -origin.x, dy: -origin.y)
         }
-        windows = desk.windows.compactMap { window in
+        return desk.windows.compactMap { window in
             guard let info = infos[window.id], info.block == nil else {
                 return nil
             }
@@ -158,12 +145,50 @@ final class SpaceOverviewSpace {
                 info: info,
                 place: place,
                 isFloating: window.floating,
-                size: window.size
+                size: window.size,
+                flow: window.flow
             )
         }
-        appendFullScreen(line.windows.filter { $0.block == .fullScreen })
-        let ids = Set(windows.map(\.id))
-        drawn = drawn.filter { ids.contains($0.key) }
+    }
+
+    // MARK: the room made for a drop
+
+    /// The windows as the layout has them, without that room.
+    var atRest: [Window] { resting?.windows ?? windows }
+    var makesRoom: Bool { resting != nil }
+
+    /// Shows `desk`, this Space after a drop of `arriving`, until
+    /// `endPreview`. A Scrolling row stays where `still` is.
+    func preview(_ desk: SpaceDesk, arriving: [Window], about still: WindowID?)
+    {
+        let rest = (windows: atRest, marks: resting?.marks ?? marks)
+        var next = Self.windows(
+            of: desk,
+            line.windows + arriving.map(\.info)
+        )
+        if line.mode == .scrolling, let still,
+            let before = rest.windows.first(where: { $0.id == still })?.frame,
+            let now = next.first(where: { $0.id == still })?.frame
+        {
+            next = next.map {
+                $0.moved(before.minX - now.minX, before.minY - now.minY)
+            }
+        }
+        resting = rest
+        windows = next
+        appendFullScreen(
+            rest.windows.map(\.info).filter { $0.block == .fullScreen }
+        )
+        marks = desk.marks
+        forgetGone()
+    }
+
+    func endPreview() {
+        guard let rest = resting else { return }
+        resting = nil
+        windows = rest.windows
+        marks = rest.marks
+        forgetGone()
     }
 
     /// A Scrolling row is laid out about its focused window: moves the
@@ -231,7 +256,7 @@ final class SpaceOverviewSpace {
             drawn[window.id] = next
             if next != to { busy = true }
         }
-        if let id = flying, drawn[id] == window(id)?.frame { flying = nil }
+        flying = flying.filter { drawn[$0] != window($0)?.frame }
         return busy
     }
 

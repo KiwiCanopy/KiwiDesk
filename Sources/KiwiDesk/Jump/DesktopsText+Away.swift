@@ -51,4 +51,13 @@ extension DesktopsText {
             "This macOS can’t move windows between Desktops"
         )
     }
+
+    /// The footer's sentence where a row has room for the Desktop's
+    /// name alone (#4233).
+    static func swapRefusal(_ block: JumpSwapBlock) -> String {
+        guard case .otherDesktop = block else {
+            return JumpRowText.refusal(block)
+        }
+        return moveRefusal(.onAnotherDesktop)
+    }
 }

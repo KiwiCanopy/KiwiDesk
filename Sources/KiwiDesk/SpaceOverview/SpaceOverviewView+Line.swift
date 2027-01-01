@@ -8,12 +8,17 @@ extension SpaceOverviewView {
     private static let entryGap: CGFloat = 8
 
     func drawLine() {
+        guard showsLine else {
+            line.isHidden = true
+            entry.isHidden = true
+            return
+        }
         let face = ShelfChipView.Face(
             SpaceOverviewLine.parts(model),
             isBold: false,
             height: Self.lineHeight
         )
-        let shows = showsLine && !face.parts.isEmpty
+        let shows = !face.parts.isEmpty
         let most = bounds.width - 40
         let width = min(line.width(face, in: look), most)
         let entryFace = ShelfChipView.Face(

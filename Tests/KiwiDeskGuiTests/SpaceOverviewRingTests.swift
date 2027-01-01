@@ -164,7 +164,7 @@ struct SpaceOverviewRingTests {
         rig.model.drag(to: CGPoint(x: over.x, y: over.y - 80))
         rig.model.drop(cancel: true)
         view.draw()
-        #expect(rig.model.columns[0].spaces[1].flying == WindowID(2))
+        #expect(rig.model.columns[0].spaces[1].flying == [WindowID(2)])
         #expect(order(view) == ["1", "gap", "ring", "2"])
         rig.rest()
         view.draw()
