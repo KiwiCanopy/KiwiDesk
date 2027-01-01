@@ -67,19 +67,17 @@ extension SettingsModel {
     private func keepHere(_ row: String, isOff: Bool) {
         guard let editing = reachProfile else { return }
         let subject = ReachSubject(family: .gesture, key: row)
-        let stored = storedRule(of: subject)
-        let origin = stored?.key ?? row
-        if !isOff {
-            // One direction went; the others stay, here alone too. A row
-            // no file has keeps its ticks.
-            guard stored != nil else { return }
-            reachEdits.reach[.gesture, default: [:]][row] =
-                ReachPick(reach: .listed([editing]))
-        } else if reachEdits.removal[.gesture]?[origin] == nil {
-            // A trash the user answered stands; on a moved row's new key
-            // it is another rule's.
+        guard !isOff else {
+            // A trash the user answered stands, as the row is no longer
+            // the stored rule (`storedRule`).
             recordRemoval(.gesture, row, .here)
+            return
         }
+        // One direction went; the others stay, here alone too. A row no
+        // file has keeps its ticks.
+        guard storedRule(of: subject) != nil else { return }
+        reachEdits.reach[.gesture, default: [:]][row] =
+            ReachPick(reach: .listed([editing]))
     }
 
     /// Each saved switch to `stored`, a layer whose delete is taken
