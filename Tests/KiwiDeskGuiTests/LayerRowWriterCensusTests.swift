@@ -74,7 +74,7 @@ struct LayerRowWriterCensusTests {
             ),
         "KiwiDeskCore/Commands/KiwiCore+ShortcutBaseLeft.swift":
             (
-                1,
+                2,
                 "set_shortcut_base's answer (#4363): a copy of the shared"
                     + " rows, less the page's, never stored"
             ),
@@ -160,21 +160,24 @@ struct LayerRowWriterCensusTests {
         "KiwiDeskCore/Config/KeyLayer.swift": (1, "the initializer"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+ShortcutBase.swift":
             (
-                2,
+                1,
                 "a profile following the Shortcuts use switch: keeps a"
                     + " shared row its own row would replace at the new"
                     + " chord on the old one, the one chord that row"
-                    + " has there (#2460, KeyLayerOverrideFollowTests);"
-                    + " takes one that stayed for a holder it leaves out"
-                    + " as its own, the old chord left out (#4579,"
+                    + " has there (#2460, KeyLayerOverrideFollowTests)"
+            ),
+        "KiwiDeskCore/Config/HeldChords.swift":
+            (
+                2,
+                "rows that run nothing hold chords through the base switch"
+                    + " and leave again: adds none (#4579,"
                     + " LayerRevertRenameTests)"
             ),
         "KiwiDesk/Settings/SettingsModel+HeldChords.swift":
             (
-                2,
-                "a deleted layer's rows hold their chords through the base"
-                    + " switch and leave again: adds none (#4579,"
-                    + " LayerRevertRenameTests)"
+                1,
+                "a copy of the saved page with the rows its profile leaves"
+                    + " out, never stored (#4579)"
             ),
         "KiwiDesk/Settings/Components/KiwiVision/"
             + "KiwiVisionLensHeader.swift":

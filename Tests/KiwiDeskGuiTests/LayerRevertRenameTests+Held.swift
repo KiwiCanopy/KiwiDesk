@@ -1,0 +1,123 @@
+import Foundation
+import Testing
+
+@testable import KiwiDesk
+@testable import KiwiDeskCore
+
+/// The chords a base switch holds: what the profile left out, and what
+/// the draft took off in this profile alone (#4579).
+extension LayerRevertRenameTests {
+    /// Home still has the switch. Work's shared focus stays beside it, so
+    /// an edit of it, on either side of the switch, is one for everyone.
+    @Test(
+        "a layer deleted here in an earlier Save keeps its chords",
+        arguments: After.allCases,
+        [true, false]
+    )
+    func savedDeleteThenSwitch(after: After, switchFirst: Bool) throws {
+        let kept = try makeModel()
+        try after.prepare(kept)
+        try after.apply(kept, switchFirst: switchFirst)
+        let model = try makeModel()
+        try after.prepare(model)
+        model.deleteLayer("Other", .here)
+        try #require(model.saveRuleReach() == .landed)
+        model.reload()
+        try after.apply(model, switchFirst: switchFirst)
+        #expect(try state(model)[1] == state(kept)[1])
+        #expect(try state(model)[3] == state(kept)[3])
+        #expect(
+            model.encodedReach?.gestures.resolved(for: "Home")
+                == kept.encodedReach?.gestures.resolved(for: "Home")
+        )
+    }
+
+    @Test("a base switch there and back changes nothing a profile left out")
+    func savedDeleteThereAndBack() throws {
+        let model = try makeModel()
+        model.deleteLayer("Other", .here)
+        try #require(model.saveRuleReach() == .landed)
+        model.reload()
+        let page = model.config
+        model.setShortcutBase(.hyper)
+        let rows = SettingsDiffRowSource.rows(for: model)
+        #expect(rows.map(\.key) == [.shortcuts(.shortcutBase)])
+        model.setShortcutBase(.standard)
+        #expect(model.config == page)
+    }
+
+    /// A held chord decides nothing about an action's one key.
+    @Test("a Space's new chord outlives a base switch beside its held digit")
+    func heldDigitDropsNoRow() throws {
+        let model = try makeModel()
+        let at = try #require(
+            model.config.layers.firstIndex { $0.name == "Coding" }
+        )
+        let index = try #require(
+            model.config.layers[at].bindings.firstIndex {
+                $0.lua == space("1")
+            }
+        )
+        let digit = model.config.layers[at].bindings.remove(at: index)
+        model.reachEdits.removal = [.key: [digit.id.uuidString: .here]]
+        model.config.layers[at].bindings.append(row("p", space("1")))
+        model.setShortcutBase(.hyper)
+        #expect(
+            model.config.layers[at].bindings.contains {
+                $0.lua == space("1") && $0.combo.hasSuffix("+p")
+            }
+        )
+    }
+
+    /// Home has the switch after a trash here as after a delete.
+    @Test("a switch trashed here keeps its chord in another profile")
+    func trashHereThenSwitch() throws {
+        let kept = try makeModel()
+        kept.setShortcutBase(.hyper)
+        let model = try makeModel()
+        let at = try #require(
+            model.config.layers.firstIndex { $0.name == "Coding" }
+        )
+        let row = model.config.layers[at].bindings.remove(at: 0)
+        try #require(row.lua == KeyLayerEdits.switchLua("Other"))
+        model.config.gesture["Coding"][hyper] = nil
+        model.reachEdits.removal = [
+            .key: [row.id.uuidString: .here],
+            .gesture: [LayerGestureKey("Coding", hyper).spelling: .here],
+        ]
+        model.setShortcutBase(.hyper)
+        #expect(try state(model)[1] == state(kept)[1])
+        #expect(try state(model)[3] == state(kept)[3])
+        #expect(
+            model.encodedReach?.gestures.resolved(for: "Home")
+                == kept.encodedReach?.gestures.resolved(for: "Home")
+        )
+    }
+
+    /// Neither row was the user's choice, and neither is from before.
+    @Test("what a held chord keeps on ⌃⌥ names the deleted layer's row")
+    func leftRowsNameTheHolder() throws {
+        let model = try makeModel()
+        model.deleteLayer("Other", .here)
+        model.setShortcutBase(.hyper)
+        let row = try #require(
+            model.rowsLeftOnStandard.first {
+                $0.row.lua == left && !$0.row.isSequence
+            }
+        )
+        guard case .taken(_, let holder) = row.reason else {
+            Issue.record("\(row.reason)")
+            return
+        }
+        #expect(holder.lua == KeyLayerEdits.switchLua("Other"))
+        let gesture = try #require(
+            model.gestureRowsLeftOnStandard.first { $0.key == held }
+        )
+        guard case .taken(let target, let action) = gesture.reason else {
+            Issue.record("\(gesture.reason)")
+            return
+        }
+        #expect(target == hyper)
+        #expect(action.layerSwitches == ["Other"])
+    }
+}

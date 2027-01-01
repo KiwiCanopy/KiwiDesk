@@ -55,7 +55,6 @@ extension SettingsModel {
             shortcutBase: .hyper,
             layer: layer
         )
-        // A gesture a delete of this draft took keeps its key until the Save.
         let holders = held.reduce(into: resolved) { all, gesture in
             guard gesture.key.layer == layer, all[gesture.key.key] == nil
             else { return }

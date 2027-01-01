@@ -36,24 +36,6 @@ extension LayerRevertRenameTests {
         #expect(files.gestures.resolved(for: "Work") == page)
     }
 
-    /// Before the draft, so the page never had the switch.
-    @Test("the same where the profile left the layer out long ago")
-    func savedDeleteThenSwitch() throws {
-        let kept = try makeModel()
-        kept.setShortcutBase(.hyper)
-        let model = try makeModel()
-        model.deleteLayer("Other", .here)
-        try #require(model.saveRuleReach() == .landed)
-        model.reload()
-        model.setShortcutBase(.hyper)
-        #expect(try state(model)[1] == state(kept)[1])
-        #expect(try state(model)[3] == state(kept)[3])
-        #expect(
-            model.encodedReach?.gestures.resolved(for: "Home")
-                == kept.encodedReach?.gestures.resolved(for: "Home")
-        )
-    }
-
     @Test(
         "the base's ↺ gives untouched gestures back as saved",
         arguments: [RuleRemoval.here, .everywhere],
@@ -139,6 +121,10 @@ extension LayerRevertRenameTests {
         case base, renamed, thereAndBack, moved, trashed, edited, sequence
         case lens
 
+        private var endsOn: ShortcutBase {
+            self == .thereAndBack ? .standard : .hyper
+        }
+
         /// The switch on `⌃⌥` and the focus on `✦`, or a sequence that
         /// holds the switch.
         @MainActor func prepare(_ model: SettingsModel) throws {
@@ -171,14 +157,18 @@ extension LayerRevertRenameTests {
             model.reload()
         }
 
-        @MainActor func apply(_ model: SettingsModel) throws {
-            model.setShortcutBase(.hyper)
+        @MainActor func apply(
+            _ model: SettingsModel,
+            switchFirst: Bool = true
+        ) throws {
+            if switchFirst { model.setShortcutBase(.hyper) }
+            defer { model.setShortcutBase(endsOn) }
             let at = GestureKey(.tap4, [.control, .option])
             let left = "KiwiDesk.focus(\"left\")"
             switch self {
             case .base, .sequence: break
             case .lens: model.deleteLens("Writing")
-            case .thereAndBack: model.setShortcutBase(.standard)
+            case .thereAndBack: model.setShortcutBase(.hyper)
             case .renamed: model.renameLayer("Coding", to: "Code")
             case .moved, .edited, .trashed:
                 let coding = try #require(
@@ -233,58 +223,6 @@ extension LayerRevertRenameTests {
             model.encodedReach?.gestures.resolved(for: "Home")
                 == kept.encodedReach?.gestures.resolved(for: "Home")
         )
-    }
-
-    /// Home has the switch after a trash here as after a delete.
-    @Test("a switch trashed here keeps its chord in another profile")
-    func trashHereThenSwitch() throws {
-        let kept = try makeModel()
-        kept.setShortcutBase(.hyper)
-        let model = try makeModel()
-        let at = try #require(
-            model.config.layers.firstIndex { $0.name == "Coding" }
-        )
-        let row = model.config.layers[at].bindings.remove(at: 0)
-        try #require(row.lua == KeyLayerEdits.switchLua("Other"))
-        model.config.gesture["Coding"][hyper] = nil
-        model.reachEdits.removal = [
-            .key: [row.id.uuidString: .here],
-            .gesture: [LayerGestureKey("Coding", hyper).spelling: .here],
-        ]
-        model.setShortcutBase(.hyper)
-        #expect(try state(model)[1] == state(kept)[1])
-        #expect(try state(model)[3] == state(kept)[3])
-        #expect(
-            model.encodedReach?.gestures.resolved(for: "Home")
-                == kept.encodedReach?.gestures.resolved(for: "Home")
-        )
-    }
-
-    /// Neither row was the user's choice, and neither is from before.
-    @Test("what a held chord keeps on ⌃⌥ names the deleted layer's row")
-    func leftRowsNameTheHolder() throws {
-        let model = try makeModel()
-        model.deleteLayer("Other", .here)
-        model.setShortcutBase(.hyper)
-        let row = try #require(
-            model.rowsLeftOnStandard.first {
-                $0.row.lua == left && !$0.row.isSequence
-            }
-        )
-        guard case .taken(_, let holder) = row.reason else {
-            Issue.record("\(row.reason)")
-            return
-        }
-        #expect(holder.lua == KeyLayerEdits.switchLua("Other"))
-        let gesture = try #require(
-            model.gestureRowsLeftOnStandard.first { $0.key == held }
-        )
-        guard case .taken(let target, let action) = gesture.reason else {
-            Issue.record("\(gesture.reason)")
-            return
-        }
-        #expect(target == hyper)
-        #expect(action.layerSwitches == ["Other"])
     }
 
     func expectSame(_ model: SettingsModel, _ kept: SettingsModel) throws {

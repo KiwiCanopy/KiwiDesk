@@ -5,12 +5,13 @@ extension SettingsValueReadout {
     static func shortcutsRows(
         _ key: ShortcutsKey,
         old: GuiConfig,
-        new: GuiConfig
+        new: GuiConfig,
+        held: HeldChords = HeldChords()
     ) -> [SettingsDiffRow] {
         let census = SettingKey.shortcuts(key)
         switch key {
         case .layers:
-            return shortcutsLayerRows(census, old: old, new: new)
+            return shortcutsLayerRows(census, old: old, new: new, held: held)
         case .layersIcon:
             return shortcutsIconRows(census, old: old, new: new)
         case .focusDir, .screenLast, .spaceStep, .spaceHistoryStep,
@@ -64,7 +65,14 @@ extension SettingsValueReadout {
         case .gestureBindings:
             // The keys the base switch moved are its own row's
             // (#3444), as the layers' are.
-            let old = old.onShortcutBase(new.shortcutBase)
+            var old = old
+            if old.shortcutBase != new.shortcutBase {
+                ShortcutBaseSwitch.apply(
+                    new.shortcutBase,
+                    to: &old,
+                    holding: held
+                )
+            }
             return gestureRows(
                 old: old.gesture,
                 new: new.gesture,
@@ -87,14 +95,19 @@ extension SettingsValueReadout {
     private static func shortcutsLayerRows(
         _ census: SettingKey,
         old: GuiConfig,
-        new: GuiConfig
+        new: GuiConfig,
+        held: HeldChords
     ) -> [SettingsDiffRow] {
         // The rows the base switch moved are narrated by its own
         // row (#2460): compare against the old draft switched the
         // same way, so only the user's other edits list here.
         var old = old
         if old.shortcutBase != new.shortcutBase {
-            ShortcutBaseSwitch.apply(new.shortcutBase, to: &old)
+            ShortcutBaseSwitch.apply(
+                new.shortcutBase,
+                to: &old,
+                holding: held
+            )
         }
         let labels = shortcutsActionLabels(old: old, new: new)
         let oldByName = shortcutsLayersByName(old.layers)

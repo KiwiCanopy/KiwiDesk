@@ -22,9 +22,6 @@ public enum GestureBaseSwitch {
         /// Each moved key's new key and what the old one resolved to
         /// (nil for a seed the map had turned off).
         public var moves: [GestureKey: Move]
-        /// The same for each key `kept` names: what the switch would
-        /// have done without the holder.
-        public var blocked: [GestureKey: Move] = [:]
         public var kept: [Kept]
     }
 
@@ -69,7 +66,6 @@ public enum GestureBaseSwitch {
         }
         var moves: [GestureKey: Move] = [:]
         var kept: [Kept] = []
-        var blocked: [GestureKey: Move] = [:]
         for key in keys.sorted() {
             guard let to = target(key) else { continue }
             let action = resolved(key)
@@ -78,13 +74,12 @@ public enum GestureBaseSwitch {
                 guard let action else { continue }
                 out[key] = entry(action, at: key)
                 kept.append(Kept(key: key, target: to, holder: to))
-                blocked[key] = Move(to: to, action: action)
                 continue
             }
             moves[key] = Move(to: to, action: action)
             out[to] = entry(action, at: to)
         }
-        return Moved(map: out, moves: moves, blocked: blocked, kept: kept)
+        return Moved(map: out, moves: moves, kept: kept)
     }
 }
 
@@ -112,19 +107,11 @@ extension GestureMap {
     /// rule): a tombstone on an old key takes the new one; a base
     /// row this override replaced at its old key is left out at the
     /// new one; and a base row its own row now replaces at the new
-    /// key stays on the old one as the profile's own. A base row that
-    /// stayed for a holder this override turns off moves here all the
-    /// same, as the profile's own (#4579).
+    /// key stays on the old one as the profile's own.
     public func following(
-        _ moves: [GestureKey: GestureBaseSwitch.Move],
-        blocked: [GestureKey: GestureBaseSwitch.Move] = [:]
+        _ moves: [GestureKey: GestureBaseSwitch.Move]
     ) -> GestureMap {
         var out = self
-        for (old, move) in blocked
-        where entries[old] == nil && entries[move.to] == .unbound {
-            out[old] = .unbound
-            out[move.to] = move.action.map { .bound($0) }
-        }
         for (old, move) in moves.sorted(by: { $0.key < $1.key }) {
             let ownNew = entries[move.to] != nil
             switch entries[old] {
