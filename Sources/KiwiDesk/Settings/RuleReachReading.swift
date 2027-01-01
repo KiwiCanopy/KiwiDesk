@@ -13,10 +13,12 @@ struct RuleReachReading: Equatable {
     /// Whether a shared rule exists for this row's subject, which a
     /// profile created later inherits.
     let hasShared: Bool
-    /// The profiles that resolve this row's value, `editing` too —
-    /// or, while a picked list waits for a value, the ticked ones.
+    /// The profiles that hold this row's value as `editing` does,
+    /// followed or their own, `editing` too — or, while a picked list
+    /// waits for a value, the ticked ones.
     var users: Set<String>
-    /// Profiles resolving a DIFFERENT value, in its words.
+    /// The other profiles with a value, in its words: a different one,
+    /// or an equal one that is shared on one side alone (#4448).
     let own: [String: String]
     /// Those of `own` whose value is the shared rule.
     let ownIsShared: Set<String>

@@ -240,7 +240,8 @@ extension SettingsModel {
 
     // MARK: - Internals
 
-    private func reading(
+    /// The checklist of `family`'s row for `app`.
+    func reading(
         _ family: RuleFamily,
         _ app: String
     ) -> RuleReachReading? {
@@ -270,12 +271,12 @@ extension SettingsModel {
     ) -> RuleReachReading? {
         guard let editing = reachProfile else { return nil }
         let key = app
-        let value = table.resolved(key, for: editing)
+        // A value of its own is no shared one, equal or not (#4448).
+        let sharers = table.sharers(of: key, editing: editing)
         var own: [String: String] = [:]
         var ownIsShared: Set<String> = []
-        for profile in table.profiles where profile != editing {
-            guard let other = table.resolved(key, for: profile),
-                other != value
+        for profile in table.profiles where !sharers.contains(profile) {
+            guard let other = table.resolved(key, for: profile)
             else { continue }
             own[profile] = describe(other)
             if table.follows(key, profile) { ownIsShared.insert(profile) }
@@ -288,11 +289,7 @@ extension SettingsModel {
             unreadable: unreadable,
             shared: table.follows(key, editing),
             hasShared: table.base[key] != nil,
-            users: Set(
-                table.profiles.filter {
-                    value != nil && table.resolved(key, for: $0) == value
-                }
-            ).union([editing]),
+            users: sharers,
             own: own,
             ownIsShared: ownIsShared,
             // Only the shared rule's own row names who left it out.

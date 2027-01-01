@@ -6,35 +6,28 @@ import Foundation
 /// Settings write of a base takes, so it retiles as the verbs do.
 extension KiwiCore {
     /// Writes `name`'s own start and hide values from the tables:
-    /// nil where the profile follows the base.
+    /// one equal to the base included (#4448), nil where it follows.
     func writeTilingToggle(
         start: RuleReachTable<Bool>,
         hides: RuleReachTable<Bool>,
         for name: String,
         into settings: inout TilingToggleSettings
     ) {
-        let base = appWideSettled
         typealias Table = RuleReachTable<Bool>
         if !(start.touched[name] ?? []).isEmpty {
-            settings.start = start.tilingOverride(
-                Table.tilingStartKey,
-                for: name,
-                fallback: base.tilingStartGlobal
-            )
+            settings.start = start.tilingOwn(Table.tilingStartKey, for: name)
         }
         let touched = hides.touched[name] ?? []
         if touched.contains(Table.offHidesBordersKey) {
-            settings.offHidesBorders = hides.tilingOverride(
+            settings.offHidesBorders = hides.tilingOwn(
                 Table.offHidesBordersKey,
-                for: name,
-                fallback: base.tilingOffHidesBorders
+                for: name
             )
         }
         if touched.contains(Table.offHidesBarsKey) {
-            settings.offHidesBars = hides.tilingOverride(
+            settings.offHidesBars = hides.tilingOwn(
                 Table.offHidesBarsKey,
-                for: name,
-                fallback: base.tilingOffHidesBars
+                for: name
             )
         }
     }

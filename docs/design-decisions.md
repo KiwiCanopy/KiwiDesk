@@ -10403,6 +10403,32 @@ Save at All profiles collapses a value equal to the shared one. The
 cost, on a `main` build only, is a profile holding an explicit
 `false` that shows as its own value until that Save.
 
+:::unreleased
+*Amended (#4448):* only a tick joins such a profile to the shared
+value now: its own "All profiles", or its box under another's. See
+"A profile's own value stays its own" below.
+
+*A profile's own value stays its own, equal to the shared one or not*
+(#4448). A value set for some profiles is stored in each of them, and
+a later change of the shared one leaves it. Before, a value edited to
+equal the shared one was dropped and followed it from then on, so
+whether a profile kept its value depended on what another profile
+held at that moment, which no row showed. The rule holds for every
+checklist but a shortcut's: app, title, Float and Tile rules, gestures,
+scrolling, the Space history, the layout cycle, focus wrap and the
+tiling toggle, and for a copy or a Save as New. Unticking "All
+profiles" alone therefore makes the value the ticked profiles' own,
+and the save pill lists that as a change of reach. Ticking it is the
+one way back, save a Restore Defaults for one profile, which follows
+the shared value again where that is the default. A shortcut keeps its
+own rule: a copy of a shared one follows it (#4299).
+
+*No migration.* A profile saved earlier may hold a value equal to the
+shared one. It reads as that profile's own, since the file says so and
+nothing tells a deliberate one from a leftover. The cost: such a
+profile no longer follows until "All profiles" is ticked there.
+:::
+
 *The per-Space start stays Lua-only.* `tiling.start_override` has
 no row, and a Space's Customize badge and Reset leave it alone: a
 Lua-set value is the script's to clear.

@@ -29,12 +29,8 @@ extension RuleReachTable {
         case .shared(let joining):
             let joined = joining.union([editing])
             let kept = Set(
-                profiles.filter { profile in
-                    // An entry equal to the base reads as following it.
-                    guard !joined.contains(profile),
-                        let entry = entries[profile]?[key]
-                    else { return false }
-                    return entry == nil || entry != base[key]
+                profiles.filter {
+                    !joined.contains($0) && entries[$0]?[key] != nil
                 }
             )
             setBase(key, nil)
@@ -58,7 +54,7 @@ extension RuleReachTable {
     }
 
     /// A left-out mark goes with the shared rule it left out.
-    private mutating func dropIdleMarks(_ key: String) {
+    mutating func dropIdleMarks(_ key: String) {
         guard base[key] == nil else { return }
         for profile in profiles where entries[profile]?[key] == .some(nil) {
             setEntry(key, for: profile, .none)

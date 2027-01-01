@@ -1021,10 +1021,9 @@ ignore rule also opts a misbehaving tabbed app out.
 
 An App Rules row's **Applies to** picks the profiles its rule
 reaches: **All profiles** keeps the rule in `gui.json`, and
-otherwise a ticked profile whose value differs from the shared
-one stores it in its own JSON. A new value reaches only the
-ticked profiles; the others keep theirs, and the trash removes a
-rule.
+otherwise each ticked profile stores it in its own JSON. A new
+value reaches only the ticked profiles; the others keep theirs,
+and the trash removes a rule.
 Removing a shared rule from one profile stores a `null` there.
 
 A profile stores a sparse diff: `app_rules` maps apps to spaces,

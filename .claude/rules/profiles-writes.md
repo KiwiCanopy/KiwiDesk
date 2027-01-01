@@ -175,7 +175,13 @@ is not rewritten (`RuleReachTableTests` ▸
 table's own entries, never as a difference of resolved values: an
 own value equal to the shared one is still the profile's (#4415,
 `ScrollGestureReachTests` ▸ `editKeepsAnotherOwnValue`), save a
-shortcut's copy, which profiles-keymap.md drops. A write that does
+shortcut's copy, which profiles-keymap.md drops. Ask whether a profile
+follows through `RuleReachTable.follows`, which reads the entry, never
+by comparing its value with the shared one (#4448,
+`RuleReachTableTests` ▸ `equalEntryIsOwn`, `OwnValueStaysTests`); a
+family stored as a difference writes an equal own value explicitly,
+and a tick that moves no value is still a row of the save pill
+(`ReachTickDirtyTests` ▸ `untickIsKept`). A write that does
 diff, a copy's, puts those values back through `Profile.keepOwnValues`,
 and a family new to it joins there (`ProfileCopyOwnValueTests`, #4417).
 Move a row to another key through `carryPick`, which records the stored

@@ -33,13 +33,14 @@ struct RuleReachTableTests {
         #expect(t.differing("mail", editing: "Work").isEmpty)
     }
 
-    @Test("An entry equal to the base still follows it")
-    func redundantEntryFollows() {
+    @Test("An entry equal to the base is the profile's own (#4448)")
+    func equalEntryIsOwn() {
         let t = RuleReachTable<SpaceID>.appRules(
             base: ["slack": 2],
             overrides: [("Work", AppRuleOverride(rules: ["slack": 2]))]
         )
-        #expect(t.reach(of: "slack", editing: "Work").isShared)
+        #expect(!t.follows("slack", "Work"))
+        #expect(t.reach(of: "slack", editing: "Work") == .listed(["Work"]))
     }
 
     @Test("A new value for a list reaches the ticked, not the base")
@@ -59,8 +60,8 @@ struct RuleReachTableTests {
         #expect(t.touched["Travel"] == nil)
     }
 
-    @Test("Unticking with no new value changes nothing")
-    func untickAloneIsInert() {
+    @Test("Unticking with no new value makes it the ticked ones' own")
+    func untickAloneOwns() {
         var t = table
         t.apply(
             "mail",
@@ -68,8 +69,8 @@ struct RuleReachTableTests {
             reach: .listed(["Work"]),
             editing: "Work"
         )
-        #expect(t == table)
-        #expect(t.touched.isEmpty && t.baseTouched.isEmpty)
+        #expect(t.entries["Work"]?["mail"] == .some(1))
+        #expect(t.touched == ["Work": ["mail"]] && t.baseTouched.isEmpty)
     }
 
     @Test("Unticking keeps an entry equal to the base; ticking drops it")

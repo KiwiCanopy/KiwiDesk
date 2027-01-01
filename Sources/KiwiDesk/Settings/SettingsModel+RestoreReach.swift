@@ -34,8 +34,9 @@ struct RestoreSeeds<Value: Hashable & Sendable> {
 extension SettingsModel {
     /// Stages a restore's reach on the draft (#3248) over `stored`,
     /// the family's table before any row edit. `.here` keeps each
-    /// moved key on the edited profile and leaves each dropped one
-    /// out there. `.everyProfile` shares every shared seed with all
+    /// moved key on the edited profile, following the shared value
+    /// where that is the default, and leaves each dropped one out
+    /// there. `.everyProfile` shares every shared seed with all
     /// profiles, and keeps a moved row no seed shares on the edited
     /// profile, as `.here` does. A pick the stored reach already
     /// answers is cleared rather than staged, so a restore nobody
@@ -70,6 +71,11 @@ extension SettingsModel {
             }
         }
         for key in restore.moved where sharing[key] == nil {
+            // Back on the shared value, the page follows it again; any
+            // other default is its own (#4448).
+            let pick =
+                restore.after[key] == stored.base[key]
+                ? RuleReach.shared(joining: []) : alone
             // A pick the stored reach already answers is cleared, so
             // an earlier pick on the row cannot carry the restore.
             let answered =
@@ -77,9 +83,9 @@ extension SettingsModel {
                     of: key,
                     editing: editing,
                     isLoaded: reachIsLoaded
-                ) == alone
+                ) == pick
             reachEdits.reach[family, default: [:]][key] =
-                answered ? nil : ReachPick(reach: alone)
+                answered ? nil : ReachPick(reach: pick)
         }
         for key in sharing.keys {
             reachEdits.reach[family, default: [:]][key] =

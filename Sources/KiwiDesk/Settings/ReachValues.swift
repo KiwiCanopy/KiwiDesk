@@ -7,9 +7,35 @@ struct ReachValues<Value: Hashable> {
     let profiles: [String]
     let shared: [String: [Value]]
     private let byProfile: [String: [String: [Value]]]
+    /// How a profile's value reaches, nil where the family keeps no
+    /// value equal to the shared one as its own (a shortcut's).
+    private let reach: (String, String) -> RuleReach?
 
     func held(_ key: String, _ profile: String) -> [Value] {
         byProfile[profile]?[key] ?? []
+    }
+
+    /// The profiles whose value moved between following the shared one
+    /// and being their own, the value itself staying (#4448).
+    func regrounded(_ key: String, to new: Self) -> [String] {
+        profiles.filter { profile in
+            guard !held(key, profile).isEmpty,
+                held(key, profile) == new.held(key, profile),
+                let old = reach(key, profile),
+                let now = new.reach(key, profile)
+            else { return false }
+            return old.isShared != now.isShared
+        }
+    }
+
+    /// The reach column's words for `profile`'s value.
+    func reachWords(_ key: String, _ profile: String) -> String? {
+        switch reach(key, profile) {
+        case .shared?: RuleReachWords.allProfiles
+        case .listed(let members)?:
+            RuleReachWords.listed(profiles.filter(members.contains))
+        case nil: nil
+        }
     }
 
     /// Every subject the base or a profile holds a value for.
@@ -27,6 +53,7 @@ extension ReachValues where Value: Sendable {
                 ($0, table.resolved(for: $0).mapValues { [$0] })
             }
         )
+        reach = { table.reach(of: $0, editing: $1) }
     }
 }
 
@@ -48,5 +75,6 @@ extension ReachValues where Value == String {
                 ($0, values(table.rows(for: $0)))
             }
         )
+        reach = { _, _ in nil }
     }
 }
