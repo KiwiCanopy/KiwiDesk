@@ -28,6 +28,13 @@ extension KiwiCore {
     /// where that side is up; refused where the side is off.
     @discardableResult
     public func showKiwiHub(_ side: KiwiHubSide) -> CommandResponse {
+        // Ahead of the refusal: the swipe ends the overview also where
+        // the side is off (#4528).
+        if side == .spaces, mouse.gestures.isRunningLua,
+            mouse.gestures.closeSpaceOverview()
+        {
+            return .ok()
+        }
         if let refusal = offRefusal(side) { return refusal }
         uiBridge.onKiwihubShow(side)
         return .ok()

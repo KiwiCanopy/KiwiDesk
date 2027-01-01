@@ -83,7 +83,7 @@ public enum GestureSeeds {
     /// The seeds on `⌃⌥` (#1873 ▸ Ruling 2026-11-15); a reader
     /// takes `seeds(on:)`, which moves them onto the stored base
     /// (#3444). The trackpad ladder: two fingers move between
-    /// windows, three between Spaces and their overview, four
+    /// windows, three between Spaces and their overviews, four
     /// between screens; every consumed slot holds ⌃⌥, so a bare
     /// macOS gesture stays macOS's. ⌃⌥ drag moves and ⌃⌥⇧ drag
     /// resizes, ⇧ being the variant as on the keyboard ladder.
@@ -98,7 +98,10 @@ public enum GestureSeeds {
         GestureKey(.swipe3, pan): .split(
             GestureSplit(
                 axes: [.leftRight: .space],
-                arms: [.up: navigationStep(KiwiHubSide.spaces.lua)]
+                arms: [
+                    .up: navigationStep(KiwiCore.spaceOverviewLua),
+                    .down: navigationStep(KiwiHubSide.spaces.lua),
+                ]
             )
         ),
         GestureKey(.swipe4, pan): .family(.display),

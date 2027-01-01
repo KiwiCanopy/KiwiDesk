@@ -2975,7 +2975,7 @@
   "shortcuts.gestures.list.restore": "回復預設值",
   "shortcuts.gestures.list.restore_ask": "其他描述檔也變更了這些手勢。",
   "shortcuts.gestures.list.restore_keeps": "你加入的手勢會保留。",
-  "shortcuts.gestures.list.trackpad_help_steps": "為點一下、滑動、靠攏、分開或旋轉指定動作；點一下可以不使用按鍵。兩指在視窗間移動，三指在空間之間移動，四指在螢幕間移動；三指向上滑動會在 KiwiHub 中顯示你的空間。在視窗間移動的兩指滑動可以滑多遠就走多遠，在捲動空間中，整排會跟著手指移動；其他滑動每次走一步。為某個方向單獨指定動作後，該方向每次滑動執行一次。",
+  "shortcuts.gestures.list.trackpad_help_overview": "為點一下、滑動、靠攏、分開或旋轉指定動作；點一下可以不使用按鍵。兩指在視窗間移動，三指在空間之間移動，四指在螢幕間移動；三指向上滑動會打開空間總覽，向下滑動會在 KiwiHub 中顯示你的空間。在視窗間移動的兩指滑動可以滑多遠就走多遠，在捲動空間中，整排會跟著手指移動；其他滑動每次走一步。為某個方向單獨指定動作後，該方向每次滑動執行一次。",
   "shortcuts.gestures.mixed_caption": "每個方向每次滑動執行一次，不再隨手指移動。",
   "shortcuts.gestures.mixed_caption_wheel": "無論捲動多遠，每個方向每次捲動只執行一次。",
   "shortcuts.gestures.natural.fixed": "無論「%1$@」如何設定，每個方向都維持你設定的方式。",

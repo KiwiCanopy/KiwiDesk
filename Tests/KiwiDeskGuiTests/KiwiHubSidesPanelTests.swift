@@ -234,9 +234,15 @@ struct KiwiHubSidesPanelTests {
 
     @Test("the Spaces side gesture is not taught while it is off")
     func tourGesture() {
+        // Bound as up, the way the row reads it (#4528).
+        let swipe = GestureKey(.swipe3, [.control, .option])
+        var bound = GestureSeeds.seeds(on: .standard)
+        bound[swipe] = .split([
+            .up: LuaAction(lua: KiwiHubSide.spaces.lua, kind: .navigation)
+        ])
         func ids(_ sides: [KiwiHubSide]) -> [String] {
             OnboardingGestures.families(
-                bindings: GestureSeeds.seeds(on: .standard),
+                bindings: bound,
                 screens: 1,
                 layer: nil,
                 sides: sides

@@ -37,11 +37,13 @@ struct DefaultShortcutGenerationTests {
         ShelfLook.pickerLua,
         KiwiHubSide.clipboard.lua,
         "KiwiDesk.focus_space_temporary()",
+        KiwiCore.spaceOverviewLua,
     ]
 
-    /// 2.2.0's swap, on the ⌃⌥⌘ arrows the Space steps now take.
+    /// 2.2.0's swap, on the ⌃⌥⌘ arrows the Space steps and the
+    /// Space overview now take.
     private var swapOnSteps: [KeyBinding] {
-        ["left", "right"].map {
+        ["left", "right", "up", "down"].map {
             KeyBinding(
                 combo: "control+option+command+\($0)",
                 lua: "KiwiDesk.swap(\"\($0)\")",
@@ -57,7 +59,10 @@ struct DefaultShortcutGenerationTests {
             above: 0,
             base: .standard
         )
-        #expect(rows.map(\.lua) == [back, forward] + layoutKeys)
+        #expect(
+            rows.map(\.lua) == [back, forward]
+                + layoutKeys.filter { $0 != KiwiCore.spaceOverviewLua }
+        )
     }
 
     @Test("KiwiVision is generation 4, alone")
@@ -144,6 +149,11 @@ struct DefaultShortcutGenerationTests {
             base: .standard
         )
         for number in 1...DefaultKeybindings.newestGeneration {
+            // An empty one is skipped for good by whoever passes it.
+            #expect(
+                !DefaultKeybindings.rows(ofGeneration: number).isEmpty,
+                "generation \(number) has no rows"
+            )
             for row in DefaultKeybindings.rows(ofGeneration: number) {
                 #expect(
                     seed.contains {

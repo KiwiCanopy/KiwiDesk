@@ -291,6 +291,12 @@
           "lua" : "kiwihub.show(\"spaces\")"
         },
         {
+          "combo" : "control+option+command+up",
+          "kind" : "navigation",
+          "label" : "Show Space overview",
+          "lua" : "space_overview.show()"
+        },
+        {
           "combo" : "control+option+b",
           "kind" : "navigation",
           "label" : "Show clipboard history",
