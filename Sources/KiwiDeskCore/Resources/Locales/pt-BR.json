@@ -2980,7 +2980,7 @@
   "shortcuts.gestures.list.restore": "Restaurar Padrões",
   "shortcuts.gestures.list.restore_ask": "Outros perfis também alteraram estes gestos.",
   "shortcuts.gestures.list.restore_keeps": "Os gestos que você adicionou continuam.",
-  "shortcuts.gestures.list.trackpad_help_steps": "Atribua uma ação a um toque, um deslize, um gesto de juntar ou separar os dedos ou um giro; um toque pode dispensar teclas. Dois dedos passam entre janelas, três entre espaços e quatro entre telas; três dedos para cima mostram seus espaços no KiwiHub. Um deslize com dois dedos que passa entre janelas pode avançar o quanto você deslizar, e em um espaço com Scrolling a fileira segue seus dedos; qualquer outro deslize avança um passo. Dê a uma direção sua própria ação e ela age uma vez por deslize.",
+  "shortcuts.gestures.list.trackpad_help_overview": "Atribua uma ação a um toque, um deslize, um gesto de juntar ou separar os dedos ou um giro; um toque pode dispensar teclas. Dois dedos passam entre janelas, três entre espaços e quatro entre telas; três dedos para cima abrem a visão geral dos espaços, e três para baixo mostram seus espaços no KiwiHub. Um deslize com dois dedos que passa entre janelas pode avançar o quanto você deslizar, e em um espaço com Scrolling a fileira segue seus dedos; qualquer outro deslize avança um passo. Dê a uma direção sua própria ação e ela age uma vez por deslize.",
   "shortcuts.gestures.mixed_caption": "Cada direção age uma vez por deslize e não acompanha mais seus dedos.",
   "shortcuts.gestures.mixed_caption_wheel": "Cada direção age uma vez por rolagem, não importa o quanto você role.",
   "shortcuts.gestures.natural.fixed": "Cada direção fica como você definiu, independentemente de “%1$@”.",

@@ -11,6 +11,19 @@ public final class GestureInputs {
     public private(set) var base = LayerGestures()
     public private(set) var profileOverride: LayerGestures?
     public private(set) var shortcutBase = ShortcutBase.standard
+    /// True while a gesture's own Lua runs, synchronously.
+    private(set) var isRunningLua = false
+    /// Close the Space overview, or KiwiHub, and say whether it was
+    /// up: a gesture that would open one ends the other first (#4528).
+    public var closeSpaceOverview: @MainActor () -> Bool = { false }
+    public var closeKiwiHub: @MainActor () -> Bool = { false }
+
+    func runningLua(_ body: () -> Void) {
+        let outer = isRunningLua
+        isRunningLua = true
+        defer { isRunningLua = outer }
+        body()
+    }
     /// The layer `resolved` is the active layer's of.
     public private(set) var layer = KeyLayer.defaultName
     /// The active layer's seeds, base and override, refusals
