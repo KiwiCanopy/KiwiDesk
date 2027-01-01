@@ -211,8 +211,9 @@ enum RuleReachWords {
     }
 
     /// The ⚠ a shared row owes: a profile that differs does not
-    /// follow a change made under All profiles. A list says who it
-    /// reaches already, so it owes none.
+    /// follow a change made under All profiles. An equal value of its
+    /// own owes none until the shared one changes (#4448), and a list
+    /// says who it reaches already.
     static func differing(_ reading: RuleReachReading) -> String? {
         guard reading.shared else { return nil }
         let names = reading.differing

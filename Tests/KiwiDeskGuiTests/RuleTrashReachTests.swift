@@ -28,8 +28,12 @@ struct RuleTrashReachTests {
     }
 
     /// Work loaded, Home and Travel stored; the rules are shared, or
-    /// each profile has the Space rule as its own.
-    private func makeModel(owned: Bool = false) throws -> SettingsModel {
+    /// each profile has the Space rule as its own; `owners` have it so
+    /// beside the equal shared one.
+    private func makeModel(
+        owned: Bool = false,
+        owners: Set<String> = []
+    ) throws -> SettingsModel {
         LocalizationManager.shared.select("en")
         let core = makeTestCore()
         var config = GuiConfig()
@@ -41,9 +45,13 @@ struct RuleTrashReachTests {
             config.tileRules = [Self.app]
         }
         try core.guiConfigStore.save(config)
-        try core.profiles.save(profile("Work", owns: owned))
+        try core.profiles.save(
+            profile("Work", owns: owned || owners.contains("Work"))
+        )
         for name in ["Home", "Travel"] {
-            try core.profiles.write(profile(name, owns: owned))
+            try core.profiles.write(
+                profile(name, owns: owned || owners.contains(name))
+            )
         }
         let model = makeTestModel(core: core)
         model.reload()
@@ -108,6 +116,40 @@ struct RuleTrashReachTests {
         #expect(try !has(model, .space, "Work"))
         #expect(try !has(model, .space, "Home"))
         #expect(try has(model, .space, "Travel"))
+    }
+
+    /// Who still has the Space rule once Work's trash is saved.
+    private func left(_ model: SettingsModel) throws -> [String] {
+        model.removeSpaceRule(Self.bare, .everywhere)
+        model.updateActiveProfile()
+        model.reload()
+        return try ["Work", "Home", "Travel"].filter {
+            try has(model, .space, $0)
+        }
+    }
+
+    /// The label reads the draft's ticks, the files still have the value
+    /// as Work's own (#4448).
+    @Test("All profiles ticked on an own value, then the trash")
+    func tickedSharedFirst() throws {
+        let model = try makeModel(owners: ["Work"])
+        model.setAllProfiles(.space, Self.app, true)
+        #expect(try left(model) == [])
+        #expect(model.encodedReach?.appRules.base[Self.app] == nil)
+        // One that kept its own is not named, so it keeps it.
+        let other = try makeModel(owners: ["Work", "Home"])
+        other.setAllProfiles(.space, Self.app, true)
+        #expect(try left(other) == ["Home"])
+    }
+
+    @Test("every box ticked by hand names followers and owners alike")
+    func tickedEveryBox() throws {
+        let model = try makeModel(owners: ["Home"])
+        model.setAllProfiles(.space, Self.app, false)
+        for name in ["Home", "Travel"] {
+            model.setProfile(.space, Self.app, name, true)
+        }
+        #expect(try left(model) == [])
     }
 
     /// Ticked for this profile alone, the trash asks nothing.

@@ -10419,8 +10419,11 @@ scrolling, the Space history, the layout cycle, focus wrap and the
 tiling toggle, and for a copy or a Save as New. Unticking "All
 profiles" alone therefore makes the value the ticked profiles' own,
 and the save pill lists that as a change of reach. Ticking it is the
-one way back, save a Restore Defaults for one profile, which follows
-the shared value again where that is the default. A gesture equal to
+one way back, save a Restore Defaults in Settings for one profile,
+which follows the shared value again where that is the default; the
+verb `gesture.restore_defaults` keeps the gesture as the profile's own.
+A row warns of a different value in another profile, never of an equal
+one of its own, which the checklist alone shows. A gesture equal to
 the shared one moves with it when "Shortcuts use" changes, and is still
 the profile's own on the new key. A shortcut keeps its
 own rule: a copy of a shared one follows it (#4299).
@@ -15545,12 +15548,17 @@ semantics are the storage model's, read aloud:**
   A value written with some profiles ticked reaches those; an
   unticked profile keeps what it had — the shared value, its
   own, or none — so "every profile keeps ⌃⌥T, Work takes ⌃⌥Y"
-  is one edit. Unticking alone therefore changes nothing, and
-  taking a rule away is the trash's. The trap is "only these
+  is one edit. Taking a rule away is the
+  trash's. The trap is "only these
   profiles": it makes one profile's own value an edit that
   strips the rule from every other, which is the opposite of an
-  override (`RuleReachTableTests` ▸ `sharedToList`,
-  `untickAloneIsInert`).
+  override (`RuleReachTableTests` ▸ `sharedToList`).
+
+  :::unreleased
+  Unticking All profiles alone moves no value, but makes the value
+  the ticked profiles' own (#4448, `RuleReachTableTests` ▸
+  `untickAloneOwns`).
+  :::
 - **The edited profile's box is ticked and locked.** A page shows
   what its profile resolves, so a row that left its own profile
   would vanish from the page it was edited on. Removal is the

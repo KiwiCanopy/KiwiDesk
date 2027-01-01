@@ -111,23 +111,26 @@ struct RestoreReachTests {
         #expect(adds.gestureRestoreChangedElsewhere(on: .mouse) == ["Home"])
     }
 
-    /// Nobody else changed the seed: the restore is the edited
-    /// profile's alone and stages no reach, so the draft's reach is
-    /// what it was (Save as new stays open).
-    @Test("a restore nobody else shares stages no reach")
-    func unsharedRestoreStagesNothing() throws {
+    /// Nobody else changed the seed: Work follows it again, and since
+    /// no other file moves, Save as new stays open (#4448).
+    @Test("a restore nobody else shares holds no copy up")
+    func unsharedRestoreFollows() throws {
+        let key = try seeded
         let model = try gestureModel(travelAdds: true)
         try model.core.profiles.write(profile("Home"))
         model.reload()
         #expect(model.gestureRestoreChangedElsewhere(on: .mouse) == [])
         model.restoreGestureDefaults(on: .mouse, reach: .here)
-        #expect(model.reachEdits.isEmpty)
+        #expect(!model.copyWaitsOnReach)
+        #expect(
+            try #require(model.reading(.gesture, key.spelling)).shared
+        )
     }
 
     /// A pick staged on the row earlier in the draft does not carry a
     /// restore nobody else shares past the edited profile.
-    @Test("a restore here clears an earlier pick on its row")
-    func earlierPickIsCleared() throws {
+    @Test("a restore here replaces an earlier pick on its row")
+    func earlierPickIsReplaced() throws {
         let key = try seeded
         let model = try gestureModel(travelAdds: true)
         try model.core.profiles.write(profile("Home"))
@@ -135,7 +138,24 @@ struct RestoreReachTests {
         model.reachEdits.reach[.gesture, default: [:]][key.spelling] =
             .shared(joining: ["Work", "Home", "Travel"])
         model.restoreGestureDefaults(on: .mouse, reach: .here)
-        #expect(model.reachEdits.reach[.gesture]?[key.spelling] == nil)
+        #expect(
+            model.reachEdits.reach[.gesture]?[key.spelling]?.reach
+                == .shared(joining: [])
+        )
+    }
+
+    /// The copy follows the restored seed, as the page does (#4448).
+    @Test("a copy of a restored page follows too")
+    func restoredCopyFollows() throws {
+        let key = try seeded
+        let model = try gestureModel()
+        model.selectEditTarget("Home")
+        model.restoreGestureDefaults(on: .mouse, reach: .here)
+        #expect(!model.copyWaitsOnReach)
+        model.saveEditedProfileCopy(named: "Copy")
+        #expect(try gesture(model, "Copy")?[key] == nil)
+        #expect(try gesture(model, "Copy")?[try second] == nil)
+        #expect(try gesture(model, "Home")?[key] == .bound(.run(lua)))
     }
 
     @Test("here resets Work alone; Home and Travel keep theirs")

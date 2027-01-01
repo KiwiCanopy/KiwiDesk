@@ -664,8 +664,9 @@ itself named "none" or "shared", that word is refused. It needs no
 saved profile live, but the lens has to be saved.
 
 The reply names the `profiles` that now share the value, the ones that
-have another (`differing`) and the ones the call changed
-(`rule_profiles`). `removed_elsewhere` lists every
+have another, or an equal one of their own (`differing`), and the ones
+the call changed (`rule_profiles`), a value that became a profile's own
+without moving included. `removed_elsewhere` lists every
 shortcut another profile no longer has after the call. A shortcut never
 replaces a key sequence, nor a sequence a shortcut: the call is refused
 instead. A sequence does replace another one on the same leader. It is also refused while

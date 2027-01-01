@@ -71,4 +71,76 @@ extension ReachTickDirtyTests {
         model.revert(listed)
         #expect(!model.isDirty)
     }
+
+    /// A copy is made of the page, its ticks included (#4448).
+    @Test("a copy of an unticked page owns the value", arguments: owning)
+    func untickIsCopied(_ row: Row) throws {
+        let model = try equalModel(row)
+        model.selectEditTarget("Home")
+        model.setAllProfiles(row.family, row.subject, false)
+        for name in ["Work", "Away"] {
+            model.setProfile(row.family, row.subject, name, false)
+        }
+        #expect(!model.copyWaitsOnReach)
+        model.saveEditedProfileCopy(named: "Copy")
+        #expect(model.editingProfile == "Copy")
+        let copy = try #require(model.reading(row.family, row.subject))
+        #expect(!copy.shared)
+        #expect(copy.users == ["Copy"])
+        // The page it was made of is as it was.
+        #expect(copy.ownIsShared == ["Work", "Home", "Away"])
+    }
+
+    private func mailModel(
+        base: SpaceID,
+        work: SpaceID? = nil,
+        home: SpaceID? = nil,
+        away: SpaceID? = nil
+    ) throws -> SettingsModel {
+        func own(_ space: SpaceID?) -> AppRuleOverride? {
+            space.map { AppRuleOverride(rules: [Self.mail: $0]) }
+        }
+        return try model(
+            base: { $0.appRules = [Self.mail: base] },
+            work: { $0.appRules = own(work) },
+            others: {
+                $0.appRules = own($0.name == "Home" ? home : away)
+            }
+        )
+    }
+
+    /// Each profile keeps a value of its own that now equals the shared
+    /// one, so the pill does not say All profiles.
+    @Test("own values edited to the shared one read as their owners'")
+    func ownersAreNoAllProfiles() throws {
+        let model = try mailModel(base: "2", work: "1", home: "1", away: "1")
+        model.config.appRules[Self.mail] = "2"
+        let reached = model.reachDiffRows().compactMap(\.reach)
+        #expect(reached.count == 1)
+        #expect(reached.first != RuleReachWords.allProfiles)
+    }
+
+    /// Home is ticked into Work's list while it follows an equal value.
+    @Test("a profile that changed ground beside an edit is listed")
+    func groundBesideAnEdit() throws {
+        let model = try mailModel(base: "2", work: "1")
+        model.config.appRules[Self.mail] = "2"
+        model.setReach(.space, Self.mail, .listed(["Work", "Home"]))
+        let rows = model.reachDiffRows()
+        #expect(rows.count == 1, "\(rows.map(\.label))")
+        #expect(rows.first?.oldValue == RuleReachWords.allProfiles)
+    }
+
+    @Test("an equal own value is no different one")
+    func equalOwnIsNotWarned() throws {
+        let model = try mailModel(base: "1", home: "1", away: "2")
+        func row() throws -> RuleReachReading {
+            try #require(model.reading(.space, Self.mail))
+        }
+        #expect(try row().own.keys.sorted() == ["Away", "Home"])
+        #expect(try row().differing == ["Away"])
+        // Once the shared one moves, Home no longer has it.
+        model.config.appRules[Self.mail] = "2"
+        #expect(try row().differing == ["Home"])
+    }
 }

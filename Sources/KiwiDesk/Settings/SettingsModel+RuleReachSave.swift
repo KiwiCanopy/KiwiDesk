@@ -82,10 +82,29 @@ extension SettingsModel {
     /// profile, a layer or a lens — which a copy cannot carry, since
     /// it writes the page's values into its own file alone. A plain
     /// value edit, and a pick or removal kept to the page, is the
-    /// copy's own (#3785). A rename opens no copy its move holds.
+    /// copy's own (#3785); so is the page following a shared value the
+    /// draft leaves as it is (#4448). A rename opens no copy its move
+    /// holds.
     var copyWaitsOnReach: Bool {
-        guard let page = editingProfile else { return !storedEdits.isEmpty }
-        return !storedEdits.keepsTo(page)
+        let edits = editsPastRejoins
+        guard let page = editingProfile else { return !edits.isEmpty }
+        return !edits.keepsTo(page)
+    }
+
+    /// `storedEdits` less each shared pick that moved the page's own
+    /// file alone.
+    private var editsPastRejoins: RuleReachEdits {
+        var edits = storedEdits
+        guard let reach = encodedReach, let page = reachProfile else {
+            return edits
+        }
+        for (family, picks) in edits.reach {
+            guard let ground = reach.ground(of: family) else { continue }
+            edits.reach[family] = picks.filter { key, pick in
+                !(pick.reach.isShared && ground.staysWith(key, page))
+            }
+        }
+        return edits
     }
 
     /// Profiles in the order the edit-target menu lists them: the

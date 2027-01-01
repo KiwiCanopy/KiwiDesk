@@ -149,6 +149,26 @@ struct RuleReachFamilyParityTests {
         }
     }
 
+    /// The one writer a Save and a copy share (#4448): a family it
+    /// misses is saved from no page and follows in every copy.
+    @Test("writeOwnValues writes every family but the shortcuts")
+    func ownValuesWriteEveryFamily() throws {
+        let body = try ["writeOwnValues", "writeTilingToggle"].map {
+            try SourceScan.functionBody(
+                of: $0,
+                in: "RuleReachSnapshot+OwnValues.swift",
+                under: "Profiles"
+            )
+        }.joined()
+        for family in try families() where family != Self.keys {
+            let fields = try #require(Self.profileField[family] ?? nil)
+            for field in fields {
+                let name = field.split(separator: ".").last ?? ""
+                #expect(body.contains("\(name) ="), "no write of \(field)")
+            }
+        }
+    }
+
     /// The per-profile verdict the save and the Starter's Save
     /// read (#3759).
     private func judge() throws -> String {

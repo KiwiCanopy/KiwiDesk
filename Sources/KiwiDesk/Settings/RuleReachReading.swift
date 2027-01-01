@@ -22,6 +22,9 @@ struct RuleReachReading: Equatable {
     let own: [String: String]
     /// Those of `own` whose value is the shared rule.
     let ownIsShared: Set<String>
+    /// Those of `own` whose value equals this row's: on another ground,
+    /// but not different, so the row's ⚠ leaves them out (#4448).
+    var equalOwn: Set<String> = []
     /// Profiles that leave this shared rule out.
     var leftOut: Set<String>
     /// Profiles the draft's pick ticked into the shared rule — still
@@ -66,6 +69,8 @@ struct RuleReachReading: Equatable {
 
     /// The profiles the row ⚠ names, in menu order.
     var differing: [String] {
-        profiles.filter { own[$0] != nil || leftOut.contains($0) }
+        profiles.filter {
+            own[$0] != nil && !equalOwn.contains($0) || leftOut.contains($0)
+        }
     }
 }

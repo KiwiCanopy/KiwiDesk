@@ -27,10 +27,13 @@ public enum RuleWriteOrigin: Sendable {
 public enum RuleRemoval: Hashable, Sendable {
     /// The edited profile alone; the others keep theirs.
     case here
-    /// Every profile holding this rule's value, and the base.
+    /// The rule as the edited profile has it (#4448): a shared one
+    /// goes with the base, an own one from each profile with an equal
+    /// own value, and with the base where that is every profile.
     case everywhere
-    /// The named profiles that hold it, the edited one among them; the
-    /// others and the base keep theirs (#4393).
+    /// The named profiles that hold it, the edited one among them,
+    /// shared or their own; the others and the base keep theirs
+    /// (#4393), save that naming every profile takes an equal base too.
     case from(Set<String>)
 }
 
@@ -124,7 +127,7 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
 
     /// The profiles with a value for `key` that is not `editing`'s:
     /// another one, or an equal one that is the shared value to one of
-    /// the two and its own to the other (#4448) — the ⚠ on the row.
+    /// the two and its own to the other (#4448).
     public func differing(_ key: String, editing: String) -> [String] {
         let sharers = sharers(of: key, editing: editing)
         return profiles.filter {
@@ -148,8 +151,9 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         return isLoaded ? .shared(joining: []) : .listed([editing])
     }
 
-    /// Profiles whose resolved `keys` differ between `old` and this
-    /// table — every profile a write of these keys reached.
+    /// Profiles whose `keys` differ between `old` and this table, in
+    /// value or in whether they follow the base (#4448) — every profile
+    /// a write of these keys reached.
     public func profilesChanged(
         from old: Self,
         keys: Set<String>
@@ -157,6 +161,7 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         profiles.filter { profile in
             keys.contains {
                 old.resolved($0, for: profile) != resolved($0, for: profile)
+                    || old.follows($0, profile) != follows($0, profile)
             }
         }
     }
@@ -231,6 +236,15 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
                 leaveOut(key, [editing])
             }
         case .from(let names):
+            if old != nil, base[key] == old, names.isSuperset(of: profiles) {
+                setBase(key, nil)
+                for profile in profiles
+                where entries[profile]?[key] == .some(old) {
+                    setEntry(key, for: profile, .none)
+                }
+                dropIdleMarks(key)
+                return
+            }
             for profile in profiles
             where names.contains(profile)
                 && resolved(key, for: profile) == old
@@ -242,8 +256,8 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
                 }
             }
         case .everywhere:
-            // A profile's own value takes the shared one with it only
-            // where no profile is left that follows it (#4448).
+            // An own value takes an equal shared one with it only where
+            // every profile owns it: the trash names its owners (#4448).
             let sharers = sharers(of: key, editing: editing)
             if follows(key, editing)
                 || base[key] == old && sharers.isSuperset(of: profiles)

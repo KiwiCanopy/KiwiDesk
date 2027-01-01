@@ -25,6 +25,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+LookWallpaperCommand.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile+OwnValues.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+OwnValues.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+RuleTrash.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
   - "Sources/KiwiDeskCore/Config/RenameReach.swift"
   - "Sources/KiwiDeskCore/Config/PageRenames.swift"
@@ -183,7 +185,14 @@ family stored as a difference writes an equal own value explicitly,
 and a tick that moves no value is still a row of the save pill
 (`ReachTickDirtyTests` ▸ `untickIsKept`). A write that does
 diff, a copy's, puts those values back through `Profile.keepOwnValues`,
-and a family new to it joins there (`ProfileCopyOwnValueTests`, #4417).
+and a family new to it joins there (`ProfileCopyOwnValueTests`, #4417);
+what the page's ticks make its own reaches a copy through
+`RuleReachSnapshot.writeOwnValues`, the writer a Save uses
+(`RuleReachFamilyParityTests` ▸ `ownValuesWriteEveryFamily`,
+`ReachTickDirtyTests` ▸ `untickIsCopied`). A trash on a rule names the
+profiles its label reads off the draft, through `ruleNamed`, since the
+files may still have the value on the other ground
+(`RuleTrashReachTests` ▸ `tickedSharedFirst`).
 Move a row to another key through `carryPick`, which records the stored
 rule it was opened as; the encode takes that rule from the profiles
 ticked at the Save. A key can hold one stored rule and another row, so

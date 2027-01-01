@@ -15,6 +15,12 @@ struct ReachValues<Value: Hashable> {
         byProfile[profile]?[key] ?? []
     }
 
+    /// Whether `profile` follows the shared value, equal to it or not;
+    /// nil where the family does not tell.
+    func isShared(_ key: String, _ profile: String) -> Bool? {
+        reach(key, profile)?.isShared
+    }
+
     /// The profiles whose value moved between following the shared one
     /// and being their own, the value itself staying (#4448).
     func regrounded(_ key: String, to new: Self) -> [String] {

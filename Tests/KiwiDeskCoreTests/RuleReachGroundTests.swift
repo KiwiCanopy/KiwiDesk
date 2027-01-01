@@ -44,4 +44,85 @@ struct RuleReachGroundTests {
         #expect(t.resolved("slack", for: "Work") == nil)
         #expect(t.resolved("slack", for: "Away") == 2)
     }
+
+    /// `slack` shared as 2, and removed from Work's page.
+    private func removed(
+        _ overrides: [(String, AppRuleOverride?)],
+        _ removal: RuleRemoval = .everywhere
+    ) -> RuleReachTable<SpaceID> {
+        var t = RuleReachTable<SpaceID>.appRules(
+            base: ["slack": 2],
+            overrides: overrides
+        )
+        t.apply(
+            "slack",
+            value: nil,
+            reach: .listed(["Work"]),
+            removal: removal,
+            editing: "Work"
+        )
+        return t
+    }
+
+    private func own(_ space: SpaceID?) -> AppRuleOverride {
+        AppRuleOverride(rules: ["slack": space])
+    }
+
+    @Test("Removing the shared rule keeps an equal own one")
+    func removeSharedKeepsEqualOwn() {
+        let t = removed([("Work", nil), ("Home", own(2)), ("Away", own(nil))])
+        #expect(t.base["slack"] == nil)
+        #expect(t.resolved("slack", for: "Work") == nil)
+        #expect(t.resolved("slack", for: "Home") == 2)
+        // Away's mark has nothing left to leave out.
+        #expect(t.ownKeys(of: "Away").isEmpty)
+    }
+
+    @Test("A value every profile owns takes the equal shared one with it")
+    func removeOwnedByAllTakesTheBase() {
+        let t = removed([("Work", own(2)), ("Home", own(2))])
+        #expect(t.base["slack"] == nil)
+        #expect(t.ownKeys(of: "Work").isEmpty)
+        #expect(t.ownKeys(of: "Home").isEmpty)
+    }
+
+    /// Nobody follows, but the trash named Work alone.
+    @Test("An own value leaves the shared one where another differs")
+    func removeOwnBesideAnother() {
+        let t = removed([("Work", own(2)), ("Home", own(3))])
+        #expect(t.base["slack"] == 2)
+        #expect(t.resolved("slack", for: "Work") == nil)
+        #expect(t.resolved("slack", for: "Home") == 3)
+    }
+
+    @Test("Naming every profile takes the shared rule and the own ones")
+    func namingAllTakesBothGrounds() {
+        let t = removed(
+            [("Work", nil), ("Home", own(2)), ("Away", own(3))],
+            .from(["Work", "Home", "Away"])
+        )
+        #expect(t.base["slack"] == nil)
+        #expect(t.resolved("slack", for: "Work") == nil)
+        #expect(t.resolved("slack", for: "Home") == nil)
+        #expect(t.resolved("slack", for: "Away") == 3)
+    }
+
+    @Test("A profile that changed ground alone counts as changed")
+    func groundCountsAsAChange() {
+        let old = RuleReachTable<SpaceID>.appRules(
+            base: ["slack": 2],
+            overrides: [("Work", nil), ("Home", nil), ("Away", nil)]
+        )
+        var new = old
+        new.apply(
+            "slack",
+            value: 2,
+            reach: .listed(["Work", "Home"]),
+            editing: "Work"
+        )
+        #expect(
+            new.profilesChanged(from: old, keys: ["slack"])
+                == ["Work", "Home"]
+        )
+    }
 }

@@ -211,8 +211,9 @@ extension SettingsModel {
         _ removal: RuleRemoval
     ) {
         let row = ReachSubject(family: family, key: family.key(app))
-        let named = named(
+        let named = ruleNamed(
             removal,
+            row,
             ticked: picked(row) ?? renamedReach(row)?.reach
         )
         // A row the draft added leaves nothing to remove.
@@ -223,19 +224,6 @@ extension SettingsModel {
             return
         }
         leave(row, named)
-    }
-
-    /// `removal` for the profiles the trash's label named: the ticked
-    /// ones (#4393, #4418), or those a rename left it (#4441).
-    func named(_ removal: RuleRemoval, ticked: RuleReach?) -> RuleRemoval {
-        guard removal == .everywhere, let editing = reachProfile else {
-            return removal
-        }
-        return .naming(
-            ticked: ticked,
-            editing: editing,
-            of: encodedReach?.keyLayers.profiles ?? []
-        )
     }
 
     // MARK: - Internals
@@ -275,11 +263,15 @@ extension SettingsModel {
         let sharers = table.sharers(of: key, editing: editing)
         var own: [String: String] = [:]
         var ownIsShared: Set<String> = []
+        var equalOwn: Set<String> = []
         for profile in table.profiles where !sharers.contains(profile) {
             guard let other = table.resolved(key, for: profile)
             else { continue }
             own[profile] = describe(other)
             if table.follows(key, profile) { ownIsShared.insert(profile) }
+            if other == table.resolved(key, for: editing) {
+                equalOwn.insert(profile)
+            }
         }
         let order = profileMenuOrder.filter(table.profiles.contains)
         var row = RuleReachReading(
@@ -296,6 +288,7 @@ extension SettingsModel {
             leftOut: table.follows(key, editing)
                 ? Set(table.leftOut(key)).subtracting([editing]) : []
         )
+        row.equalOwn = equalOwn
         // A picked list the draft has not given a value yet changes
         // nothing in the table, so the ticks read the pick.
         if case .listed(let members) = picked {

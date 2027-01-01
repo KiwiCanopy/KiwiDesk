@@ -176,7 +176,8 @@ extension SettingsModel {
                         [editing] + group.profiles,
                         of: encoded.profiles,
                         shared: encoded.shared[app] != nil
-                            && encoded.shared[app] == own.new
+                            && (encoded.isShared(app, editing)
+                                ?? (encoded.shared[app] == own.new))
                     )
                 }
                 appRows.append(row)
@@ -203,7 +204,7 @@ extension SettingsModel {
                     )
                 )
             }
-            if appRows.isEmpty, own.old == own.new,
+            if appRows.isEmpty,
                 let row = regroundedRow(
                     key,
                     app,

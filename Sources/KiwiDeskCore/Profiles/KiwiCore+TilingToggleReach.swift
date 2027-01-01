@@ -5,33 +5,6 @@ import Foundation
 /// value in `gui.json`'s app-wide `tiling` group — the one door a
 /// Settings write of a base takes, so it retiles as the verbs do.
 extension KiwiCore {
-    /// Writes `name`'s own start and hide values from the tables:
-    /// one equal to the base included (#4448), nil where it follows.
-    func writeTilingToggle(
-        start: RuleReachTable<Bool>,
-        hides: RuleReachTable<Bool>,
-        for name: String,
-        into settings: inout TilingToggleSettings
-    ) {
-        typealias Table = RuleReachTable<Bool>
-        if !(start.touched[name] ?? []).isEmpty {
-            settings.start = start.tilingOwn(Table.tilingStartKey, for: name)
-        }
-        let touched = hides.touched[name] ?? []
-        if touched.contains(Table.offHidesBordersKey) {
-            settings.offHidesBorders = hides.tilingOwn(
-                Table.offHidesBordersKey,
-                for: name
-            )
-        }
-        if touched.contains(Table.offHidesBarsKey) {
-            settings.offHidesBars = hides.tilingOwn(
-                Table.offHidesBarsKey,
-                for: name
-            )
-        }
-    }
-
     /// After a Save's files landed: stores each touched base
     /// app-wide and has the live profile's own values follow the
     /// file just written. A moved start base or live start lays the

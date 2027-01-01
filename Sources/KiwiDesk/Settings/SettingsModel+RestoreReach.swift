@@ -39,8 +39,8 @@ extension SettingsModel {
     /// there. `.everyProfile` shares every shared seed with all
     /// profiles, and keeps a moved row no seed shares on the edited
     /// profile, as `.here` does. A pick the stored reach already
-    /// answers is cleared rather than staged, so a restore nobody
-    /// else shares leaves no reach of its own in the draft. A dropped
+    /// answers is cleared rather than staged, and one that only has
+    /// the page follow again holds no copy up (`copyWaitsOnReach`). A dropped
     /// row is the edited profile's under both answers: a seed taking
     /// its chord elsewhere is the encoder's take-over. Nothing is
     /// staged without a checklist.
