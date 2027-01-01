@@ -114,7 +114,7 @@ extension LayerGestures {
                     out[page][key] = entry
                 case .split(let split)?:
                     let arms = split.arms.filter { isBack($0.value) }
-                    var left = GestureSplit()
+                    var left = GestureSplit(axes: [:])
                     if case .split(let held)? = now {
                         left = held
                     } else if now != nil || !split.axes.isEmpty {

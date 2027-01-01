@@ -101,6 +101,30 @@ extension LayerSwitchGestureDraftTests {
         )
     }
 
+    @Test("a new gesture's other directions keep their ticks")
+    func deleteOfANewDirection() throws {
+        let key = GestureKey(.swipe3, [.option])
+        let act = LuaAction(lua: "x()")
+        let run = LuaAction(
+            lua: KeyLayerEdits.switchLua("Coding"),
+            kind: .navigation
+        )
+        let model = try model(LayerGestures())
+        model.config.gesture[KeyLayer.defaultName][key] = .bound(
+            .split(GestureSplit(arms: [.up: run, .left: act]))
+        )
+        let row = LayerGestureKey(KeyLayer.defaultName, key).spelling
+        model.reachEdits.reach[.gesture] = [
+            row: ReachPick(reach: .listed(["Work", "Home"]))
+        ]
+        model.deleteLayer("Coding", .here)
+        #expect(
+            try #require(model.encodedReach).gestures
+                .resolved(row, for: "Home")
+                == .split(GestureSplit(arms: [.left: act]))
+        )
+    }
+
     @Test("a trash for every profile stands when a switch took its place")
     func deleteKeepsAnAnsweredTrash() throws {
         let model = try model(onTap(other))

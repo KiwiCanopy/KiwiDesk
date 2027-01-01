@@ -67,9 +67,12 @@ extension SettingsModel {
     private func keepHere(_ row: String, isOff: Bool) {
         guard let editing = reachProfile else { return }
         let subject = ReachSubject(family: .gesture, key: row)
-        let origin = storedRule(of: subject)?.key ?? row
+        let stored = storedRule(of: subject)
+        let origin = stored?.key ?? row
         if !isOff {
-            // One direction went; the others stay, here alone too.
+            // One direction went; the others stay, here alone too. A row
+            // no file has keeps its ticks.
+            guard stored != nil else { return }
             reachEdits.reach[.gesture, default: [:]][row] =
                 ReachPick(reach: .listed([editing]))
         } else if reachEdits.removal[.gesture]?[origin] == nil {
