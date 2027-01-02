@@ -56,7 +56,11 @@ struct SettingsSummaryGroupTests {
                 $0.id.hasPrefix(base + ".")
             }
             #expect(!under.isEmpty)
-            #expect(Set(under) == Set(members), "\(master)")
+            let choice = SettingKey.summaryChoices[master]
+            #expect(
+                Set(under) == Set(members.filter { $0 != choice }),
+                "\(master)"
+            )
         }
     }
 
@@ -96,6 +100,11 @@ struct SettingsSummaryGroupTests {
         var square = GuiConfig()
         square.settings.minWindowSizes = .init(all: .init(width: 4, height: 9))
         fixtures.append(square)
+        // A group that follows the border is one value over any edges.
+        var following = GuiConfig()
+        following.settings.gapsGlobal.outer.top += 7
+        following.settings.gapsGlobal.border.outer = true
+        fixtures.append(following)
         var checked = 0
         for config in fixtures {
             for master in SettingKey.summaryAxes.keys {
@@ -146,7 +155,11 @@ struct SettingsSummaryGroupTests {
                 with: ""
             )
             for member in members {
-                #expect(member.id.hasPrefix(base + "."), "\(member)")
+                #expect(
+                    member.id.hasPrefix(base + ".")
+                        || member == SettingKey.summaryChoices[master],
+                    "\(member)"
+                )
                 #expect(member.summaryMaster == master)
             }
             // A master writing its members unconditionally would

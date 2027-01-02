@@ -23,6 +23,8 @@ struct SettingWellCensusTests {
     /// reason or the lane that converts it.
     private static let handDrawn: [String: String] = [
         "AutoGatedGroup.swift": "generic container; lane 6 rows",
+        "GapGroupRows.swift":
+            "the well stays live and its rows grey apart (#4608)",
         "KiwiVisionLensOtherAppsCard.swift":
             "a lens draft, one census row for the page",
         "FocusBorderEditor.swift": "a combination, no single parent",

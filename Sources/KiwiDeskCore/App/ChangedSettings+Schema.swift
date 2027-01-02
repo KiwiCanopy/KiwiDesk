@@ -43,7 +43,8 @@ extension TilingSettings {
         let space = SpaceID(ChangedSettings.anySpace)
         let screen = ChangedSettings.anyScreen
         var settings = TilingSettings()
-        settings.gapsOverride[space] = Gaps()
+        settings.gapsGlobal.border = .init(outer: true, inner: true)
+        settings.gapsOverride[space] = settings.gapsGlobal
         settings.minWindowSizeOverride[space] = .square(100)
         settings.placementOverride[space] = .last
         settings.spaceIcons[space] = ChangedSettings.userText

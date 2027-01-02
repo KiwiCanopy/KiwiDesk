@@ -205,7 +205,9 @@ struct SettingsDiffRowsView: View {
             Text(note)
                 .foregroundStyle(SettingsTheme.ink3)
         } else {
-            HStack(spacing: 5) {
+            // A value that is a choice's name wraps rather than lose
+            // its end (#4608).
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(row.oldValue ?? Self.unsetMark)
                     .foregroundStyle(SettingsTheme.ink3)
                 Text(verbatim: "→")
@@ -214,7 +216,8 @@ struct SettingsDiffRowsView: View {
                     .fontWeight(.semibold)
                     .foregroundStyle(SettingsTheme.groupHeading)
             }
-            .lineLimit(1)
+            .lineLimit(3)
+            .multilineTextAlignment(.trailing)
         }
     }
 

@@ -73,7 +73,7 @@ struct ScrollingColumnCapTests {
     func doorReadsTheCarve() {
         var settings = TilingSettings()
         settings.minWindowSizes = MinWindowSizes(all: 300)
-        settings.gapsGlobal = Gaps(
+        settings.gapsGlobal = GapSetting(
             outer: Gaps.Outer(top: 0, bottom: 0, left: 0, right: 0),
             inner: Gaps.Inner(horizontal: 10, vertical: 10)
         )
@@ -96,7 +96,7 @@ struct ScrollingColumnCapTests {
                 == 5
         )
         // A per-space gap override is the space's own.
-        settings.gapsOverride[SpaceID("2")] = Gaps(
+        settings.gapsOverride[SpaceID("2")] = GapSetting(
             outer: Gaps.Outer(top: 0, bottom: 0, left: 0, right: 0),
             inner: Gaps.Inner(horizontal: 10, vertical: 10)
         )

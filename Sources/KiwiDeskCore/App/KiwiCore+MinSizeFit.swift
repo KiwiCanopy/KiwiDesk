@@ -79,7 +79,7 @@ extension KiwiCore {
             let counts = MinSizeFit.counts(
                 of: size,
                 in: region,
-                gaps: settings.gapsGlobal
+                gaps: settings.gaps(for: nil)
             )
             fits[layout] = MinSizeFit(
                 screen: label,

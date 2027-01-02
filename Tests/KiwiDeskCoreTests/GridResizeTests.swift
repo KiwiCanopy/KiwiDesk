@@ -26,7 +26,7 @@ struct GridResizeTests {
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 0, width: 1220, height: 820)
         }
-        core.tiler.settings.gapsGlobal = Gaps(
+        core.tiler.settings.gapsGlobal = GapSetting(
             outer: Gaps.Outer(top: 10, bottom: 10, left: 10, right: 10),
             inner: Gaps.Inner(horizontal: 20, vertical: 20)
         )

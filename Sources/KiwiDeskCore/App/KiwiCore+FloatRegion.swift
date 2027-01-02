@@ -30,14 +30,7 @@ extension KiwiCore {
     // bar, so a test that went the long way round would be
     // guarding `AppBarManager.sync` instead of this rule.
     var floatRingInset: CGFloat {
-        let style = tiler.settings.borderStyle
-        guard style.enabled else { return 0 }
-        // The ring's reach past the edge, glow included and
-        // rounded up as `fittingGaps` rounds it (#1378).
-        return BorderGeometry.outwardReach(
-            width: style.width,
-            glowBlur: style.glowBlur(focused: true)
-        ).rounded(.up)
+        tiler.settings.borderStyle.room
     }
 
     /// **The region**, every reserved strip carved off: the bound

@@ -58,9 +58,22 @@ extension SettingsRevertRegister {
         .gaps(.outerRight): .leaf(\.settings.gapsGlobal.outer.right),
         .gaps(.innerHorizontal): .leaf(\.settings.gapsGlobal.inner.horizontal),
         .gaps(.innerVertical): .leaf(\.settings.gapsGlobal.inner.vertical),
-        .gaps(.outer): .leaf(\.settings.gapsGlobal.outer),
-        .gaps(.inner): .leaf(\.settings.gapsGlobal.inner),
+        .gaps(.outer): outerGaps,
+        .gaps(.outerBorder): outerGaps,
+        .gaps(.inner): innerGaps,
+        .gaps(.innerBorder): innerGaps,
         .gaps(.perSpaceOverride):
             .entry(\.settings.gapsOverride, key: { SpaceID($0) }),
     ]
+
+    /// A group's numbers and its choice go back as one, since a click
+    /// on the choice writes both (#4608).
+    private static let outerGaps = RevertWriter.all([
+        .leaf(\.settings.gapsGlobal.outer),
+        .leaf(\.settings.gapsGlobal.border.outer),
+    ])
+    private static let innerGaps = RevertWriter.all([
+        .leaf(\.settings.gapsGlobal.inner),
+        .leaf(\.settings.gapsGlobal.border.inner),
+    ])
 }

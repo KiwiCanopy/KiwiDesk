@@ -124,7 +124,7 @@ struct MonocleMaximizeBarTests {
     @Test("Monocle's gaps are zero only while it maximizes")
     func gapsZero() {
         var on = settings(maximize: true)
-        on.gapsGlobal = Gaps(
+        on.gapsGlobal = GapSetting(
             outer: .init(top: 10, bottom: 10, left: 10, right: 10),
             inner: .init(horizontal: 6, vertical: 6)
         )
@@ -132,6 +132,6 @@ struct MonocleMaximizeBarTests {
         let gaps = on.layoutGaps(for: space)
         #expect(gaps.outer.top == 0 && gaps.inner.horizontal == 0)
         space.mode = .grid
-        #expect(on.layoutGaps(for: space) == on.gapsGlobal)
+        #expect(on.layoutGaps(for: space) == on.gaps(for: nil))
     }
 }

@@ -21,7 +21,7 @@ struct ScrollingColumnCapDoorTests {
     private func draft() -> TilingSettings {
         var settings = TilingSettings()
         settings.minWindowSizes = MinWindowSizes(all: 300)
-        settings.gapsGlobal = Gaps(
+        settings.gapsGlobal = GapSetting(
             outer: Gaps.Outer(top: 0, bottom: 0, left: 0, right: 0),
             inner: Gaps.Inner(horizontal: 10, vertical: 10)
         )
@@ -53,7 +53,7 @@ struct ScrollingColumnCapDoorTests {
         // A space is answered on ITS resolution: an override gap
         // widens the pitch — (3100 + 100) / 400 = 8.
         var overridden = draft()
-        overridden.gapsOverride[SpaceID("1")] = Gaps(
+        overridden.gapsOverride[SpaceID("1")] = GapSetting(
             outer: Gaps.Outer(top: 0, bottom: 0, left: 0, right: 0),
             inner: Gaps.Inner(horizontal: 100, vertical: 100)
         )

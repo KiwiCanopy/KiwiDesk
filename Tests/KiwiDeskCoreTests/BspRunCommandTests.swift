@@ -33,7 +33,7 @@ struct BspRunCommandTests {
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 0, width: 1000, height: height)
         }
-        core.tiler.settings.gapsGlobal = Gaps.uniform(10)
+        core.tiler.settings.gapsGlobal = GapSetting.uniform(10)
         // No shelf strip, so the pinned rect is the layout's.
         for verb in [
             "space_bar.set_visibility",

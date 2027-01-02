@@ -5,8 +5,7 @@ import SwiftUI
 /// edge it sets, live over a "mixed" readout while those edges
 /// differ, its label's `?` saying the first drag converges them.
 /// Gaps & Borders and a Space's own gaps (#1775) both draw it, the
-/// divergence read from `GapsBordersGates.outerDiffers` /
-/// `innerDiffers` over the value each edits.
+/// divergence read from `GapSetting.differs` over the value each edits.
 struct GapsMasterRow: View {
     let label: String
     let value: CGFloat

@@ -39,24 +39,41 @@ extension SettingKey {
         ],
     ]
 
-    /// Each group's members, every axis in order.
+    /// The switch that gives a group one value of its own, whatever
+    /// its axes hold beneath: a member that is not under its master's
+    /// path (#4608).
+    static let summaryChoices: [SettingKey: SettingKey] = [
+        .gaps(.outer): .gaps(.outerBorder),
+        .gaps(.inner): .gaps(.innerBorder),
+    ]
+
+    /// Each group's members: every axis in order, then its choice.
     static var summaryGroups: [SettingKey: [SettingKey]] {
-        summaryAxes.mapValues { $0.flatMap { $0 } }
+        summaryAxes.reduce(into: [:]) { groups, entry in
+            groups[entry.key] =
+                entry.value.flatMap { $0 }
+                + [summaryChoices[entry.key]].compactMap { $0 }
+        }
     }
 
     /// The group `self` is a member of.
     var summaryMaster: SettingKey? {
-        Self.summaryAxes.first { $0.value.joined().contains(self) }?.key
+        Self.summaryGroups.first { $0.value.contains(self) }?.key
     }
 
-    /// Whether every axis of `master`'s group holds one value in
-    /// `config`.
+    /// Whether `master`'s group holds one value in `config`: its
+    /// choice is on, or every axis agrees.
     static func summarizes(
         _ master: SettingKey,
         in config: GuiConfig
     ) -> Bool {
         guard let axes = summaryAxes[master] else { return false }
         let leaves = SettingsDraftDiff.leaves(of: config)
+        if let choice = summaryChoices[master],
+            leaves[choice.id] == String(describing: true)
+        {
+            return true
+        }
         return axes.allSatisfy { axis in
             Set(axis.map { leaves[$0.id] }).count == 1
         }

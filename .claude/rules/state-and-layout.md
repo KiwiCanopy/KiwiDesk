@@ -129,7 +129,10 @@ row its doors fall under, and add the file to each sibling's
   of `repaints`' namespaces that does move a window, as
   `border.fit_gaps` does, joins its false arm: a look namespace has
   no reservation compare behind it (`CommandTrailerTests` ▸
-  `repaintedLooks` names each verb that skips). Nothing scans for a
+  `repaintedLooks` names each verb that skips). A setter that moves
+  windows only through gaps that follow the border (#4608) joins no
+  list: `layoutCommand` compares `gapsInForce`
+  (`GapBorderCommandTests`). Nothing scans for a
   setter left on the pass: a new one joins `CommandTrailerTests`'
   arguments by hand.
   Event-driven retiles stay on the `.event` default so

@@ -4,8 +4,25 @@ import Foundation
 /// Per-space resolution (#17, #128) and the session-layer overlay
 /// an interactive resize reads through (#458, #764).
 extension TilingSettings {
-    public func gaps(for space: SpaceID) -> Gaps {
-        gapsOverride[space] ?? gapsGlobal
+    /// The gaps in force for `space`, or the general ones for nil, as
+    /// plain numbers: the one place a gap that follows the focus
+    /// border becomes its width (#4608). Anything that draws or lays
+    /// out gaps reads this, never `gapsGlobal`.
+    public func gaps(for space: SpaceID?) -> Gaps {
+        gapSetting(for: space).resolved(by: borderStyle)
+    }
+
+    /// The stored gap choice `space` uses, its own or the general one.
+    public func gapSetting(for space: SpaceID?) -> GapSetting {
+        space.flatMap { gapsOverride[$0] } ?? gapsGlobal
+    }
+
+    /// The gaps in force, the general ones and each Space's own: what
+    /// a border write compares to know whether a window moves (#4608).
+    var gapsInForce: [SpaceID?: Gaps] {
+        var out: [SpaceID?: Gaps] = [nil: gaps(for: nil)]
+        for space in gapsOverride.keys { out[space] = gaps(for: space) }
+        return out
     }
 
     /// Resolved scrolling parameters for space (#17) — config
@@ -203,7 +220,7 @@ extension TilingSettings {
         bounds: CGRect,
         space: SpaceID?
     ) -> Int {
-        let gaps = space.map(gaps(for:)) ?? gapsGlobal
+        let gaps = gaps(for: space)
         let params = space.map(resolvedScrolling(for:)) ?? scrolling
         let area = LayoutContext.usable(bounds, outer: gaps.outer)
         let horizontal = params.axisIsHorizontal

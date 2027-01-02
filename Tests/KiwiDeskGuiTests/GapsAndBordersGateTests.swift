@@ -210,7 +210,7 @@ struct GapsAndBordersGateTests {
     @Test("each inert reason renders its own sentence")
     func eachReasonHasItsOwnSentence() {
         // Reflected, not listed: a reason added for a sentence
-        // that misreferred (#1360's `.fitBorderOff`) is exactly
+        // that misreferred (#1360's Gaps card reason) is exactly
         // the one a hand list would miss.
         let all = GapsBordersGates.InertReason.allCases
         let sentences = all.map(GapsBordersGateHelp.sentence)
@@ -220,25 +220,29 @@ struct GapsAndBordersGateTests {
         #expect(Set(sentences).count == all.count)
     }
 
-    /// The Fit rows on the Gaps card read the border they size
-    /// for (#1360): inert with its own reason while it is off —
-    /// their own, since the Focus Border block's sentence names
-    /// that card's rows — live with it on.
+    /// An unchecked "Focus border width" waits on the border; a
+    /// checked one stays live with it off, so it can be unchecked
+    /// (#4608).
     @Test(
-        "the Fit rows grey with the focus border off",
-        arguments: [
-            SettingKey.borders(.borderFitGaps),
-            .borders(.borderFitGapsExtraSpacing),
-        ]
+        "an unchecked gap box greys with the focus border off",
+        arguments: GapGroup.allCases
     )
-    func fitRowsNeedTheBorder(key: SettingKey) {
-        #expect(
-            gates { $0.borderStyle.enabled = false }
-                .inertReason(for: key) == .fitBorderOff
-        )
-        #expect(
-            gates { $0.borderStyle.enabled = true }
-                .inertReason(for: key) == nil
-        )
+    func gapBoxNeedsTheBorder(group: GapGroup) {
+        func reason(
+            border: Bool,
+            follows: Bool
+        ) -> GapsBordersGates.InertReason? {
+            gates {
+                $0.borderStyle.enabled = border
+                $0.gapsGlobal.border = .init(
+                    outer: group == .outer && follows,
+                    inner: group == .inner && follows
+                )
+            }
+            .inertReason(for: group.borderKey)
+        }
+        #expect(reason(border: false, follows: false) == .gapBorderOff)
+        #expect(reason(border: false, follows: true) == nil)
+        #expect(reason(border: true, follows: false) == nil)
     }
 }

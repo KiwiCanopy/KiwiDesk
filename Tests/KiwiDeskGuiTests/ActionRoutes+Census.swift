@@ -21,9 +21,6 @@ enum ActionRoutes {
         .appRules(.appRulesAddTile): .verb("app_rule.set_tile"),
         .appRules(.tileRuleDelete): .verb("app_rule.remove_tile"),
 
-        .borders(.borderFitGaps): .verb("border.fit_gaps"),
-        .borders(.borderFitGapsExtraSpacing): .verb("border.fit_gaps"),
-
         .clipboard(.removeAfter): .verb("clipboard.set_remove_after"),
         .clipboard(.historyLimit): .verb("clipboard.set_history_limit"),
         .clipboard(.skipLargerThan): .verb(

@@ -19,7 +19,7 @@ private func makeCore(
 ) -> KiwiCore {
     let core = makeTestCore()
     core.tiler.visibleBounds = { _ in bounds }
-    core.tiler.settings.gapsGlobal = Gaps(
+    core.tiler.settings.gapsGlobal = GapSetting(
         outer: .init(top: 12, bottom: 12, left: 12, right: 12),
         inner: .init(horizontal: 8, vertical: 8)
     )
@@ -85,7 +85,7 @@ struct MonocleMaximizeLayoutTests {
         #expect(
             core.tiler.settings.layoutGaps(
                 for: try #require(core.state.workspaces[space])
-            ) == core.tiler.settings.gapsGlobal
+            ) == core.tiler.settings.gaps(for: nil)
         )
     }
 

@@ -37,6 +37,8 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
     @ViewBuilder private let accessory: () -> Accessory
     @Environment(\.settingsRevealTarget)
     private var revealTarget
+    @Environment(\.isInsideDependentWell)
+    private var insideWell
 
     init<Children>(
         _ drawer: SettingsDrawer<Children>,
@@ -126,30 +128,7 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
 
     private var group: some View {
         DisclosureGroup(isExpanded: expansion) {
-            VStack(alignment: .leading, spacing: 8) {
-                content()
-            }
-            // Already sunken: a well here draws no plate, and the
-            // controls keep the shared axis (#4152 ▸ Ruling 11).
-            .wellInterior()
-            .frame(
-                maxWidth: .infinity,
-                alignment: .leading
-            )
-            .background(
-                RoundedRectangle(
-                    cornerRadius:
-                        SettingsTheme.disclosureRadius
-                )
-                .fill(SettingsTheme.sunken)
-                .overlay(
-                    RoundedRectangle(
-                        cornerRadius:
-                            SettingsTheme.disclosureRadius
-                    )
-                    .strokeBorder(SettingsTheme.hairline)
-                )
-            )
+            sunken
         } label: {
             Text(control.text)
                 .font(SettingsDrawerHeader.tier.weight(.semibold))
@@ -169,6 +148,38 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
         .onAppear { expand(revealing: revealTarget) }
         .onChange(of: locked, initial: true) { _, held in
             if held { expansion.wrappedValue = true }
+        }
+    }
+
+    /// The content on its plate; a drawer inside a well is on one
+    /// already and draws its rows alone (#4608).
+    @ViewBuilder private var sunken: some View {
+        if insideWell, chrome == .attached {
+            VStack(alignment: .leading, spacing: 8) { content() }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            VStack(alignment: .leading, spacing: 8) { content() }
+                // Already sunken: a well here draws no plate, and the
+                // controls keep the shared axis (#4152 ▸ Ruling 11).
+                .wellInterior()
+                .frame(
+                    maxWidth: .infinity,
+                    alignment: .leading
+                )
+                .background(
+                    RoundedRectangle(
+                        cornerRadius:
+                            SettingsTheme.disclosureRadius
+                    )
+                    .fill(SettingsTheme.sunken)
+                    .overlay(
+                        RoundedRectangle(
+                            cornerRadius:
+                                SettingsTheme.disclosureRadius
+                        )
+                        .strokeBorder(SettingsTheme.hairline)
+                    )
+                )
         }
     }
 

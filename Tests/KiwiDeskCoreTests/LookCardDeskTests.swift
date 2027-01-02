@@ -134,7 +134,7 @@ struct LookCardDeskTests {
         // Control: without its own gaps, the look's gaps move tiles.
         let wide = try #require(core.lookCardDesk(wearing: worn))
         #expect(frames(wide) != plain)
-        core.tiler.settings.gapsOverride[space] = Gaps()
+        core.tiler.settings.gapsOverride[space] = GapSetting()
         let own = try #require(
             core.lookCardDesk(
                 wearing: wearingGaps(40, over: core.tiler.settings)

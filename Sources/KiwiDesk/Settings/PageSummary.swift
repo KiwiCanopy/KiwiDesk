@@ -20,10 +20,9 @@ enum PageSummary {
                 layoutsInUse(model)
             )
         case .gapsAndBorders:
-            let outer = Int(settings.gapsGlobal.outer.top)
-            let inner = Int(
-                settings.gapsGlobal.inner.horizontal
-            )
+            let gaps = settings.gaps(for: nil)
+            let outer = Int(gaps.outer.top)
+            let inner = Int(gaps.inner.horizontal)
             if settings.borderStyle.enabled {
                 return L(
                     "page_summary.gaps.subtitle",

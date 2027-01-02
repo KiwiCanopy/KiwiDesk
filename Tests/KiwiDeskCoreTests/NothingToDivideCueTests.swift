@@ -32,7 +32,7 @@ struct NothingToDivideCueTests {
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 0, width: width, height: height)
         }
-        core.tiler.settings.gapsGlobal = Gaps(
+        core.tiler.settings.gapsGlobal = GapSetting(
             outer: Gaps.Outer(
                 top: 10,
                 bottom: 10,

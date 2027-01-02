@@ -11,7 +11,7 @@ struct LookDesk: View {
     private var settings: TilingSettings { plate.settings }
 
     var body: some View {
-        let gaps = settings.gapsGlobal
+        let gaps = settings.gaps(for: nil)
         let inner = gap(gaps.inner.horizontal)
         GeometryReader { well in
             let room = max(0, well.size.width - inner * 2)

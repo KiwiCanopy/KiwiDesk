@@ -17,7 +17,7 @@ private func makeCore() -> KiwiCore {
 /// A model exercising every global + profile-scoped section.
 private func richConfig() -> GuiConfig {
     var config = GuiConfig()
-    config.settings.gapsGlobal = Gaps(
+    config.settings.gapsGlobal = GapSetting(
         outer: Gaps.Outer(top: 4, bottom: 8, left: 12, right: 16),
         inner: Gaps.Inner(horizontal: 6, vertical: 2)
     )

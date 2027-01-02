@@ -93,7 +93,7 @@ struct PaletteTile<Plate: View>: View {
     }
 
     /// Leading checkmark indicator for active palette
-    /// (`ColorField`, `FitGapsAction`, `LoginItemCard`).
+    /// (`ColorField`, `LoginItemCard`).
     private var nameLine: some View {
         HStack(spacing: 4) {
             Image(systemName: "checkmark")

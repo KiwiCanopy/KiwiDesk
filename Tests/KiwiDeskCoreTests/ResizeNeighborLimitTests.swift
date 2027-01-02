@@ -24,7 +24,7 @@ struct ResizeNeighborLimitTests {
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 0, width: 1200, height: 800)
         }
-        core.tiler.settings.gapsGlobal = Gaps(
+        core.tiler.settings.gapsGlobal = GapSetting(
             outer: Gaps.Outer(
                 top: 10,
                 bottom: 10,

@@ -24,7 +24,7 @@ paths:
   - "Sources/KiwiDeskCore/Layouts/MinSize.swift"
   - "Sources/KiwiDeskCore/Layouts/MinWindowSizes.swift"
   - "Sources/KiwiDeskCore/Layouts/*Override.swift"
-  - "Sources/KiwiDeskCore/Layouts/Gaps*.swift"
+  - "Sources/KiwiDeskCore/Layouts/Gap*.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutContext*.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutParams.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutSystem.swift"
@@ -162,6 +162,11 @@ family's shared rules and its index.
   its own (`MaximizeLengthResolutionSeamTests`,
   `MaximizeLengthFillTests`). A clamp of a typed or parsed value to
   its own range is not a resolution.
+- Whatever lays out or draws gaps reads `TilingSettings.gaps(for:)`,
+  never the stored `gapsGlobal`, `gapsOverride` or `gapSetting(for:)`,
+  whose numbers are stale while a gap follows the border (#4608,
+  `GapFollowGroupTests` ▸ `coreReadsTheResult`,
+  `surfacesReadTheResult`).
 - A new key in the `gap` group owes a look ruling (#1739), as a
   bar field does — the obligation is
   [bars-fields.md](bars-fields.md)'s, and

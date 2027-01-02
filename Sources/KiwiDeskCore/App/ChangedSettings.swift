@@ -160,6 +160,7 @@ struct ChangedSettings {
         var words: Set<String> = [
             "auto", "off", NaturalScrolling.systemSpelling,
         ]
+        words.formUnion(GapSetting.Group.allCases.map(\.rawValue))
         for argument in APIReference.entries.flatMap(\.record.arguments) {
             if case .choice(let choice) = argument.kind {
                 words.formUnion(choice.values)

@@ -96,7 +96,6 @@ enum SettingEffectCoverage {
         .layout(.gridRows), .layout(.trackLimit),
         .kiwishelf(.maximizedVisibility),
         .borders(.borderGlowSize), .borders(.borderGlowSizeAuto),
-        .borders(.borderFitGaps),
-        .borders(.borderFitGapsExtraSpacing),
+        .gaps(.outerBorder), .gaps(.innerBorder),
     ]
 }

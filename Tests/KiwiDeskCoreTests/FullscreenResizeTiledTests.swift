@@ -49,7 +49,7 @@ struct FullscreenResizeTiledTests {
         // compares the neighbour's midpoint against the slot
         // edge less half the INNER gap, so the gap decides
         // whether an ungated drop still reads as a resize.
-        core.tiler.settings.gapsGlobal = Gaps(
+        core.tiler.settings.gapsGlobal = GapSetting(
             outer: Gaps.Outer(
                 top: 10,
                 bottom: 10,

@@ -203,6 +203,8 @@ struct SettingsSearchIndexTests {
                 // 10 since #4152: the four focus border options
                 // sit behind the card's drawer, and its switch is
                 // labelled by the card's title, so lands on it.
+                // #4608's two following boxes, at rest, replace the
+                // two fit-gaps rows.
                 .gapsAndBorders: 10,
                 // The bar cards' open rows are anchor-less by the
                 // #277 ruling (#1517); 19 by #1535, #1689, #1683

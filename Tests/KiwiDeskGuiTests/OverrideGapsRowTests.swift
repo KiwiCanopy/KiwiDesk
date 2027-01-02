@@ -14,8 +14,8 @@ struct OverrideGapsRowTests {
     private static let dir =
         "Sources/KiwiDesk/Settings/Components/SpaceOverrides/"
 
-    private func mixedGaps() -> Gaps {
-        var gaps = Gaps.uniform(10)
+    private func mixedGaps() -> GapSetting {
+        var gaps = GapSetting.uniform(10)
         gaps.outer.left = 4
         gaps.inner.vertical = 6
         return gaps
@@ -36,26 +36,37 @@ struct OverrideGapsRowTests {
     @Test("a master reads mixed only while its edges differ")
     func readingsTrackTheEdges() {
         LocalizationManager.shared.select("en")
-        #expect(!GapsBordersGates.outerDiffers(.uniform(10)))
-        #expect(!GapsBordersGates.innerDiffers(.uniform(3)))
-        #expect(GapsBordersGates.outerDiffers(mixedGaps()))
-        #expect(GapsBordersGates.innerDiffers(mixedGaps()))
+        for group in GapGroup.allCases {
+            #expect(!GapSetting.uniform(10).differs(group))
+            #expect(mixedGaps().differs(group))
+            // One value while it follows, whatever stands beneath.
+            var following = mixedGaps()
+            following.border = .init(outer: true, inner: true)
+            #expect(!following.differs(group))
+        }
         #expect(GapsMasterRow.readout(10, mixed: false) == "10 pt")
     }
 
     @Test("the inheriting row names both masters")
     func summaryNamesBoth() {
         LocalizationManager.shared.select("en")
-        var gaps = Gaps.uniform(8)
+        var gaps = GapSetting.uniform(8)
         gaps.outer.top = 2
         #expect(
-            OverrideGapsRow.summary(gaps) == "outer mixed, inner 8 pt"
+            OverrideGapsRow.summary(gaps, style: BorderStyle())
+                == "outer mixed, inner 8 pt"
+        )
+        // Following the border reads what the Space gets.
+        gaps.border.outer = true
+        #expect(
+            OverrideGapsRow.summary(gaps, style: BorderStyle())
+                == "outer 5 pt, inner 8 pt"
         )
     }
 
     @Test("checking the row copies the global gaps exactly")
     func checkingPrefillsFromGlobal() {
-        var stored: Gaps? = nil
+        var stored: GapSetting? = nil
         let binding = Binding(get: { stored }, set: { stored = $0 })
         overrideToggle(binding, global: mixedGaps()).wrappedValue = true
         #expect(stored == mixedGaps())
@@ -88,9 +99,30 @@ struct OverrideGapsRowTests {
     @Test("the gaps row shares the Gaps & Borders masters")
     func gapsRowSharesTheMasters() throws {
         let row = try Self.source("OverrideGapsRow.swift")
-        #expect(row.components(separatedBy: "GapsMasterRow(").count == 3)
-        #expect(row.contains("GapsBordersGates.outerDiffers(current)"))
-        #expect(row.contains("GapsBordersGates.innerDiffers(current)"))
+        #expect(row.contains("ForEach(GapGroup.allCases,id:\\.self)"))
+        #expect(row.contains("GapGroupRows(group:group,"))
+        // The border's switch is on another page: one link for both
+        // groups (#4608).
+        #expect(row.contains("besideBorder:false,"))
+        #expect(row.contains("ifcaptions,!style.enabled{borderLink}"))
+        #expect(
+            OverrideGapsRow.borderProse.contains(CrossReferenceRow.linkSlot)
+        )
+        // The link alone says what the boxes wait on.
+        let rows = try SourceScan.strippedSource(
+            at: Self.root.appendingPathComponent(
+                "Sources/KiwiDesk/Settings/Components/GapsAndBorders/"
+                    + "GapGroupRows.swift"
+            )
+        )
+        #expect(
+            Self.squashed(rows).contains(
+                "returnbesideBorder?GapsBordersGateHelp"
+                    + ".needs(for:borderReason):nil"
+            )
+        )
+        // An overridden row still names itself beside its checkbox.
+        #expect(row.contains("SettingsRowLabel(label:Self.label,"))
         #expect(!row.contains("SettingsSlider("))
         #expect(row.contains("overrideToggle($value,global:global)"))
         #expect(
@@ -117,7 +149,11 @@ struct OverrideGapsRowTests {
                 Self.squashed(
                     "OverrideGapsRow(value: "
                         + "$model.config.settings.gapsOverride[space], "
-                        + "global: g.gapsGlobal)"
+                        + "global: g.gapsGlobal, "
+                        + "saved: model.diffBaseline.settings"
+                        + ".gapsOverride[space], "
+                        + "style: g.borderStyle, "
+                        + "captions: reason == nil)"
                 )
             )
         )

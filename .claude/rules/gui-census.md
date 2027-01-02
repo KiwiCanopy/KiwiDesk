@@ -179,8 +179,10 @@ because of a shape split, which no longer exists — a fact the
 resolver can be HANDED, as the layout plate's switch is handed
 `guiManaged` (#2144), is resolved there.
 
-**A master whose followers disagree acknowledges; it never takes
-a census gate** (#1383). Dimmed means "takes no input" on every
+**A master whose followers disagree acknowledges; divergence never
+gates it** (#1383). Only a choice directly above that supplies the
+master's value greys it, as a gap's "Focus border width" does
+(#4608, `GapsAndBordersGateWiringTests`). Dimmed means "takes no input" on every
 channel, and `SettingsSlider` refuses the drag, the nudge and
 focus on the bit that dims it, so a greyed-but-writable master
 would be a live control drawn dead. The master stays live over

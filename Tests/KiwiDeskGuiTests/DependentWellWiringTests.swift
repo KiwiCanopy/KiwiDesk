@@ -115,6 +115,14 @@ struct DependentWellWiringTests {
                     + ".wellInterior()"
             )
         )
+        // Inside a well it is on a plate already (#4608).
+        #expect(
+            drawer.contains(
+                "ifinsideWell,chrome==.attached{"
+                    + "VStack(alignment:.leading,spacing:8){content()}"
+                    + ".frame(maxWidth:.infinity,alignment:.leading)}"
+            )
+        )
         // Its own padding would pay the inset twice.
         #expect(!drawer.contains(".padding(10)"))
     }

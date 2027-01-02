@@ -14,6 +14,10 @@ extension SettingsModel {
     /// not name moves. A pick, so it records the look's origin.
     func applyLook(_ look: ShelfLook) {
         look.pick(into: &config.settings)
+        // The saved numbers return beneath a gap that follows the
+        // border on both sides, where a difference is unseen (#4608).
+        config.settings.gapsGlobal = config.settings.gapsGlobal
+            .keepingBeneath(diffBaseline.settings.gapsGlobal)
     }
 
     /// Wears a look a gallery link added as an unsaved change, its

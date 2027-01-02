@@ -1,20 +1,18 @@
 /// Display order for Gaps & Borders settings rows
 /// (`GapsAndBordersCensusRenderTests`, #678 Phase 3, #754).
 enum GapsBordersRowOrder {
-    /// Outer and inner gap slider setting keys.
+    /// Each gap group's checkbox, slider and edges.
     static let gaps: [SettingKey] = [
+        .gaps(.outerBorder),
         .gaps(.outer),
         .gaps(.outerTop),
         .gaps(.outerBottom),
         .gaps(.outerLeft),
         .gaps(.outerRight),
+        .gaps(.innerBorder),
         .gaps(.inner),
         .gaps(.innerHorizontal),
         .gaps(.innerVertical),
-        // Fit layout gaps writes the gaps, so it lives here
-        // (#1360), last after its own divider.
-        .borders(.borderFitGapsExtraSpacing),
-        .borders(.borderFitGaps),
     ]
 
     /// Every window stroke's width and corners (#754, #1742).

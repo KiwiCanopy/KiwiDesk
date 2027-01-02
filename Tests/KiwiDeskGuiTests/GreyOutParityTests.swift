@@ -69,11 +69,21 @@ struct GreyOutParityTests {
         // the resolver's `.glowOff` answer — the consult needle
         // is satisfied by the computed property's declaration,
         // so deleting either wrap left every suite green.
-        // The Fit action (#1360): the resolver's reason arrives
-        // as a parameter, and this wrap is the one USE of it.
+        // A gap's box while the border is off, its slider and its
+        // edges while it follows the border (#4608).
         (
-            "FitGapsAction.swift",
-            "active: inertReason != nil",
+            "GapGroupRows.swift",
+            "active: borderReason != nil",
+            1
+        ),
+        (
+            "GapGroupRows.swift",
+            "GreyOut(active: follows)",
+            1
+        ),
+        (
+            "GapsEditor.swift",
+            "active: model.config.settings.gapsGlobal",
             1
         ),
         // Copy Setup Prompt on a translocated copy (#1685).

@@ -48,9 +48,14 @@ struct GapsAndBordersGateWiringTests {
             "GapsEditor.swift": [
                 "gates.followersDiffer(for:.gaps(.outer))",
                 "gates.followersDiffer(for:.gaps(.inner))",
-                // The Fit rows' gate (#1360), resolved here and
-                // handed to the action it dims.
-                "gates.inertReason(for:.borders(.borderFitGaps))",
+            ],
+            // The box's gate, which the general gaps and a Space's
+            // own both take (#4608).
+            "GapGroupRows.swift": [
+                "GapsBordersGates.gapBorderReason(",
+                "GapsBordersGateHelp.needs(for:borderReason)",
+                "GapsBordersGateHelp.gapsWithoutBorder",
+                "mixed:setting.differs(group)",
             ],
             "FocusBorderEditor.swift": [
                 "gates.containerReason(for:.focusBorder)",
@@ -75,14 +80,12 @@ struct GapsAndBordersGateWiringTests {
                     )
                 )
             }
-            // `.sentence(for:)` for a gate, or, for the masters,
-            // the shared row that carries the named
-            // acknowledgement (#1383, `gapMastersAcknowledge…`) —
-            // keyed per file so a gated editor cannot satisfy
-            // this with any other static.
+            // `.sentence(for:)` for a gate, or, for the gaps card,
+            // the shared group that carries it — keyed per file so a
+            // gated editor cannot satisfy this with any other static.
             let caption =
                 name == "GapsEditor.swift"
-                ? "GapsMasterRow("
+                ? "GapGroupRows("
                 : "GapsBordersGateHelp.sentence"
             #expect(
                 source.contains(caption),
@@ -101,7 +104,6 @@ struct GapsAndBordersGateWiringTests {
             Array(consults.keys)
             + [
                 "StickyMarkEditor.swift", "BordersCard.swift",
-                "FitGapsAction.swift",
             ]
         for key in [
             "border.controls.disabled",
@@ -140,7 +142,7 @@ struct GapsAndBordersGateWiringTests {
     func gapMastersAcknowledgeAtTheLabel() throws {
         let source = squashed(try read("GapsMasterRow.swift"))
         #expect(
-            squashed(try read("GapsEditor.swift")).contains(
+            squashed(try read("GapGroupRows.swift")).contains(
                 "GapsMasterRow("
             )
         )
@@ -156,6 +158,7 @@ struct GapsAndBordersGateWiringTests {
         )
         let editor =
             squashed(try read("GapsEditor.swift"))
+            + squashed(try read("GapGroupRows.swift"))
             + squashed(
                 try String(
                     contentsOf: dir.deletingLastPathComponent()
@@ -173,6 +176,10 @@ struct GapsAndBordersGateWiringTests {
                     + "no input on every channel (#1383)"
             )
         )
+        // Following the border is the one grey (#4608).
+        let group = squashed(try read("GapGroupRows.swift"))
+        #expect(group.components(separatedBy: "GreyOut(").count == 3)
+        #expect(group.contains(".modifier(GreyOut(active:follows))details"))
     }
 
     /// Each editor is MOUNTED, not merely declared. Every guard

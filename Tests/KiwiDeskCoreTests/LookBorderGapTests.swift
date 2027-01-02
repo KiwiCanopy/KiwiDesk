@@ -58,7 +58,7 @@ struct LookBorderGapTests {
     @Test("a look's gaps are the config's")
     func gapsRoundTripTheConfig() {
         var source = TilingSettings()
-        source.gapsGlobal = Gaps(
+        source.gapsGlobal = GapSetting(
             outer: .init(top: 1, bottom: 2, left: 3, right: 4),
             inner: .init(horizontal: 5, vertical: 6)
         )
@@ -86,7 +86,7 @@ struct LookBorderGapTests {
         #expect(core.execute("set_gap_global", args: [flat]).isSuccess)
         #expect(
             core.tiler.settings.gapsGlobal
-                == Gaps(
+                == GapSetting(
                     outer: .init(top: 3, bottom: 10, left: 4, right: 10),
                     inner: .init(horizontal: 10, vertical: 6)
                 )

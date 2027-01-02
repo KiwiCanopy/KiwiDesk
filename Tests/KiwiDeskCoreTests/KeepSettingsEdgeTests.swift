@@ -29,7 +29,7 @@ struct KeepSettingsEdgeTests {
     private func odd(_ core: KiwiCore, gaps: Bool = false) throws {
         var profile = KeepFixture.profile("Odd")
         if gaps {
-            profile.settings.gapsOverride["1"] = Gaps(
+            profile.settings.gapsOverride["1"] = GapSetting(
                 outer: Gaps.Outer(top: 3, bottom: 3, left: 3, right: 3)
             )
         }
@@ -128,7 +128,7 @@ struct KeepSettingsEdgeTests {
         try odd(core)
         let width = KeepFixture.report(core, "border.set_width", [.number(9)])
         let before = core.keepDocument
-        core.tiler.settings.gapsOverride["1"] = Gaps(
+        core.tiler.settings.gapsOverride["1"] = GapSetting(
             outer: Gaps.Outer(top: 3, bottom: 4, left: 5, right: 6)
         )
         let half = try #require(
@@ -150,7 +150,7 @@ struct KeepSettingsEdgeTests {
         let core = try KeepFixture.core()
         try odd(core)
         let before = core.keepDocument
-        core.tiler.settings.gapsOverride["1"] = Gaps(
+        core.tiler.settings.gapsOverride["1"] = GapSetting(
             outer: Gaps.Outer(top: 3, bottom: 4, left: 5, right: 6)
         )
         let paths = KeepPointer.diff(before, core.keepDocument)

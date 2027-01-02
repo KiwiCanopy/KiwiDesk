@@ -121,6 +121,7 @@ struct CrossReferenceRowSlotTests {
         "AILookPointer.swift:Self.prose",
         "KiwiShelfKeyRows.swift:Self.caption(key)",  // #761
         "TilingOffRows.swift:link.prose",  // TilingOffRowsTests
+        "OverrideGapsRow.swift:Self.borderProse",  // OverrideGapsRowTests
         "KiwiVisionMaximizeSummary.swift:prose",  // #3161
         // KiwiVisionCensusRenderTests ▸ pointerPlacesItsLink.
         "KiwiVisionSection.swift:Self.prose(chord:chord)",

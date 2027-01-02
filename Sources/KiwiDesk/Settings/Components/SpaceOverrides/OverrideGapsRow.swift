@@ -1,76 +1,92 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// A Space's own gaps (#1775): one override for the whole `Gaps`
-/// value, prefilled from the global gaps when checked, edited by
-/// the Outer and Inner masters Gaps & Borders draws. Per-edge
+/// A Space's own gaps (#1775): one override for the whole value,
+/// prefilled from the general choice when checked, edited by the
+/// Outer and Inner groups Gaps & Borders draws (#4608). Per-edge
 /// values stay Lua's (`set_gap_override`) and read "mixed".
 struct OverrideGapsRow: View {
-    @Binding var value: Gaps?
-    let global: Gaps
+    @Binding var value: GapSetting?
+    let global: GapSetting
+    /// The Space's saved gaps, for a box checked again.
+    let saved: GapSetting?
+    let style: BorderStyle
+    /// False while the whole row is greyed with its own reason.
+    var captions = true
 
     var body: some View {
         OverrideChrome(
             isOn: overrideToggle($value, global: global),
-            inherited: (Self.label, Self.summary(global)),
+            inherited: (Self.label, Self.summary(global, style: style)),
             stacks: true,
+            help: GapsBordersGateHelp.followingGaps,
+            subject: Self.label,
             inheritsName: SettingsDestination.gapsAndBorders.title
         ) {
-            VStack(alignment: .leading, spacing: 6) {
-                GapsMasterRow(
-                    label: L("gaps.outer", "Outer gap"),
-                    value: current.outer.top,
-                    mixed: GapsBordersGates.outerDiffers(current),
-                    stacks: true,
-                    set: { v in
-                        update {
-                            $0.outer = Gaps.Outer(
-                                top: v,
-                                bottom: v,
-                                left: v,
-                                right: v
-                            )
-                        }
-                    }
+            // The checkbox beside this line covers both groups.
+            VStack(alignment: .leading, spacing: Self.groupSpacing) {
+                SettingsRowLabel(
+                    label: Self.label,
+                    help: GapsBordersGateHelp.followingGaps
                 )
-                GapsMasterRow(
-                    label: L("gaps.inner", "Inner gap"),
-                    value: current.inner.horizontal,
-                    mixed: GapsBordersGates.innerDiffers(current),
-                    stacks: true,
-                    set: { v in
-                        update {
-                            $0.inner = Gaps.Inner(horizontal: v, vertical: v)
-                        }
-                    }
-                )
+                ForEach(GapGroup.allCases, id: \.self) { group in
+                    GapGroupRows(
+                        group: group,
+                        setting: overrideValue($value, global: global),
+                        saved: saved,
+                        style: style,
+                        stacks: true,
+                        besideBorder: false,
+                        captions: captions
+                    ) {}
+                }
+                if captions, !style.enabled { borderLink }
             }
         }
     }
 
-    static var label: String { L("gaps.title", "Gaps") }
+    /// Sets a group apart from the next: the row's plate is the well,
+    /// so neither draws one.
+    private static let groupSpacing: CGFloat = 14
 
-    private var current: Gaps { value ?? global }
-
-    private func update(_ change: (inout Gaps) -> Void) {
-        var gaps = current
-        change(&gaps)
-        value = gaps
+    /// The border's switch is on another page, so the wait is a link.
+    private var borderLink: some View {
+        CrossReferenceRow(
+            prose: Self.borderProse,
+            linkTitle: SettingsDestination.gapsAndBorders.title,
+            destination: .gapsAndBorders
+        )
     }
 
-    /// The inheriting row's value: both masters' readouts.
-    static func summary(_ gaps: Gaps) -> String {
+    /// Names the choice: a slider above it works without the border.
+    static var borderProse: String {
         L(
+            "space_override.gaps.border_link",
+            "“%1$@” works when the focus border is on in %2$@.",
+            GapsBordersGateHelp.borderWidth,
+            CrossReferenceRow.linkSlot
+        )
+    }
+
+    static var label: String { L("gaps.title", "Gaps") }
+
+    /// The inheriting row's value: what the Space gets, in points.
+    static func summary(
+        _ setting: GapSetting,
+        style: BorderStyle
+    ) -> String {
+        let gaps = setting.resolved(by: style)
+        func readout(_ group: GapGroup) -> String {
+            GapsMasterRow.readout(
+                gaps.shown(group),
+                mixed: setting.differs(group)
+            )
+        }
+        return L(
             "space_override.gaps.value",
             "outer %1$@, inner %2$@",
-            GapsMasterRow.readout(
-                gaps.outer.top,
-                mixed: GapsBordersGates.outerDiffers(gaps)
-            ),
-            GapsMasterRow.readout(
-                gaps.inner.horizontal,
-                mixed: GapsBordersGates.innerDiffers(gaps)
-            )
+            readout(.outer),
+            readout(.inner)
         )
     }
 }

@@ -181,8 +181,11 @@ extension InterpolatedLabelTests {
         //    already converted by the re-review that filed it, so
         //    it is read as a starting set rather than a register.
         "border.controls.disabled": 1,
-        // The Fit rows' own reason on the Gaps card (#1360).
+        // A gap's "Focus border width" and its border (#1360, #4608).
         "border.fit_gaps.disabled": 1,
+        "gaps.border_width.help": 1,
+        "gaps.border_width.off": 1,
+        "diff.revert.gaps.message": 1,
         // #1517: the KiwiShelf card's frames, authored
         // interpolating from the start.
         "kiwishelf.alignment.label.help": 2,
@@ -201,9 +204,6 @@ extension InterpolatedLabelTests {
         "menu.status.config_error.tooltip": 1,
         // #3545: the quick menu's overview row names KiwiHub.
         "menu.desktop_overview_in_kiwihub": 1,
-        "border.fit_gaps.action_hint": 1,
-        "border.fit_gaps.updated": 1,
-        "border.fit_gaps.updated_inactive": 1,
         "footer.save.globals_only": 1,
         // desktops.clear_all.help left the register with
         // #888 — the "Clear all bindings" escape hatch retired
@@ -225,10 +225,9 @@ extension InterpolatedLabelTests {
         //    this tree rather than trusting its table. Two are
         //    greyed-section reasons — the class that issue leads
         //    with, and `GapsBordersGateHelp` had THREE of its
-        //    four quoting where the table named one. One is a
-        //    fourth `border.fit_gaps.*` sibling, left while its
-        //    three twins converted. The rest name a control the
-        //    sentence sends the reader to find.
+        //    four quoting where the table named one. The
+        //    rest name a control the sentence sends the reader to
+        //    find.
         //
         // `shortcuts.row.inherited.axhint` was in group 1 and is
         // deliberately NOT here: its label is not on screen for
@@ -238,7 +237,6 @@ extension InterpolatedLabelTests {
         "border.glow_size.disabled": 1,
         // #2797: the card's two rows by their own keys.
         "border.shared.caption": 2,
-        "border.fit_gaps.updated_new": 1,
         "sticky.caption": 1,
         "general.login_item.managed_by_service": 1,
         // 4. #1094. The help quoted "Toggle sticky" as literal text

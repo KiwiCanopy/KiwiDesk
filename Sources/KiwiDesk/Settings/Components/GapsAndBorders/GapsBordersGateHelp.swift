@@ -15,7 +15,7 @@ enum GapsBordersGateHelp {
                 "Turn on %1$@ to edit these settings.",
                 L("border.title", "Focus border")
             )
-        case .fitBorderOff:
+        case .gapBorderOff:
             return L(
                 "border.fit_gaps.disabled",
                 "Turn on %1$@ to fit the gaps to it.",
@@ -34,11 +34,37 @@ enum GapsBordersGateHelp {
     /// under it (#4152 ▸ lane 8).
     static func needs(for reason: GapsBordersGates.InertReason) -> String {
         switch reason {
-        case .borderOff, .fitBorderOff:
+        case .borderOff, .gapBorderOff:
             NeedsCaption.on(L("border.title", "Focus border"))
         case .glowOff:
             NeedsCaption.on(L("border.glow", "Glow effect"))
         }
+    }
+
+    /// The choice's own name, in the card's help and where a changed
+    /// gap says its value.
+    static var borderWidth: String {
+        L("gaps.border_width", "Focus border width")
+    }
+
+    /// The Gaps card's `?`: what the choice leaves room for (#4608).
+    static var followingGaps: String {
+        L(
+            "gaps.border_width.help",
+            "“%1$@” leaves just enough room for the border and its "
+                + "glow. Inner gaps leave room for two borders when "
+                + "unfocused windows show one too.",
+            L("gaps.border_width", "Focus border width")
+        )
+    }
+
+    /// Why a gap that follows the border is 0 pt.
+    static var gapsWithoutBorder: String {
+        L(
+            "gaps.border_width.off",
+            "0 pt while %1$@ is off.",
+            L("border.title", "Focus border")
+        )
     }
 
     /// The gap masters' acknowledgement (#1383): the slider stays

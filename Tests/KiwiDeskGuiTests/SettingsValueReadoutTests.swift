@@ -113,7 +113,7 @@ struct SettingsValueReadoutTests {
         let clean = GuiConfig()
         var edited = clean
 
-        edited.settings.gapsOverride[SpaceID("mail")] = Gaps()
+        edited.settings.gapsOverride[SpaceID("mail")] = GapSetting()
         expectRows(.gaps(.perSpaceOverride), clean, edited)
 
         edited = clean

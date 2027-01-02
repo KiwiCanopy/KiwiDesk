@@ -102,7 +102,7 @@ struct MinSizeFitTests {
         core.tiler.settings.barEdge = .left
         core.tiler.settings.kiwishelf.thickness = 700
         var draft = TilingSettings()
-        draft.gapsGlobal = noOuter
+        draft.gapsGlobal = GapSetting(noOuter)
         draft.spaceBarStyle.visibility = .hidden
         draft.kiwishelf.pocketVisibility = .hidden
         let fits = core.minSizeFits(
@@ -150,7 +150,7 @@ struct MinSizeFitTests {
                 : CGRect(x: 0, y: 0, width: 1000, height: 1000)
         }
         var draft = TilingSettings()
-        draft.gapsGlobal = noOuter
+        draft.gapsGlobal = GapSetting(noOuter)
         draft.spaceBarStyle.visibility = .hidden
         draft.kiwishelf.pocketVisibility = .hidden
         let fit = try #require(
