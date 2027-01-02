@@ -45,11 +45,15 @@ extension StateCoordinator {
         for (placed, traveler)
             in tiledStickyTravelers(into: space).enumerated()
         {
+            // Never between two windows that share a column (#4619).
             members.insert(
                 traveler.id,
-                at: min(
-                    traveler.homeIndex + placed,
-                    members.count
+                at: ColumnID.slot(
+                    min(traveler.homeIndex + placed, members.count),
+                    in: members,
+                    column: nil,
+                    labels: space.sharedColumns,
+                    side: .after
                 )
             )
         }

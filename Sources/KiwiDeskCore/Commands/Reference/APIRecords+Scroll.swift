@@ -23,13 +23,25 @@ extension APIReference {
                 ScrollingParams.Orientation.self
             )
         ),
+        "set_shared_tracks": APIRecord(
+            "Sets whether windows can share a column or row; off "
+                + "gives each its own.",
+            .boolean("enabled")
+        ),
+        "set_new_window": APIRecord(
+            "Sets whether a new window gets a column or row of its "
+                + "own or joins the focused one.",
+            .choice("rule", ScrollingParams.NewWindow.self)
+        ),
         "set_new_window_placement": APIRecord(
-            "Sets where a new window lands in the row.",
+            "Sets where a new window lands in the row, or in the "
+                + "focused column where it joins that.",
             .choice("placement", SpawnPlacement.self)
         ),
         "set_fill_when_alone": APIRecord(
-            "A lone window takes the whole screen instead of "
-                + "one slot; off keeps the slot size.",
+            "A single column or row takes the whole screen, and "
+                + "with the follow anchor several with room to "
+                + "spare stretch; off keeps the slot size.",
             .boolean("enabled")
         ),
         "set_slot_size_override": APIRecord(
@@ -50,6 +62,16 @@ extension APIReference {
                 "orientation",
                 ScrollingParams.Orientation.self
             )
+        ),
+        "set_shared_tracks_override": APIRecord(
+            "Overrides sharing a column or row for one Space.",
+            .space("space"),
+            .boolean("enabled")
+        ),
+        "set_new_window_override": APIRecord(
+            "Overrides where a new window goes for one Space.",
+            .space("space"),
+            .choice("rule", ScrollingParams.NewWindow.self)
         ),
         "set_app_bar_visibility": APIRecord(
             "Sets the scrolling App Bar to always, auto or "

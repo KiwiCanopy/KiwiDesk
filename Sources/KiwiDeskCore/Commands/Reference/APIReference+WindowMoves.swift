@@ -34,16 +34,18 @@ extension APIReference {
         ),
         KiwiCore.moveToWindowCommand: APIRecord(
             "Moves the focused or named window directly before or "
-                + "after another one.",
+                + "after another one; join_before and join_after "
+                + "share its column in a scrolling Space.",
             .integer("target"),
-            .choice("side", NeighborSide.self),
+            .choice("side", NeighborPlace.self),
             .window("window", optional: true)
         ),
         KiwiCore.moveToWindowFollowingCommand: APIRecord(
             "Moves the focused or named window directly before or "
-                + "after another one and goes there.",
+                + "after another one, or into its column, and goes "
+                + "there.",
             .integer("target"),
-            .choice("side", NeighborSide.self),
+            .choice("side", NeighborPlace.self),
             .window("window", optional: true)
         ),
         "move_to_display_last": APIRecord(

@@ -161,14 +161,20 @@ extension KiwiCore {
         // (#172): drop the focused window's pile-mates from the
         // candidate set so the geometric search skips past them.
         // Not for `focus` — only `swap` — and only when enabled.
-        var searchCandidates = candidates
+        // Across a Scrolling row only its own column lies that way,
+        // and the step above has walked it: another column's window
+        // would be a diagonal jump (#4619).
+        let crossesRow =
+            space.mode == .scrolling && tiled.contains(focused)
+            && rowStep(direction, in: space) == nil
+        var searchCandidates = crossesRow ? [] : candidates
         if swapping, tiler.settings.swapSkipsCascade {
             let pile = Navigation.pileMates(
                 of: focused,
                 among: candidates + [(focused, frame)]
             )
             if !pile.isEmpty {
-                searchCandidates = candidates.filter {
+                searchCandidates = searchCandidates.filter {
                     !pile.contains($0.0)
                 }
             }

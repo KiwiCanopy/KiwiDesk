@@ -130,7 +130,7 @@ extension KiwiCore {
 
     /// The axis a step on `space` runs along: the row's own where
     /// the layout has one.
-    private func rowIsHorizontal(_ space: Space) -> Bool {
+    func rowIsHorizontal(_ space: Space) -> Bool {
         switch space.mode {
         case .scrolling:
             tiler.settings.resolvedScrolling(for: space.id)

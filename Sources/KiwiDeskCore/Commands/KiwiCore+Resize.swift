@@ -197,7 +197,16 @@ extension KiwiCore {
                 space: space
             )
         case .scrolling:
-            response = resizeScrollingSlot(delta, space: space)
+            response =
+                space.focused.flatMap {
+                    resizeColumnMember(
+                        $0,
+                        axis: axis,
+                        delta: delta,
+                        space: space,
+                        toward: .both
+                    )
+                } ?? resizeScrollingSlot(delta, space: space)
         case .track:
             response = resizeTrack(
                 axis: axis,

@@ -2748,6 +2748,8 @@
   "screens.shift.name.right": "%1$@ (right)",
   "screens.shift.shifted": "KiwiDesk shifted %1$@ in your macOS screen arrangement, so parked windows stay on their own screen. To change it back, use %2$@.",
   "screens.shift.unfixable": "KiwiDesk can't free a corner here by shifting a screen. To give each screen one, arrange them in %1$@.",
+  "scroll.pill.shared_columns_off": "Sharing a column is off in this Space",
+  "scroll.pill.shared_rows_off": "Sharing a row is off in this Space",
   "scroll_grid.anchor.center": "Center",
   "scroll_grid.anchor.end_h": "Right",
   "scroll_grid.anchor.end_v": "Bottom",

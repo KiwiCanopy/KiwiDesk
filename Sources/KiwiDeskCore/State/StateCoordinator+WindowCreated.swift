@@ -203,6 +203,21 @@ extension StateCoordinator {
                         && !window.isFullscreen
                 }
             )
+        } else if mode == .scrolling, !tilingOff, !window.isFloating,
+            joinsFocusedColumn(in: target)
+        {
+            // No step places it in the stored rows: an undo step
+            // naming the Space ends, as for a Track spawn (#4619).
+            workspaces.add(
+                window.id,
+                toFocusedColumnOf: target,
+                position: spawnOverride[target]
+                    ?? scrollingParams.newWindowPlacement,
+                isTiled: { [windows] id in
+                    guard let window = windows[id] else { return false }
+                    return !window.isFloating && !window.isFullscreen
+                }
+            )
         } else {
             let placement =
                 tilingOff

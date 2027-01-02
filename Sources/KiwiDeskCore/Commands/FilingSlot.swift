@@ -8,4 +8,6 @@ enum FilingSlot: Equatable {
     case end(SpawnPlacement)
     /// Directly beside a member, in every layout (#4528).
     case beside(WindowID, NeighborSide)
+    /// In a member's column, in a Scrolling Space (#4619).
+    case sharing(WindowID, NeighborSide)
 }

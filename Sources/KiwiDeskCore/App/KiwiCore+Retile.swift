@@ -128,6 +128,7 @@ extension KiwiCore {
         tiler.withForcedPass(pass.probes) {
             healTrackSessionWeights()
         }
+        endUnsharedColumns()  // #4619
         // A space entering floating mode inherits the previous
         // layout's frames (#1177): seed the out-of-bounds members
         // a gather target, ahead of the strand net so a corner

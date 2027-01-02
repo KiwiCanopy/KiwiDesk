@@ -236,6 +236,14 @@ extension KiwiCore {
                 isTiled: tiles
             )
         }
+        if case .sharing(let neighbor, let side) = slot {
+            return state.workspaces.add(
+                window,
+                to: target,
+                sharing: neighbor,
+                side
+            )
+        }
         let floating = state.windows[window]?.isFloating == true
         guard !floating,
             state.workspaces[target]?.mode == .track

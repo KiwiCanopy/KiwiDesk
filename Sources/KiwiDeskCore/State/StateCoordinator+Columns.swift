@@ -3,6 +3,13 @@ import Foundation
 /// The shared Scrolling columns of windows that are away (#4619),
 /// each label on its window's departure or pocket record.
 extension StateCoordinator {
+    /// Whether a window new to `space` shares its focused column.
+    func joinsFocusedColumn(in space: SpaceID) -> Bool {
+        let params = (scrollingParams.override[space] ?? ScrollingOverride())
+            .resolved(onto: scrollingParams)
+        return params.sharedTracks && params.newWindow == .focusedTrack
+    }
+
     /// The labels of `space`'s windows that are away.
     func departedColumns(in space: SpaceID) -> [WindowID: ColumnID] {
         departedSlots.compactMapValues(\.column).filter {

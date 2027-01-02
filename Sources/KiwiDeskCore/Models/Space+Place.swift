@@ -7,6 +7,24 @@ public enum NeighborSide: String, Sendable, CaseIterable {
     case after
 }
 
+/// Where `move_to_window` puts a window: beside another, or into the
+/// column it stands in (#4619), which only Scrolling has.
+public enum NeighborPlace: String, Sendable, CaseIterable {
+    case before
+    case after
+    case joinBefore = "join_before"
+    case joinAfter = "join_after"
+
+    var side: NeighborSide {
+        switch self {
+        case .before, .joinBefore: .before
+        case .after, .joinAfter: .after
+        }
+    }
+
+    var joins: Bool { self == .joinBefore || self == .joinAfter }
+}
+
 extension Space {
     /// Puts `window` directly before or after `target` in the order,
     /// a member from its old place or an arrival from none; whether

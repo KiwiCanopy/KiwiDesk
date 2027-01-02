@@ -17,6 +17,22 @@ extension WorkspaceManager {
         }
     }
 
+    /// Adds window to the column of a member, beside it, else at the
+    /// end (#4619).
+    mutating func add(
+        _ window: WindowID,
+        to id: SpaceID,
+        sharing neighbor: WindowID,
+        _ side: NeighborSide
+    ) {
+        remove(window)
+        let fresh = ColumnID()
+        withSpace(id) {
+            $0.join(window, side, neighbor, fresh: fresh)
+            $0.insert(window, after: nil)
+        }
+    }
+
     /// Adds window to track layout (#128, #437).
     public mutating func add(
         _ window: WindowID,

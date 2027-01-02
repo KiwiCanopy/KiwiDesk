@@ -318,9 +318,14 @@ extension KiwiCore {
         guard let space = activeSpace, let previous else {
             return false
         }
-        let tiled = state.effectiveTiledMembers(of: space)
-        guard let targetIndex = tiled.firstIndex(of: target),
-            let previousIndex = tiled.firstIndex(of: previous)
+        let columns = scrollColumns(of: space)
+        guard
+            let targetIndex = columns.firstIndex(where: {
+                $0.contains(target)
+            }),
+            let previousIndex = columns.firstIndex(where: {
+                $0.contains(previous)
+            })
         else { return false }
         return abs(targetIndex - previousIndex) > 1
     }

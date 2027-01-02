@@ -30,6 +30,16 @@ extension KiwiCore {
                 )
             else { return Self.orientationError }
             tiler.settings.scrolling.orientation = orientation
+        case "scroll.set_shared_tracks":
+            guard let on = args.first?.boolValue else {
+                return .fail("expected a boolean")
+            }
+            tiler.settings.scrolling.sharedTracks = on
+        case "scroll.set_new_window":
+            guard let rule = Self.parseScrollNewWindow(args.first) else {
+                return .expected(ScrollingParams.NewWindow.self)
+            }
+            tiler.settings.scrolling.newWindow = rule
         case "scroll.set_new_window_placement":
             guard let placement = parsePlacement(args) else {
                 return placementError
@@ -112,6 +122,16 @@ extension KiwiCore {
                 )
             else { return Self.orientationError }
             over.orientation = orientation
+        case "shared_tracks":
+            guard let on = rest.first?.boolValue else {
+                return .fail("expected a boolean")
+            }
+            over.sharedTracks = on
+        case "new_window":
+            guard let rule = Self.parseScrollNewWindow(rest.first) else {
+                return .expected(ScrollingParams.NewWindow.self)
+            }
+            over.newWindow = rule
         default:
             return .fail(
                 "unknown command: scroll.set_\(field)_override"
@@ -147,6 +167,12 @@ extension KiwiCore {
         // GUI resolves the orientation-aware label, the wire value
         // stays neutral. `follow` is the minimal-pan default.
         raw.flatMap(ScrollingParams.Anchor.init(rawValue:))
+    }
+
+    static func parseScrollNewWindow(
+        _ value: JSONValue?
+    ) -> ScrollingParams.NewWindow? {
+        value?.stringValue.flatMap(ScrollingParams.NewWindow.init(rawValue:))
     }
 
     static func parseOrientation(
