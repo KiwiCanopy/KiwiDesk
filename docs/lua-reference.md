@@ -232,6 +232,8 @@ the nearest by position.
 In a Scrolling row whose columns hold several windows, the scroll
 direction steps column to column, to the shown window nearest by
 centre, and the other direction steps through the windows of the column.
+Past the column's end that way, only floating windows are searched before
+`set_focus_wrap` applies.
 :::
 
 What happens past the last window that way is
@@ -327,6 +329,12 @@ refused with no focused window or no other window to reach. It
 is the `walk` gesture family's one step
 ([Gesture actions](#gesture-actions)).
 
+:::unreleased
+In a Scrolling Space whose columns hold several windows it goes through
+every window in the Space's own order, each window of a column in turn,
+and wraps at the ends.
+:::
+
 **Example:**
 
 ```lua
@@ -375,8 +383,10 @@ window moves no focus.
 In a Scrolling row whose columns hold several windows, a swap along the
 row trades the two windows between their columns, and a swap across it
 trades two windows of the column. [`track.swap`](#trackswap) trades
-whole columns. Under `this_screen` only a window alone in its column goes
-round to the row's far end; one that shares its column trades places.
+whole columns. Under `this_screen`, a swap along the row takes a window
+alone in its column round to the row's far end, and one that shares its
+column trades places; a swap across the row goes round inside the column,
+the others closing up.
 :::
 
 Where several windows tie, `swap` takes the first of them in
@@ -1041,7 +1051,8 @@ another space the window moves over, as
 In a Scrolling space it gets a column of its own there; beside a shared
 column it stands before or after the whole column. `"join_before"` and
 `"join_after"` put it into the other window's column instead, above or
-below that window, and are refused in every other layout and where
+below that window, or left or right of it where the space scrolls up and
+down. They are refused in every other layout and where
 [`scroll.set_shared_tracks`](#scrollset_shared_tracks) is off.
 
 In a Track space it joins the other window's track, whatever
@@ -1586,11 +1597,12 @@ wraps. `focus` and `swap` keep left/right/up/down; only this
 verb and [`track.swap`](#trackswap) take prev/next.
 
 :::unreleased
-In a Scrolling space the tracks are the columns, or the rows where the
-space scrolls up and down. A window that shares its column leaves it
-first, into a column of its own on that side. A window alone in its
-column joins the one that way, as its last window. Refused at the end of the row, and where
-[`scroll.set_shared_tracks`](#scrollset_shared_tracks) is off.
+Scrolling spaces accept this verb too. The tracks there are the columns,
+or the rows where the space scrolls up and down. A window that shares its
+column leaves it first, into a column of its own on that side. A window
+alone in its column joins the one that way, as its last window. Refused
+for a window alone in the first or last column when moved past that end,
+and where [`scroll.set_shared_tracks`](#scrollset_shared_tracks) is off.
 :::
 
 **Example:**
@@ -1744,10 +1756,14 @@ both; a layout may stand in the height's place.
 
 **Does:** no window is shrunk below this width or height
 ([When windows no longer fit](#when-windows-no-longer-fit)). Without a layout it sets every layout; with one, only
-that layout. Scrolling applies the axis it scrolls along to every
-column, and the other one only to the windows that share a column,
+that layout. Scrolling applies only the axis it scrolls along,
 and Floating's value bounds every floating window. Monocle
 keeps no minimum.
+
+:::unreleased
+Scrolling applies the other axis too, to the windows that share a column
+or row.
+:::
 
 **Example:**
 
@@ -1816,6 +1832,10 @@ grid's columns and rows, new-window placement. Retiles at once. Bind it from
 A grid's column and row sizes from `resize` are sizing too, and
 return to the weights `grid.set_column_weight` and
 `grid.set_row_weight` set.
+
+:::unreleased
+It also clears the shares of windows in a shared Scrolling column.
+:::
 
 `⌃⌥R` runs it on the active space by default, listed as **Reset
 sizes in this Space** under Shortcuts ▸ Built-in ▸ Size & float.
@@ -2153,6 +2173,11 @@ that lands back in the same run goes to the run's far end, even
 a window the run hides. The pointer follows the
 crossing like any
 [Space switch onto another screen](#focus_space).
+
+:::unreleased
+Across a shared Scrolling column the edge is the column's end, and
+`this_screen` goes round inside the column.
+:::
 
 It also decides whether
 [`focus_space_previous` / `focus_space_next`](#focus_space_previous--focus_space_next)
@@ -2862,8 +2887,8 @@ hold two zones at `min_window_size` the lone window fills. Two
 or more windows with no stack zone (every one a master) take
 the whole area, so with a master count of two or more the kept
 zone widens to the full area when the second window opens. The
-Settings row is **If one window, fill the screen**; Scrolling
-has the same toggle (`scroll.set_fill_when_alone`).
+Settings row is **If one window, fill the screen**; Scrolling's
+counterpart is `scroll.set_fill_when_alone`.
 
 **Example:**
 
@@ -2995,6 +3020,12 @@ available width or height unless its app refuses that size
 `scroll.set_fill_when_alone` is off, when it keeps this slot
 size. Accepted values: `%` clamps to 5–100%, points to ≥100.
 
+:::unreleased
+Under the anchor `follow` with `scroll.set_fill_when_alone` on, a row
+shorter than the axis stretches its slots to fill the screen. The size
+set here stays stored, and returns once the row no longer fits.
+:::
+
 **Example:**
 
 ```lua
@@ -3051,6 +3082,11 @@ that side, and a lone window kept at its slot
 (`scroll.set_fill_when_alone`) leaves the rest of the screen
 empty. Only `follow` keeps the row's extent on screen: a row
 shorter than the axis sits flush at the leading edge under it.
+
+:::unreleased
+With `scroll.set_fill_when_alone` on, a row shorter than the axis fills
+the screen under `follow` instead.
+:::
 
 `follow` remembers where the *focused window* rested, not how
 far the row was pushed. One slot size serves every slot, so
@@ -3159,7 +3195,9 @@ height; `resize` across the scroll direction divides it, and the ones
 that do not fit wait behind a "+n"
 ([When windows no longer fit](#when-windows-no-longer-fit)). `false`:
 every window gets a column of its own, in the same order, and
-`move_to_track` is refused with a pill.
+`move_to_track` is refused with a pill. Turning it on again does not bring
+the shared columns back. A layout change ends them too, including the one
+`reload_config` makes.
 
 **Example:**
 
@@ -3648,8 +3686,8 @@ too narrow to fit the tracks at `min_window_size`; raise the
 limit or widen the screen to reorder the overflow.
 
 :::unreleased
-In a Scrolling space it swaps the focused window's whole column, or row
-where the space scrolls up and down.
+Scrolling spaces accept this verb too. There it swaps the focused
+window's whole column, or row where the space scrolls up and down.
 :::
 
 **Example:**
@@ -6604,6 +6642,11 @@ In Scrolling one slot size serves the whole row, so any edge of a
 column resizes it, including the outer edge of
 the first or last column.
 
+:::unreleased
+For a window that shares its column, a drag mostly across the scroll
+direction changes its share of the column instead.
+:::
+
 The layout follows the size the window actually reached when you
 release. If you flick faster than a slow app resizes its window
 and release mid-motion, only the distance the window managed to
@@ -6832,7 +6875,7 @@ The families:
 | `walk` | Focuses the next or previous window: along the row on Scrolling and Monocle, in the Space's window order elsewhere; one step is [`focus_space_window`](#focus_space_window) |
 | `swap` | [`swap`](#swap) with the window that way |
 | `display` | [`focus_display`](#focus_display_last--focus_display) that way |
-| `track` | [`move_to_track`](#move_to_track): fingers moving left or up go to the previous track |
+| `track` | [`move_to_track`](#move_to_track): fingers moving left or up go to the previous track, column or row |
 | `layout` | [`cycle_mode`](#cycle_mode): clockwise the next layout, counter-clockwise the previous; `rotate`'s only family |
 | `space` | The next or previous Space: on a multi-finger swipe, fingers moving left or up show the next one, as a macOS Desktop swipe does; on a scroll, the [Space step](#scroll-focus-and-space-step) |
 
@@ -10807,6 +10850,11 @@ between a Stack's zones. Across the
 run, in a Grid's last track while it draws its cells and in BSP's
 halved splits a grow still stops at the neighbour's minimum.
 
+:::unreleased
+A shared Scrolling column is a run too. An app's own minimum is its floor
+there, and no cell plate is shown.
+:::
+
 The pill says *whose* minimum it was (#1261): "Minimum window
 size reached" and "Neighboring window at its minimum size" mean
 the `min_window_size` bound, and lowering it helps; "This app
@@ -11021,7 +11069,7 @@ live profile again when it changes the master count.
 | Stack | the master or the stack area is empty; a window's weight ends when it is alone in its area |
 | Track | one track is left; a window's weight ends when it is alone in its track |
 | Grid | one window is left |
-| Scrolling | one window is left |
+| Scrolling | one window is left; a window's share ends when it is alone in its column |
 
 When that leaves one window in a Space, every size `resize` set there
 is gone. A window that is minimized, hidden, floated by hand, in the
@@ -13295,6 +13343,11 @@ column carries an uneven `resize("y")` split — `stack_weights`
 carry `track_breaks` (ids of the windows that start a track,
 #128) and, while a track holds an uneven cross-axis split,
 `track_weights` (head window id → session weight).
+
+:::unreleased
+A Scrolling space with shared columns carries `shared_columns`: one list
+of window ids per shared column, in row order.
+:::
 
 Each space object also has `display`, the `list_monitors` id of
 the screen it sits on, `nil` for a Space on no screen, and `shown`:

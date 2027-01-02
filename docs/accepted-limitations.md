@@ -712,6 +712,7 @@ The same holds with **Step between Spaces (mouse or trackpad)** on
 Slide.
 
 A Stack zone, a Track track — the overflow track included —, a
+shared Scrolling column, a
 Grid's last track (#2541) or BSP's scrolling line
 ([#2542](https://github.com/KiwiCanopy/KiwiDesk/issues/2542)),
 whose windows do not all fit at their minimums shows only the

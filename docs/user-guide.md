@@ -450,8 +450,8 @@ What the fields' own notes do not say:
 Scrolling's duration has no row; it is
 `animations.set_scroll_duration` in Lua.
 
-The track shortcuts sit behind "Move windows in the track
-layout", open from the start once you have a Track Space or a
+The column, row and track shortcuts sit behind "Move windows in the
+Scrolling layout", open from the start once you have a Track Space or a
 track shortcut bound.
 
 - **Floating** — switching a space to Floating with any window
