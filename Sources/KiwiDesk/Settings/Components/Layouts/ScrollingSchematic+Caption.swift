@@ -10,6 +10,7 @@ extension ScrollingSchematic {
     /// The caption for the frame drawn at `along`.
     func caption(along: CGFloat) -> String {
         if lone { return loneCaption }
+        if fillsRow(along: along) { return oneLine(filledCaption) }
         switch anchor {
         case .follow:
             return oneLine(
@@ -75,6 +76,7 @@ extension ScrollingSchematic {
     /// The spoken description of the frame drawn at `along`.
     func axLabel(along: CGFloat) -> String {
         if lone { return loneAxLabel }
+        if fillsRow(along: along) { return filledAxLabel }
         switch anchor {
         case .follow:
             return L(

@@ -1,6 +1,6 @@
 import KiwiDeskCore
 
-/// Track shortcut rows (#185, #128, #182, #188).
+/// Column and row shortcut rows (#185, #128, #182, #188).
 ///
 /// Written out per row rather than mapped over a step table:
 /// each label is a whole sentence (#1110) whose key must be a
@@ -9,22 +9,22 @@ extension KeybindingCatalog {
     /// Move window to previous/next track rows (#185, #128).
     static let moveToTrackRows: [NavCommand] = [
         NavCommand(
-            label: "Move window to previous track",
+            label: "Move window to previous column or row",
             lua: "KiwiDesk.move_to_track(\"prev\")",
             displayLabel: {
                 L(
-                    "keybinding.move_window_to_prev_track",
-                    "Move window to previous track"
+                    "keybinding.move_window_to_prev_column",
+                    "Move window to previous column or row"
                 )
             }
         ),
         NavCommand(
-            label: "Move window to next track",
+            label: "Move window to next column or row",
             lua: "KiwiDesk.move_to_track(\"next\")",
             displayLabel: {
                 L(
-                    "keybinding.move_window_to_next_track",
-                    "Move window to next track"
+                    "keybinding.move_window_to_next_column",
+                    "Move window to next column or row"
                 )
             }
         ),
@@ -33,22 +33,22 @@ extension KeybindingCatalog {
     /// Swap with previous/next track rows (#182, #188).
     static let trackSwapRows: [NavCommand] = [
         NavCommand(
-            label: "Swap with previous track",
+            label: "Swap with previous column or row",
             lua: "track.swap(\"prev\")",
             displayLabel: {
                 L(
-                    "keybinding.swap_with_prev_track",
-                    "Swap with previous track"
+                    "keybinding.swap_with_prev_column",
+                    "Swap with previous column or row"
                 )
             }
         ),
         NavCommand(
-            label: "Swap with next track",
+            label: "Swap with next column or row",
             lua: "track.swap(\"next\")",
             displayLabel: {
                 L(
-                    "keybinding.swap_with_next_track",
-                    "Swap with next track"
+                    "keybinding.swap_with_next_column",
+                    "Swap with next column or row"
                 )
             }
         ),

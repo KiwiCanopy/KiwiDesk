@@ -252,9 +252,12 @@ enum SettingsSearchSynonyms {
             return ["minimum size"]
         // The label says "one window"; "single" is the other
         // word for it, and "alone" is the wire's (#1389).
-        case .layout(.scrollingFillWhenAlone),
-            .layout(.stackFillWhenAlone):
+        case .layout(.stackFillWhenAlone):
             return ["single window", "alone"]
+        case .layout(.scrollingFillWhenAlone):
+            return ["one window", "single window", "alone", "stretch"]
+        case .layout(.scrollingSharedTracks):
+            return ["tracks", "stack in a column", "several windows"]
         // The count stepper beneath this row is drawn under
         // Percent only, so it is not a hit of its own: its label
         // and the tiler nouns a user brings for it ride this row

@@ -33,6 +33,8 @@ enum SpacesRowOrder {
         .layout(.scrollingOverrideOrientation),
         .layout(.scrollingOverrideAnchor),
         .layout(.scrollingOverrideSlotSize),
+        .layout(.scrollingOverrideSharedTracks),
+        .layout(.scrollingOverrideNewWindow),
         .layout(.gridOverrideType),
         .layout(.gridOverrideFillEmptyCells),
         .layout(.gridOverrideSplitDirection),

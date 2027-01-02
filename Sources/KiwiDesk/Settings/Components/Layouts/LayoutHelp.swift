@@ -55,9 +55,7 @@ enum LayoutHelp {
         )
     }
 
-    /// "If one window, fill the screen" (#1389), one label and one
-    /// help for the scrolling and stack rows: the sentence names
-    /// no slot or zone, so it holds for both.
+    /// Stack's "If one window, fill the screen" (#1389).
     @MainActor static var fillWhenAloneLabel: String {
         L(
             "layout_params.fill_when_alone",
@@ -123,7 +121,7 @@ enum LayoutHelp {
     @MainActor static var slotSize: String {
         L(
             "space_override.slot_size.help",
-            "Sets each scrolling window's size along the scroll "
+            "Sets the size of every column or row along the scroll "
                 + "direction — the column width when the "
                 + "orientation is %1$@, the row height when it "
                 + "is %2$@. As a unit, %3$@ is a share of one "

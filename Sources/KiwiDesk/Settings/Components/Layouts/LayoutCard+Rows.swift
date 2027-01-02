@@ -19,6 +19,8 @@ extension LayoutCard {
         case .scrollingSlotSizeUnit: slotSizeUnitRow
         case .scrollingSlotSizeValue: slotSizeValueRow
         case .scrollingFillWhenAlone: scrollFillWhenAloneRow
+        case .scrollingSharedTracks: scrollSharedTracksRow
+        case .scrollingNewWindow: scrollNewWindowRow
         case .gridType: gridTypeRow
         case .gridSplitDirection: gridArrangeRow
         case .gridFillEmptyCells: gridFillEmptyRow
@@ -35,9 +37,7 @@ extension LayoutCard {
         case .stackNewWindowPlacement:
             PlacementPicker(placement: stack.newWindowPlacement)
         case .scrollingNewWindowPlacement:
-            PlacementPicker(
-                placement: scrolling.newWindowPlacement
-            )
+            scrollPositionRow
         case .gridNewWindowPlacement:
             PlacementPicker(placement: grid.newWindowPlacement)
         case .monocleNewWindowPlacement:
@@ -58,6 +58,8 @@ extension LayoutCard {
             .stackOverrideStackPosition,
             .scrollingOverrideOrientation,
             .scrollingOverrideAnchor, .scrollingOverrideSlotSize,
+            .scrollingOverrideSharedTracks,
+            .scrollingOverrideNewWindow,
             .gridOverrideType, .gridOverrideSplitDirection,
             .gridOverrideFillEmptyCells, .gridOverrideColumns,
             .gridOverrideRows, .gridOverrideAutoSize,

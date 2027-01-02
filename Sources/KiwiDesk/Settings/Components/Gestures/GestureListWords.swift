@@ -66,7 +66,10 @@ enum GestureListWords {
         case .display:
             L("shortcuts.gestures.family.display", "Focus the next screen")
         case .track:
-            L("shortcuts.gestures.family.track", "Move to the next track")
+            L(
+                "shortcuts.gestures.family.track",
+                "Move to the next column or row"
+            )
         case .space:
             L("shortcuts.gestures.family.space", "Switch Spaces")
         case .lineup:

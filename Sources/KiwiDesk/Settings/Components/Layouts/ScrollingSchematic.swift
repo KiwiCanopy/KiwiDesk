@@ -8,8 +8,10 @@ struct ScrollingSchematic: View {
     let anchor: ScrollingParams.Anchor
     let slotSize: ScrollSize
     let placement: SpawnPlacement
-    /// "If one window, fill the screen" (#1389).
+    /// "Fill the screen when there's room" (#1389, #4619).
     var fillWhenAlone = true
+    /// Whether the incoming window joins the focused column.
+    var joinsFocused = false
     /// Windows in row including incoming window.
     var windows = LayoutSchematic.defaultWindowCount
     var scale: SchematicScale = .tile
@@ -56,6 +58,10 @@ struct ScrollingSchematic: View {
         guard !lone else { return (0...0, 0) }
         let total = max(2, windows)
         let established = total - 1
+        if joinsFocused {
+            let focus = (established - 1) / 2
+            return (-focus...(established - 1 - focus), 0)
+        }
         let placed = SchematicPlacement.splice(
             placement,
             count: established,
@@ -128,10 +134,10 @@ struct ScrollingSchematic: View {
     func metrics(along: CGFloat) -> Metrics {
         let screenLen = along * screenFraction
         let screenStart = (along - screenLen) / 2
-        let slot = max(14, slot(screenLen: screenLen))
-        let gap = Self.slotGap
-        let step = slot + gap
         let placed = row
+        let gap = Self.slotGap
+        let slot = drawnSlot(screenLen: screenLen)
+        let step = slot + gap
         let low = placed.slots.lowerBound
         let high = placed.slots.upperBound
         let newIdx = placed.incoming
@@ -223,6 +229,8 @@ struct ScrollingSchematic: View {
             SchematicTile(active: i == m.focus)
         } else if !onCanvas(i, m, along: along) {
             EmptyView()
+        } else if i == m.newIdx, joinsFocused, !lone {
+            sharedColumn
         } else if i == m.newIdx, !lone {
             SchematicNewWindow(
                 badgeAlignment: badgeAlignment(i - m.focus)
@@ -239,6 +247,20 @@ struct ScrollingSchematic: View {
             return i > 0 ? .bottomLeading : .bottomTrailing
         }
         return i > 0 ? .topTrailing : .bottomTrailing
+    }
+
+    /// The focused window and the incoming one in one column.
+    @ViewBuilder private var sharedColumn: some View {
+        let first = placement == .first || placement == .beforeFocused
+        let layout =
+            horizontal
+            ? AnyLayout(VStackLayout(spacing: Self.slotGap))
+            : AnyLayout(HStackLayout(spacing: Self.slotGap))
+        layout {
+            if first { SchematicNewWindow() }
+            SchematicTile(active: true)
+            if !first { SchematicNewWindow() }
+        }
     }
 
     /// Whether window `i` overlaps the screen frame.

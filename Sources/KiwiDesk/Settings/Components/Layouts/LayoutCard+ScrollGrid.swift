@@ -68,16 +68,6 @@ extension LayoutCard {
         )
     }
 
-    /// The lone-window fill toggle (#1389), the scrolling twin of
-    /// `stackFillWhenAloneRow` — one label key for both.
-    var scrollFillWhenAloneRow: some View {
-        ToggleRow(
-            label: LayoutHelp.fillWhenAloneLabel,
-            isOn: scrolling.fillWhenAlone,
-            help: LayoutHelp.fillWhenAlone
-        )
-    }
-
     /// Focus shift animation toggle for scrolling layout (#68 §3.5).
     var animateFocusShiftsRow: some View {
         ToggleRow(

@@ -2,6 +2,20 @@ import CoreGraphics
 
 /// How long each slot of the row is along the scroll axis.
 extension ScrollingLayout {
+    /// The span of each of `count` equal slots once a row under
+    /// `follow` fills the screen, `size` where it leaves no room:
+    /// `spans` without a window that answers another size, as the
+    /// Settings preview draws it.
+    public static func filled(
+        size: CGFloat,
+        count: Int,
+        along: CGFloat,
+        gap: CGFloat
+    ) -> CGFloat {
+        guard count > 0 else { return size }
+        return max(size, (along - gap * CGFloat(count - 1)) / CGFloat(count))
+    }
+
     /// Each window's span at the row's `size`, a refused size
     /// consumed (#677). Under `follow` a row with room to spare
     /// stretches to fill the screen, where the fill switch is on

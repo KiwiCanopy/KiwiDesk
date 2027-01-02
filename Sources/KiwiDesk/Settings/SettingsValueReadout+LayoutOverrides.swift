@@ -75,6 +75,16 @@ extension SettingsValueReadout {
             return layoutAnchorOvrRows(census, old: old, new: new)
         case .scrollingOverrideSlotSize:
             return layoutSlotOvrRows(census, old: old, new: new)
+        case .scrollingOverrideSharedTracks:
+            return layoutOvr(
+                census,
+                old.scrolling.override,
+                new.scrolling.override,
+                { $0.sharedTracks },
+                onOff
+            )
+        case .scrollingOverrideNewWindow:
+            return layoutNewWindowOvrRows(census, old: old, new: new)
         case .gridOverrideType:
             return layoutOvr(
                 census,
@@ -183,7 +193,8 @@ extension SettingsValueReadout {
             .scrollingAnchor, .scrollingSlotSizeUnit,
             .scrollingSlotSizeValue, .scrollingSlotSizeCount,
             .scrollingNewWindowPlacement,
-            .scrollingFillWhenAlone, .stackFillWhenAlone,
+            .scrollingFillWhenAlone, .scrollingSharedTracks,
+            .scrollingNewWindow, .stackFillWhenAlone,
             .gridType, .gridSplitDirection, .gridFillEmptyCells,
             .gridAutoSize, .gridColumns, .gridRows,
             .gridNewWindowPlacement, .gridColumnWeights,

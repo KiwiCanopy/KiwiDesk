@@ -152,60 +152,6 @@ struct SpaceOverrideRows: View {
     }
 
     @ViewBuilder
-    private var scrollingRows: some View {
-        OverridePickerRow(
-            label: L("scroll_grid.orientation", "Orientation"),
-            value: binding(
-                \.scrolling.override,
-                space,
-                \.orientation
-            ),
-            global: g.scrolling.orientation,
-            options: [
-                (.horizontal, L("scroll_grid.horizontal", "Horizontal")),
-                (.vertical, L("scroll_grid.vertical", "Vertical")),
-            ]
-        )
-        OverridePickerRow(
-            label: L("scroll_grid.focus_anchor", "Focus anchor"),
-            value: binding(\.scrolling.override, space, \.anchor),
-            global: g.scrolling.anchor,
-            options: anchorOptions
-        )
-        OverrideSlotSizeRow(
-            model: model,
-            isVertical: scrollingIsVertical,
-            space: space,
-            value: binding(\.scrolling.override, space, \.slotSize),
-            // The inherited value is the global slot size (the
-            // per-space override is the only layer above it), so
-            // unchecked shows it and checking seeds it — no jump.
-            global: g.scrolling.slotSize
-        )
-    }
-
-    /// Every anchor the enum declares, labelled by
-    /// `ScrollAnchorLabel` — the same source the Layout Defaults
-    /// card's segmented picker reads, so the two offer the same
-    /// set without either hand-listing it.
-    private var anchorOptions: [(ScrollingParams.Anchor, String)] {
-        ScrollingParams.Anchor.allCases.map {
-            (
-                $0,
-                ScrollAnchorLabel.text(
-                    for: $0,
-                    isVertical: scrollingIsVertical
-                )
-            )
-        }
-    }
-
-    /// Effective scroll orientation for space (#239).
-    private var scrollingIsVertical: Bool {
-        g.resolvedScrolling(for: space).orientation == .vertical
-    }
-
-    @ViewBuilder
     private var bspRows: some View {
         OverridePickerRow(
             label: L(

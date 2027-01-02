@@ -28,6 +28,9 @@ extension SettingsRevertRegister {
             .leaf(\.settings.scrolling.newWindowPlacement),
         .layout(.scrollingFillWhenAlone):
             .leaf(\.settings.scrolling.fillWhenAlone),
+        .layout(.scrollingSharedTracks):
+            .leaf(\.settings.scrolling.sharedTracks),
+        .layout(.scrollingNewWindow): .leaf(\.settings.scrolling.newWindow),
         .layout(.gridType): .leaf(\.settings.grid.type),
         .layout(.gridSplitDirection): .leaf(\.settings.grid.splitDirection),
         .layout(.gridFillEmptyCells): .leaf(\.settings.grid.fillEmptyCells),
@@ -103,6 +106,18 @@ extension SettingsRevertRegister {
             .entryField(
                 \.settings.scrolling.override,
                 \.anchor,
+                key: { SpaceID($0) }
+            ),
+        .layout(.scrollingOverrideSharedTracks):
+            .entryField(
+                \.settings.scrolling.override,
+                \.sharedTracks,
+                key: { SpaceID($0) }
+            ),
+        .layout(.scrollingOverrideNewWindow):
+            .entryField(
+                \.settings.scrolling.override,
+                \.newWindow,
                 key: { SpaceID($0) }
             ),
         .layout(.scrollingOverrideSlotSize):

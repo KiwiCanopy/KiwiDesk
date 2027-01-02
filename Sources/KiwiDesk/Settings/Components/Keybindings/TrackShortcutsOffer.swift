@@ -55,12 +55,14 @@ struct TrackShortcutsOffer: View {
     /// Defaults label rather than quoting it (#818).
     var helpText: String {
         L(
-            "shortcuts.tracks.help",
-            "In the track layout, windows line up in tracks — "
-                + "columns, or rows if the axis is flipped — and "
-                + "several can share one. Previous is the track "
-                + "to the left or above, next the one to the "
-                + "right or below. Tune the layout in **%1$@**.",
+            "shortcuts.columns.help",
+            "In a Scrolling Space, windows can share a column, or "
+                + "a row where the layout scrolls up and down. "
+                + "Previous is the one to the left or above, next "
+                + "the one to the right or below. Moving takes a "
+                + "window out of a shared one first, then into the "
+                + "next. Swapping trades whole columns or rows. "
+                + "Tune the layout in **%1$@**.",
             SettingsDestination.layoutDefaults.title
         )
     }

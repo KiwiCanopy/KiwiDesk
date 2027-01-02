@@ -54,6 +54,8 @@ enum LayoutDefaultsRowOrder {
         .layout(.scrollingSlotSizeValue),
         .layout(.scrollingSlotSizeCount),
         .layout(.scrollingFillWhenAlone),
+        .layout(.scrollingSharedTracks),
+        .layout(.scrollingNewWindow),
         .layout(.scrollingNewWindowPlacement),
         .colours(.animationsOnScrolling),
     ]

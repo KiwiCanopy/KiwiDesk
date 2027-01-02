@@ -12,6 +12,8 @@ struct LayoutDefaultsGates {
         case rigidGrid
         case autoSizedGrid
         case autoTracks
+        /// No Space shares columns, so a new window gets its own.
+        case columnsUnshared
         /// Every bar and the Pocket are Hidden, so the value shows
         /// nothing over a maximized window (#3346 ▸ 9, #3523).
         case nothingRevealsMaximized
@@ -29,6 +31,8 @@ struct LayoutDefaultsGates {
             return dimensionsAreInert ? .autoSizedGrid : nil
         case .layout(.trackLimit):
             return settings.track.autoTracks ? .autoTracks : nil
+        case .layout(.scrollingNewWindow):
+            return columnsAreUnshared ? .columnsUnshared : nil
         case .kiwishelf(.maximizedVisibility):
             return settings.maximizedRevealsAnything
                 ? nil : .nothingRevealsMaximized
@@ -46,6 +50,7 @@ struct LayoutDefaultsGates {
         .layout(.gridColumns),
         .layout(.gridRows),
         .layout(.trackLimit),
+        .layout(.scrollingNewWindow),
         .kiwishelf(.maximizedVisibility),
     ]
 
@@ -62,6 +67,13 @@ struct LayoutDefaultsGates {
         settings.grid.override.keys.contains {
             predicate(settings.resolvedGrid(for: $0))
         }
+    }
+
+    private var columnsAreUnshared: Bool {
+        !settings.scrolling.sharedTracks
+            && !settings.scrolling.override.keys.contains {
+                settings.resolvedScrolling(for: $0).sharedTracks
+            }
     }
 
     private var fillEmptyIsInert: Bool {
@@ -93,6 +105,7 @@ enum LayoutDefaultsGateHelp {
         case .rigidGrid: return rigidGrid
         case .autoSizedGrid: return autoSizedGrid
         case .autoTracks: return autoTracks
+        case .columnsUnshared: return columnsUnshared
         case .nothingRevealsMaximized: return nothingRevealsMaximized
         }
     }
@@ -136,6 +149,14 @@ enum LayoutDefaultsGateHelp {
             L("bar.visibility.always", "Always"),
             L("bar.visibility.auto", "Auto"),
             CrossReferenceRow.linkSlot
+        )
+    }
+
+    static var columnsUnshared: String {
+        L(
+            "scroll_grid.shared_tracks.gates",
+            "Works once “%1$@” is on.",
+            LayoutHelp.sharedTracksLabel
         )
     }
 

@@ -185,6 +185,7 @@ struct OverrideToggleRow: View {
     let label: String
     @Binding var value: Bool?
     let global: Bool
+    var help: String? = nil
 
     var body: some View {
         OverrideChrome(
@@ -194,7 +195,9 @@ struct OverrideToggleRow: View {
                 global
                     ? L("common.on", "on")
                     : L("common.off", "off")
-            )
+            ),
+            help: help,
+            subject: label
         ) {
             Toggle(
                 label,
