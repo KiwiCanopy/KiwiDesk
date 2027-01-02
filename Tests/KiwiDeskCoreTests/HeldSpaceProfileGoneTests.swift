@@ -67,6 +67,17 @@ struct HeldSpaceProfileGoneTests: CrossSessionFixture {
         return core
     }
 
+    private func applyStandard(_ core: KiwiCore) throws {
+        let composed = try #require(
+            ProfileComposition.compose(
+                displays: core.state.workspaces.allDisplays,
+                mainID: nil
+            )
+        )
+        core.apply(composed: composed, forceRetile: true)
+        try #require(core.liveArrangement != nil)
+    }
+
     private func expectTemporaryT1(
         _ core: KiwiCore,
         sourceLocation: SourceLocation = #_sourceLocation
@@ -258,13 +269,7 @@ struct HeldSpaceProfileGoneTests: CrossSessionFixture {
     func standardReleases() throws {
         let core = try switchedAway()
         try core.profiles.delete(name: "desk")
-        let composed = try #require(
-            ProfileComposition.compose(
-                displays: core.state.workspaces.allDisplays,
-                mainID: nil
-            )
-        )
-        core.apply(composed: composed, forceRetile: true)
+        try applyStandard(core)
         expectTemporaryT1(core)
     }
 
@@ -329,20 +334,13 @@ struct HeldSpaceProfileGoneTests: CrossSessionFixture {
     }
 
     /// An unreadable folder lists empty as well.
-    @Test("a start that lists no profile ends no hold")
+    @Test("an apply that finds no profile listed ends no hold")
     func emptyListingKeepsHolds() throws {
-        let t = HeldSpaceRestartTests()
-        let a = try t.unplugged()
-        let b = t.boot(
-            from: a,
-            screens: [desk.builtIn],
-            profile: nil,
-            session: try t.crossed(a.sessionSnapshot()),
-            directory:
-                testTemporaryDirectory
-                .appendingPathComponent("kiwi-4612-\(UUID().uuidString)")
-        )
-        try #require(b.profiles.list().isEmpty)
-        #expect(b.state.heldSpaces == a.state.heldSpaces)
+        let core = try switchedAway()
+        for name in core.profiles.list() {
+            try core.profiles.delete(name: name)
+        }
+        try applyStandard(core)
+        #expect(core.state.heldSpaces["T1"]?.arrangement == .profile("desk"))
     }
 }

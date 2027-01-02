@@ -12085,8 +12085,8 @@ never include one.
 Renaming the profile a held space left keeps the hold: the space then
 waits for the profile under its new name. Deleting that profile ends
 the hold, and the space stays where it is, with its windows, as a
-temporary one. At its start KiwiDesk does the same for a profile whose
-file is gone.
+temporary one. At its start, and whenever a profile or a Standard loads,
+KiwiDesk does the same for a profile whose file is gone.
 :::
 
 Held spaces survive a KiwiDesk restart, an update and a crash:

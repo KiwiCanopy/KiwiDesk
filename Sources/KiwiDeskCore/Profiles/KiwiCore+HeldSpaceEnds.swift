@@ -8,7 +8,8 @@ extension KiwiCore {
     /// keeps its windows, their sizes and its icon, and is temporary
     /// under the live arrangement. Returns whether any ended. With none
     /// live nothing would be temporary and the next load would forward
-    /// the Space, so the hold waits for that load.
+    /// the Space, so the hold waits for that load; a deletion has
+    /// forgotten its sizes by then.
     @discardableResult
     func releaseHolds(ofProfiles isGone: (String) -> Bool) -> Bool {
         guard let live = liveArrangement else { return false }

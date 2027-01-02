@@ -28551,9 +28551,10 @@ file, and the Space stays where it is with its windows and their
 sizes: the user can keep it or empty it like any temporary Space.
 Forwarding its windows to the fallback was the other option and
 loses, since deleting a profile would then scatter windows on screen.
-A start does the same for a hold whose profile is no longer on disk,
-and a profile saved later under that name is another one and takes
-nothing over. A rename is no end: the hold waits for the new name.
+A start and every load of an arrangement do the same for a hold whose
+profile is no longer on disk, as after a restored backup, and a
+profile saved later under that name is another one and takes nothing
+over. A rename is no end: the hold waits for the new name.
 Restoring the Starter is none either, since its file is still there
 to go home to.
 :::
