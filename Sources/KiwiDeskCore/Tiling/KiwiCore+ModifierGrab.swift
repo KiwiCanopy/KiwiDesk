@@ -13,6 +13,13 @@ struct ModifierGrabSession: Equatable {
     let grab: CGPoint
     let handle: ModifierGrabGeometry.Handle
     var last: CGRect
+    /// Whether a move may write its position alone, set by its first
+    /// step, so also whether it moved at all: a whole frame went
+    /// first, since a glide may have left the size half done, and the
+    /// window never left its screen, since macOS may clamp the size
+    /// on the way and only a whole write restores it.
+    var keepsSize = false
+    var crossed = false
     /// The moves that reached the main actor, and their age since
     /// the tap stamped them, for the release's log line (#3266).
     var pace = ModifierGrabPace()
@@ -91,8 +98,8 @@ extension KiwiCore {
 
     /// Whether `id`'s AX echoes are a grab's own writes, which it
     /// already fed the pipeline: while it writes, and after its
-    /// release until the drop settles, since a slow app's echo of
-    /// an earlier write would land as the drop frame.
+    /// release until a drop that waits has settled, since a slow app's
+    /// echo of an earlier write would land as the drop frame.
     func modifierGrabOwns(_ id: WindowID) -> Bool {
         modifierGrab.session?.id == id
             || (modifierGrab.released == id && drag.hasGesture(id))
@@ -164,13 +171,22 @@ extension KiwiCore {
             )
         }
         guard frame != session.last else { return }
+        session.crossed =
+            session.crossed
+            || GeometryUtils.crosses(
+                from: session.last,
+                to: frame,
+                among: tiler.allScreenBounds()
+            )
         _ = tiler.applyFrame(
             session.id,
             from: session.last,
             to: frame,
             animated: false,
-            latestWins: true  // one waiting set per window, #3266
+            latestWins: true,  // one waiting set per window, #3266
+            setSize: !session.keepsSize || session.crossed
         )
+        session.keepsSize = session.action == .move
         session.last = frame
         modifierGrab.session = session
         drag.windowMoved(
@@ -187,10 +203,40 @@ extension KiwiCore {
         if let pace = modifierGrab.session?.pace {
             onLog("modifier drag: released, \(pace.summary)")
         }
-        modifierGrab.released = modifierGrab.session?.id
+        let ended = modifierGrab.session
+        modifierGrab.released = ended?.id
         modifierGrab.session = nil
-        // The drag coordinator settles the drop itself, now that
-        // no grab holds the button down.
         if event.start == .drag { mouse.recordUp(from: .otherApp) }
+        // A resize's drop waits for the coordinator's settle: it is
+        // judged by the size the app took, which is read late.
+        // So does an end with no release, as a stop or a config load
+        // sends it, a move that left its screen, whose app may still
+        // be on its way (#2187), and a grab that moved nothing: an
+        // open gesture is then an earlier one's.
+        guard let ended, ended.action == .move, ended.keepsSize,
+            !ended.crossed, let point = event.location
+        else { return }
+        dropModifierGrab(ended, at: point)
+    }
+
+    /// A move grab's drop, in the release's own turn: the tap saw
+    /// the release and no later move can follow it. The drop takes
+    /// the frame the grab commanded, folded into state first, since
+    /// the app's answers may still lag and the snap-back starts there.
+    private func dropModifierGrab(
+        _ ended: ModifierGrabSession,
+        at point: CGPoint
+    ) {
+        guard drag.hasGesture(ended.id) else { return }
+        // Whole, for the size the position-only steps left out.
+        _ = tiler.applyFrame(
+            ended.id,
+            from: ended.last,
+            to: ended.last,
+            animated: false,
+            latestWins: true
+        )
+        state.apply(.windowMoved(ended.id, ended.last))
+        drag.drop(ended.id, at: GeometryUtils.axPoint(point))
     }
 }

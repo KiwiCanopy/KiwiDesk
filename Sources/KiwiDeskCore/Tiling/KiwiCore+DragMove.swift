@@ -34,7 +34,7 @@ extension KiwiCore {
         // zone scrolls hidden Spaces into reach (#385). The zones
         // are disjoint from item hit frames, so at most one of the
         // two arms for any given cursor position.
-        let cursor = drag.cursorLocation()
+        let cursor = drag.cursor
         spaceBars.updateDragAutoScroll(atGlobal: cursor)
         spaceBarDrop.moved(id, cursor: cursor)
         if spaceBarDrop.isArmed {

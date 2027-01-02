@@ -78,9 +78,9 @@ extension KiwiCore {
             // while the pointer already hovers an item.
             !spaceBarDrop.isArmed,
             spaceBars.spaceItem(
-                atGlobal: drag.cursorLocation()
+                atGlobal: drag.cursor
             ) == nil,
-            dragCrossing.placementAt(drag.cursorLocation())
+            dragCrossing.placementAt(drag.cursor)
                 == placement,
             let originID = state.workspaces.space(of: id),
             let origin = state.workspaces[originID],
@@ -116,7 +116,7 @@ extension KiwiCore {
         let slots = tiler.calculatedFrames(state: state)
         let target = DragTarget.swapTarget(
             of: id,
-            at: GeometryUtils.axPoint(drag.cursorLocation()),
+            at: GeometryUtils.axPoint(drag.cursor),
             slots: slots
         )
         insertDropped(id, onto: target, into: destID)
