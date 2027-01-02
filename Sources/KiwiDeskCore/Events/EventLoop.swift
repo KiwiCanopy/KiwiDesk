@@ -86,12 +86,12 @@ public final class EventLoop {
     /// Apps sent `AXManualAccessibility` — the Chromium warm-up for
     /// an app that never answers the EUI read (#360). Set-once per
     /// process, or every reconcile re-fires a blocking AX write.
-    /// Never restored on detach (an eager AX tree is what a managed
-    /// app wants); the pid is cleared so a re-attach re-applies it.
+    /// Never restored on detach; a re-attach re-applies it.
     var manualAXApplied: Set<pid_t> = []
     /// Last float-detection verdict per tracked window, with its
-    /// reason (#1810): a recheck emits only a change.
+    /// reason (#1810), and those owed a judgement as at adoption.
     var detectedFloating: [WindowID: FloatVerdict] = [:]
+    var rejudged: Set<WindowID> = []
     /// Last native-fullscreen verdict and AX subrole per tracked
     /// window, so a recheck emits only on a change (#1788).
     var detectedFullscreen: [WindowID: Bool] = [:]

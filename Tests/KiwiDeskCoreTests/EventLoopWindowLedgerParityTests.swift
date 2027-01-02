@@ -35,7 +35,7 @@ struct EventLoopWindowLedgerParityTests {
     /// Every stored property whose type names `WindowID`.
     private static let register: Set<String> = [
         "elements", "detectedFloating", "detectedFullscreen",
-        "detectedSubroles",
+        "detectedSubroles", "rejudged",
         "ignorePending", "trackedFrames", "tabCarriers",
         "removalDistrusted", "healQuiet", "transientRetried",
         "eagerDepartureInFlight",
@@ -105,6 +105,7 @@ struct EventLoopWindowLedgerParityTests {
         loop.onScreenNormalWindowIDs = { [:] }
         loop.elements[pid] = [old: element]
         loop.detectedFloating[old] = .floats(.fixedSize)
+        loop.rejudged = [old]
         loop.detectedFullscreen[old] = true
         loop.detectedSubroles[old] = "AXUnknown"
         loop.ignorePending.insert(old)

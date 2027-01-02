@@ -38,9 +38,8 @@ extension KiwiCore {
 
     /// The one writer of `EventLoop.floatRules`. Changed rules
     /// outdate every window list read in flight, and a changed guess
-    /// forgets the verdicts of every app it reaches, so their next
-    /// recheck judges them as at adoption — the float flag and the
-    /// overlay flag with them.
+    /// owes the windows of every app it reaches a judgement as at
+    /// adoption — the float flag and the overlay flag with it.
     func installFloatRules(_ rules: FloatRules) {
         let old = eventLoop.floatRules
         eventLoop.floatRules = rules

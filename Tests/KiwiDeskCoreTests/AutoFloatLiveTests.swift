@@ -57,7 +57,7 @@ struct AutoFloatLiveTests {
         let off = FloatGuess(enabled: false)
         loop.floatRules = FloatRules([], guess: FloatGuess())
         loop.rejudgeGuesses(from: off)
-        #expect(loop.detectedFloating[Self.id] == nil)
+        #expect(loop.detectedFloating[Self.id] == .tiles)
         loop.recheckFloat(
             id: Self.id,
             pid: Self.pid,
@@ -66,6 +66,7 @@ struct AutoFloatLiveTests {
         )
         #expect(loop.detectedFloating[Self.id] == .floats(.fixedSize))
         #expect(box.floats == [true])
+        #expect(loop.rejudged.isEmpty)
     }
 
     @Test("an unchanged guess forgets nothing")
@@ -76,7 +77,7 @@ struct AutoFloatLiveTests {
         ]
         loop.detectedFloating[Self.id] = .tiles
         loop.rejudgeGuesses(from: loop.floatRules.guess)
-        #expect(loop.detectedFloating[Self.id] == .tiles)
+        #expect(loop.rejudged.isEmpty)
     }
 
     /// A Dock-less app's window is an overlay — no ring, no bar row
@@ -198,9 +199,10 @@ struct AutoFloatLiveTests {
         #expect(box.log.isEmpty)
     }
 
-    /// The door forgets the verdicts a changed guess reaches, and
-    /// none an unchanged one does.
-    @Test("installing a changed guess forgets the verdicts it reaches")
+    /// The door owes the windows a changed guess reaches a new
+    /// judgement, and none an unchanged one does. The old verdict
+    /// stands meanwhile, for whoever asks what refuses a Tile.
+    @Test("installing a changed guess has the windows it reaches rejudged")
     func installRejudges() {
         let core = makeTestCore()
         core.eventLoop.elements[Self.pid] = [
@@ -208,11 +210,12 @@ struct AutoFloatLiveTests {
         ]
         core.eventLoop.detectedFloating[Self.id] = .tiles
         core.installFloatRules(FloatRules([], guess: FloatGuess()))
-        #expect(core.eventLoop.detectedFloating[Self.id] == .tiles)
+        #expect(core.eventLoop.rejudged.isEmpty)
         core.installFloatRules(
             FloatRules([], guess: FloatGuess(enabled: false))
         )
-        #expect(core.eventLoop.detectedFloating[Self.id] == nil)
+        #expect(core.eventLoop.rejudged == [Self.id])
+        #expect(core.eventLoop.detectedFloating[Self.id] == .tiles)
     }
 
     /// Inside a load the verb writes its base and nothing else: a

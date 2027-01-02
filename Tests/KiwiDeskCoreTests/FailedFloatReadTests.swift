@@ -103,12 +103,17 @@ struct FailedFloatReadTests {
         }
     }
 
-    /// A changed guess forgets the verdict (#2173): the next read
-    /// that answers judges the window, never the failed one.
-    @Test("a forgotten verdict waits for a read that answers")
-    func forgottenWaits() throws {
-        #expect(live(make(nil, facts(.neither))).isEmpty)
-        #expect(try listed(make(nil, facts(.neither))).isEmpty)
+    /// A changed guess owes a new judgement (#2173): the next read
+    /// that answers pays it, never the failed one, and a panel that
+    /// has no subrole keeps refusing a Tile.
+    @Test("an owed judgement waits for a read that answers")
+    func owedJudgementWaits() throws {
+        let loop = make(.floats(.panel), facts(.neither))
+        loop.rejudged = [id]
+        #expect(live(loop).isEmpty)
+        #expect(try listed(loop).isEmpty)
+        #expect(loop.detectedFloating[id] == .floats(.panel))
+        #expect(loop.rejudged == [id])
     }
 
     @Test("a read that answers still floats a dialog")

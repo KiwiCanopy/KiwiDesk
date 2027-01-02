@@ -24,6 +24,7 @@ struct ListLayerReadSeamTests {
     private static let listReadFiles = [
         "Events/EventLoop+ListedWindows.swift",
         "Events/EventLoop+ReconcileOffMain.swift",
+        "Events/OffMainReconcile.swift",
         "Events/EventLoop+SwitchReconcile.swift",
         "Events/EventLoop+Reconcile.swift",
     ]

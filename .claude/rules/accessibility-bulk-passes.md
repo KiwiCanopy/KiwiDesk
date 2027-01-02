@@ -69,13 +69,16 @@ family's shared rules and its index.
   the main actor, and returns before any window is judged again**:
   `reconcileAll` asks `reconcileOffMain` per app, so an app that
   does not answer holds back its own windows alone
-  (`RuleRereadTests` ▸ `slowAppWaitsAlone`). Code after that call,
-  or after a profile apply, never reads a verdict the new rules
-  decide. New float rules reach the loop through
+  (`RuleRereadTests` ▸ `slowAppWaitsAlone`). Until an app's read
+  lands, its windows keep the verdict the old rules gave, so a reader
+  after that call hears the old answer, never none
+  (`AutoFloatLiveTests` ▸ `installRejudges`). New float rules reach the loop through
   `KiwiCore.installFloatRules` alone, which outdates every reading
   begun under the old ones: none of its verdicts, an arrival's
   included, is taken (`RuleRereadTests` ▸
-  `oldReadingJudgesNothing`, `arrivalIsJudgedByTheNewRules`).
+  `oldReadingJudgesNothing`, `arrivalIsJudgedByTheNewRules`), and
+  where a newer read is parked the old one is not applied at all
+  (`RuleRereadTests` ▸ `arrivalWaitsForTheParkedRead`).
 - **A bulk pass asks the WindowServer before it asks AX
   (#1037).** Every bulk pass — `reconcileAll` (the config
   reload's and a rule install's) and the Desktop switch's batch

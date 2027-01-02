@@ -29,6 +29,8 @@ struct RuleRereadTests {
         var held: [(pid: pid_t, work: @Sendable () -> Void)] = []
         /// Whether the app's window cannot be resized.
         var fixedSize = false
+        /// Whether the window's reads fail.
+        var fails = false
 
         /// Lands the oldest held read of `pid`.
         func land(_ pid: pid_t) throws {
@@ -96,9 +98,10 @@ struct RuleRereadTests {
         loop.readFullscreen = { _ in false }
         loop.offMain.readLayers = { _ in { _ in 0 } }
         loop.offMain.readFacts = { _, layer in
-            WindowFacts(
-                role: kAXWindowRole as String,
-                subrole: kAXStandardWindowSubrole as String,
+            let fails = MainActor.assumeIsolated { box.fails }
+            return WindowFacts(
+                role: fails ? "" : kAXWindowRole as String,
+                subrole: fails ? "" : kAXStandardWindowSubrole as String,
                 layer: layer,
                 zoomable: { MainActor.assumeIsolated { !box.fixedSize } },
                 title: { "" }
@@ -182,6 +185,50 @@ struct RuleRereadTests {
         // Nothing of the reading was adopted: either the live read
         // took the window in under the new rules, or it waits.
         #expect(loop.detectedFloating[window(quick)] != .tiles)
+    }
+
+    /// The read behind it adopts the window, off the main actor.
+    @Test("a window found before a rule change waits for the read behind")
+    func arrivalWaitsForTheParkedRead() throws {
+        let (core, box) = makeCore(tracked: false)
+        let loop = core.eventLoop
+        defer { loop.stop() }
+        var paid = 0
+        loop.reconcileOffMain(pid: quick, app: ref(quick)) { paid += 1 }
+        core.installFloatRules(
+            FloatRules(["test.kiwi.\(quick)"], guess: FloatGuess())
+        )
+        loop.reconcileAll()
+        try box.land(quick)
+        #expect(loop.elements[quick]?.isEmpty != false)
+        #expect(paid == 0)
+        try box.land(quick)
+        #expect(loop.detectedFloating[window(quick)] == .floats(.rule))
+        #expect(paid == 1)
+    }
+
+    /// A failed read wrote nothing, so the older list that did
+    /// answer still judges the window.
+    @Test("a failed live read outdates no list read in flight")
+    func failedReadKeepsTheReading() throws {
+        let (core, box) = makeCore()
+        let loop = core.eventLoop
+        defer { loop.stop() }
+        core.installFloatRules(
+            FloatRules(["test.kiwi.\(quick)"], guess: FloatGuess())
+        )
+        loop.reconcileOffMain(pid: quick, app: ref(quick))
+        box.fails = true
+        loop.recheckFloat(
+            AXUIElementCreateApplication(quick),
+            id: window(quick),
+            pid: quick,
+            app: ref(quick)
+        )
+        #expect(loop.detectedFloating[window(quick)] == .tiles)
+        box.fails = false
+        try box.land(quick)
+        #expect(loop.detectedFloating[window(quick)] == .floats(.rule))
     }
 
     @Test("rules installed unchanged outdate no reading")

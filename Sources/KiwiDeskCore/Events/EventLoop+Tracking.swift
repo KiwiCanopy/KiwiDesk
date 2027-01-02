@@ -198,44 +198,30 @@ extension EventLoop {
         let layer = FloatDetection.windowLayer(of: id)
         let facts = offMain.readFacts(element, layer)
         applySubrole(facts.subrole, id: id)
-        offMain.noteFreshWrite(id, [.detection])
+        if facts.answered { offMain.noteFreshWrite(id, [.detection]) }
         let verdict = autoFloatVerdict(
             .facts(facts),
             id: id,
             pid: pid,
             app: app
         )
-        applyFloatVerdict(verdict, facts.answered, id: id, pid: pid)
-    }
-
-    /// A transient overlay floats for a *structural* reason — a
-    /// dialog, panel or raised layer, or a Dock-less app while a
-    /// guess may float it (#2173) — never because a float rule
-    /// matched, so a user-floated standard window keeps its ring
-    /// while a launcher does not (#300). For a foreign window the
-    /// verdict's reason says it; an own window has no such reason
-    /// (#315, see `classifiesAsOverlay`), so its structure does.
-    nonisolated static func isOverlay(
-        _ verdict: FloatVerdict,
-        ownProcess: Bool,
-        structural: Bool
-    ) -> Bool {
-        guard !ownProcess else { return structural }
-        switch verdict.reason {
-        case .panel, .raisedLayer, .accessoryApp: return true
-        case .rule, .fixedSize, .pocket, nil: return false
-        }
+        applyFloatVerdict(
+            verdict,
+            answered: facts.answered,
+            id: id,
+            pid: pid
+        )
     }
 
     private func applyFloatVerdict(
         _ read: FloatVerdict,
-        _ answered: Bool,
+        answered: Bool,
         id: WindowID,
         pid: pid_t
     ) {
         // A failed read looks like a panel and is no evidence (#1285).
         if read == .floats(.panel), !answered { return }
-        let before = detectedFloating[id]
+        let before = rejudged.contains(id) ? nil : detectedFloating[id]
         var verdict = read
         // A fixed size is judged at adoption (#2070, #2653): a
         // sheet can grey the zoom or close button for a moment,
@@ -261,6 +247,7 @@ extension EventLoop {
             }
         }
         detectedFloating[id] = verdict
+        rejudged.remove(id)
         // A changed REASON alone is stored silently, save one leaving
         // a rule a Tile overrules: Core ends that Tile (#2975).
         if before?.floats != verdict.floats
@@ -302,7 +289,12 @@ extension EventLoop {
             pid: pid,
             app: app
         )
-        applyFloatVerdict(verdict, reading.answered, id: id, pid: pid)
+        applyFloatVerdict(
+            verdict,
+            answered: reading.answered,
+            id: id,
+            pid: pid
+        )
     }
 
     /// Re-reads native-fullscreen state on reconcile so a

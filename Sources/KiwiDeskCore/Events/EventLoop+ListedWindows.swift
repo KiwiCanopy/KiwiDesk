@@ -45,10 +45,11 @@ struct TrackedReading {
 /// What `track` would otherwise read on the main actor of a
 /// window untracked when the list read began, so a Desktop
 /// switch's arrivals are adopted without asking their apps again.
-/// Up to one read old, like `TrackedReading`: a title changed or a
-/// float rule reloaded during the read lands at the window's next
-/// title change or recheck, and a window closed or minimized during
-/// it is not adopted from it (`OffMainReconcile.departures`).
+/// Up to one read old, like `TrackedReading`: a title changed during
+/// the read lands at the window's next title change or recheck, and a
+/// window closed or minimized during it is not adopted from it
+/// (`OffMainReconcile.departures`), nor is any where the float rules
+/// changed (`adoptableArrivals`).
 struct ArrivalReading {
     let id: WindowID
     /// The layer detection judged on; `track` reads the window

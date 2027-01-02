@@ -133,10 +133,14 @@ extension EventLoop {
         let stale =
             switchReads.applying
             && switchReads.answeredSince(pid, reading.readStarted ?? started)
+        // Float rules changed during the read, and the parked read
+        // judges by the new ones: adopting from this one would read
+        // every new window live on the main actor.
+        let outdated = debt != nil && writesAtRead < offMain.rulesWrite
         // One app's windows land as one pass, not one each
         // (#4017, V1-13); a switch's fold already holds it.
         var answered = stale
-        if !stale {
+        if !stale, !outdated {
             foldsResync(.reconcile) {
                 answered = reconcile(
                     pid: pid,
@@ -156,8 +160,9 @@ extension EventLoop {
                 )
             }
         }
-        // A skipped list met an unhide: what waited is owed by a
-        // read that lists, the parked one or a fresh one (#2027).
+        // A skipped list met an unhide, or was outdated: what waited
+        // is owed by a read that lists, the parked one or a fresh
+        // one (#2027).
         if !answered {
             if let parked = debt {
                 debt?.then = owed + parked.then

@@ -71,8 +71,6 @@ struct TileRefusalSeamTests {
                 "Events/EventLoop+Notifications.swift",
                 "Events/EventLoop+Tabs.swift",
                 "Events/EventLoop+Queries.swift",
-                // A changed guess forgets verdicts (#2173).
-                "Events/EventLoop+FloatVerdict.swift",
             ]
         )
     }
@@ -151,9 +149,10 @@ struct TileRefusalSeamTests {
                 "App/KiwiCore+TileOverRule.swift": 2,
                 // The verb's record branch and its no-op Float.
                 "Commands/KiwiCore+FloatCommands.swift": 2,
-                // The latch's kept verdict, the reason change and
-                // the overlay classification.
-                "Events/EventLoop+Tracking.swift": 4,
+                // The latch's kept verdict and the reason change.
+                "Events/EventLoop+Tracking.swift": 3,
+                // The overlay classification.
+                "Events/EventLoop+FloatVerdict.swift": 1,
                 // The reason's own switches: its guess, refusal and
                 // renderings.
                 "Models/AutoFloatReason.swift": 2,
