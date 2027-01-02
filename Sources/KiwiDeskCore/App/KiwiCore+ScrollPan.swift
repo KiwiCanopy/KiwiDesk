@@ -70,7 +70,9 @@ extension KiwiCore {
             // a step that lands on nothing has said so already.
             guard id == state.workspaces.activeSpace,
                 let space = state.workspaces[id],
-                stepScrollPan(space, by: step, swipe: swipe)
+                directional
+                    ? stepScrollPan(space, by: step, swipe: swipe)
+                    : walkWindows(space, by: step)
             else { return }
         }
     }

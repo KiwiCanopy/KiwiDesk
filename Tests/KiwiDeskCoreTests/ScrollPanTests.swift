@@ -78,6 +78,29 @@ struct ScrollPanTests {
         ScrollGestureBase.defaults.stepLength * ScrollStepMeter.pointsPerMM
     }
 
+    @Test(
+        "A wheel walks the windows of a shared column, focus passes it",
+        arguments: [(false, WindowID(4)), (true, WindowID(5))]
+    )
+    func wheelInColumn(directional: Bool, landing: WindowID) {
+        let (core, space, session) = makeCore("scrolling")
+        let label = ColumnID()
+        core.state.workspaces.withSpace(space) {
+            $0.sharedColumns = [WindowID(3): label, WindowID(4): label]
+        }
+        core.handleScrollPan(
+            event(.began, input: .wheel),
+            session: session,
+            directional: directional
+        )
+        core.handleScrollPan(
+            event(.changed, dy: -1, input: .wheel),
+            session: session,
+            directional: directional
+        )
+        #expect(focused(core) == landing)
+    }
+
     @Test("a swipe moves one window, against the fingers")
     func oneWindowPerSwipe() {
         let (core, _, session) = makeCore("monocle")

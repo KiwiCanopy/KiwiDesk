@@ -76,5 +76,7 @@ extension StateCoordinator {
                 workspaces.withSpace(space) { $0.label(id, column) }
             }
         }
+        // A window the record does not know can stand between two mates.
+        workspaces.withSpace(space) { $0.gatherColumns() }
     }
 }

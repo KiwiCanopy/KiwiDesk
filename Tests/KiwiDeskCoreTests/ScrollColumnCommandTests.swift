@@ -172,6 +172,34 @@ struct ScrollColumnCommandTests {
         )
     }
 
+    @Test("An undo step open at the switch loses its columns too")
+    func openStepAfterOff() {
+        let space = desk("1 23 4", focus: 1)
+        core.recordingLayoutStep("test") {
+            let open = core.layoutHistory.pending?.before[space]
+            #expect(open?.sharedColumns.isEmpty == false)
+            core.execute("scroll.set_shared_tracks", args: [.bool(false)])
+            let after = core.layoutHistory.pending?.before[space]
+            #expect(after?.sharedColumns.isEmpty == true)
+        }
+    }
+
+    @Test("get_state lists each shared column's windows")
+    func stateRecord() {
+        _ = desk("1 23 4", focus: 1)
+        guard case .object(let root)? = core.execute("get_state").data,
+            case .array(let spaces)? = root["spaces"]
+        else {
+            Issue.record("unexpected get_state shape")
+            return
+        }
+        let columns = spaces.compactMap { space -> JSONValue? in
+            guard case .object(let record) = space else { return nil }
+            return record["shared_columns"]
+        }
+        #expect(columns == [.array([.array([.number(2), .number(3)])])])
+    }
+
     @Test("A new window gets a column of its own, or joins the focused")
     func arrivals() {
         let space = desk("1 23 4", focus: 2)

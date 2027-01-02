@@ -258,7 +258,7 @@ struct AwayLedgerTests {
                 == [WindowID(1), WindowID(2), WindowID(3)]
         )
         // In shared columns it waits where its return will seat it:
-        // beside its mate, and outside another's (#4619).
+        // outside another's (#4619).
         let shared = ColumnID()
         core.state.workspaces.withSpace("1") {
             $0.sharedColumns = [WindowID(1): shared, WindowID(3): shared]
@@ -267,7 +267,17 @@ struct AwayLedgerTests {
             core.withAwayMembers(row, of: "1")
                 == [WindowID(1), WindowID(3), WindowID(2)]
         )
+        // And beside its own mate, which its rank alone is not.
+        core.state.workspaces.withSpace("1") {
+            $0.sharedColumns = [WindowID(1): shared]
+        }
+        core.state.departedSlots[WindowID(2)]?.column = shared
+        #expect(
+            core.withAwayMembers([WindowID(3), WindowID(1)], of: "1")
+                == [WindowID(3), WindowID(2), WindowID(1)]
+        )
         core.state.workspaces.withSpace("1") { $0.endColumns() }
+        core.state.departedSlots[WindowID(2)]?.column = nil
         // An unfiled entry joins no row.
         core.state.awayWindows[WindowID(50)] = AwayWindow(
             id: WindowID(50),
