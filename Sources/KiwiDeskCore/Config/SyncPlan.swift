@@ -1,9 +1,9 @@
 import Foundation
 
-/// What one sync pass copies (#2324 slice 3), decided from three
-/// hash maps alone: this Mac's files, the folder's, and the
-/// versions the two last agreed on (`SyncLedger`), beside those
-/// KiwiDesk itself rewrote here since. A file only one side
+/// What one sync pass copies (#2324 slice 3), decided from hash
+/// maps alone: this Mac's files, the folder's, the versions the two
+/// last agreed on and those KiwiDesk itself rewrote here since
+/// (`SyncLedger`). A file only one side
 /// changed is copied to the other; a file both changed is
 /// DIVERGED, and a diverged pass copies nothing — Compare and Copy
 /// settles it.

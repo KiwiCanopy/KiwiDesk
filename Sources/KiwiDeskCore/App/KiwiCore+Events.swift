@@ -9,7 +9,6 @@ import Foundation
 extension KiwiCore {
     func handle(_ event: KiwiEvent) {
         tiler.meter.add(\.events)  // #1508
-        beginSyncCarryAtScanEnd(event)  // #4611
         // A Tile over a rule, ahead of every reader (#2975).
         guard let event = applyingTileOverRule(event) else { return }
         noteVisionMaskEvent(event)
@@ -274,7 +273,7 @@ extension KiwiCore {
             // (#2563).
             shelves.peek.dismissHeld()
             closeKeySequence()  // so does a key sequence (#1871)
-            handleDesktopChange()
+            carryingSyncAtBoot { handleDesktopChange() }  // #4611
         case .windowRekeyed(let old, let new):
             // The whole id-retarget lives in
             // `KiwiCore+RekeyEvent.swift` (#308).

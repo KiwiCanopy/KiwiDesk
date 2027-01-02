@@ -22,7 +22,9 @@ struct DesktopKeyPressSeamTests {
         let pay = try #require(
             body.range(of: "desktopMemory.keyPress.payOwed()")
         )
-        let load = try #require(body.range(of: " loadConfig()"))
+        let load = try #require(
+            body.range(of: " loadConfigCarryingSync()")
+        )
         #expect(pay.lowerBound < load.lowerBound)
     }
 

@@ -159,11 +159,10 @@ struct KeySequenceHintTests {
         )
         #expect(
             events.contains(
-                "closeKeySequence()  \n            handleDesktopChange()"
+                "closeKeySequence()  \n"
+                    + "            carryingSyncAtBoot "
+                    + "{ handleDesktopChange() }"
             )
-                || events.contains(
-                    "closeKeySequence()\n            handleDesktopChange()"
-                )
         )
     }
 

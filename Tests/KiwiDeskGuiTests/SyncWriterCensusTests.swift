@@ -59,6 +59,43 @@ struct SyncWriterCensusTests {
         "KiwiCore+SpaceShortcutDrop.swift": (2, .standsDown),
     ]
 
+    /// Where a machine writer may run while KiwiDesk starts, each a
+    /// place `carryingSync` covers (#4611): outside one, its write
+    /// reads as the user's change after an update. Whether an answer
+    /// is complete is review's.
+    private enum BootDoor {
+        /// `loadConfigCarryingSync`.
+        case load
+        /// `handleScreenChange`, during the scan.
+        case screens
+        /// `handleDesktopChange` and its top-up, during the scan.
+        case desktop
+        /// `arrangeBootDesk`, in the boot's tail.
+        case arrange
+        /// `topUpAndFollowSync`.
+        case tail
+    }
+
+    private static let bootDoors: [String: [BootDoor]] = [
+        "KiwiCore+AppWide.swift": [.load, .screens, .desktop],
+        "KiwiCore+PocketVisibilityCrossing.swift": [.load],
+        "KiwiCore+SharedLook.swift": [.load, .screens, .desktop],
+        "KiwiCore+Config.swift": [.load],
+        "KiwiCore+GuiSpaces.swift": [.load],
+        "KiwiCore+DefaultSetup.swift": [.screens],
+        "KiwiCore+ShortcutTopUp.swift": [
+            .load, .screens, .desktop, .arrange, .tail,
+        ],
+        "KiwiCore+SpaceShortcutDrop.swift": [.arrange],
+    ]
+
+    @Test("every machine writer says where the boot carries it")
+    func machineWritersAnswerTheBoot() {
+        let machine = Self.ruled.filter { $0.value.1 != .userAct }.keys
+        #expect(Set(Self.bootDoors.keys) == Set(machine))
+        #expect(Self.bootDoors.values.allSatisfy { !$0.isEmpty })
+    }
+
     private static let writer = try! NSRegularExpression(
         pattern: #"guiConfigStore\.save\(|\.saveIncludingBindings\("#
             + #"|profiles\.write\(|profiles\.save\("#

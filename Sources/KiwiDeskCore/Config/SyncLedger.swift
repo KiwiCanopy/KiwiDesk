@@ -26,8 +26,9 @@ struct SyncLedger: Codable, Equatable, Sendable {
     var folder: String
     /// Path below the setup's root → SHA-256, hex.
     var agreed: [String: String] = [:]
-    /// Path → the hash KiwiDesk's own rewrite left here, until both
-    /// sides hold that path alike again; nil where there is none.
+    /// Path → the hash KiwiDesk's own rewrite left here, kept while
+    /// this Mac holds it and the folder does not; nil where there is
+    /// none.
     var carried: [String: String]?
 
     /// The ledger once KiwiDesk itself took this Mac's files from

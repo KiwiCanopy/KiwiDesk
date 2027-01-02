@@ -175,7 +175,9 @@ extension KiwiCore {
     private func finishBoot() {
         boot.scanDone = ContinuousClock.now
         defersEventRetiles = false
-        arrangeBootDesk(session: crash.takeBootSnapshot())
+        carryingSync {  // #4611
+            arrangeBootDesk(session: crash.takeBootSnapshot())
+        }
         // Files the Desktop each Space shows now, so a full-screen
         // Space entered before any switch keeps it (#3486); with no
         // owner filed yet it swaps no toggle.

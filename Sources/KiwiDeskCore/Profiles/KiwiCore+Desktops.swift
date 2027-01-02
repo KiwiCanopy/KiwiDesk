@@ -243,7 +243,9 @@ extension KiwiCore {
         // and re-registers every key.
         let desktops = snapshot.userDesktops
         DispatchQueue.main.async { [weak self] in
-            self?.topUpDesktopShortcuts(desktops: desktops)
+            self?.carryingSyncAtBoot {  // #4611
+                self?.topUpDesktopShortcuts(desktops: desktops)
+            }
         }
         settleAfterDesktopSwitch(snapshot.mainCurrentSpace)
     }

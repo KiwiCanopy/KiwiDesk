@@ -100,9 +100,6 @@ public final class SyncFollower {
     /// Above zero inside the door a pulled change enters by: no
     /// machine event writes a synced file there (#2324).
     var adopting = 0
-    /// The synced files' hashes ahead of KiwiDesk's own rewrites,
-    /// while a stretch of them runs (`beginSyncCarry`, #4611).
-    var carryStart: [String: String]?
 
     init() {}
 }

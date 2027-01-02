@@ -224,7 +224,7 @@ extension KiwiCore {
         sync.adopting += 1
         defer { sync.adopting -= 1 }
         onLog("sync: \(change.paths.count) file(s) came in")
-        loadConfig()
+        loadConfigCarryingSync()  // an older build's file (#4611)
         sync.onSyncedIn(change)
         sweepWallpapers()
     }

@@ -1883,20 +1883,22 @@ Macs were offline, so the user picks one with Compare and Copy,
 which is why following a folder that already holds another setup
 opens that sheet with Keep the Folder's as its default.
 
-A file KiwiDesk rewrote on its own is no change of the user's
-([#4611](https://github.com/KiwiCanopy/KiwiDesk/issues/4611)). An
-update brings every file to its format and adds the shortcuts a
+A file KiwiDesk rewrote on its own while starting is no change of the
+user's ([#4611](https://github.com/KiwiCanopy/KiwiDesk/issues/4611)).
+An update brings every file to its format and adds the shortcuts a
 release brought, so a hash alone would call the second Mac to update
 changed, and every edit the first one made since a conflict. The
 files are hashed before and after that work: one that held the agreed
 version going in is carried, and gives way to the folder's copy where
-that changed. An edit made before or after the work fails the
-comparison and stays a conflict, which is the error to prefer, since a
-wrong conflict asks and a wrong copy loses. Comparing contents after
-bringing both sides to one format was rejected: it tells whether they
-differ, never who changed. So was moving the agreed hash to the
-rewritten file, which would copy the folder's old file over the new
-one on the Mac that updates first.
+that changed. That covers everything KiwiDesk writes by itself while
+it starts, this Mac's screens in a default profile among them. An edit
+made before or after the work fails the comparison and stays this
+Mac's change, a conflict where the folder's copy changed too. That is
+the error to prefer, since a wrong conflict asks and a wrong copy
+loses. Comparing contents after bringing both sides to one format was
+rejected: it tells whether they differ, never who changed. So was
+moving the agreed hash to the rewritten file, which would copy the
+folder's old file over the new one on the Mac that updates first.
 
 A change that came in enters through one door that writes no
 synced file: the shortcut top-ups, a gone Space's shortcut drop

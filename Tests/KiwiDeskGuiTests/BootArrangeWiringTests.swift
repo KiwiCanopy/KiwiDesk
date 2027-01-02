@@ -63,6 +63,8 @@ struct BootArrangeWiringTests {
             statements == [
                 "boot.scanDone = ContinuousClock.now",
                 "defersEventRetiles = false",
+                // Hashes the synced files, and no pass (#4611).
+                "carryingSync {",
             ],
             """
             Something runs ahead of arrangeBootDesk in the boot \
