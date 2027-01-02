@@ -66,7 +66,7 @@ incoming arrangement does not name*. The obligations:
   Space keeps; never inside that forget, which `restoreStarter` takes
   with the profile still there. Boot, and each apply once its
   arrangement is live, release the holds of profiles no longer on
-  disk, and none where none is listed (`ProfileManager.namesOnDisk`):
+  disk, and none where none is listed (`ProfileManager.missingOnDisk`):
   a restored backup and a sync replace the files without a deletion.
   Release none while no arrangement is live, since the Space would be
   neither held nor temporary and the next load would forward it. The

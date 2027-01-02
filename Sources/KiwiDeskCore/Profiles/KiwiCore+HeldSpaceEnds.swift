@@ -23,6 +23,8 @@ extension KiwiCore {
                 tiler.settings.spaceIcons[id] = icon
             }
             releaseHold(of: id)
+            // No retile need follow before its last window closes.
+            state.temporaryArmed.insert(id)
             released = true
             onLog("held space \(id.raw) released: '\(name)' is gone")
         }
@@ -33,11 +35,12 @@ extension KiwiCore {
     /// in each apply, which reaches the files a restored backup or a
     /// sync replaced and a deletion with nothing live.
     func releaseHoldsOfMissingProfiles() {
-        let waits = state.heldSpaces.values.contains {
-            $0.arrangement?.profileName != nil
+        let owners = state.heldSpaces.values.compactMap {
+            $0.arrangement?.profileName
         }
-        guard waits, let saved = profiles.namesOnDisk else { return }
-        releaseHolds { !saved.contains($0) }
+        guard !owners.isEmpty else { return }
+        let gone = profiles.missingOnDisk(Set(owners))
+        if !gone.isEmpty { releaseHolds { gone.contains($0) } }
     }
 
     /// Retires every held Space nothing is in any more — no live

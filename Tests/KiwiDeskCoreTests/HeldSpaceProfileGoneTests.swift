@@ -80,6 +80,11 @@ struct HeldSpaceProfileGoneTests: CrossSessionFixture {
             core.state.workspaces["T1"]?.windows == [inT1],
             sourceLocation: sourceLocation
         )
+        // Armed, so emptying it ends it as any temporary Space.
+        #expect(
+            core.state.temporaryArmed.contains("T1"),
+            sourceLocation: sourceLocation
+        )
     }
 
     @Test("switched away, the renamed profile takes its Spaces back")
@@ -146,8 +151,6 @@ struct HeldSpaceProfileGoneTests: CrossSessionFixture {
         #expect(core.state.workspaces.allSpaces == before)
         #expect(core.spaceDeleteBlock("T1") == .hasWindows)
         #expect(core.canAddToProfile("T1"))
-        // Armed, so emptying it ends it as any temporary Space.
-        #expect(core.state.temporaryArmed.contains("T1"))
         // A later profile of that name takes nothing over.
         try core.profiles.write(
             desk.profile(
@@ -239,7 +242,19 @@ struct HeldSpaceProfileGoneTests: CrossSessionFixture {
         expectTemporaryT1(core)
     }
 
-    @Test("so does a Standard's")
+    /// The hold carries the name stored in the file.
+    @Test("a file renamed by hand ends no hold")
+    func renamedFileKeepsHolds() throws {
+        let core = try switchedAway()
+        try FileManager.default.moveItem(
+            at: core.profiles.fileURL(name: "desk"),
+            to: core.profiles.fileURL(name: "office")
+        )
+        run("load_profile", "other", core)
+        #expect(core.state.heldSpaces["T1"]?.arrangement == .profile("desk"))
+    }
+
+    @Test("a Standard's apply ends it too")
     func standardReleases() throws {
         let core = try switchedAway()
         try core.profiles.delete(name: "desk")
