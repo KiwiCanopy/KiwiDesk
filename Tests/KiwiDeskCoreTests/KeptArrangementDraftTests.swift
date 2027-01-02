@@ -121,6 +121,26 @@ struct KeptArrangementDraftTests {
         #expect(named.spaceModes == ["Five": .monocle])
     }
 
+    @Test("nor does a kept lineup or fallback name it")
+    func takenNameElsewhere() throws {
+        let first = try #require(ScreenSlotKey(count: 2, number: 1))
+        let second = try #require(ScreenSlotKey(count: 2, number: 2))
+        let lineup = try #require(
+            Lineup(
+                name: "Desk",
+                count: 2,
+                cells: [first: "Five", second: "5"]
+            )
+        )
+        let named = KeptLeaves(
+            fallback: .init("Five"),
+            lineups: [.init("Desk", lineup)]
+        ).inNames(spaces: ["5": "Five"], lineups: [:])
+        #expect(named.lineups.first?.lineup?.cells == [second: "Five"])
+        let fallback = try #require(named.fallback)
+        #expect(fallback.space == nil)
+    }
+
     /// A screen's key and a group's are no Space, whatever it is called.
     @Test("a key that is no Space keeps its name")
     func otherKeysStay() throws {

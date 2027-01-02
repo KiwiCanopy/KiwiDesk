@@ -71,14 +71,17 @@ public struct KeptLeaves: Equatable {
     }
 
     /// These leaves in the names a draft gave its Spaces and lineups. A
-    /// Space whose name another took is off the draft, and so are its own
-    /// values.
+    /// Space whose name another took is off the draft, and so is what
+    /// names it here.
     func inNames(
         spaces: [SpaceID: SpaceID],
         lineups names: [String: String]
     ) -> KeptLeaves {
         var renamed = self
         let taken = Set(spaces.values).subtracting(spaces.keys)
+        func drafted(_ space: SpaceID) -> SpaceID? {
+            taken.contains(space) ? nil : spaces[space] ?? space
+        }
         renamed.settings = [:]
         for (path, value) in settings {
             let space = Self.space(in: path)
@@ -94,13 +97,13 @@ public struct KeptLeaves: Equatable {
             renamed.spaceModes[spaces[space] ?? space] = mode
         }
         renamed.fallback = fallback.map { kept in
-            Fallback(kept.space.map { spaces[$0] ?? $0 })
+            Fallback(kept.space.flatMap(drafted))
         }
         for at in renamed.lineups.indices {
             let name = lineups[at].name
             renamed.lineups[at].name = names[name] ?? name
             renamed.lineups[at].lineup?.name = names[name] ?? name
-            renamed.lineups[at].lineup?.mapSpaces { spaces[$0] ?? $0 }
+            renamed.lineups[at].lineup?.mapSpaces(drafted)
         }
         return renamed
     }

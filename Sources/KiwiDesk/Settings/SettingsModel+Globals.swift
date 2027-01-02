@@ -124,7 +124,11 @@ extension SettingsModel {
 
     /// Marks global fields clean without wiping unpersisted tiling edits.
     private func adoptGlobalsBaseline() {
-        draftLog.renames.landedSpaces = [:]
+        // The baseline's tiling start has the files' old names (#4485),
+        // and no global copy moves it.
+        cleanConfig.settings.tiling =
+            draftLog.underLandedNames(cleanConfig).settings.tiling
+        draftLog.renames.landFiles()
         Self.copyGlobals(from: config, into: &cleanConfig)
         var sidecar = savedSidecar ?? config
         Self.copyGlobals(from: config, into: &sidecar)

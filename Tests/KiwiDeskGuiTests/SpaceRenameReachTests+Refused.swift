@@ -143,13 +143,19 @@ extension SpaceRenameReachTests {
     /// The write a paused KiwiDesk does, which reloads nothing.
     @Test("a Save that lands the rules without a reload drops the names")
     func landedByGlobals() throws {
-        let (model, old) = try refused()
+        let (model, old) = try refused {
+            $0.config.settings.tiling.startOverride["5"] = true
+            $0.cleanConfig.settings.tiling.startOverride["5"] = true
+        }
         try #require(!model.draftLog.renames.landedSpaces.isEmpty)
         try old.write(to: model.core.profiles.fileURL(name: "Home"))
         model.profileWarning = nil
         model.saveGlobals(mergingLiveSpaces: false)
         #expect(model.profileWarning == nil)
         #expect(model.draftLog.renames.landedSpaces.isEmpty)
+        #expect(
+            model.diffBaseline.settings.tiling.startOverride == ["Five": true]
+        )
     }
 
     @Test("a swap that landed lists nothing either")
