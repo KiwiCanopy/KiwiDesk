@@ -16,6 +16,7 @@ struct SettingWellCensusTests {
         ColorsRowOrder.glassRows,
         MouseTrackpadRowOrder.trackpad,
         LayoutDefaultsRowOrder.rows(for: .stack),
+        LayoutDefaultsRowOrder.rows(for: .scrolling),
         LayoutDefaultsRowOrder.rows(for: .grid),
     ]
 

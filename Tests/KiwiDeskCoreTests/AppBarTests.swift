@@ -161,6 +161,7 @@ struct ScrollingBarGeometryTests {
             barEnabled: false
         )
         context.scrolling.slotSize = .points(300)
+        context.scrolling.fillWhenAlone = false
         let frames = layout.calculateGeometry(
             for: [w1, w2],
             in: context

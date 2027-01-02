@@ -97,7 +97,7 @@ struct SharedColumnMemoryTests {
         state.workspaces.setMode(space, .scrolling)
         for raw in 1...3 { open(raw, in: &state) }
         state.adoptColumns([id(1): label, id(3): label], in: space)
-        #expect(columns(state) == [[1, 3], [2]])
+        #expect(columns(state) == [[2], [1, 3]])
     }
 
     @Test("An unreadable label map costs only itself")

@@ -18,9 +18,9 @@ struct CrossSessionSeamTests {
     /// not a user filing and must not need the stamp.
     static let adds: [String: (Int, String)] = [
         "KiwiCore+SpaceCommands.swift":
-            (4, "user — addFocusedToSpace, the one stamping seam"),
+            (5, "user — addFocusedToSpace, the one stamping seam"),
         "StateCoordinator+WindowCreated.swift":
-            (3, "fold — an arrival's placement"),
+            (4, "fold — an arrival's placement"),
         "StateSnapshot+Adopt.swift": (1, "restore — the replay's adopt"),
         "StateSnapshot+Pending.swift":
             (1, "restore — a tracked carried window seated (#3879)"),

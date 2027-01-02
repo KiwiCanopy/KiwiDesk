@@ -14,6 +14,7 @@ struct ScrollFillTests {
     ) -> LayoutContext {
         var context = LayoutContext(
             bounds: CGRect(x: 0, y: 0, width: 1000, height: 800),
+            gaps: .uniform(0),
             focused: tiled[0],
             minWindowSize: 100
         )

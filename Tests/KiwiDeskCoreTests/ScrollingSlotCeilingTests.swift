@@ -265,6 +265,8 @@ struct ScrollingSlotCeilingTests {
         // store up to the floor first.
         let (core, space) = makeCore()
         #expect(core.tiler.settings.minWindowSizes == MinWindowSizes(all: 300))
+        // A stretched row draws past its floor (#4619).
+        core.execute("scroll.set_fill_when_alone", args: [.bool(false)])
         core.execute(
             "scroll.set_slot_size",
             args: [.number(150)]

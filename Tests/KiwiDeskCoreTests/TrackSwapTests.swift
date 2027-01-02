@@ -282,7 +282,8 @@ struct TrackSwapTests {
             args: [.string("next")]
         )
         #expect(
-            response.error == "track.swap needs a track space"
+            response.error
+                == "track.swap needs a scrolling or track space"
         )
     }
 }

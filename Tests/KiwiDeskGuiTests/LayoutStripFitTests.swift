@@ -64,6 +64,7 @@ struct LayoutStripFitTests {
         for orientation in ScrollingParams.Orientation.allCases {
             model.config.settings.scrolling.orientation = orientation
             out.append(strip(.scrollingAnchor, card.scrollAnchorRow))
+            out.append(strip(.scrollingNewWindow, card.scrollNewWindowRow))
         }
         return out
     }

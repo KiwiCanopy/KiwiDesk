@@ -93,10 +93,11 @@ struct CoreLocalizationBoundaryTests {
         // nothing-to-divide readings, layout-has-no-resizing,
         // window-is-fullscreen (#1298) and Grid's two no-other-
         // track readings (#2707), the float-move verbs' three
-        // refusals (#3007, #2972), and the two ratio-limit readings
-        // (#3643). Same caveat as `+StickyMarks` if
+        // refusals (#3007, #2972), the two ratio-limit readings
+        // (#3643), and a Scrolling row that fills its screen
+        // (#4619). Same caveat as `+StickyMarks` if
         // the overlays ever move out of Core.
-        "Commands/ResizeRefusal+Rendering.swift": 21,
+        "Commands/ResizeRefusal+Rendering.swift": 22,
         // The Tile refusal's reasons (#1810), the pocket's among
         // them (#2446), drawn on the same pill and on the bar
         // menu's greyed row, both Core's.
@@ -189,6 +190,9 @@ struct CoreLocalizationBoundaryTests {
         // A bar shortcut's refusal pill (#761), drawn beside the
         // shelf.
         "App/KiwiCore+ShelfRevealCue.swift": 10,
+        // A column shortcut where shared columns are off, one key
+        // per direction (#4619), on the pill Core draws.
+        "Commands/KiwiCore+ScrollColumns.swift": 2,
         // A Hyper press with nothing to do (#2480), on the pill
         // Core draws.
         "App/KiwiCore+HyperBarePress.swift": 1,

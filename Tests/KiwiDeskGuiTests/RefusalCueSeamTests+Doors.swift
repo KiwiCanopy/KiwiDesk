@@ -166,6 +166,8 @@ extension RefusalCueSeamTests {
                 "KiwiCore+PocketApp.swift": .sounded(1),
                 // An unknown Apple Shortcut's name (#3526).
                 "KiwiCore+RunShortcut.swift": .sounded(1),
+                // A column shortcut while sharing is off (#4619).
+                "KiwiCore+ScrollColumns.swift": .sounded(1),
                 // A Hyper press with nothing to do (#2480): silent
                 // by ruling, on a window or else the shelf.
                 "KiwiCore+HyperBarePress.swift": .unsounded(2),

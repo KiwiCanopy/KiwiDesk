@@ -133,6 +133,8 @@ struct LayoutOverrideCodingParityTests {
         over.slotSize = .points(250)
         over.anchor = .start
         over.orientation = .vertical
+        over.sharedTracks = false
+        over.newWindow = .focusedTrack
         return over
     }
 

@@ -140,14 +140,24 @@ struct EmptySizeRuleTests {
 
     @Test("a full row keeps every size", arguments: LayoutMode.allCases)
     func fullRowKeepsAll(_ mode: LayoutMode) {
+        // One shared column, so every scrolling share divides.
+        let label = ColumnID()
+        let columns = Dictionary(
+            uniqueKeysWithValues: ids.map { ($0, label) }
+        )
         let full = arrangement(mode) { space, ratios in
+            space.sharedColumns = columns
             space.trackBreaks = [ids[0], ids[2]]
             space.trackWeights = [ids[0]: 1.5]
             space.stackWeights = [ids[3]: 1.5]
             ratios.masterRatio = 0.7
             ratios.splitRatioH = 0.6
         }
-        let row = HeldRow(windows: ids, trackBreaks: [ids[0], ids[2]])
+        let row = HeldRow(
+            windows: ids,
+            trackBreaks: [ids[0], ids[2]],
+            sharedColumns: columns
+        )
         #expect(full.endingEmptySizes(row: row, masterCount: 1) == full)
     }
 }

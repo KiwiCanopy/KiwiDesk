@@ -50,6 +50,14 @@ struct ScrollColumnCommandTests {
         return space
     }
 
+    /// A fixed screen whose minimums leave every press below room.
+    private func roomyScreen() {
+        core.tiler.visibleBounds = { _ in
+            CGRect(x: 0, y: 0, width: 1200, height: 800)
+        }
+        core.execute("set_min_window_size", args: [.number(60)])
+    }
+
     private func row(_ space: SpaceID) -> String {
         core.scrollColumns(of: core.state.workspaces[space]!)
             .map { $0.map { "\($0.raw)" }.joined() }
@@ -257,6 +265,7 @@ struct ScrollColumnCommandTests {
         .enabled(if: NSScreen.main != nil)
     )
     func resize() {
+        roomyScreen()
         let space = desk("1 23 4", focus: 2)
         let slot = core.tiler.settings.scrolling.slotSize
         #expect(run("resize", .string("y"), .number(40)))
@@ -295,6 +304,7 @@ struct ScrollColumnCommandTests {
         .enabled(if: NSScreen.main != nil)
     )
     func stretchedShrink() {
+        roomyScreen()
         let space = desk("1 2 3", focus: 2)
         core.execute("scroll.set_slot_size", args: [.string("20%")])
         core.execute("scroll.set_anchor", args: [.string("follow")])

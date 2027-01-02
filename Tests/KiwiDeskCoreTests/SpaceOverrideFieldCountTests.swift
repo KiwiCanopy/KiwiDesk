@@ -33,6 +33,8 @@ struct SpaceOverrideFieldCountTests {
         scrolling.slotSize = .points(320)
         scrolling.anchor = .end
         scrolling.orientation = .vertical
+        scrolling.sharedTracks = false
+        scrolling.newWindow = .focusedTrack
 
         var grid = GridOverride()
         grid.type = .rigid

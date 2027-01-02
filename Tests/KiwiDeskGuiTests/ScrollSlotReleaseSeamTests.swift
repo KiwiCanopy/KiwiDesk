@@ -59,6 +59,8 @@ struct ScrollSlotReleaseSeamTests {
         "App/KiwiCore+LookCardDesk.swift": 1,
         // The empty-size check's own copy of an arrangement (#4236).
         "Tiling/KiwiCore+EmptySizes.swift": 1,
+        // The pan's own constant copy of the row, not a Space (#4619).
+        "Layouts/ScrollPan.swift": 1,
     ]
 
     /// Occurrences of `needle` in `source` that are writes: a
