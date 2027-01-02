@@ -10866,17 +10866,15 @@ restart keeps every Desktop's sizes.
 
 What ends them:
 
-```mermaid
-flowchart LR
-    R["resize"] --> S[("sizes for this Space,<br/>this Desktop, this profile")]
-    S -->|"Desktop switch,<br/>profile switch"| K["kept"]
-    S -->|"load_profile"| A["cleared on the Desktops<br/>shown now"]
-    S -->|"Settings: saving a<br/>stored profile"| B["that profile's,<br/>cleared on every Desktop"]
-    S -->|"reload_config,<br/>a Settings save of Live"| C["all cleared"]
-    S -->|"_override setter,<br/>set_mode"| D["that Space's,<br/>cleared everywhere"]
-    S -->|"a global setter,<br/>e.g. bsp.set_ratio_h"| F["that field,<br/>cleared everywhere"]
-    S -->|"reset_layout_sizing"| E["this Space here;<br/>all: everything"]
-```
+| What happens | Sizes that end |
+|---|---|
+| A Desktop switch or a profile switch | none |
+| `load_profile` | those on the Desktops shown now |
+| Saving a stored profile in Settings | that profile's, on every Desktop |
+| `reload_config`, or saving Live in Settings | all |
+| An `_override` setter, or `set_mode` | that Space's, on every Desktop |
+| A global setter such as `bsp.set_ratio_h` | that field's, everywhere |
+| `reset_layout_sizing` | this Space's here; with `all`, every one |
 
 :::unreleased
 A size also ends once it no longer divides windows. When a window

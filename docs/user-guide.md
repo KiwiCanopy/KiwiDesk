@@ -1506,6 +1506,8 @@ A Save while editing a stored profile keeps a binding change too.
 
 ```mermaid
 flowchart TD
+    accTitle: Which profile a Desktop switch loads
+    accDescr: When your main screen switches to a macOS Desktop, a profile bound to it for these screens activates. With no such binding the current profile stays. A profile you pick by shortcut or menu activates too.
     S["Your main screen switches<br/>to a macOS Desktop"] --> B{"A profile bound<br/>to this Desktop<br/>for these screens?"}
     B -->|"Yes"| A["That profile activates —<br/>its layout, gaps, and rules"]
     B -->|"No binding, or<br/>not for these screens"| K["The current profile<br/>stays active"]

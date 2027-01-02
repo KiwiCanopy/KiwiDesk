@@ -2460,6 +2460,8 @@ Off is one row away under Shortcuts ▸ Built-in ▸ Focus.
 
 ```mermaid
 flowchart TD
+    accTitle: Which navigation and overflow model a new layout takes
+    accDescr: A layout navigates by geometry, by array order or not at all. A geometric or array-order layout that can produce a pile of overlapping windows needs pile-aware handling, and one that cannot has no minimum-size cascade.
     L["a new layout"] --> M{"navigation model?"}
     M -->|geometric| G["neighbor search over<br/>calculated slots"]
     M -->|array-order| A["steps the flat<br/>window array"]
