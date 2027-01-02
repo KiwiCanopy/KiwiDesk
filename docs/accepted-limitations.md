@@ -712,7 +712,6 @@ The same holds with **Step between Spaces (mouse or trackpad)** on
 Slide.
 
 A Stack zone, a Track track — the overflow track included —, a
-shared Scrolling column, a
 Grid's last track (#2541) or BSP's scrolling line
 ([#2542](https://github.com/KiwiCanopy/KiwiDesk/issues/2542)),
 whose windows do not all fit at their minimums shows only the
@@ -740,6 +739,13 @@ A run fits its windows at `min_window_size`; a shown window whose
 app's minimum its slot cannot hold shows a cell plate there, as
 in any cell
 ([#3808](https://github.com/KiwiCanopy/KiwiDesk/issues/3808)).
+
+:::unreleased
+A shared Scrolling column hides the windows past its height the same way
+([#4619](https://github.com/KiwiCanopy/KiwiDesk/issues/4619)). It counts
+an app's learned minimum as that window's own floor, so it shows no cell
+plate.
+:::
 
 The focus ring disappears with the desktop when Mission Control
 opens and comes back when it closes, in either draw order and

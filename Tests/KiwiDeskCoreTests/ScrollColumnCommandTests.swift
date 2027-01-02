@@ -21,7 +21,7 @@ struct ScrollColumnCommandTests {
     private func create(_ raw: Int, floating: Bool = false) {
         let window = ManagedWindow(
             id: id(raw),
-            pid: pid_t(raw),
+            pid: pid_t(900_000 + raw),
             appName: "App\(raw)",
             isFloating: floating
         )

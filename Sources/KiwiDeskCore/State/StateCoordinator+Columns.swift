@@ -77,6 +77,7 @@ extension StateCoordinator {
             }
         }
         // A window the record does not know can stand between two mates.
-        workspaces.withSpace(space) { $0.gatherColumns() }
+        let row = workspaces[space].map(localTiledMembers) ?? []
+        workspaces.withSpace(space) { $0.gatherColumns(around: row) }
     }
 }

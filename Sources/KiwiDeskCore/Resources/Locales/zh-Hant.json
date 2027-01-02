@@ -1693,7 +1693,7 @@
   "layout.schematic.track.caption_focused_plain": "新視窗會加入焦點軌道，直到它滿了，然後在旁邊開一條。",
   "layout.schematic.track.caption_own": "新視窗會開啟自己的軌道；最遠的軌道會捲動溢出的視窗。",
   "layout.schematic.track.caption_own_plain": "新視窗會開啟自己的軌道。",
-  "layout.scrolling.blurb": "固定寬度的欄排成一條沒有盡頭的長帶，每欄有一個或多個視窗；螢幕平移到焦點所在的欄。",
+  "layout.scrolling.blurb": "大小相同的欄或列排成一條沒有盡頭的長帶，每欄或每列有一個或多個視窗；螢幕平移到焦點所在的欄或列。",
   "layout.scrolling.name": "捲動",
   "layout.stack.blurb": "一個或多個主視窗位於其餘視窗組成的堆疊旁，堆疊滿了後會捲動。",
   "layout.stack.name": "堆疊",

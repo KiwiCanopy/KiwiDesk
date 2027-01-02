@@ -115,6 +115,36 @@ struct ScrollFillTests {
         #expect(widths(3, context) == [350, 260, 350])
     }
 
+    @Test("A window at its minimum grows into what the others refuse")
+    func mixedBounds() {
+        var context = context(.follow)
+        func bound(_ range: [(CGFloat, CGFloat)]) -> EffectiveSizeBound {
+            EffectiveSizeBound(
+                width: range.map { .init(asked: $0.0, answered: $0.1) },
+                height: []
+            )
+        }
+        context.sizeBounds = [
+            tiled[0]: bound([(200, 420), (320, 420)]),
+            tiled[1]: bound([(320, 200), (400, 200)]),
+            tiled[2]: bound([(320, 200), (400, 200)]),
+        ]
+        #expect(widths(3, context) == [560, 200, 200])
+    }
+
+    @Test("A full row that one answer made refuses no shrink")
+    func singleAnswer() {
+        var context = context(.follow)
+        context.scrolling.slotSize = .points(400)
+        context.sizeBounds[tiled[0]] = EffectiveSizeBound(
+            width: [.init(asked: 400, answered: 160)],
+            height: []
+        )
+        #expect(widths(3, context) == [160, 400, 400])
+        let holds = ScrollingLayout.holdsFull(tiled, in: context)
+        #expect(!holds)
+    }
+
     @Test("A single shared column fills the screen")
     func singleColumn() {
         var context = context(.center)

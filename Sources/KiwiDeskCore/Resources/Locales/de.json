@@ -1693,7 +1693,7 @@
   "layout.schematic.track.caption_focused_plain": "Neue Fenster kommen in den fokussierten Track, bis er voll ist, dann öffnet sich einer daneben.",
   "layout.schematic.track.caption_own": "Neue Fenster öffnen einen eigenen Track; der äußerste Track scrollt die übrigen Fenster.",
   "layout.schematic.track.caption_own_plain": "Neue Fenster öffnen einen eigenen Track.",
-  "layout.scrolling.blurb": "Spalten fester Breite in einem endlosen Streifen, jede mit einem oder mehreren Fenstern; der Bildschirm fährt bis zur fokussierten Spalte.",
+  "layout.scrolling.blurb": "Spalten oder Zeilen gleicher Größe in einem endlosen Streifen, jede mit einem oder mehreren Fenstern; der Bildschirm fährt bis zur fokussierten.",
   "layout.scrolling.name": "Scrolling",
   "layout.stack.blurb": "Ein oder mehrere Hauptfenster neben einem Stack der übrigen, der scrollt, sobald er voll ist.",
   "layout.stack.name": "Stack",

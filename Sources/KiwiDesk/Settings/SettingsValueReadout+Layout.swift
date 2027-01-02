@@ -144,16 +144,11 @@ extension SettingsValueReadout {
                 onOff
             )
         case .scrollingNewWindow:
-            return layoutRow(
+            return layoutTextRow(
                 census,
-                o.scrolling.newWindow,
-                n.scrolling.newWindow
-            ) {
-                ScrollNewWindowLabel.text(
-                    for: $0,
-                    isVertical: !n.scrolling.axisIsHorizontal
-                )
-            }
+                layoutNewWindow(o.scrolling),
+                layoutNewWindow(n.scrolling)
+            )
         case .stackFillWhenAlone:
             return layoutRow(
                 census,

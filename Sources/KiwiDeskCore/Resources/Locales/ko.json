@@ -1693,7 +1693,7 @@
   "layout.schematic.track.caption_focused_plain": "새로운 윈도우는 포커스된 트랙이 가득 찰 때까지 그 트랙에 들어가고, 그다음에는 옆에 하나를 엽니다.",
   "layout.schematic.track.caption_own": "새로운 윈도우가 각자의 트랙을 엽니다. 가장 먼 트랙은 넘치는 윈도우를 스크롤합니다.",
   "layout.schematic.track.caption_own_plain": "새로운 윈도우가 각자의 트랙을 엽니다.",
-  "layout.scrolling.blurb": "너비가 고정된 열이 끝없는 띠로 이어지고, 열마다 윈도우가 하나 또는 여러 개 들어갑니다. 화면은 포커스된 열로 움직입니다.",
+  "layout.scrolling.blurb": "크기가 같은 열 또는 행이 끝없는 띠로 이어지고, 각각 윈도우가 하나 또는 여러 개 들어갑니다. 화면은 포커스된 열 또는 행으로 움직입니다.",
   "layout.scrolling.name": "스크롤",
   "layout.stack.blurb": "마스터 윈도우 하나 이상이 나머지 윈도우로 이루어진 스택 옆에 놓이며, 스택은 가득 차면 스크롤됩니다.",
   "layout.stack.name": "스택",

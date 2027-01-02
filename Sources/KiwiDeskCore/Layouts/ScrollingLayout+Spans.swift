@@ -42,20 +42,32 @@ extension ScrollingLayout {
         guard context.scrolling.stretchesShortRow,
             set <= room + edgeTolerance
         else { return (spans, false) }
-        guard set < room else { return (spans, true) }
+        let asked = spans
         // A slot that answers another size than its share keeps the
-        // answer, and the rest divide what it leaves.
+        // answer, and the rest divide what it leaves. While the
+        // answers leave room, only the short ones are settled: a
+        // longer one may yet take a larger share, and the reverse.
         var open = Array(windows.indices)
         while !open.isEmpty {
             let taken = windows.indices.filter { !open.contains($0) }
                 .reduce(0) { $0 + spans[$1] }
             let share = (room - taken) / CGFloat(open.count)
             for index in open { spans[index] = span(index, share) }
-            let fixed = open.filter { abs(spans[$0] - share) > 0.01 }
+            let over = open.reduce(0) { $0 + spans[$1] - share }
+            let fixed = open.filter {
+                let off = spans[$0] - share
+                return abs(off) > 0.01 && (abs(over) < 0.01 || off * over > 0)
+            }
             guard !fixed.isEmpty else { break }
             open.removeAll { fixed.contains($0) }
         }
-        return (spans, true)
+        guard set >= room else { return (spans, true) }
+        // Exactly full: a smaller size stretches into these spans,
+        // unless a window answered this one size with another.
+        let stays = zip(asked, spans).allSatisfy {
+            abs($0 - $1) <= edgeTolerance
+        }
+        return (asked, stays)
     }
 
     /// Whether `windows` lie in several columns that fill the screen

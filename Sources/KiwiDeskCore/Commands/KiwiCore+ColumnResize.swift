@@ -36,7 +36,8 @@ extension KiwiCore {
     }
 
     /// Writes the drag as `id`'s share of the column it shares; false
-    /// where the drag is the row's one slot length to change.
+    /// where the drag is the row's one slot length to change. A grow
+    /// past the column's end has nobody to trade with and snaps back.
     func dragColumnMember(
         _ id: WindowID,
         slot: CGRect,
@@ -52,16 +53,23 @@ extension KiwiCore {
                 scrollVertical: vertical
             )
         else { return false }
+        let side = MouseResize.movedSide(
+            from: slot,
+            to: frame,
+            vertical: !vertical
+        )
+        if points > 0,
+            let found = runZone(of: id, axis: vertical ? "x" : "y", in: space),
+            !found.zone.showsMate(of: id, toward: side, in: found.context)
+        {
+            return false
+        }
         return resizeColumnMember(
             id,
             axis: vertical ? "x" : "y",
             delta: Double(points),
             space: space,
-            toward: MouseResize.movedSide(
-                from: slot,
-                to: frame,
-                vertical: !vertical
-            )
+            toward: side
         ) != nil
     }
 }

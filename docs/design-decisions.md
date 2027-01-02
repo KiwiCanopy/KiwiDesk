@@ -23591,9 +23591,11 @@ bounds and to a step the standard lands on.
 
 **[Rationale]**
 
+:::unreleased
 *Amended (#4619, owner 2027-01-02):* under the `follow` anchor, with the
 fill switch on, a short row does stretch; *Scrolling columns share their
 height* says why. What follows still holds for every other anchor.
+:::
 
 **A short scrolling row does not stretch to fill its axis.**
 (#1356, owner ruling 2026-09-09.) Two windows at a

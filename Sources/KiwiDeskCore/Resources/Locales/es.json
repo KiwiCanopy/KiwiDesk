@@ -1693,7 +1693,7 @@
   "layout.schematic.track.caption_focused_plain": "Las ventanas nuevas se suman al Track enfocado hasta llenarlo y luego abren uno al lado.",
   "layout.schematic.track.caption_own": "Las ventanas nuevas abren su propio Track; el Track más lejano desplaza las que sobran.",
   "layout.schematic.track.caption_own_plain": "Las ventanas nuevas abren su propio Track.",
-  "layout.scrolling.blurb": "Columnas de anchura fija en una tira interminable, cada una con una o varias ventanas; la pantalla se desplaza hasta la columna enfocada.",
+  "layout.scrolling.blurb": "Columnas o filas del mismo tamaño en una tira interminable, cada una con una o varias ventanas; la pantalla se desplaza hasta la enfocada.",
   "layout.scrolling.name": "Scrolling",
   "layout.stack.blurb": "Una o más ventanas principales junto a un Stack con el resto, que se desplaza cuando se llena.",
   "layout.stack.name": "Stack",

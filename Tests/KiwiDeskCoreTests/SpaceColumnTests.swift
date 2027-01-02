@@ -307,4 +307,24 @@ struct SpaceColumnTests {
         workspaces.setMode("1", .stack)
         #expect(workspaces["1"]?.sharedColumns.isEmpty == true)
     }
+
+    @Test("A swap keeps a column whole around another one's floats")
+    func swapAroundFloats() {
+        var space = space("12 34 5678", focused: 1)
+        let tiled: (WindowID) -> Bool = { ![3, 4].contains($0.raw) }
+        let swapped = space.swapColumns(id(1), delta: 1, isTiled: tiled)
+        #expect(swapped)
+        #expect(row(space, without: [3, 4]) == "5678 12")
+        let whole = Set(row(space).split(separator: " "))
+        #expect(whole == ["12", "34", "5678"])
+    }
+
+    @Test("A floating mate does not pull its column back over a swap")
+    func swapPastOwnFloat() {
+        var space = space("1 23", focused: 1)
+        let tiled: (WindowID) -> Bool = { $0.raw != 3 }
+        let swapped = space.swapColumns(id(1), delta: 1, isTiled: tiled)
+        #expect(swapped)
+        #expect(row(space) == "23 1")
+    }
 }

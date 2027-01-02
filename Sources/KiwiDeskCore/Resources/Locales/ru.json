@@ -1693,7 +1693,7 @@
   "layout.schematic.track.caption_focused_plain": "Новые окна попадают в Track в фокусе, пока он не заполнится, затем открывается соседний.",
   "layout.schematic.track.caption_own": "Новые окна открывают свой Track; дальний Track прокручивает лишние окна.",
   "layout.schematic.track.caption_own_plain": "Новые окна открывают свой Track.",
-  "layout.scrolling.blurb": "Столбцы фиксированной ширины в одной бесконечной ленте, в каждом одно или несколько окон; экран движется к столбцу в фокусе.",
+  "layout.scrolling.blurb": "Столбцы или строки одного размера в бесконечной ленте, в каждом или каждой одно или несколько окон; экран движется к тому, что в фокусе.",
   "layout.scrolling.name": "Scrolling",
   "layout.stack.blurb": "Одно или несколько главных окон рядом со Stack из остальных, который прокручивается, когда заполнится.",
   "layout.stack.name": "Stack",

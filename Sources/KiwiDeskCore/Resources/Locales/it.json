@@ -1693,7 +1693,7 @@
   "layout.schematic.track.caption_focused_plain": "Le nuove finestre si aggiungono al Track con focus finché non è pieno, poi ne aprono uno accanto.",
   "layout.schematic.track.caption_own": "Le nuove finestre aprono un Track proprio; il Track più lontano fa scorrere l'eccedenza.",
   "layout.schematic.track.caption_own_plain": "Le nuove finestre aprono un Track proprio.",
-  "layout.scrolling.blurb": "Colonne a larghezza fissa in un'unica striscia infinita, ognuna con una o più finestre; lo schermo scorre fino alla colonna con il focus.",
+  "layout.scrolling.blurb": "Colonne o righe della stessa dimensione in un'unica striscia infinita, ognuna con una o più finestre; lo schermo scorre fino a quella con il focus.",
   "layout.scrolling.name": "Scrolling",
   "layout.stack.blurb": "Una o più finestre principali accanto a uno Stack con le altre, che scorre quando si riempie.",
   "layout.stack.name": "Stack",

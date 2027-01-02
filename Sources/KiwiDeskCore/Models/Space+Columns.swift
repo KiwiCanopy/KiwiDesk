@@ -129,7 +129,7 @@ extension Space {
         else { return false }
         columns.swapAt(at, at + delta)
         rewrite(Array(columns.joined()), over: tiled)
-        gatherColumns()
+        gatherColumns(around: windows.filter(isTiled))
         return true
     }
 
@@ -198,28 +198,29 @@ extension Space {
                 }
             }
         }
-        gatherColumns()
+        gatherColumns(around: order)
     }
 
-    /// Closes every shared column up at one of its members, so no
-    /// other window stands inside: a rewrite of the tiled slots
-    /// leaves the others where they were, and a float inside would
-    /// split the column once it tiles.
-    mutating func gatherColumns() {
+    /// Closes every shared column up at its last member in `row`, the
+    /// tiled windows, else its last one, so no other window stands
+    /// inside: a rewrite of the tiled slots leaves the others where
+    /// they were, and a float inside would split the column once it
+    /// tiles.
+    mutating func gatherColumns(around row: [WindowID]) {
         guard !sharedColumns.isEmpty else { return }
+        var members: [ColumnID: [WindowID]] = [:]
+        var seats: [ColumnID: WindowID] = [:]
         for window in windows {
-            guard let index = windows.firstIndex(of: window) else {
-                continue
-            }
-            windows.remove(at: index)
-            let slot = ColumnID.slot(
-                index,
-                in: windows,
-                column: sharedColumns[window],
-                labels: sharedColumns,
-                side: .after
-            )
-            windows.insert(window, at: slot)
+            guard let label = sharedColumns[window] else { continue }
+            members[label, default: []].append(window)
+            seats[label] = window
+        }
+        for window in row {
+            if let label = sharedColumns[window] { seats[label] = window }
+        }
+        windows = windows.flatMap { window -> [WindowID] in
+            guard let label = sharedColumns[window] else { return [window] }
+            return seats[label] == window ? members[label] ?? [] : []
         }
     }
 

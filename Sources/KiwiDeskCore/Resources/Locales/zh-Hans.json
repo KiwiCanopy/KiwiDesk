@@ -1693,7 +1693,7 @@
   "layout.schematic.track.caption_focused_plain": "新窗口会加入焦点轨道，直到它放满，然后在旁边开一条。",
   "layout.schematic.track.caption_own": "新窗口各自打开一条轨道；最远的轨道会滚动溢出的窗口。",
   "layout.schematic.track.caption_own_plain": "新窗口各自打开一条轨道。",
-  "layout.scrolling.blurb": "固定宽度的列排成一条没有尽头的长带，每列有一个或多个窗口；屏幕平移到焦点所在的列。",
+  "layout.scrolling.blurb": "大小相同的列或行排成一条没有尽头的长带，每列或每行有一个或多个窗口；屏幕平移到焦点所在的列或行。",
   "layout.scrolling.name": "滚动",
   "layout.stack.blurb": "一个或多个主窗口位于其余窗口组成的堆叠旁，堆叠放满后会滚动。",
   "layout.stack.name": "堆叠",

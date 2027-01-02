@@ -1693,7 +1693,7 @@
   "layout.schematic.track.caption_focused_plain": "Les nouvelles fenêtres rejoignent le Track actif jusqu'à ce qu'il soit plein, puis en ouvrent un à côté.",
   "layout.schematic.track.caption_own": "Les nouvelles fenêtres ouvrent leur propre Track ; le Track le plus éloigné fait défiler le surplus.",
   "layout.schematic.track.caption_own_plain": "Les nouvelles fenêtres ouvrent leur propre Track.",
-  "layout.scrolling.blurb": "Des colonnes de largeur fixe dans une bande sans fin, chacune avec une ou plusieurs fenêtres ; l'écran se déplace jusqu'à la colonne active.",
+  "layout.scrolling.blurb": "Des colonnes ou des lignes de même taille dans une bande sans fin, chacune avec une ou plusieurs fenêtres ; l'écran se déplace jusqu'à celle qui est active.",
   "layout.scrolling.name": "Scrolling",
   "layout.stack.blurb": "Une ou plusieurs fenêtres principales à côté d'un Stack avec les autres, qui défile quand il est plein.",
   "layout.stack.name": "Stack",

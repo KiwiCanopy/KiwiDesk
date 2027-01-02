@@ -122,6 +122,19 @@ extension ScrollPan {
         return { row.shown(of: $0).allSatisfy(skip) }
     }
 
+    /// The windows that come to the front as `standIn`'s column
+    /// arrives, the stand-in last: its shown members `skip` lets take
+    /// the keys, since a raise activates the window's app.
+    func raised(
+        arriving standIn: WindowID,
+        skipping skip: (WindowID) -> Bool
+    ) -> [WindowID] {
+        let shown = (row?.shown(of: standIn) ?? [standIn])
+            .filter { !skip($0) }
+        return shown.filter { $0 != standIn }
+            + shown.filter { $0 == standIn }
+    }
+
     /// How many windows past an end's own the travel leads, signed
     /// along the row: half a window's distance makes one.
     private var extra: Int {

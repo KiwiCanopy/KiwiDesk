@@ -1693,7 +1693,7 @@
   "layout.schematic.track.caption_focused_plain": "As novas janelas entram no Track em foco até enchê-lo e depois abrem um ao lado.",
   "layout.schematic.track.caption_own": "As novas janelas abrem o próprio Track; o Track mais distante rola o excedente.",
   "layout.schematic.track.caption_own_plain": "As novas janelas abrem o próprio Track.",
-  "layout.scrolling.blurb": "Colunas de largura fixa em uma faixa infinita, cada uma com uma ou várias janelas; a tela desliza até a coluna em foco.",
+  "layout.scrolling.blurb": "Colunas ou linhas do mesmo tamanho em uma faixa infinita, cada uma com uma ou várias janelas; a tela desliza até a que está em foco.",
   "layout.scrolling.name": "Scrolling",
   "layout.stack.blurb": "Uma ou mais janelas principais ao lado de um Stack com as demais, que rola quando enche.",
   "layout.stack.name": "Stack",

@@ -241,4 +241,20 @@ struct ScrollRowTests {
             ).contains(id(1))
         )
     }
+
+    @Test("An arriving column raises no window a lens leaves out")
+    func arrivalRaises() throws {
+        let context = context(focused: 2)
+        let pan = try #require(ScrollPan(Self.tiled, in: context))
+        #expect(
+            pan.raised(arriving: id(2), skipping: { _ in false })
+                == [id(3), id(2)]
+        )
+        #expect(
+            pan.raised(arriving: id(2), skipping: { $0 == id(2) }) == [id(3)]
+        )
+        #expect(
+            pan.raised(arriving: id(2), skipping: { $0 == id(3) }) == [id(2)]
+        )
+    }
 }

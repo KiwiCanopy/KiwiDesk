@@ -99,6 +99,26 @@ struct ScrollColumnSettingsTests {
         }
     }
 
+    @Test(
+        "One shared column fills under every anchor",
+        arguments: ScrollingParams.Anchor.allCases
+    )
+    func previewFillsOneColumn(anchor: ScrollingParams.Anchor) {
+        let one = schematic(anchor: anchor, joins: true, windows: 2)
+        #expect(one.row.slots.count == 1)
+        #expect(one.fillsRow(along: 300))
+    }
+
+    @Test("A change of direction names each side's own way")
+    func readoutDirections() {
+        var params = ScrollingParams()
+        params.orientation = .horizontal
+        let old = SettingsValueReadout.layoutNewWindow(params)
+        params.orientation = .vertical
+        let new = SettingsValueReadout.layoutNewWindow(params)
+        #expect(old != new)
+    }
+
     @Test("A new window in the focused column opens no slot of its own")
     func previewJoins() {
         let own = schematic(windows: 4)

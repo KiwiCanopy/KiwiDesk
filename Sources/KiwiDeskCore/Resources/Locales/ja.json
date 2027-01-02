@@ -1693,7 +1693,7 @@
   "layout.schematic.track.caption_focused_plain": "新しいウインドウはフォーカス中のトラックがいっぱいになるまでそこに加わり、その後は隣に1つ開きます。",
   "layout.schematic.track.caption_own": "新しいウインドウは専用のトラックを開きます。いちばん奥のトラックはあふれた分をスクロールします。",
   "layout.schematic.track.caption_own_plain": "新しいウインドウは専用のトラックを開きます。",
-  "layout.scrolling.blurb": "固定幅の列が果てしなく続く帯に並び、各列にウインドウが1つまたは複数入ります。画面はフォーカス中の列まで移動します。",
+  "layout.scrolling.blurb": "同じサイズの列または行が果てしなく続く帯に並び、それぞれにウインドウが1つまたは複数入ります。画面はフォーカス中の列または行まで移動します。",
   "layout.scrolling.name": "スクロール",
   "layout.stack.blurb": "1つ以上のマスターウインドウが、残りをまとめたスタックの横に並びます。スタックはいっぱいになるとスクロールします。",
   "layout.stack.name": "スタック",

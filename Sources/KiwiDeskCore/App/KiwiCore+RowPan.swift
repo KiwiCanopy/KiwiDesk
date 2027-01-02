@@ -129,20 +129,15 @@ extension KiwiCore {
         guard let pan = tiler.rowPan else { return }
         pan.row.move(by: run)
         tiler.moveRowPan(pan)
-        guard
-            let arriving = pan.row.arrival(
-                skipping: lensKeySkip() ?? { _ in false }
-            ),
+        let skip = lensKeySkip() ?? { _ in false }
+        guard let arriving = pan.row.arrival(skipping: skip),
             !raiseCrossesDesktops(arriving)
         else { return }
         // A shared column comes to the front whole.
-        let column = pan.row.row?.shown(of: arriving) ?? [arriving]
-        for id in column where id != arriving {
+        for id in pan.row.raised(arriving: arriving, skipping: skip) {
             pan.raised.append(id)
             raiseWindow(id)
         }
-        pan.raised.append(arriving)
-        raiseWindow(arriving)
     }
 
     private func landRowPan(speed: CGFloat) {

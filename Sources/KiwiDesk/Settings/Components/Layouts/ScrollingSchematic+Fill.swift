@@ -2,7 +2,8 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The preview of a short row that stretches to fill the screen
-/// (#4619), which only an anchor that keeps the row on screen does.
+/// (#4619): one column under any anchor, several under one that
+/// keeps the row on screen.
 extension ScrollingSchematic {
     private func asked(screenLen: CGFloat) -> CGFloat {
         max(14, slot(screenLen: screenLen))
@@ -11,9 +12,9 @@ extension ScrollingSchematic {
     /// The slot as drawn: Core's stretched one where the row is short.
     func drawnSlot(screenLen: CGFloat) -> CGFloat {
         let asked = asked(screenLen: screenLen)
-        guard fillWhenAlone, !lone, anchor.keepsRowOnScreen else {
-            return asked
-        }
+        guard fillWhenAlone, !lone,
+            anchor.keepsRowOnScreen || row.slots.count == 1
+        else { return asked }
         return ScrollingLayout.filled(
             size: asked,
             count: row.slots.count,

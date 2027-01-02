@@ -1693,7 +1693,7 @@
   "layout.schematic.track.caption_focused_plain": "New windows join the focused track until it is full, then open one beside it.",
   "layout.schematic.track.caption_own": "New windows open their own track; the far track scrolls the overflow.",
   "layout.schematic.track.caption_own_plain": "New windows open their own track.",
-  "layout.scrolling.blurb": "Fixed-width columns in one endless strip, each with one window or several; the screen pans to the focused column.",
+  "layout.scrolling.blurb": "Columns or rows of one size in an endless strip, each with one window or several; the screen pans to the focused one.",
   "layout.scrolling.name": "Scrolling",
   "layout.stack.blurb": "One or more master windows beside a stack of the rest, which scrolls once it fills.",
   "layout.stack.name": "Stack",

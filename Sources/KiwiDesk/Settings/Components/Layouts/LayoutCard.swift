@@ -131,9 +131,9 @@ enum LayoutCardText {
         case .scrolling:
             return L(
                 "layout.scrolling.blurb",
-                "Fixed-width columns in one endless strip, each with "
-                    + "one window or several; the screen pans to the "
-                    + "focused column."
+                "Columns or rows of one size in an endless strip, "
+                    + "each with one window or several; the screen "
+                    + "pans to the focused one."
             )
         case .grid:
             return L(
