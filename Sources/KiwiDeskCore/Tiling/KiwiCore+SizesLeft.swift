@@ -165,6 +165,37 @@ extension KiwiCore {
         }
     }
 
+    /// A Space whose hold ended keeps its sizes, its checks and the
+    /// places its pocket windows left, now `new`'s (#4612). What `new`
+    /// still had under that id was an earlier Space's.
+    func handSizes(
+        of space: SpaceID,
+        from old: HeldOrigin.Arrangement,
+        to new: HeldOrigin.Arrangement
+    ) {
+        // The live profile's own file can be the one that is gone.
+        guard old != new else { return }
+        forgetSizes(of: space, under: new)
+        var moved: [SessionSizingKey: SessionRatios] = [:]
+        for (key, ratios) in sessionSizing(of: space).entries
+        where key.arrangement == old {
+            moved[.init(desktop: key.desktop, arrangement: new)] = ratios
+        }
+        forgetSessionRatios(of: space, under: old)
+        adoptSessionRatios(moved, oneEntry: nil, of: space)
+        desktopMemory.mapSizeChecks {
+            guard $0.space == space, $0.owner == old else { return $0 }
+            return SizeCheck(owner: new, space: space, desktop: $0.desktop)
+        }
+        state.mapRowPlaces {
+            guard $0.space == space, $0.arrangement == old
+            else { return $0 }
+            var place = $0
+            place.arrangement = new
+            return place
+        }
+    }
+
     /// A dropped Space ends its checks where it ends its sizes
     /// (`forgetDroppedSessionRatios`).
     func forgetSizeChecks(of space: SpaceID) {

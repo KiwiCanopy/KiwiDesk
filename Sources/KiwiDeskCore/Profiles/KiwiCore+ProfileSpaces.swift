@@ -64,12 +64,11 @@ extension KiwiCore {
         guard let carried = session.arrangementRecords?.records,
             !carried.isEmpty
         else { return }
-        let saved = Set(profiles.list())
+        let gone = profiles.missingOnDisk(
+            Set(carried.keys.compactMap(\.profileName))
+        )
         let kept = carried.filter { arrangement, _ in
-            guard case .profile(let name) = arrangement,
-                !saved.isEmpty
-            else { return true }
-            return saved.contains(name)
+            !(arrangement.profileName.map(gone.contains) ?? false)
         }
         state.profilePartitioning.adopt(kept)
         onLog(

@@ -12,8 +12,10 @@ public final class SleepWakeManager {
         nil
     }
 
-    public var restoreState: @MainActor (StateSnapshot) -> Void =
-        { _ in }
+    /// Returns whether it replayed the snapshot: under another
+    /// arrangement than the captured one it does not (#4613).
+    public var restoreState: @MainActor (StateSnapshot) -> Bool =
+        { _ in false }
 
     public var onLog: @MainActor (String) -> Void = CoreLog.write
 
@@ -118,6 +120,13 @@ public final class SleepWakeManager {
         snapshotFingerprints = []
     }
 
+    /// A profile renamed while the session rests is still the one the
+    /// capture was taken under (#4613).
+    func renameProfile(_ old: String, to new: String) {
+        guard snapshot?.arrangement == .profile(old) else { return }
+        snapshot?.arrangement = .profile(new)
+    }
+
     /// True if a state snapshot is currently held.
     var holdsSnapshot: Bool { snapshot != nil }
 
@@ -172,7 +181,7 @@ public final class SleepWakeManager {
     func systemDidReturn(_ leg: Leg) {
         onReturn()
         guard isEnabled else { return }
-        guard let saved = snapshot else {
+        guard snapshot != nil else {
             onLog(
                 "wake restore: \(leg.rawValue) found no held "
                     + "capture — nothing to replay"
@@ -188,7 +197,8 @@ public final class SleepWakeManager {
         restoreTask = Task { [weak self] in
             let ns = UInt64(delay) * 1_000_000
             try? await Task.sleep(nanoseconds: ns)
-            guard !Task.isCancelled, let self else { return }
+            guard !Task.isCancelled, let self, let saved = self.snapshot
+            else { return }
             let note =
                 "\(self.sessionPresence().summary), "
                 + self.age(of: saved)
@@ -196,10 +206,12 @@ public final class SleepWakeManager {
                 self.displayFingerprints(),
                 self.snapshotFingerprints
             ) {
-                self.restoreState(saved)
                 self.onLog(
-                    "wake restore: \(leg.rawValue) replayed "
-                        + self.describe(saved) + " (\(note))"
+                    self.restoreState(saved)
+                        ? "wake restore: \(leg.rawValue) replayed "
+                            + self.describe(saved) + " (\(note))"
+                        : "wake restore skipped: another arrangement "
+                            + "is live (\(note))"
                 )
             } else {
                 self.onLog(

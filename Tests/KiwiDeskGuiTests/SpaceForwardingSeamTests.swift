@@ -38,10 +38,12 @@ struct SpaceForwardingSeamTests {
                 "Commands/KiwiCore+SpaceLifecycleCommands.swift": 1,
                 "App/KiwiCore+PlaceholderSpace.swift": 1,
                 "Profiles/KiwiCore+EmptyDisplayHeal.swift": 1,
-                // A held Space's re-file home and its retire
-                // (#1507), and the empty Space a renumbered hold
-                // takes the number of (#1790).
-                "Profiles/KiwiCore+HeldSpaces.swift": 3,
+                // A held Space's re-file home (#1507), and the
+                // empty Space a renumbered hold takes the number
+                // of (#1790).
+                "Profiles/KiwiCore+HeldSpaces.swift": 2,
+                // A held Space's retire (#1507).
+                "Profiles/KiwiCore+HeldSpaceEnds.swift": 1,
                 // A rename's old row, emptied by then, and a Space
                 // deleted under the new name (#4362).
                 "Profiles/KiwiCore+SpaceRename.swift": 2,

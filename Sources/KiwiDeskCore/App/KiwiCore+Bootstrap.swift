@@ -329,7 +329,7 @@ extension KiwiCore {
         // The wake leg pays the adopted focus for real (#1130);
         // the crash leg above keeps the bare replay.
         sleepWake.restoreState = { [weak self] snapshot in
-            self?.restoreAndSettleAfterWake(snapshot)
+            self?.restoreAndSettleAfterWake(snapshot) ?? false
         }
         sleepWake.onRest = { [weak self] in
             self?.interruptRowPan()  // #4515: no lift will come

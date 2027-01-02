@@ -161,7 +161,14 @@ KiwiDesk restores the arrangement captured when the Mac went to
 rest (on by default, after a 1500 ms delay) and puts focus back
 on the window you were in. A wake restore is skipped when the
 screen setup changed during sleep; the screen-change profile
-switch takes over. If a restore leaves things wrong, **General ▸
+switch takes over.
+
+:::unreleased
+The windows also stay as they are when another profile is live than
+when the Mac went to rest.
+:::
+
+If a restore leaves things wrong, **General ▸
 Files & Reset ▸ Saved window arrangement ▸ Discard** clears it.
 
 When KiwiDesk quits and opens again, it shows the Space you were

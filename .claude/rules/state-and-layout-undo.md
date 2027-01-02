@@ -24,7 +24,7 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+Drag.swift"
   - "Sources/KiwiDeskCore/Events/KiwiEvent.swift"
   - "Sources/KiwiDeskCore/Events/LifecycleReason*.swift"
-  - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaces*.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpace*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileSpaces*.swift"
 ---
 
@@ -41,7 +41,9 @@ family's shared rules and its index.
   chose — a config load — takes `undoable: false`, which clears
   rather than records. The undo stacks are a per-Space store that
   CLEARS at `moveMembers` and `forwardWindows(of:to:)` rather than
-  rekeying, since every step names the old Space id. A new `Space` field
+  rekeying, since every step names the old Space id. A profile rename
+  leaves the steps under the old name, and the next undo clears them.
+  A new `Space` field
   joins `SpaceArrangement` or that suite's ruled-out list
   (`SpaceArrangementParityTests`), and its reason there also
   answers for a held Space's renumber, which carries the same

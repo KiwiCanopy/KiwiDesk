@@ -86,7 +86,7 @@ struct SleepWakeDiagnosticsTests {
         manager.onLog = { log.lines.append($0) }
         manager.captureState = { self.sample() }
         manager.displayFingerprints = { ["main"] }
-        manager.restoreState = { _ in }
+        manager.restoreState = { _ in true }
         manager.sessionPresence = {
             SessionPresence(onConsole: true, screenLocked: locked)
         }
@@ -110,6 +110,18 @@ struct SleepWakeDiagnosticsTests {
                     + "nothing to replay"
             ]
         )
+    }
+
+    @Test("a replay another arrangement refused is logged as a skip")
+    func refusedReplayIsNoReplay() async throws {
+        let log = LogBox()
+        let manager = makeManager(log)
+        manager.restoreState = { _ in false }
+        manager.systemWillRest(.sleep)
+        manager.systemDidReturn(.wake)
+        await manager.pendingReplay?.value
+        _ = try line("wake restore skipped: another arrangement", in: log)
+        #expect(!log.lines.contains { $0.contains(" replayed ") })
     }
 
     /// The positive half: a replay that WORKED leaves a line.
