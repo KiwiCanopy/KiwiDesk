@@ -17,6 +17,10 @@ struct SpaceSlidePageReuseTests {
         height: 800
     )
 
+    private final class Clock {
+        var now: CFTimeInterval = 100
+    }
+
     private func makeOverlay() -> SpaceSlideOverlay {
         let overlay = SpaceSlideOverlay()
         overlay.present = { _ in }
@@ -88,12 +92,12 @@ struct SpaceSlidePageReuseTests {
     func turnBackKeepsBoth() throws {
         let overlay = makeOverlay()
         defer { overlay.end() }
-        var now: CFTimeInterval = 100
-        overlay.clock = { now }
+        let clock = Clock()
+        overlay.clock = { clock.now }
         let first = try afterOneSwitch(overlay, at: 0)
         let second = try #require(overlay.play?.pages[1000]?.view)
         // Under way: a strip that has not moved yet needs no second page.
-        now = try #require(overlay.play?.motion.begin) + 0.1
+        clock.now = try #require(overlay.play?.motion.begin) + 0.1
         press(overlay, leaving: plates(2), direction: -1)
         overlay.run(incoming: plates(1), holes: [])
         #expect(overlay.play?.pages[0]?.view === first)
