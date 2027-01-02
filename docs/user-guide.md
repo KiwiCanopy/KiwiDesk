@@ -417,6 +417,9 @@ games}`), give each profile its own override.
 
 ## Layout Defaults
 
+The seven layouts are drawn side by side in the [Lua
+reference](lua-reference.md#layouts--gaps).
+
 ### Per-Layout Tuning
 
 What the fields' own notes do not say:
@@ -1360,9 +1363,9 @@ A combo can also be a modifier tapped alone, `cmd+cmd` or `rcmd`
   your Mac's key-repeat delay the window resizes smoothly, faster
   over the next couple of seconds, scaled to your resize step.
   A floating window grows around its centre;
-  an edge against the screen edge or a bar stays put and the
-  whole step goes to the other side. Floats are held clear of a
-  bar and the screen edge by the focus border's width.
+  an edge against the screen edge or a top bar stays put and the
+  whole step goes to the other side. It stops short of both by the
+  focus border's width.
 - **Applications** — *Open or Focus* focuses a running app's
   window or launches the app, and pressing again cycles its
   windows; which window each press reaches is in
@@ -1615,9 +1618,15 @@ typo is listed under menu bar › Config Issues….
 
 **Windows aren't tiling?**  
 Ensure the space's layout is not Floating and the app is not in
-float_rules. On a hand-written config, make sure `init.lua`
+float_rules. KiwiDesk also floats dialogs, panels and windows of a
+fixed size on its own. `kiwidesk explain_window <id>` says why one
+floats and what would tile it
+([`explain_window`](lua-reference.md#explain_window)); `kiwidesk
+list_windows` lists the ids. On a hand-written config, make sure `init.lua`
 exists and the app is managing tiling (check the banner).
 
 **Profile not loading after a screen change?**  
-See [Which Profile Loads](#which-profile-loads): a new hardware
-combination uses the built-in Standard until you Save on it.
+See [Which Profile Loads](#which-profile-loads). For screens no
+profile holds, the New Screen Setup window asks which profile to use
+([One Profile on Every Screen
+Setup](#one-profile-on-every-screen-setup)).

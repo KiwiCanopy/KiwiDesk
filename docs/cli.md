@@ -1632,7 +1632,7 @@ space only.
 floating focused window resizes itself directly in any mode
 (width for `x`, height for `y`, floored at `min_window_size`),
 splitting the delta between both edges and pinning one that is
-already against the screen edge or a bar (#1091). "Floating" is
+already against the screen edge or a top bar (#1091). "Floating" is
 the effective float (#1184): the window's own flag, or any window
 in a floating-layout space, which places nothing.
 

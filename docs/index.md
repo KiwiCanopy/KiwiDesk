@@ -12,6 +12,9 @@ the Settings app, or in Lua (`~/.config/KiwiDesk/init.lua`).
 
 ## Where to go
 
+- **[Quick Start](https://kiwidesk.kiwicanopy.com/guide/)** — new
+  to tiling? Install KiwiDesk, learn the first shortcuts and meet
+  the layouts.
 - **[User Guide](user-guide.md)** — what the Settings app
   cannot tell you: how settings interact, where things live,
   which profile loads.
