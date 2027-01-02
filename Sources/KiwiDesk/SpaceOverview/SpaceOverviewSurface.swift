@@ -31,4 +31,16 @@ struct SpaceOverviewSurface {
                     ? 1 : wantsLightInk ? 0.45 : 0.5
             ).cgColor
     }
+
+    /// `look` with nothing of what is beneath showing through its Fill;
+    /// a Fill that is no colour is made readable by the chip.
+    static func solid(_ look: SpaceBarLook) -> SpaceBarLook {
+        guard var own = HexColor.parse(look.fillColor), own.alpha > 0 else {
+            return look
+        }
+        own.alpha = 1
+        var look = look
+        look.shelf.fillColor = own.hexString()
+        return look
+    }
 }

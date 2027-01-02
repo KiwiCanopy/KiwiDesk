@@ -18,6 +18,15 @@ final class SpaceOverviewSpace {
     /// The window it is drawn focused on, which a search match or a
     /// step may have picked; nil draws it as it stands.
     private(set) var focus: WindowID?
+    var bars = SpaceOverviewBars()
+
+    /// The whole of it, from its top left as its windows are.
+    var area: CGRect { CGRect(origin: .zero, size: bounds.size) }
+    /// What its bars leave of `area`.
+    var region: CGRect {
+        (bars.shelf?.region ?? bounds)
+            .offsetBy(dx: -bounds.minX, dy: -bounds.minY)
+    }
     /// Where each window is drawn now, on its way to its frame.
     var drawn: [WindowID: CGRect] = [:]
     /// On their way between the hand and here, over other Spaces:

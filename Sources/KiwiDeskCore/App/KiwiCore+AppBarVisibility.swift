@@ -6,7 +6,7 @@ import AppKit
 /// owner's (2026-10-15, 2026-10-18) and live in the issue.
 extension KiwiCore {
     /// Where a window sits and the rect it was judged on: a tile's
-    /// placed frame, a float's commanded or last-reported frame.
+    /// placed frame, a float's `wouldBeFrame(of:)`.
     struct WindowPlacement: Equatable {
         var visibility: BarVisibility
         var frame: CGRect?
@@ -70,8 +70,9 @@ extension KiwiCore {
             laid: laid
         ).mapValues { WindowPlacement(visibility: $0, frame: nil) }
         for id in tiled { placements[id]?.frame = laid.frames[id] }
+        // Its own place while a Space not in use parks it (#4528).
         let floatFrame = { (id: WindowID) in
-            self.tiler.commandedFrame(of: id) ?? self.state.windows[id]?.frame
+            self.state.windows[id].map(self.wouldBeFrame(of:))
         }
         // Only the system focus sits above the floats: a Space on
         // a screen that is not active has none (bars-areas.md ▸ barFocus).

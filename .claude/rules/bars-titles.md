@@ -9,6 +9,8 @@ paths:
   - "Sources/KiwiDeskCore/Bar/AppBarItemView+HoverTitle.swift"
   - "Sources/KiwiDeskCore/Bar/SpaceBarItemView+Layout.swift"
   - "Sources/KiwiDeskCore/Bar/SpaceBarItemView+Collapse.swift"
+  - "Sources/KiwiDeskCore/App/SpaceShelf.swift"
+  - "Sources/KiwiDesk/SpaceOverview/SpaceOverviewController+Panels.swift"
 ---
 
 # A title is drawn and announced

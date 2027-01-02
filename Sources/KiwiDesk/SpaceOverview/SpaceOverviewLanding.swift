@@ -42,6 +42,7 @@ extension SpaceOverviewColumn {
         held: [WindowID],
         now: SpaceOverviewLanding?
     ) -> SpaceOverviewLanding? {
+        if let index = barSpace(at: point) { return .space(spaces[index].id) }
         let geometry = geometry
         for (index, space) in spaces.enumerated() {
             let area = geometry.rect(index)

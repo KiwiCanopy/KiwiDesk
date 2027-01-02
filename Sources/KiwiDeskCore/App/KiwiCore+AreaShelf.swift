@@ -59,9 +59,16 @@ extension KiwiCore {
     /// leading — or nil when it has nothing to show there.
     func spaceBarContent(
         on placement: PlacementID,
-        style: SpaceBarLook
+        style: SpaceBarLook,
+        holding: Bool = true
     ) -> [SpaceBarOverlay.Item]? {
-        withSpaceBarLayer(spaceBarItems(placement: placement, style: style))
+        withSpaceBarLayer(
+            spaceBarItems(
+                placement: placement,
+                style: style,
+                holding: holding
+            )
+        )
     }
 
     /// The App Bar content for the Space `placement` shows, or nil

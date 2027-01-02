@@ -1,4 +1,4 @@
-import CoreGraphics
+import AppKit
 import KiwiDeskCore
 
 @testable import KiwiDesk
@@ -57,9 +57,15 @@ final class SpaceOverviewRig {
     var picks: [SpaceOverviewModel.Pick] = []
     var makesSpaces = true
     var newSpaceSymbol: String?
+    /// Each Space's own bars.
+    var shelves: [SpaceID: SpaceShelf] = [:]
+    var shelfReads: [SpaceID] = []
+    /// Every bar asked for, an old picture or a new one.
+    var barAsks = 0
     var closes = 0
     var deadKeys = 0
     var spoken: [String] = []
+    var appearance = NSAppearance(named: .aqua)!
     private(set) var model: SpaceOverviewModel!
 
     init(
@@ -77,6 +83,19 @@ final class SpaceOverviewRig {
             doors: .init(
                 overview: { [unowned self] in overview },
                 desk: { [unowned self] in picture(of: $0, focusing: $1) },
+                shelf: { [unowned self] in
+                    shelfReads.append($0)
+                    return shelves[$0]
+                },
+                picture: { [unowned self] shelf, index, _, old in
+                    barAsks += 1
+                    return shelf.picture(
+                        index,
+                        scale: 1,
+                        appearance: appearance,
+                        among: old
+                    )
+                },
                 landing: { [unowned self] in
                     asks += 1
                     return landing($0, $1, $2)
