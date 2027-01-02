@@ -25,9 +25,40 @@ extension DraftLog {
         )
     }
 
+    /// `names`, from the baseline's Spaces, as the renames of the rule
+    /// files' names: the landed ones with what came since.
+    func fromFiles(_ names: [SpaceID: SpaceID]) -> [SpaceID: SpaceID] {
+        let landed = landedSpaces.mapValues { names[$0] ?? $0 }
+        let known = Set(landedSpaces.values)
+        return landed.merging(names.filter { !known.contains($0.key) }) {
+            file,
+            _ in file
+        }
+    }
+
+    /// `page`, whose rules have the files' names, with them under the
+    /// Space names that landed (#4485).
+    func underLandedNames(_ page: GuiConfig) -> GuiConfig {
+        guard !landedSpaces.isEmpty else { return page }
+        var files = page
+        let gone = Set(landedSpaces.values)
+        files.spaces = Set(page.spaces.filter { !gone.contains($0) })
+            .union(landedSpaces.keys).sorted { $0.raw < $1.raw }
+        files = files.replaying(PageRenames(spaces: landedSpaces))
+        var page = page
+        page.layers = files.layers
+        // Rules that landed since have the page's names already.
+        guard renames.spacesSinceLanding == nil else { return page }
+        page.appRules = files.appRules
+        page.titledAppRules = files.titledAppRules
+        page.gesture = files.gesture
+        return page
+    }
+
     /// `clean` under the names `draft` gives its Spaces.
     func replayed(_ clean: GuiConfig, onto draft: GuiConfig) -> GuiConfig {
         let names = replayedSpaces(from: clean, to: draft)
+        let clean = underLandedNames(clean)
         guard !names.isEmpty else { return clean }
         let all = PageRenames(spaces: names)
         let whole = clean.replaying(

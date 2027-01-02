@@ -60,9 +60,11 @@ extension SettingsModel {
     func revertSpaceList() {
         let names = draftLog.spaces.names
         // Ahead of the renames below, which go by name (#4441).
-        let entries = draftLog.renames.takingSpacesBack(
-            config,
-            names: PageRenames(spaces: replayedSpaces)
+        let entries = draftLog.underLandedNames(
+            draftLog.renames.takingSpacesBack(
+                config,
+                names: PageRenames(spaces: replayedSpaces)
+            )
         )
         let saved = Set(cleanConfig.spaces)
         let renamed = Set(names.values)
@@ -123,7 +125,7 @@ extension SettingsModel {
     /// `encodedReach` is where nothing else was edited: what a rename
     /// does to another profile is its row's to say, never a row each.
     var reachBaseline: RuleReachSnapshot? {
-        let names = replayedSpaces
+        let names = draftLog.fromFiles(replayedSpaces)
         guard let layeredReach, let editing = reachProfile, !names.isEmpty
         else { return layeredReach }
         let key = ReachBaselineCache.Key(

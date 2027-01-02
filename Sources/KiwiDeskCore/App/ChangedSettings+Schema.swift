@@ -39,6 +39,25 @@ extension TilingSettings {
         return root
     }()
 
+    /// The paths of the maps keyed by a Space's id, read off the encoder
+    /// as the group a rename moves (#4487). A Space may be named like a
+    /// group, so its place in a path is known by the map alone.
+    static let spaceMapPaths: Set<[String]> = {
+        var renamed = filled
+        renamed.renameSpace(
+            from: SpaceID(ChangedSettings.anySpace),
+            to: SpaceID(ChangedSettings.anySpace + "'")
+        )
+        return Set(
+            KeepPointer.diff(filled.keepJSON, renamed.keepJSON).compactMap {
+                path in
+                path.firstIndex(of: ChangedSettings.anySpace).map {
+                    Array(path[..<$0])
+                }
+            }
+        )
+    }()
+
     private static let filled: TilingSettings = {
         let space = SpaceID(ChangedSettings.anySpace)
         let screen = ChangedSettings.anyScreen

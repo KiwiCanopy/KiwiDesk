@@ -15,6 +15,10 @@ struct DraftLog: Equatable {
     /// (#4441). It names Spaces of its own: `spaces` moves pins, and is
     /// not put back where a Save half landed.
     var renames = RenameRecord()
+    /// The renames a Save stored while the rules, shortcuts and gestures
+    /// did not land (#4485), name in their files → name on the page. Their
+    /// baseline has the files' names, so it is read through these.
+    var landedSpaces: [SpaceID: SpaceID] = [:]
     /// The area merges the draft took, in order; `mergeArea`'s alone.
     var mergedAreas: [ScreenAreaRemap] = []
 }

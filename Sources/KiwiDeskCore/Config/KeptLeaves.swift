@@ -76,6 +76,13 @@ public struct KeptLeaves: Equatable {
         lineups names: [String: String]
     ) -> KeptLeaves {
         var renamed = self
+        renamed.settings = [:]
+        for (path, value) in settings {
+            renamed.settings.updateValue(
+                value,
+                forKey: Self.renaming(path, spaces)
+            )
+        }
         renamed.spaceModes = [:]
         for (space, mode) in spaceModes {
             renamed.spaceModes[spaces[space] ?? space] = mode
@@ -90,6 +97,21 @@ public struct KeptLeaves: Equatable {
             renamed.lineups[at].lineup?.mapSpaces { spaces[$0] ?? $0 }
         }
         return renamed
+    }
+
+    /// `path` under the draft's name of the Space whose own value it is.
+    private static func renaming(
+        _ path: [String],
+        _ spaces: [SpaceID: SpaceID]
+    ) -> [String] {
+        for map in TilingSettings.spaceMapPaths
+        where path.count > map.count && path.starts(with: map) {
+            guard let name = spaces[SpaceID(path[map.count])] else { break }
+            var path = path
+            path[map.count] = name.raw
+            return path
+        }
+        return path
     }
 }
 

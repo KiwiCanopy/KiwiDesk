@@ -309,6 +309,11 @@ keeps the files' names, which is what a live row, a write and a sync
 arrival compare with, and what a shortcut layer put back whole starts
 from ([profiles-drafts.md](profiles-drafts.md)). The other profiles' side of a rule or shortcut
 reach row is `reachBaseline`, for the same reason.
+After a Save whose Spaces landed and whose rules did not, `cleanConfig`
+and the stored table still have the files' old names:
+`DraftLog.landedSpaces` says which, and both baselines read through it,
+so never rewrite either to match (#4485,
+`SpaceRenameReachTests` ▸ `refusedListsTheEditAlone`).
 
 **A diff row narrates its value through `SettingsValueReadout`**,
 whose totality net covers every model-path census key
