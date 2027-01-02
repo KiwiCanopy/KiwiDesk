@@ -6,7 +6,7 @@ import AppKit
 /// own screen-sized frame.
 extension SpaceSlideOverlay {
     func pageView(
-        _ plates: [SpaceSlidePlan.Plate],
+        _ drawing: Page.Drawing,
         at offset: CGFloat,
         in current: Play
     ) -> NSView {
@@ -19,11 +19,11 @@ extension SpaceSlideOverlay {
         )
         page.wantsLayer = true
         page.layer?.masksToBounds = true
-        let piles = Dictionary(grouping: plates, by: \.pile)
+        let piles = Dictionary(grouping: drawing.plates, by: \.pile)
         for pile in piles.keys.sorted() {
             let members = piles[pile] ?? []
-            let views = members.map { plateView($0, in: current) }
-            page.addSubview(pileView(views, bounds: bounds, current))
+            let views = members.map { plateView($0, drawing, in: current) }
+            page.addSubview(pileView(views, bounds: bounds, drawing, current))
         }
         return page
     }
@@ -33,11 +33,12 @@ extension SpaceSlideOverlay {
     private func pileView(
         _ views: [NSView],
         bounds: CGRect,
+        _ drawing: Page.Drawing,
         _ current: Play
     ) -> NSView {
         let content = NSView(frame: bounds)
         for view in views { content.addSubview(view) }
-        guard current.glass, let container = GlassPlate.makeContainer()
+        guard drawing.ground.glass, let container = GlassPlate.makeContainer()
         else {
             return content
         }
@@ -60,24 +61,21 @@ extension SpaceSlideOverlay {
     /// (#2837).
     private func plateView(
         _ plate: SpaceSlidePlan.Plate,
+        _ drawing: Page.Drawing,
         in current: Play
     ) -> NSView {
         let rect = local(plate.frame, in: current)
         let content = NSView(frame: CGRect(origin: .zero, size: rect.size))
         if let pid = plate.iconPid,
             let spot = SpaceSlidePlan.iconRect(on: content.bounds),
-            let image = icon(pid)
+            let image = drawing.icons[pid]
         {
             let view = NSImageView(frame: spot)
             view.image = image
             view.imageScaling = .scaleProportionallyUpOrDown
             content.addSubview(view)
         }
-        let ground = SwitchPlateView.Ground(
-            glass: current.glass,
-            tint: current.tint,
-            frost: current.frost
-        )
+        let ground = drawing.ground
         let surface = SwitchPlateView.surface(ground, content: content)
         SwitchPlateView.dress(
             surface,
@@ -88,5 +86,14 @@ extension SpaceSlideOverlay {
             host: current.panel.effectiveAppearance
         )
         return surface
+    }
+
+    /// What every plate of a play draws on.
+    static func ground(of current: Play) -> SwitchPlateView.Ground {
+        SwitchPlateView.Ground(
+            glass: current.glass,
+            tint: current.tint,
+            frost: current.frost
+        )
     }
 }

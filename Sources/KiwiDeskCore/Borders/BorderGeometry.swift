@@ -9,7 +9,7 @@ struct BorderGeometry: Equatable {
     }
 
     /// Overlay window frame in AX coordinates.
-    let overlayFrame: CGRect
+    private(set) var overlayFrame: CGRect
     /// Total stroke width including overlap.
     let lineWidth: CGFloat
     /// Corner radius of stroke centerline path.
@@ -20,9 +20,16 @@ struct BorderGeometry: Equatable {
     /// focused side, while a hand-set gap may still let it bleed.
     let glowMargin: CGFloat
     /// The stroke's `BorderSheen` strength (#1644), 0 for none. A
-    /// paint flag, not geometry, carried here so both backends'
-    /// redraw checks see it.
+    /// paint flag, not geometry, carried here so the redraw check
+    /// (`BorderRingLayers.draw`) sees it.
     var sheen: CGFloat = 0
+
+    /// The same ring at the origin: what it draws, without where.
+    var atOrigin: BorderGeometry {
+        var copy = self
+        copy.overlayFrame.origin = .zero
+        return copy
+    }
 
     /// Below-order cushion to close the squircle corner seam
     /// (#361). Kept to a sliver because a below-order ring lingers
