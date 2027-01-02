@@ -73,13 +73,6 @@ letting a tool answer the bot. A company contributing through
 its employees sends the Licensor a signed copy naming them; each
 of them still signs on their own first PR (CLA § 11).
 
-Sign each commit off with `git commit -s` as well. That
-`Signed-off-by` line certifies the
-[Developer Certificate of Origin](https://developercertificate.org)
-— a fixed text about *your right to submit the code*, which
-grants no relicensing right on its own; the CLA is the grant,
-the sign-off is the per-commit provenance record.
-
 ## Using AI Assistants
 
 AI coding assistants are **welcome and encouraged** here. Much of
