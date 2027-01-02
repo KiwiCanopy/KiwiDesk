@@ -9966,7 +9966,8 @@ kiwihub.remove_window_rule("com.apple.finder")
 its windows, or closes it when it is open. Every
 screen shows its own Spaces, one below the other in the Space Bar's
 order. Each Space shows its own bars as if you were on it: those set
-to always show, and any that shares an edge with one of them.
+to always show, and one that hides by itself where it shares an edge
+with one of them.
 
 - The arrows go from window to window. Past a Space's top or bottom,
   **↑** **↓** go to the next Space; past its left or right end, **←**

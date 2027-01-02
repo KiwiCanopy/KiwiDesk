@@ -6,7 +6,11 @@ import Testing
 /// The bars the Space overview draws in each Space (#4528): what that
 /// Space would show if it were in use, always visible bars only, with
 /// the live desk left as it is.
-@Suite("A Space's own bars in the overview (#4528)", .serialized)
+@Suite(
+    "A Space's own bars in the overview (#4528)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct SpaceShelfTests {
     static let bounds = CGRect(x: 0, y: 25, width: 1600, height: 1000)

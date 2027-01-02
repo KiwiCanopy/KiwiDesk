@@ -19835,8 +19835,8 @@ window redraws its Space around it and leaves the desk alone.
   on the desk belongs to what a user finds there, so a Space shows its
   Space Bar with its own chip lit and its App Bar with its own windows,
   as if it were in use. Only a bar set to always visible is drawn, and
-  one sharing its edge with such a bar, since it stays too; a bar that
-  hides by itself leaves no line. They are drawn and take no press: one
+  one that hides by itself where it shares its edge with such a bar,
+  since it stays there too; elsewhere it leaves no line. They are drawn and take no press: one
   on a bar lands in that Space, as beside its windows, and so does a
   drop. A sticky window
   is on the App Bar of every Space it goes along to, while the picture

@@ -94,9 +94,10 @@ struct SpaceOverviewShelvesTests {
 
     func rig(
         _ spaces: [SpaceOverviewRig.Space],
-        edge: AppBarEdge = .top
+        edge: AppBarEdge = .top,
+        still: Bool = true
     ) -> SpaceOverviewRig {
-        let rig = SpaceOverviewRig([spaces])
+        let rig = SpaceOverviewRig([spaces], still: still)
         for space in spaces {
             rig.shelves[space.id] = Self.shelf(
                 space.id,

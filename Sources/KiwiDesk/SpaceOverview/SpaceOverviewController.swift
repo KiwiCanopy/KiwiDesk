@@ -25,6 +25,7 @@ final class SpaceOverviewController: NSObject {
         /// Drawn at least once: its pictures came or the wait ended.
         var isDrawn = false
         var sink: UUID?
+        var fontSet: NSObjectProtocol?
         var wants: [WindowPictures.Want] = []
     }
 

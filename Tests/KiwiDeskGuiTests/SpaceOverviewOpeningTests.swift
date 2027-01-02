@@ -85,6 +85,19 @@ struct SpaceOverviewOpeningTests {
         #expect(fixture.due.count == 1)
     }
 
+    @Test("a font that comes or goes is read while it is open")
+    func fontSet() {
+        let fixture = Fixture()
+        fixture.controller.watch()
+        #expect(fixture.due.isEmpty)
+        NotificationCenter.default.post(
+            name: NSFont.fontSetChangedNotification,
+            object: nil
+        )
+        #expect(fixture.due.count == 1)
+        fixture.controller.closeAtOnce()
+    }
+
     /// The first frame is a picture of the desk, its bars included.
     @Test("the shown Spaces have their bars in the first frame")
     func firstFrameBars() throws {

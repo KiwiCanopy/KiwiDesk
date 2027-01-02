@@ -4,7 +4,11 @@ import Testing
 @testable import KiwiDeskCore
 
 /// A Space's bars as still pictures (#4528).
-@Suite("The pictures of a Space's bars (#4528)", .serialized)
+@Suite(
+    "The pictures of a Space's bars (#4528)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct SpaceShelfPictureTests {
     private func makeCore(
@@ -202,5 +206,27 @@ struct SpaceShelfPictureTests {
         )
         BarFont.invalidate()
         #expect(taken(try pictures(again, among: first)) == [false, false])
+    }
+
+    /// The same Space's bars, so only what a draw reads beside them moves.
+    @Test("Reduce transparency draws again, on and off")
+    func redrawsReduced() throws {
+        let shelf = try #require(makeCore().spaceShelf(of: "2"))
+        func drawn(
+            _ reduces: Bool,
+            among old: [SpaceShelfPicture] = []
+        ) throws -> [SpaceShelfPicture] {
+            try LiquidGlassGate.pinning(reduce: reduces) {
+                try pictures(shelf, among: old)
+            }
+        }
+        for reduces in [false, true] {
+            let first = try drawn(reduces)
+            #expect(first.count == 2)
+            let same = try drawn(reduces, among: first)
+            #expect(zip(same, first).allSatisfy { $0.image === $1.image })
+            let other = try drawn(!reduces, among: first)
+            #expect(zip(other, first).allSatisfy { $0.image !== $1.image })
+        }
     }
 }

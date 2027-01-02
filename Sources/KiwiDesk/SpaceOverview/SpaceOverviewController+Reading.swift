@@ -8,6 +8,14 @@ extension SpaceOverviewController {
         opening?.sink = core.bus.addSink { [weak self] event, _ in
             self?.heard(event)
         }
+        // No event: Core draws its own bars again, and these are pictures.
+        opening?.fontSet = NotificationCenter.default.addObserver(
+            forName: NSFont.fontSetChangedNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.oweRead() }
+        }
     }
 
     /// Exhaustive, so a new event is sorted by hand.

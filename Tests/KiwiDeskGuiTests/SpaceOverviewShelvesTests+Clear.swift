@@ -206,6 +206,32 @@ extension SpaceOverviewShelvesTests {
         #expect(box.hitTest(on) == nil)
     }
 
+    /// It is drawn over the bar until it is there.
+    @Test("a press takes a window flying over a bar, not the bar")
+    func pressFlying() throws {
+        let rig = rig(
+            [
+                .init(id: "1", windows: [1], isShown: true),
+                .init(id: "2", windows: [2]),
+            ],
+            still: false
+        )
+        let view = view(rig)
+        let plate = try plate("1", in: view)
+        let on = CGPoint(x: plate.midX, y: plate.midY)
+        let from = try #require(rig.middle(of: 2))
+        #expect(rig.model.pickUp(WindowID(2), at: from))
+        rig.model.drag(to: on)
+        rig.model.drop(cancel: true)
+        #expect(rig.model.columns[0].spaces[1].flying == [WindowID(2)])
+        let hit = try #require(view.hit(on))
+        #expect(hit.space == 1)
+        #expect(hit.window == WindowID(2))
+        rig.rest()
+        #expect(view.hit(on)?.space == 0)
+        #expect(view.hit(on)?.window == nil)
+    }
+
     @Test(
         "a drop on a bar goes into its Space, not to the window beneath",
         arguments: [false, true]
