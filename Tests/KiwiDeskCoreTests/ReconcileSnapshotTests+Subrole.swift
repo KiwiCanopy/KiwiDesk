@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Testing
 
@@ -65,5 +66,22 @@ extension ReconcileSnapshotTests {
             )
             #expect(loop.detectedSubroles[first] == "AXStandardWindow")
         }
+    }
+
+    /// A dialog read live while an older list read, which saw a
+    /// standard window, is still under way.
+    @Test("an older reading reverts no subrole and no verdict")
+    func olderReadingRevertsNeither() {
+        let (loop, box) = makeLoop()
+        loop.detectedFloating[first] = .tiles
+        box.held = []
+        loop.reconcileOffMain(pid: pid, app: ref)
+        (box.role, box.subrole) = (kAXWindowRole, kAXDialogSubrole)
+        loop.recheckFloat(elementOne, id: first, pid: pid, app: ref)
+        #expect(loop.detectedFloating[first] == .floats(.panel))
+        box.subrole = kAXStandardWindowSubrole
+        for work in box.held ?? [] { work() }
+        #expect(loop.detectedSubroles[first] == kAXDialogSubrole)
+        #expect(loop.detectedFloating[first] == .floats(.panel))
     }
 }

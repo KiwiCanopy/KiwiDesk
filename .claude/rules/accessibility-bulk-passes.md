@@ -80,8 +80,10 @@ family's shared rules and its index.
   new door (`RuleRereadTests` ▸ `arrivalIsJudgedByTheNewRules`,
   `arrivalWaitsForTheParkedRead`, `switchReadingIsReadAgain`). A
   callback can change the rules while a reading is applied, so judge
-  no window by it after that: a tracked one's verdict stands, and one
-  adopted then joins `rejudged` (`midApplyChangeJudgesTheRest`).
+  no tracked window by it after that, and owe one adopted as tiled a
+  judgement where the guess for its app changed, through
+  `oweTiledAdoptions` (`RuleRereadTests` ▸ `midApplyChangeJudgesTheRest`,
+  `midApplyKeepsARaisedFloat`, `midApplyKeepsATile`).
 - **A bulk pass asks the WindowServer before it asks AX
   (#1037).** Every bulk pass — `reconcileAll` (the config
   reload's and a rule install's) and the Desktop switch's batch

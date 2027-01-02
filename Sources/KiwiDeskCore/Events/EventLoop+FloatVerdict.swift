@@ -64,6 +64,22 @@ extension EventLoop {
         }
     }
 
+    /// `rejudgeGuesses` for windows a list adopted as tiled after a
+    /// callback changed the guess from `old`, by the old one. A float
+    /// needs none: every recheck judges it anew, and a raised one
+    /// would tile on a forgotten verdict (#2572).
+    func oweTiledAdoptions(
+        _ ids: [WindowID],
+        of app: AppRef,
+        from old: FloatGuess
+    ) {
+        guard
+            old.applies(toApp: app.listKey)
+                != floatRules.guess.applies(toApp: app.listKey)
+        else { return }
+        rejudged.formUnion(ids.filter { detectedFloating[$0] == .tiles })
+    }
+
     /// A transient overlay floats for a *structural* reason — a
     /// dialog, panel or raised layer, or a Dock-less app while a
     /// guess may float it (#2173) — never because a float rule

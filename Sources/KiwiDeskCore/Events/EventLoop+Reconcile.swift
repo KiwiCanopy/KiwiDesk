@@ -45,6 +45,7 @@ extension EventLoop {
             }
         }
         if let prefetched { notePolicy(prefetched.policy, of: pid) }
+        let guess = floatRules.guess
         let activationPolicy = policy(of: pid)
         guard
             Self.ownsObservation(
@@ -316,12 +317,8 @@ extension EventLoop {
                 appeared: appeared
             )
         )
-        // An adoption's callback changed the rules: what was adopted
-        // behind it judged by the old ones, so the read that change
-        // asked for judges it as at adoption.
-        if let prefetched, offMain.outdated(since: prefetched.writesAtRead) {
-            let adopted = Set((elements[pid] ?? [:]).keys)
-            rejudged.formUnion(adopted.intersection(appeared.map(\.id)))
+        if prefetched != nil {
+            oweTiledAdoptions(appeared.map(\.id), of: app, from: guess)
         }
         // Past the sweep, so a spent budget here abandons nothing
         // of the list; the app is completed after the pass (#803).

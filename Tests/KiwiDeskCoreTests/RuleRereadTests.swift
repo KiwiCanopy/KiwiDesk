@@ -23,10 +23,12 @@ struct RuleRereadTests {
     }
 
     @MainActor
-    private final class Box {
+    final class Box {
         /// The apps asked for their list, in order.
         var asked: [pid_t] = []
         var held: [(pid: pid_t, work: @Sendable () -> Void)] = []
+        /// The layer every window is drawn on.
+        var layer = 0
         /// Whether the app's window cannot be resized.
         var fixedSize = false
         /// Whether the window's reads fail.
@@ -41,19 +43,19 @@ struct RuleRereadTests {
         }
     }
 
-    private let slow: pid_t = 727_801
-    private let quick: pid_t = 727_802
+    let slow: pid_t = 727_801
+    let quick: pid_t = 727_802
 
-    private func ref(_ pid: pid_t) -> AppRef {
+    func ref(_ pid: pid_t) -> AppRef {
         AppRef(bundleID: "test.kiwi.\(pid)", name: "\(pid)")
     }
 
-    private func window(_ pid: pid_t) -> WindowID {
+    func window(_ pid: pid_t) -> WindowID {
         WindowID(UInt32(pid))
     }
 
     /// A core observing two apps that list one standard window each.
-    private func makeCore(
+    func makeCore(
         tracked: Bool = true
     ) -> (core: KiwiCore, box: Box) {
         let core = makeTestCore()
@@ -98,12 +100,15 @@ struct RuleRereadTests {
             return WindowID(UInt32(pid))
         }
         loop.readFullscreen = { _ in false }
-        // Drawn on the normal layer, as the list read judged it.
-        loop.offMain.readLayers = { _ in { _ in 0 } }
-        loop.readLevel = { _ in 0 }
+        // Drawn on the layer the list read judged it by.
+        loop.offMain.readLayers = { _ in
+            let layer = MainActor.assumeIsolated { box.layer }
+            return { _ in layer }
+        }
+        loop.readLevel = { _ in box.layer }
         loop.readServer = { _ in
             FloatDetection.WindowServerSnapshot(
-                layer: 0,
+                layer: box.layer,
                 alpha: 1,
                 bounds: CGRect(x: 0, y: 0, width: 800, height: 600)
             )
@@ -284,50 +289,6 @@ struct RuleRereadTests {
         box.fails = false
         try box.land(quick)
         #expect(loop.detectedFloating[window(quick)] == .floats(.rule))
-    }
-
-    /// A callback of the first window turns the guess on while the
-    /// second still waits in the same reading. A fixed size is judged at
-    /// adoption alone, so the old rules' verdict would stay for good.
-    @Test(
-        "rules changed while a list is applied judge the rest of it",
-        arguments: [false, true]
-    )
-    func midApplyChangeJudgesTheRest(tracked: Bool) throws {
-        let (core, box) = makeCore(tracked: false)
-        let loop = core.eventLoop
-        defer { loop.stop() }
-        let ids = [window(slow), window(quick)]
-        let listed = [slow, quick].map { AXUIElementCreateApplication($0) }
-        loop.axWindows = onMain { _ in listed }
-        box.fixedSize = true
-        core.installFloatRules(
-            FloatRules([], guess: FloatGuess(enabled: false))
-        )
-        if tracked {
-            loop.elements[quick] = Dictionary(
-                uniqueKeysWithValues: zip(ids, listed)
-            )
-            for id in ids { loop.detectedFloating[id] = .tiles }
-            // Each window's first event.
-            loop.readFullscreen = { _ in true }
-        }
-        loop.reconcileOffMain(pid: quick, app: ref(quick))
-        let forward = loop.onEvent
-        loop.onEvent = { event in
-            forward(event)
-            guard !box.changed else { return }
-            box.changed = true
-            core.installFloatRules(FloatRules([], guess: FloatGuess()))
-            loop.reconcileAll()
-        }
-        try box.land(quick)
-        #expect(box.changed)
-        #expect(ids.map { loop.detectedFloating[$0] } == [.tiles, .tiles])
-        try box.land(quick)
-        for id in ids {
-            #expect(loop.detectedFloating[id] == .floats(.fixedSize))
-        }
     }
 
     @Test("rules installed unchanged outdate no reading")

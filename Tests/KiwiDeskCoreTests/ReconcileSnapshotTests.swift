@@ -58,7 +58,7 @@ struct ReconcileSnapshotTests {
     var ref: AppRef {
         AppRef(bundleID: "test.kiwi.snapshot", name: "Snapshot")
     }
-    private var elementOne: AXUIElement {
+    var elementOne: AXUIElement {
         AXUIElementCreateApplication(901_001)
     }
     private var elementTwo: AXUIElement {
