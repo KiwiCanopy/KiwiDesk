@@ -132,6 +132,9 @@ extension SpaceOverviewController {
         clock?.invalidate()
         clock = nil
         if let sink = opening.sink { core.bus.removeSink(sink) }
+        if let token = opening.fontSet {
+            NotificationCenter.default.removeObserver(token)
+        }
         leaving = opening.panels
         let keys = opening.keys
         keys.delegate = nil

@@ -19,7 +19,7 @@ struct LookCardScene: View {
     let desk: LookCardDesk?
     /// The live bars wearing the look (#3777); nil where the look
     /// draws no bar. With no desk, the schematic draws instead.
-    var shelf: LookCardShelfView?
+    var shelf: HostedShelfView?
     /// The live rings wearing the look (#3777); nil draws none.
     var rings: LookCardRingsView?
     let scale: CGFloat

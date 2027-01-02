@@ -91,7 +91,8 @@ extension ShelfOverlay {
     ) {
         handle.range = range
         handle.horizontal = horizontal
-        guard range != nil, let target else {
+        // A hosted shelf takes no pointer, and a cursor area asks none.
+        guard !hosted, range != nil, let target else {
             handle.isHidden = true
             handle.setHovered(false)
             return

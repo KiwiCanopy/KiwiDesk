@@ -24,22 +24,26 @@ extension KiwiCore {
     }
 
     /// One area's Spaces (#3517 ruling 30), the Space it SHOWS
-    /// drawn active.
+    /// drawn active. `holding` keeps the strip a resting pointer
+    /// holds on the live bar.
     func spaceBarItems(
         placement: PlacementID,
-        style: SpaceBarLook
+        style: SpaceBarLook,
+        holding: Bool = true
     ) -> [SpaceBarOverlay.Item] {
         spaceBarItems(
             of: state.workspaces.spaces(on: placement),
             current: state.workspaces.activeSpace(on: placement),
-            style: style
+            style: style,
+            holding: holding
         )
     }
 
     private func spaceBarItems(
         of spaces: [SpaceID],
         current: SpaceID?,
-        style: SpaceBarLook
+        style: SpaceBarLook,
+        holding: Bool = true
     ) -> [SpaceBarOverlay.Item] {
         spaces
             .compactMap { id in
@@ -49,7 +53,7 @@ extension KiwiCore {
                 let content = spaceBarApps(
                     in: space,
                     style: style,
-                    held: spaceBars.heldStrip(of: id)
+                    held: holding ? spaceBars.heldStrip(of: id) : nil
                 )
                 if style.hideEmpty, content.apps.isEmpty,
                     id != current

@@ -174,6 +174,7 @@ extension TilingEngine {
     /// ask's settle probe keys on (#2187).
     /// `latestWins` keeps at most one instant set per window
     /// waiting on the app's queue, at the newest frame (#3266).
+    /// `setSize: false` makes an instant set position-only.
     @discardableResult
     public func applyFrame(
         _ id: WindowID,
@@ -183,7 +184,8 @@ extension TilingEngine {
         isNewWindow: Bool = false,
         sizing: BatchSizing = .mayInstantSize,
         sizeLedFrom run: SizeLedRun? = nil,
-        latestWins: Bool = false
+        latestWins: Bool = false,
+        setSize: Bool = true
     ) -> Bool {
         applier.sizeLedRuns[id] = run
         noteWrite(id, target)
@@ -214,6 +216,7 @@ extension TilingEngine {
             writeInstant(
                 id,
                 target,
+                setSize: setSize,
                 resend: !looksStashed(current) && !looksStashed(target)
                     && GeometryUtils.crosses(
                         from: current,

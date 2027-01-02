@@ -27,7 +27,6 @@ struct SpaceOverviewControllerTests {
         for event in KiwiNotification.allCases {
             let hearing = SpaceOverviewController.hearing(event)
             switch event {
-            case .layerChange: #expect(hearing == .ignore)
             case .monitorChange: #expect(hearing == .close)
             default: #expect(hearing == .read, "\(event.rawValue)")
             }

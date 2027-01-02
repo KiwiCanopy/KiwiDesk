@@ -22,6 +22,9 @@ final class SpaceOverviewView: NSView {
     let windows = CALayer()
     let marks = CALayer()
     private let base = SpaceOverviewLayerView()
+    let shelves = SpaceOverviewLayerView()
+    /// Windows in flight, over every Space and its bars.
+    let air = SpaceOverviewLayerView()
     let chips = SpaceOverviewLayerView()
     let front = SpaceOverviewLayerView()
     let ring = CALayer()
@@ -37,6 +40,7 @@ final class SpaceOverviewView: NSView {
     private let drops = CALayer()
     private var plateLayers: [SpaceID: CALayer] = [:]
     var windowLayers: [WindowID: SpaceOverviewWindowLayer] = [:]
+    var shelfBoxes: [SpaceID: SpaceOverviewShelfBox] = [:]
     var names: [SpaceID: ShelfChipView] = [:]
     var areaNames: [SpaceID: ShelfChipView] = [:]
     var counts: [String: ShelfChipView] = [:]
@@ -72,7 +76,7 @@ final class SpaceOverviewView: NSView {
         surface = SpaceOverviewSurface(look, paint: paint)
         super.init(frame: CGRect(origin: .zero, size: column.frame.size))
         wantsLayer = true
-        for view in [base, chips, front] {
+        for view in [base, shelves, air, chips, front] {
             view.frame = bounds
             view.autoresizingMask = [.width, .height]
             addSubview(view)
@@ -102,6 +106,7 @@ final class SpaceOverviewView: NSView {
         guard window != nil else { return }
         gateToken = LiquidGlassGate.observe { [weak self] in
             self?.repaint()
+            self?.model.oweShelves()
         }
     }
 
@@ -116,6 +121,7 @@ final class SpaceOverviewView: NSView {
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         repaint()
+        model.oweShelves()
     }
 
     func repaint() {
@@ -135,6 +141,7 @@ final class SpaceOverviewView: NSView {
         // First, since a panel's title keeps clear of the counts.
         drawChips(geometry)
         drawWindows(geometry)
+        drawShelves(geometry)
         drawEdge(geometry)
         drawLift(geometry)
         drawRing(geometry)

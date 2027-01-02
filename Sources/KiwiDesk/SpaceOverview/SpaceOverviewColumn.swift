@@ -103,9 +103,12 @@ final class SpaceOverviewColumn {
         return nil
     }
 
-    /// Whether a cell plate stands in a Space here.
-    var showsPlate: Bool {
-        spaces.contains { $0.windows.contains(where: \.isPlate) }
+    /// Whether a cell plate or a bar here writes a window's title.
+    var writesTitles: Bool {
+        spaces.contains {
+            $0.bars.namesWindow
+                || $0.windows.contains(where: \.isPlate)
+        }
     }
 
     /// Moves on by `dt`; whether anything still moves.

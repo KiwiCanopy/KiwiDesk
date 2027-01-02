@@ -14,6 +14,8 @@ paths:
   - "Sources/KiwiDeskCore/Bar/SpaceBarManager.swift"
   - "Sources/KiwiDeskCore/Bar/AppBarManager.swift"
   - "Sources/KiwiDeskCore/Bar/SpaceBarWindowMenu.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+SpaceShelf.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+RestingShelves.swift"
 ---
 
 # One bar per area: which Space and whose focus

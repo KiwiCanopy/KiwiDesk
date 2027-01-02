@@ -11,10 +11,24 @@ git clone https://github.com/KiwiCanopy/KiwiDesk.git
 cd KiwiDesk
 ./scripts/install-hooks.sh   # lint + locale checks, no commits on main
 swift build
-swift test
 ```
 
 Requirements: Xcode 27+ (Swift 6.4); the app runs on macOS 14+.
+
+To run your build, quit any KiwiDesk that is open, then:
+
+```sh
+./scripts/build-app.sh
+open .build/app/KiwiDesk.app
+```
+
+macOS asks for the Accessibility permission. Without a signing
+certificate in your keychain it asks again after every rebuild;
+`scripts/build-app.sh` says how to keep the grant.
+
+[docs/architecture.md](docs/architecture.md) shows how an event, a
+command and a setting travel through the code. Read it before your
+first change.
 
 ## Ground Rules
 
@@ -33,8 +47,10 @@ the subsystem you're touching. The short version:
 - **Every layout/state change needs tests.** Pure logic
   (layouts, state, parsing) must be covered; AX/GUI glue is
   exempt where CI cannot exercise it.
-- Run `swift build && swift test && ./scripts/lint.sh` before
-  pushing — CI enforces all three and blocks merging on red.
+- Before pushing, run `swift build`, the test suites your change
+  touches (`swift test --filter <SuiteName>`) and
+  `./scripts/lint.sh`. CI runs the full suite on your pull request
+  and blocks merging on red.
 
 ## Licensing Your Contribution
 
@@ -56,13 +72,6 @@ acting for you did (CLA § 10) — so read the document before
 letting a tool answer the bot. A company contributing through
 its employees sends the Licensor a signed copy naming them; each
 of them still signs on their own first PR (CLA § 11).
-
-Sign each commit off with `git commit -s` as well. That
-`Signed-off-by` line certifies the
-[Developer Certificate of Origin](https://developercertificate.org)
-— a fixed text about *your right to submit the code*, which
-grants no relicensing right on its own; the CLA is the grant,
-the sign-off is the per-commit provenance record.
 
 ## Using AI Assistants
 

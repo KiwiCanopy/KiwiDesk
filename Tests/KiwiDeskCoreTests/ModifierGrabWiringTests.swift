@@ -170,13 +170,13 @@ struct ModifierGrabWiringTests {
         #expect(log.moves.count == fed + 1)
     }
 
-    @Test("an echo after the release is left out while the drop settles")
+    @Test("an echo after a resize's release waits out the settle")
     func lateEchoIsLeftOut() {
         let log = Log()
         let core = make(log)
-        send(core, .began, at: CGPoint(x: 200, y: 150))
-        send(core, .moved, at: CGPoint(x: 240, y: 150))
-        send(core, .ended, at: CGPoint(x: 260, y: 150))
+        send(core, .began, .resize, at: CGPoint(x: 480, y: 390))
+        send(core, .moved, .resize, at: CGPoint(x: 500, y: 390))
+        send(core, .ended, .resize, at: CGPoint(x: 520, y: 390))
         #expect(core.drag.hasGesture(Self.window))
         #expect(core.modifierGrabOwns(Self.window))
         let fed = log.moves.count
