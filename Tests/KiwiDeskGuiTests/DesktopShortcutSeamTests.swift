@@ -60,7 +60,7 @@ struct DesktopShortcutSeamTests {
             // reach the host.
             (
                 "followSyncFolder(sync.followedFolder())",
-                "Sources/KiwiDeskCore/App", "KiwiCore+SyncCarry.swift"
+                "Sources/KiwiDeskCore/App", "KiwiCore+Boot.swift"
             ),
         ]
         + ["Tests/KiwiDeskCoreTests", "Tests/KiwiDeskGuiTests"].flatMap {

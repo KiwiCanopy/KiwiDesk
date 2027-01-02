@@ -1883,6 +1883,7 @@ Macs were offline, so the user picks one with Compare and Copy,
 which is why following a folder that already holds another setup
 opens that sheet with Keep the Folder's as its default.
 
+:::unreleased
 A file KiwiDesk rewrote on its own while starting is no change of the
 user's ([#4611](https://github.com/KiwiCanopy/KiwiDesk/issues/4611)).
 An update brings every file to its format and adds the shortcuts a
@@ -1899,6 +1900,7 @@ loses. Comparing contents after bringing both sides to one format was
 rejected: it tells whether they differ, never who changed. So was
 moving the agreed hash to the rewritten file, which would copy the
 folder's old file over the new one on the Mac that updates first.
+:::
 
 A change that came in enters through one door that writes no
 synced file: the shortcut top-ups, a gone Space's shortcut drop

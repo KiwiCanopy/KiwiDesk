@@ -31,6 +31,34 @@ struct SyncLedger: Codable, Equatable, Sendable {
     /// none.
     var carried: [String: String]?
 
+    /// Whether the user left `path` alone on this Mac, which holds it
+    /// at `hash`: the agreed version, or the one KiwiDesk's own
+    /// rewrite left. A file missing here counts only where none was
+    /// agreed.
+    func isUnchangedHere(_ hash: String?, at path: String) -> Bool {
+        hash == agreed[path] || (hash != nil && hash == carried?[path])
+    }
+
+    /// The ledger once a pass left the two sides at `here` and `there`.
+    /// A path they hold alike is agreed; one a failed copy left apart
+    /// keeps its earlier agreement, and its carried hash while this Mac
+    /// still holds it.
+    func agreeing(
+        here: [String: String],
+        there: [String: String]
+    ) -> SyncLedger {
+        var next = self
+        for path in Set(here.keys).union(there.keys).union(agreed.keys)
+        where here[path] == there[path] {
+            next.agreed[path] = here[path]
+        }
+        let kept = (carried ?? [:]).filter { path, hash in
+            here[path] == hash && there[path] != hash
+        }
+        next.carried = kept.isEmpty ? nil : kept
+        return next
+    }
+
     /// The ledger once KiwiDesk itself took this Mac's files from
     /// `before` to `after`. A file that was neither the agreed one
     /// nor one carried earlier holds the user's change and is never
@@ -41,13 +69,9 @@ struct SyncLedger: Codable, Equatable, Sendable {
     ) -> SyncLedger {
         var next = self
         var carried = carried ?? [:]
-        for (path, hash) in after where hash != agreed[path] {
-            let start = before[path]
-            if start == agreed[path]
-                || (start != nil && start == carried[path])
-            {
-                carried[path] = hash
-            }
+        for (path, hash) in after
+        where hash != agreed[path] && isUnchangedHere(before[path], at: path) {
+            carried[path] = hash
         }
         next.carried = carried.isEmpty ? nil : carried
         return next

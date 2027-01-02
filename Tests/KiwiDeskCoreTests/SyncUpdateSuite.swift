@@ -114,7 +114,13 @@ extension SyncUpdateSuite {
     /// The boot's steps over the synced files, in its order.
     func boot(_ core: KiwiCore) {
         core.loadConfigCarryingSync()
-        core.topUpAndFollowSync()
+        bootTail(core)
+    }
+
+    /// The tail's own writes that need no desk, then the first pass.
+    func bootTail(_ core: KiwiCore) {
+        core.carryingSync { core.topUpShortcutsAtBoot() }
+        core.followSyncFolder(core.sync.followedFolder())
     }
 
     func floatRules(_ desk: SyncUpdateDesk) -> [String]? {

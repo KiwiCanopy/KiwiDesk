@@ -40,17 +40,14 @@ extension KiwiCore {
         }
     }
 
-    /// The boot's last rewrites of the synced files, then the first
-    /// pass over the sync folder.
-    func topUpAndFollowSync() {
-        carryingSync {
-            crossLegacyShortcutOffer()  // #2324
-            topUpDesktopShortcuts(
-                desktops: desktopMemory.readDesktops().userDesktops
-            )
-            topUpGenerationShortcuts()  // #2211
-        }
-        followSyncFolder(sync.followedFolder())  // #2324
+    /// The boot's top-ups, its last rewrites of the synced files. Runs
+    /// inside the boot tail's `carryingSync`.
+    func topUpShortcutsAtBoot() {
+        crossLegacyShortcutOffer()  // #2324
+        topUpDesktopShortcuts(
+            desktops: desktopMemory.readDesktops().userDesktops
+        )
+        topUpGenerationShortcuts()  // #2211
     }
 
     /// Brings the synced files to this build's format while
@@ -58,7 +55,6 @@ extension KiwiCore {
     /// edit made in it then starts from the carried file. Reads
     /// nothing where the chosen folder has no ledger.
     public func carrySyncedFilesBeforeStart() {
-        guard syncCarryLedger() != nil else { return }
         carryingSync { readSyncedStores() }
     }
 

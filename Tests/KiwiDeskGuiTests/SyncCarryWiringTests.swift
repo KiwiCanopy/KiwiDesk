@@ -35,14 +35,26 @@ struct SyncCarryWiringTests {
         #expect(!start.contains("loadConfig()"))
     }
 
-    @Test("the boot tail arranges carried, and follows by the one door")
+    /// The POSITION, so that a writer added to the tail ahead of the
+    /// pass is inside by construction; `BootArrangeWiringTests` ▸
+    /// `arrangementComesFirst` holds what stands before the door.
+    @Test("the boot tail is carried up to the first pass")
     func tailCarries() throws {
         let tail = try body(of: "finishBoot", in: boot)
         let carried = try #require(
             SourceScan.declarationBody(after: "carryingSync", in: tail)
         )
-        #expect(carried.contains("arrangeBootDesk("))
-        #expect(tail.contains("topUpAndFollowSync()"))
+        for writer in [
+            "arrangeBootDesk(", "retireGoneRestoredFilings()",
+            "topUpShortcutsAtBoot()",
+        ] {
+            #expect(carried.contains(writer))
+        }
+        let end = try #require(tail.range(of: carried)).upperBound
+        #expect(
+            tail[end...].drop { $0 == "}" || $0.isWhitespace }
+                .hasPrefix("followSyncFolder(sync.followedFolder())")
+        )
     }
 
     @Test("a Desktop switch during the scan is carried, its top-up too")

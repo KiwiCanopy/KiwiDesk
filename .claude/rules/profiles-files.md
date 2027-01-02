@@ -273,10 +273,12 @@ it starts or as it takes a change in, inside `carryingSync`
 (#4611).** Outside it, the rewrite reads as the user's change and a
 false conflict follows. Keep a user's act out of it, a command run
 during the boot scan included: what it writes is carried, and a pass
-may copy the folder's file over it. A writer new to the boot states
-its door in `SyncWriterCensusTests`' `bootDoors`, and a new door
-joins that enum and `SyncCarryWiringTests`; no suite sees a known
-writer called from a new place, so that is review's. A new store
+may copy the folder's file over it. Add a step to the boot's tail
+inside its one `carryingSync`, ahead of the first pass
+(`SyncCarryWiringTests` ▸ `tailCarries`). Rule a new call of the
+config load, the screen pass or the Desktop pass in
+`SyncWriterCensusTests`' `passes`; no suite sees another writer
+called from a new place during the scan, so that is review's. A new store
 that syncs answers the switch in `readSyncedStores`, or its first
 read after the pass migrates it uncarried (`SyncCarryDoorTests` ▸
 `everyStoreIsRead`, `SyncAfterUpdateTests`). Keep `SyncLedger` at a

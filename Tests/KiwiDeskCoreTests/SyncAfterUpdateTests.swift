@@ -64,14 +64,14 @@ struct SyncAfterUpdateTests: SyncUpdateSuite {
             desk.core.loadConfigCarryingSync()
             if !duringBoot {
                 desk.core.sync.followedFolder = { nil }
-                desk.core.topUpAndFollowSync()
+                bootTail(desk.core)
             }
             var mine = try #require(desk.core.guiConfigStore.load())
             mine.floatRules = ["app:Mine"]
             try desk.core.guiConfigStore.save(mine)
             desk.core.sync.followedFolder = { desk.folder }
             if duringBoot {
-                desk.core.topUpAndFollowSync()
+                bootTail(desk.core)
             } else {
                 desk.core.followSyncFolder(desk.folder)
             }

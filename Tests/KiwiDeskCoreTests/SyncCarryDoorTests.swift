@@ -122,7 +122,7 @@ struct SyncCarryDoorTests: SyncUpdateSuite {
             try desk.core.profiles.write(mine)
         }
         desk.core.handle(.displaysChanged([screen]))
-        desk.core.topUpAndFollowSync()
+        bootTail(desk.core)
         #expect(
             desk.core.sync.status == (edits ? .changedOnBoth : .upToDate)
         )

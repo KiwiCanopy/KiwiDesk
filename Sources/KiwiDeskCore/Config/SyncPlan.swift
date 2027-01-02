@@ -25,7 +25,7 @@ struct SyncPlan: Equatable, Sendable {
     }
 
     /// The pass for `here` and `folder` (path → hash) against
-    /// `agreed`. With no ledger the sides must already match, or
+    /// `ledger`. With no ledger the sides must already match, or
     /// the folder be empty, which takes this Mac's setup; anything
     /// else is diverged, since nothing says which side is newer.
     /// A file still at its `carried` hash is unchanged here where the
@@ -33,12 +33,11 @@ struct SyncPlan: Equatable, Sendable {
     static func plan(
         here: [String: String],
         folder: [String: String],
-        agreed: [String: String]?,
-        carried: [String: String] = [:]
+        ledger: SyncLedger?
     ) -> SyncPlan {
         var plan = SyncPlan()
         let paths = Set(here.keys).union(folder.keys).sorted()
-        guard let agreed else {
+        guard let ledger else {
             if here == folder { return plan }
             if folder.isEmpty {
                 plan.push = here.keys.sorted()
@@ -50,7 +49,7 @@ struct SyncPlan: Equatable, Sendable {
         for path in paths {
             let mine = here[path]
             let theirs = folder[path]
-            let base = agreed[path]
+            let base = ledger.agreed[path]
             if mine == theirs { continue }
             if theirs == base {
                 if mine == nil {
@@ -58,9 +57,7 @@ struct SyncPlan: Equatable, Sendable {
                 } else {
                     plan.push.append(path)
                 }
-            } else if mine == base
-                || (mine != nil && mine == carried[path])
-            {
+            } else if ledger.isUnchangedHere(mine, at: path) {
                 if theirs == nil {
                     plan.removeHere.append(path)
                 } else {

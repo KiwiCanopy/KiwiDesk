@@ -22,7 +22,7 @@ struct BootFilesHeldDesktopTests {
         let body = source[boot.upperBound...]
         #expect(
             body.contains(
-                "arrangeBootDesk(session:crash.takeBootSnapshot())}"
+                "arrangeBootDesk(session:crash.takeBootSnapshot())"
                     + "refileTilingToggles()"
             )
         )

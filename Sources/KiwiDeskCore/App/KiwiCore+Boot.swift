@@ -175,39 +175,41 @@ extension KiwiCore {
     private func finishBoot() {
         boot.scanDone = ContinuousClock.now
         defersEventRetiles = false
+        // Every write of the tail stays inside, and the pass outside.
         carryingSync {  // #4611
             arrangeBootDesk(session: crash.takeBootSnapshot())
+            // Files the Desktop each Space shows now, so a full-screen
+            // Space entered before any switch keeps it (#3486); with no
+            // owner filed yet it swaps no toggle.
+            refileTilingToggles()
+            // The per-event #193 pile restore was suppressed with the
+            // retiles, so re-arm it once here — it self-gates on
+            // track + actual overflow.
+            scheduleTrackZOrderRestoreIfOverflowing()
+            mouse.start()
+            shelves.reveal.start()
+            crash.start()
+            do {
+                try socket.start()
+            } catch {
+                onLog("socket server failed: \(error)")
+            }
+            scheduleStartupSweep()
+            // Paired with the arm above, never with a phase: the
+            // window-rule skip is valid exactly while nothing has
+            // armed the pass that heals it (#836).
+            defersWindowRuleReconcileToSweep = false
+            scheduleAdoptionHeal()
+            startWindowServerWakeUp()
+            // The full cross-Desktop model (#1146): after the
+            // restore filed what the snapshot knows.
+            seedAwayWindows()
+            // After the seed, so an away window keeps its hold (#1646).
+            retireGoneRestoredFilings()
+            drainDeferredBootApps()
+            topUpShortcutsAtBoot()
         }
-        // Files the Desktop each Space shows now, so a full-screen
-        // Space entered before any switch keeps it (#3486); with no
-        // owner filed yet it swaps no toggle.
-        refileTilingToggles()
-        // The per-event #193 pile restore was suppressed with the
-        // retiles, so re-arm it once here — it self-gates on
-        // track + actual overflow.
-        scheduleTrackZOrderRestoreIfOverflowing()
-        mouse.start()
-        shelves.reveal.start()
-        crash.start()
-        do {
-            try socket.start()
-        } catch {
-            onLog("socket server failed: \(error)")
-        }
-        scheduleStartupSweep()
-        // Paired with the arm above, never with a phase: the
-        // window-rule skip is valid exactly while nothing has
-        // armed the pass that heals it (#836).
-        defersWindowRuleReconcileToSweep = false
-        scheduleAdoptionHeal()
-        startWindowServerWakeUp()
-        // The full cross-Desktop model (#1146): after the
-        // restore filed what the snapshot knows.
-        seedAwayWindows()
-        // After the seed, so an away window keeps its hold (#1646).
-        retireGoneRestoredFilings()
-        drainDeferredBootApps()
-        topUpAndFollowSync()  // #2324, #4611
+        followSyncFolder(sync.followedFolder())  // #2324
         otherWindowManagers.scanRunning(  // #1882
             eventLoop.liveApps(owners: []).map { ($0.pid, $0.ref.bundleID) }
         )
