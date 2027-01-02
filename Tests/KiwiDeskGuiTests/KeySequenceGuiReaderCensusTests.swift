@@ -26,6 +26,12 @@ struct KeySequenceGuiReaderCensusTests {
             (2, "chord by Lua: a leader's empty Lua never matches"),
         "Onboarding/OnboardingKeys+Toggles.swift":
             (1, "chord by Lua: an end key is no chord to teach"),
+        "Settings/SettingsModel+TrashedRows.swift":
+            (
+                7,
+                "a switch added again, by its Lua or an end key's; a"
+                    + " sequence takes its opened ids whole (#4604)"
+            ),
         "Settings/SettingsModel+HeldChords.swift":
             (6, "a delete's and saved rows by id and chord; a sequence whole"),
         "Settings/BindingRevertSet+Switches.swift":

@@ -11,7 +11,7 @@ extension SettingsModel {
     ) -> TrashedRows {
         guard let editing = reachProfile else { return TrashedRows() }
         return TrashedRows(
-            keys: snapshot.fileRows(
+            rows: snapshot.fileRows(
                 Set(edits.keyRemovals.keys),
                 opened: cleanConfig.layers,
                 of: editing

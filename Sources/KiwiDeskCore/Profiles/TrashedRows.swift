@@ -4,14 +4,14 @@ import Foundation
 /// edited profile first, as the files have them.
 public struct TrashedRows: Equatable, Sendable {
     /// Shortcut rows, by the ids they have in the files.
-    public var keys: Set<UUID>
+    public var rows: Set<UUID>
     public var gestures: Set<LayerGestureKey>
 
     public init(
-        keys: Set<UUID> = [],
+        rows: Set<UUID> = [],
         gestures: Set<LayerGestureKey> = []
     ) {
-        self.keys = keys
+        self.rows = rows
         self.gestures = gestures
     }
 
@@ -20,7 +20,7 @@ public struct TrashedRows: Equatable, Sendable {
     func restored(to left: [KeyLayer], from layers: [KeyLayer])
         -> [KeyLayer]
     {
-        guard !keys.isEmpty else { return left }
+        guard !rows.isEmpty else { return left }
         return left.map { layer in
             guard let was = layers.first(where: { $0.name == layer.name })
             else { return layer }
@@ -30,7 +30,7 @@ public struct TrashedRows: Equatable, Sendable {
             }
             var layer = layer
             layer.bindings = was.bindings.compactMap {
-                keys.contains($0.id) ? $0 : now[$0.id]
+                rows.contains($0.id) ? $0 : now[$0.id]
             }
             return layer
         }
