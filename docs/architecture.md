@@ -133,7 +133,7 @@ retile's tail (`CellPlates`, `KiwiCore+CellPlates`, #3808).
 ```mermaid
 flowchart LR
     accTitle: How a native tab switch is recognized
-    accDescr: A window that disappears while another appears at the same frame, with a tab group on either side, keeps its slot and changes its id. Otherwise, and in a Desktop switch's batch, the two are a destroy and a create. A tracked id listed under a fresh element raises no event.
+    accDescr: A window that disappears while another appears at the same frame, both seen in one pass over the app's windows and with a tab group on either side, keeps its slot and changes its id. Otherwise, and in a Desktop switch's batch, the two are a destroy and a create. A tracked id listed under a fresh element raises no event.
     A["AX: a window disappears"] --> C{"same frame within the<br/>coalesce window, and an<br/>AXTabGroup on either side?"}
     B["AX: a window appears<br/>at the same frame"] --> C
     C -->|yes| R[".windowRekeyed<br/>slot kept, id swapped in place"]

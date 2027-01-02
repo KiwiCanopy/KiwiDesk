@@ -11779,9 +11779,17 @@ profile itself.
 **Expects:** nothing.
 
 **Does:** returns `name`, the loaded profile; `standard`, the
-built-in Standard that runs in its place; and `isDirty`, whether the
-live settings differ from the saved profile. `name` and `standard`
-are `nil` where there is none.
+built-in Standard that runs in its place; and `isDirty`. `name` and
+`standard` are `nil` where there is none. `isDirty` is `true` while
+what runs is not a saved profile on screens it holds: a built-in
+Standard, or a profile on screens it does not hold yet. A setting you
+change live does not set it.
+
+**Example:**
+
+```lua
+print(KiwiDesk.get_profile_status().name)
+```
 
 ### rename_profile, copy_profile
 
@@ -13232,6 +13240,12 @@ end
 its `window_count` and the id of its `focused` window, `nil` where
 none is. It fails where no Space is active.
 
+**Example:**
+
+```lua
+print(KiwiDesk.get_layout_info().mode)
+```
+
 ### explain_window
 
 **Expects:** optionally a window id from `get_state`'s `windows`;
@@ -13476,11 +13490,25 @@ names it by.
 And `slot`, `"C/N#id"`, the full key a
 [lineup](#define_lineup--delete_lineup) cell names it by.
 
+**Example:**
+
+```lua
+for _, screen in ipairs(KiwiDesk.list_monitors()) do
+    print(screen.screen, screen.name, screen.space_id)
+end
+```
+
 ### version
 
 **Expects:** nothing.
 
 **Does:** returns the running `version` and `commit`.
+
+**Example:**
+
+```lua
+print(KiwiDesk.version().version)
+```
 
 ### help
 

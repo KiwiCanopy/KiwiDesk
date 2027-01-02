@@ -1636,6 +1636,6 @@ exists and the app is managing tiling (check the banner).
 
 **Profile not loading after a screen change?**  
 See [Which Profile Loads](#which-profile-loads). For screens no
-profile holds, this Mac's default for that many screens loads; with
-no default, the New Screen Setup window asks ([One Profile on Every Screen
+profile holds, and with no Desktop binding for that many screens, this
+Mac's default for the count loads; with no default, the New Screen Setup window asks ([One Profile on Every Screen
 Setup](#one-profile-on-every-screen-setup)).
