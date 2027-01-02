@@ -126,6 +126,20 @@ struct SpaceMapParityTests {
         )
     }
 
+    /// A kept leaf finds the Space it names by these (#4487).
+    @Test("spaceMapPaths names every per-space map")
+    func pathsCoverEveryMap() throws {
+        let paths = TilingSettings.spaceMapPaths
+        #expect(paths.count == dictionaryDescriptions(populated()).count)
+        let json = try #require(populated().keepJSON)
+        for path in paths {
+            let map = KeepPointer.value(at: path, in: json)
+            // The layouts' empty overrides store no entry.
+            guard case .object(let held)? = map else { continue }
+            #expect(Set(held.keys) == [probe.raw], "\(path)")
+        }
+    }
+
     @Test("removeSpace clears every per-space map")
     func removeCoversEveryMap() {
         var settings = populated()

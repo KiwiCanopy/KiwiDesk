@@ -70,26 +70,51 @@ public struct KeptLeaves: Equatable {
         return kept
     }
 
-    /// These leaves in the names a draft gave its Spaces and lineups.
+    /// These leaves in the names a draft gave its Spaces and lineups. A
+    /// Space whose name another took is off the draft, and so is what
+    /// names it here.
     func inNames(
         spaces: [SpaceID: SpaceID],
         lineups names: [String: String]
     ) -> KeptLeaves {
         var renamed = self
+        let taken = Set(spaces.values).subtracting(spaces.keys)
+        func drafted(_ space: SpaceID) -> SpaceID? {
+            taken.contains(space) ? nil : spaces[space] ?? space
+        }
+        renamed.settings = [:]
+        for (path, value) in settings {
+            let space = Self.space(in: path)
+            if let space, taken.contains(space.name) { continue }
+            var path = path
+            if let space, let name = spaces[space.name] {
+                path[space.at] = name.raw
+            }
+            renamed.settings.updateValue(value, forKey: path)
+        }
         renamed.spaceModes = [:]
-        for (space, mode) in spaceModes {
+        for (space, mode) in spaceModes where !taken.contains(space) {
             renamed.spaceModes[spaces[space] ?? space] = mode
         }
         renamed.fallback = fallback.map { kept in
-            Fallback(kept.space.map { spaces[$0] ?? $0 })
+            Fallback(kept.space.flatMap(drafted))
         }
         for at in renamed.lineups.indices {
             let name = lineups[at].name
             renamed.lineups[at].name = names[name] ?? name
             renamed.lineups[at].lineup?.name = names[name] ?? name
-            renamed.lineups[at].lineup?.mapSpaces { spaces[$0] ?? $0 }
+            renamed.lineups[at].lineup?.mapSpaces(drafted)
         }
         return renamed
+    }
+
+    /// The Space whose own value is at `path`, and where it is named.
+    private static func space(
+        in path: [String]
+    ) -> (at: Int, name: SpaceID)? {
+        TilingSettings.spaceMapPaths.first {
+            path.count > $0.count && path.starts(with: $0)
+        }.map { ($0.count, SpaceID(path[$0.count])) }
     }
 }
 

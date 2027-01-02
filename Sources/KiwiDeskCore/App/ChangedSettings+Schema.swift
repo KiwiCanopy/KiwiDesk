@@ -5,6 +5,8 @@ import Foundation
 /// against: each root as its own encoder writes it, with every value
 /// the encoder leaves out while unset filled in. A value missing here
 /// prints as a count (`LogHeaderPrivacyTests` ▸ `settersPrintInFull`).
+/// A kept leaf finds its Space through `spaceMapPaths`, off the same
+/// filled settings.
 extension KiwiCore {
     static let headerSchemas: [String: JSONValue] = headerDefaults.merging([
         KeepRoot.settings: TilingSettings.headerSchema,
@@ -37,6 +39,25 @@ extension TilingSettings {
             )
         }
         return root
+    }()
+
+    /// The paths of the maps keyed by a Space's id, read off the encoder
+    /// as the group a rename moves (#4487). A Space may be named like a
+    /// group, so its place in a path is known by the map alone.
+    static let spaceMapPaths: Set<[String]> = {
+        var renamed = filled
+        renamed.renameSpace(
+            from: SpaceID(ChangedSettings.anySpace),
+            to: SpaceID(ChangedSettings.anySpace + "'")
+        )
+        return Set(
+            KeepPointer.diff(filled.keepJSON, renamed.keepJSON).compactMap {
+                path in
+                path.firstIndex(of: ChangedSettings.anySpace).map {
+                    Array(path[..<$0])
+                }
+            }
+        )
     }()
 
     private static let filled: TilingSettings = {

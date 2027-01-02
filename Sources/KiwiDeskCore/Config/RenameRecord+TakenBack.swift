@@ -21,19 +21,30 @@ extension RenameRecord {
                 landed.spaces[name] = saved
             }
         }
+        // An entry no rename changed may name a new Space, which took a
+        // landed one's old name (#4485).
+        let files = PageRenames(spaces: landedSpaces)
+        let unmoved = PageRenames(
+            spaces: landedSpaces.filter {
+                keyHalf.fileSpaces.storedName(of: $0.key) != nil
+            }
+        )
         func space(_ space: SpaceID, _ place: Place) -> SpaceID {
             let was = unrenamed(space, at: place)
-            return landed.spaces[was] ?? was
+            let names = was == space ? unmoved : files
+            return landed.spaces[was] ?? names.spaces[was] ?? was
         }
         func lua(_ lua: String, _ place: Place) -> String {
             guard LineupLuaArg.target(of: lua) == nil else { return lua }
             var was = unrenamed(lua, at: place)
+            let names = was == lua ? unmoved : files
             // A move call's Space goes back, its lineup stays (#4472).
             if let now = LineupLuaArg.named(in: lua),
                 let old = LineupLuaArg.named(in: was)
             {
                 was = LineupLuaArg.secondRenamed(was, from: old, to: now)
             }
+            was = names.renamed(was)
             return place.family == .shortcut ? was : landed.renamed(was)
         }
         let back = returning(to: page)
@@ -70,6 +81,9 @@ extension RenameRecord {
             }
             page.layers[at].bindings += back[at].filter {
                 LineupLuaArg.target(of: $0.lua) == nil
+            }.map { row in
+                row.mappingEndKeys { $0.running(files.renamed($0.lua)) }
+                    ?? row
             }
         }
         return page

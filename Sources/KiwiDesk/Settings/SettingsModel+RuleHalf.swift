@@ -82,7 +82,8 @@ extension SettingsModel {
     /// file does not decode, and that Save would leave it out and read
     /// as clean. It names its own page too, so a Save over another one
     /// refuses (`pageMoved`). The baseline is older than a file that
-    /// landed before the refusal, until a Save or a reload.
+    /// landed before the refusal, until a Save or a reload. Its Space
+    /// names are older too, which `RenameRecord.landedSpaces` says (#4485).
     func restoreRuleHalf(_ held: RuleHalf) {
         suppressDirty = true
         ruleReachStored = held.stored
@@ -91,11 +92,12 @@ extension SettingsModel {
         Self.copyRuleHalf(from: held.config, into: &config)
         reachEdits = held.reachEdits
         draftLog.renames = held.renames
+        draftLog.renames.landSpaces()
         suppressDirty = false
         recomputeDirty()
     }
 
-    static func copyRuleHalf(
+    nonisolated static func copyRuleHalf(
         from source: GuiConfig,
         into target: inout GuiConfig
     ) {

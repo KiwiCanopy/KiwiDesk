@@ -105,7 +105,8 @@ extension LiveProfileEdit {
             return .moveLineup(lineups[name] ?? name, to: place)
         case .kept(let leaves):
             return .kept(leaves.inNames(spaces: spaces, lineups: lineups))
-        default:
+        case .settings, .addSpace, .removeSpace, .renameSpace,
+            .renameLineup, .addLineup, .replaceSpaces, .lookWallpaper:
             return self
         }
     }
