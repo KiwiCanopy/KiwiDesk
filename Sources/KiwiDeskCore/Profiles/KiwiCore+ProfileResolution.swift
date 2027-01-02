@@ -182,6 +182,7 @@ extension KiwiCore {
         // profile's tiers explicitly. `fits` is the #36 verdict,
         // read off the set already matched for the pins.
         profiles.becameLive(profile, fits: fits)
+        releaseHoldsOfMissingProfiles()  // #4612
         updateBars()  // #1790: the adoption moved `isTemporary`
     }
 
@@ -280,6 +281,7 @@ extension KiwiCore {
                 title: composed.sourceTitle
             )
         )
+        releaseHoldsOfMissingProfiles()  // #4612
         updateBars()  // #1790: the adoption moved `isTemporary`
     }
 

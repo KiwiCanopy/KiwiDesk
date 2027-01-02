@@ -1,6 +1,8 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpace*.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileRename.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+Profiles.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RestoreFollow.swift"
   - "Sources/KiwiDeskCore/Profiles/ProfileCapture.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveAway.swift"
@@ -35,7 +37,8 @@ incoming arrangement does not name*. The obligations:
   re-filing, retiring and ending live in the `KiwiCore+HeldSpace*`
   files — `KiwiCore+HeldSpaceOrder.swift` holds the naming walk
   and the batch's placement, `KiwiCore+HeldSpaceReads.swift` the
-  read-only predicates and captured views, and
+  read-only predicates and captured views,
+  `KiwiCore+HeldSpaceEnds.swift` the ends that are no return, and
   `KiwiCore+HeldSpaceBoot.swift` the restart's plan (#1646),
   `KiwiCore+HeldSpaceFocus.swift` the focus trackers a move keeps,
   `KiwiCore+HeldSpaceRow.swift` a renumbered row's return (#4422),
@@ -47,14 +50,31 @@ incoming arrangement does not name*. The obligations:
   (`forgetHeldSpaces`) and `delete_space` (`endHold`) do
   (`HeldSpaceTests` ▸ `deleteEndsHold`). Nothing scans for a
   second writer; review is the check.
-- **End a hold by going home, by emptying, or by the reset —
-  never by a Load.** A Load is the user trying an arrangement,
-  the case the hold exists for, so no apply door forgets holds;
-  its prune keeps every held Space and drops the empty undeclared
-  ones (`SwitchHoldTests` ▸ `loadEndsOnlyEmptyHolds`).
-  `delete_space` ends one because it forwards its windows first,
-  and the bar's Delete never reaches one: `spaceIsDeletable`
-  refuses a held Space.
+- **End a hold by going home, by emptying, by its profile's deletion, or
+  by the reset — never by a Load.** A Load is the user trying an
+  arrangement, the case the hold exists for, so no apply door forgets
+  holds; its prune keeps every held Space and drops the empty
+  undeclared ones (`SwitchHoldTests` ▸ `loadEndsOnlyEmptyHolds`).
+  `delete_space` ends one because it forwards its windows first, and
+  the bar's Delete never reaches one: `spaceIsDeletable` refuses a
+  held Space.
+- **A hold names its profile, so a rename carries it and a deletion
+  ends it (#4612).** `deleteProfile` releases the holds through
+  `releaseHolds(ofProfiles:)` AFTER the monitor change, whose switch
+  holds a released Space again, for the profile it leaves, and BEFORE
+  `forgetArrangementSession`, which drops the sizes the released
+  Space keeps; never inside that forget, which `restoreStarter` takes
+  with the profile still there. Boot, and each apply once its
+  arrangement is live, release the holds of profiles no longer on
+  disk, and none where none is listed (`ProfileManager.missingOnDisk`):
+  a restored backup and a sync replace the files without a deletion.
+  A sync that deletes a file and writes it again ends the hold if an
+  apply falls between; accepted, since the Space keeps its windows as
+  a temporary one.
+  Release none while no arrangement is live, since the Space would be
+  neither held nor temporary and the next load would forward it. The
+  Space stays as it is, its icon included, a temporary one
+  (`HeldSpaceProfileGoneTests`).
 - **Hold on every SWITCHING apply, whatever its cause, for the
   screen a Space LIVED on.** Both apply doors hold through
   `holdDepartingSpaces` when the arrangement changes — a Load, a

@@ -202,6 +202,7 @@ extension KiwiCore {
         placeUnplacedSpaces()
         restore(holds.snapshot)
         settleHeldSpacesAtBoot(holds)
+        releaseHoldsOfMissingProfiles()  // #4612
         restoreTemporaryLineups(from: holds.snapshot)
         adoptCarriedPartitioning(from: session)
         // Ahead of the follow below, which reads its filing

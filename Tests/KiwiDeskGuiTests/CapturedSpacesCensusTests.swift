@@ -26,7 +26,9 @@ struct CapturedSpacesCensusTests {
         "KiwiDeskCore/Profiles/KiwiCore+SpacePrune.swift":
             (1, "the prune; its callers keep held and temporary"),
         "KiwiDeskCore/Profiles/KiwiCore+HeldSpaces.swift":
-            (4, "the held machinery itself"),
+            (3, "the held machinery itself"),
+        "KiwiDeskCore/Profiles/KiwiCore+HeldSpaceEnds.swift":
+            (1, "the Space an emptied hold's drop forwards to"),
         "KiwiDeskCore/Profiles/KiwiCore+HeldSpaceDoors.swift":
             (2, "live names and members a `T` rename reads (#4530)"),
         "KiwiDeskCore/Profiles/KiwiCore+HeldSpaceFocus.swift":

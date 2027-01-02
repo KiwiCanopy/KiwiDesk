@@ -18,10 +18,13 @@ extension KiwiCore {
     /// GONE remembered focus is re-seeded BEFORE the
     /// settle (the #442 launch shape), so the retile and bars
     /// lay out for the focus that stays; a tracked one is paid
-    /// as a real focus after it.
-    func restoreAndSettleAfterWake(_ snapshot: StateSnapshot) {
-        // The arrangement may have changed while locked (#4530).
-        restore(partingChanceMatches(in: snapshot.droppingPending()))
+    /// as a real focus after it. Where another arrangement is live
+    /// than at the capture, nothing is replayed: its Spaces' names
+    /// are others there (#1230, #4613). Returns whether it replayed.
+    @discardableResult
+    func restoreAndSettleAfterWake(_ snapshot: StateSnapshot) -> Bool {
+        let replays = snapshot.arrangement == liveArrangement
+        if replays { restore(snapshot.droppingPending()) }
         let remembered = focusedWindowID.flatMap {
             state.windows[$0] != nil ? $0 : nil
         }
@@ -36,6 +39,7 @@ extension KiwiCore {
             focusWindow(remembered, refocusRetile: false, warp: false)
         }
         armWakeFocusHeal()
+        return replays
     }
 
     /// The one copy of the #442 trusted-frontmost tail: the

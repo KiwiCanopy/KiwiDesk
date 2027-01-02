@@ -42,7 +42,12 @@ paths:
   - "Sources/KiwiDeskCore/Models/StateSnapshot+SessionSizing.swift"
   # The Space doors and the stores the Space register holds.
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaces.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaceEnds.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileSpaces.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileRename.swift"
+  - "Sources/KiwiDeskCore/Power/SleepWakeManager.swift"
+  - "Sources/KiwiDeskCore/State/CrossSessionMatch.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+Profiles.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopFocusMemory.swift"
   - "Sources/KiwiDeskCore/Profiles/DesktopMemory.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine.swift"
@@ -81,7 +86,10 @@ family's shared rules and its index.
   type of its own, as the history is, owes its own door test
   (#4001). The one ruled exception
   is the layout undo stacks, which clear at both instead
-  ([state-and-layout-undo.md](state-and-layout-undo.md)). A verb walking that
+  ([state-and-layout-undo.md](state-and-layout-undo.md)). A new store
+  that holds a profile's name joins `ProfileStoreDoorParityTests`'
+  register, and follows both `renameProfile` and `deleteProfile` or
+  says in `left` why not (#4612). A verb walking the Space
   history resolves its trail, shown Space and reachability through
   the one `spaceHistoryWalk()`, and a toggle reads the trail's
   `left`, never the entry behind the cursor (#3206,

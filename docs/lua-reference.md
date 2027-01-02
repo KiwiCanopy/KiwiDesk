@@ -12088,6 +12088,16 @@ spaces the profile does not declare. `save_profile`, the
 `gui.json` space list and pins and the per-profile record above
 never include one.
 
+:::unreleased
+Renaming the profile a held space left keeps the hold: the space then
+waits for the profile under its new name. Deleting that profile ends
+the hold, and the space stays where it is, with its windows, as a
+temporary one. At its start, and whenever a profile or a Standard loads,
+KiwiDesk does the same for a profile whose file is gone, unless the
+profile folder lists no file at all. With no profile or Standard live,
+the space stays held until the next one loads.
+:::
+
 Held spaces survive a KiwiDesk restart, an update and a crash:
 every session snapshot records them, and a held space whose
 screen is connected at launch goes home at once by the rule
@@ -12879,7 +12889,15 @@ the machine wakes from sleep or the screen unlocks, after the
 specified delay (default 1500 ms). The restore is skipped when
 the screen setup changed while the machine was away (undock,
 screen power-off); the screen-change profile resolution wins
-instead. A restore that does run finishes with a full retile,
+instead.
+
+:::unreleased
+The windows also stay as they are when another profile or Standard is
+live than when the machine went to rest, or none is; KiwiDesk then only retiles and focuses
+the active space's window.
+:::
+
+A restore that does run finishes with a full retile,
 like any space switch, and focuses the remembered window —
 raises it and activates its app — so shortcuts act on it
 immediately. If that window is gone, focus follows whatever

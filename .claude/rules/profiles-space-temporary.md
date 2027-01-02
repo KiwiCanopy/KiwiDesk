@@ -120,11 +120,12 @@ in the profile*. The obligations:
   of the Desktops bound to another profile, whose T1 is its own
   (`TemporarySpaceDesktopTests`); a `T` Space that ends unheld ends
   its filings, sizes, pocket places, flips and tiling toggles. Every
-  replay of a snapshot — a boot, a login's late match, an unlock —
-  takes it through
-  `partingChanceMatches` first (`TemporarySpaceNameTests` ▸
-  `shownItStaysShown`, `hiddenWindowStaysApart`, `bootIntoAnother`,
-  `loginStaysApart`, `unlockStaysApart`). A held `T` name
+  replay of a snapshot under another arrangement — a boot, a login's
+  late match — takes it through `partingChanceMatches` first, and a
+  wake or an unlock replays none there at all (#4613)
+  (`TemporarySpaceNameTests` ▸ `shownItStaysShown`,
+  `hiddenWindowStaysApart`, `bootIntoAnother`, `loginStaysApart`,
+  `unlockStaysApart`, `unlockUnderAnotherProfile`). A held `T` name
   moves only when claimed, to the lowest free `T` name
   (`HeldSpaceOrderTests` ▸ `temporaryNamingWalk`,
   `TemporarySpaceNameTests` ▸ `intoAnOwnT1AndBack`). Neither digit
