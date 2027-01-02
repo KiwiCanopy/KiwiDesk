@@ -212,7 +212,7 @@ extension KiwiCore {
     /// crossing's `placementAt`, so a dwell and a drop at one cursor
     /// name one Space (#504, #3574).
     func dropDestination() -> SpaceID? {
-        dragCrossing.placementAt(drag.cursorLocation())
+        dragCrossing.placementAt(drag.cursor)
             .flatMap { state.workspaces.activeSpace(on: $0) }
     }
 

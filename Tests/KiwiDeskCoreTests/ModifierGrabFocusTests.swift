@@ -71,14 +71,9 @@ struct ModifierGrabFocusTests {
         let core = try make()
         send(core, .began, at: CGPoint(x: 200, y: 150))
         send(core, .moved, at: CGPoint(x: 240, y: 150))
-        send(core, .ended, at: CGPoint(x: 240, y: 150))
         // The press itself moves no focus.
         #expect(core.activeSpace?.focused == Self.other)
-        core.handleDragEnd(
-            Self.float,
-            start: Self.frame,
-            frame: Self.frame.offsetBy(dx: 40, dy: 0)
-        )
+        send(core, .ended, at: CGPoint(x: 240, y: 150))
         #expect(core.focusedWindowID == Self.float)
     }
 
