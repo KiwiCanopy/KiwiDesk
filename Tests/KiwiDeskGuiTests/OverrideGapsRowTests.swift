@@ -102,7 +102,7 @@ struct OverrideGapsRowTests {
         #expect(row.contains("ForEach(GapGroup.allCases,id:\\.self)"))
         #expect(row.contains("GapGroupRows(group:group,"))
         // The border's switch is on another page: one link for both
-        // groups, and no anchor of that page's here (#4608).
+        // groups (#4608).
         #expect(row.contains("besideBorder:false,"))
         #expect(row.contains("ifcaptions,!style.enabled{borderLink}"))
         #expect(

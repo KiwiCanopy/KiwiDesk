@@ -161,14 +161,6 @@ struct GapAxisControls: Sendable {
 /// Gaps & Borders catalog controls (#678 Phase 3, #754).
 struct GapsAndBordersControls: Sendable {
     let gapsCard = SettingsControl("gaps.title", "Gaps")
-    let outerGapBorder = SettingsControl(
-        "gaps.outer.border",
-        "Outer gap: Focus border width"
-    )
-    let innerGapBorder = SettingsControl(
-        "gaps.inner.border",
-        "Inner gap: Focus border width"
-    )
     let gapsPerEdge = SettingsDrawer(
         "gaps.per_edge",
         "Per-edge…",

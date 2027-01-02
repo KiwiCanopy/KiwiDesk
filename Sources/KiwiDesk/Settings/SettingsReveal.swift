@@ -127,18 +127,6 @@ extension View {
         self.searchFlash(control.id).searchAnchor(control.id)
     }
 
-    /// `searchAnchored(_:)` where an anchor exists.
-    @ViewBuilder
-    func searchAnchored(
-        optional control: SettingsControl?
-    ) -> some View {
-        if let control {
-            searchAnchored(control)
-        } else {
-            self
-        }
-    }
-
     /// Sets scroll target on outer container card.
     /// Pairs with `searchFlashHeader`.
     func searchAnchorCard(

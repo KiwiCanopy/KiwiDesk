@@ -316,14 +316,13 @@ struct GateReasonPlacementTests {
         .joined()
         #expect(
             source.contains(
-                "Toggle(group.border.text,isOn:isFollowing)"
+                "Toggle(group.borderLabel,isOn:isFollowing)"
                     + ".modifier(GreyOut(active:borderReason!=nil,"
             )
         )
         #expect(
             source.contains(
-                ".searchAnchored(optional:besideBorder?group.border:nil)"
-                    + "ifcaptions{NeedsCaption(text:caption)}"
+                "??\"\"))ifcaptions{NeedsCaption(text:caption)}"
                     + "DependentWell(greyed:false){"
             )
         )

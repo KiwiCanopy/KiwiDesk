@@ -30,11 +30,12 @@ enum GapGroup: CaseIterable {
         }
     }
 
-    /// The checkbox's label and search anchor.
-    @MainActor var border: SettingsControl {
+    /// The checkbox's label. Visible at rest, so it takes no search
+    /// anchor (#277).
+    @MainActor var borderLabel: String {
         switch self {
-        case .outer: SettingsCatalog.gapsAndBorders.outerGapBorder
-        case .inner: SettingsCatalog.gapsAndBorders.innerGapBorder
+        case .outer: L("gaps.outer.border", "Outer gap: Focus border width")
+        case .inner: L("gaps.inner.border", "Inner gap: Focus border width")
         }
     }
 }

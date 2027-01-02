@@ -29,6 +29,8 @@ struct JSONTableDecoderScanTests {
         "Tiling/AnimationSettings.swift": 1,
         // The live keep document, never an argument (#4538).
         "App/ChangedSettings.swift": 2,
+        // The live and the stored keep document, as above (#4608).
+        "Commands/KeepJudge+FollowingGaps.swift": 1,
     ]
 
     private static let pattern = try! NSRegularExpression(

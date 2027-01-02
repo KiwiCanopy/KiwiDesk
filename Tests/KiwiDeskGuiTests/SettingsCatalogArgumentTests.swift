@@ -22,8 +22,9 @@ struct SettingsCatalogArgumentTests {
     /// is safe. Fail-shut: a new indirect site must be listed
     /// here consciously or the scan fails loud.
     private let indirectSites: Set<String> = [
-        // Aliases of `gapsAndBorders.gapsPerEdge` / `.gapsPerAxis`,
-        // hoisted so the six `GapRow`s reach the children tersely.
+        // Aliases of `SettingsCatalog.gapsAndBorders.gapsPerEdge` /
+        // `.gapsPerAxis` — the same values, hoisted so the six
+        // `GapRow`s can reach the children tersely.
         "GapsEditor.swift: perEdge",
         // #4152: hand-offs pinned by `BehaviourCardWiringTests`.
         "BehaviourCard.swift: row.drawer",
@@ -50,8 +51,6 @@ struct SettingsCatalogArgumentTests {
         // future DIRECT mounts, which is where a duplicate id
         // would actually come from.
         "GapsEditor.swift: control",
-        // #4608's two boxes, one per `GapGroup`.
-        "GapGroupRows.swift: optional: besideBorder ? group.border : nil",
         // #2237's axis fields: `MinSizeText.control`'s children
         // (`MinWindowSizeMasterTests` ▸ `anchorsAreOneToOne`).
         "MinSizeFields.swift: optional: anchor(.width)",

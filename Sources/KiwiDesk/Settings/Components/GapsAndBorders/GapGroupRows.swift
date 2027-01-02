@@ -14,7 +14,7 @@ struct GapGroupRows<Details: View>: View {
     /// Under its label, as `GapsMasterRow.stacks`.
     var stacks = false
     /// False on another page than the border's switch, which then links
-    /// there once for both groups and leaves the search anchor alone.
+    /// there once for both groups.
     var besideBorder = true
     /// False where a grey around the group names its own wait.
     var captions = true
@@ -32,7 +32,7 @@ struct GapGroupRows<Details: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Toggle(group.border.text, isOn: isFollowing)
+            Toggle(group.borderLabel, isOn: isFollowing)
                 .modifier(
                     GreyOut(
                         active: borderReason != nil,
@@ -40,9 +40,6 @@ struct GapGroupRows<Details: View>: View {
                             borderReason
                             .map(GapsBordersGateHelp.sentence) ?? ""
                     )
-                )
-                .searchAnchored(
-                    optional: besideBorder ? group.border : nil
                 )
             if captions { NeedsCaption(text: caption) }
             DependentWell(greyed: false) {

@@ -23,7 +23,7 @@ struct GapBorderLabelFitTests {
             LocalizationManager.shared.select(code)
             for group in GapGroup.allCases {
                 let width = PageFit.natural(
-                    Toggle(group.border.text, isOn: .constant(true))
+                    Toggle(group.borderLabel, isOn: .constant(true))
                 )
                 #expect(width > 100, "\(code) \(group) measured nothing")
                 #expect(
@@ -42,12 +42,12 @@ struct GapBorderLabelFitTests {
         for code in PageFit.codes {
             LocalizationManager.shared.select(code)
             for group in GapGroup.allCases {
-                let words = group.border.text
+                let words = group.borderLabel
                     .split(whereSeparator: { ":：".contains($0) })
                     .map { $0.trimmingCharacters(in: .whitespaces) }
                 #expect(
                     words == [group.label, GapsBordersGateHelp.borderWidth],
-                    "\(code): \(group.border.text)"
+                    "\(code): \(group.borderLabel)"
                 )
             }
         }

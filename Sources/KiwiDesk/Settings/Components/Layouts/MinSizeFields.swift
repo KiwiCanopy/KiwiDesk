@@ -116,3 +116,17 @@ struct MinSizeAxisField: View {
         text = String(clamped(parsed))
     }
 }
+
+extension View {
+    /// `searchAnchored(_:)` where an anchor exists.
+    @ViewBuilder
+    fileprivate func searchAnchored(
+        optional control: SettingsControl?
+    ) -> some View {
+        if let control {
+            searchAnchored(control)
+        } else {
+            self
+        }
+    }
+}
