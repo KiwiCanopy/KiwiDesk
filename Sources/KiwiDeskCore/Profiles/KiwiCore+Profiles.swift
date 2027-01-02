@@ -59,9 +59,6 @@ extension KiwiCore {
     public func deleteProfile(named name: String) throws {
         let wasLive = profiles.currentName == name
         try profiles.delete(name: name)
-        // Before the monitor change, whose apply would end an owed
-        // crossing with it.
-        forgetAppWideCapture(of: name)
         handleMonitorChange()
         // After it, since a switch holds a Space released by then
         // again, for the profile it leaves (#4612); ahead of the
