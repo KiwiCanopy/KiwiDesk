@@ -84,6 +84,16 @@ window opened mid-run is counted.
 Always, including after a failed step: the owner's desk runs on
 whatever was there before.
 
+A quit drops every size the owner set by hand. `start` records those of
+their Scrolling Spaces and `restore` gives them back, showing each of
+those Spaces and Desktops for a moment ([test-desk](../test-desk/SKILL.md)
+says what it can and cannot record). It returns only when that is done:
+start no measurement beside it. In a run with several swaps, pass
+`--more` to every `restore` but the last, so the sizes come back once.
+When `start` cannot record them it quits nothing and says how to go on.
+When it says "still owed", run `scripts/test-desk sizes` with nobody at
+the Mac.
+
 ## 5. Read the numbers
 
 The per-switch figures are the ones that answer #1508:
@@ -175,7 +185,8 @@ behind, and the fixture's windows open there instead. `up` replaces
 `~/.config/KiwiDesk` at a Lua-only config, which every release reads
 and none migrates, so an older bundle boots the same desk, and sets
 the snapshots in `~/Library/Application Support/KiwiDesk` aside until
-`down` (#2324). Run `down` before the next bundle's `up`; every
+`down` (#2324). It records the owner's sizes as §4's `start` does:
+`$F down <dir> --more` for every bundle but the last. Run `down` before the next bundle's `up`; every
 bundle starts on a fresh copy.
 
 Runs per condition follow §3; when more are added, balance their

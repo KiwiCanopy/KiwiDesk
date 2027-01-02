@@ -1,6 +1,6 @@
 ---
 description: Launch a scratch KiwiDesk bundle against the in-repo test desk (Tests/KiwiDeskCoreTests/TestDesk) instead of the owner's ~/.config/KiwiDesk, drive it through its own CLI socket, and put the owner's instance back. Use when an implementation or a device check needs a running instance on a known config — six Spaces, one layout each — and whenever a fixture format bump reds TestDeskFixtureTests.
-argument-hint: "[up <bundle.app> | windows <n> | cli <args> | down | regen]"
+argument-hint: "[up <bundle.app> | windows <n> | cli <args> | down | sizes | regen]"
 ---
 
 The test desk is a config folder and a machine folder checked into
@@ -66,6 +66,28 @@ off, which only one instance owns at a time.
    "open it by hand": open the owner's bundle yourself before going on
    (#4029). When it says "still on the test desk", nothing was
    deleted or reopened: stay on the test Desktop and run it again.
+
+A quit drops every size the owner set by hand. `up` records the sizes
+of their Scrolling Spaces, on every Desktop, before it stops their
+KiwiDesk, and `down` gives them back once it runs again, one resize a
+Space: it shows each of those Spaces and Desktops for a moment, then
+puts back the Desktop and Space each screen showed. At the first input
+it stops where it is, and with a full-screen app in front it does not
+start. When it says "sizes still owed", run
+`scripts/test-desk sizes` once nobody is at the Mac; the next `up`
+within half a day keeps them owed. A run with several `up`s passes
+`down --more` for each but the last, so the sizes come back once.
+Sizes set by hand in another layout, or in a Space with fewer than two
+tiled windows (a floating one does not count), are not recorded: note
+them yourself. When the sizes cannot be recorded, `up` quits nothing
+and says why; `KIWIDESK_LOSE_SIZES=1` before the command goes on
+without them, which the owner decides.
+
+KiwiDesk 6.3.0 to 6.4.0 leave Control held after `focus_desktop`
+(#4522). `up`, `down` and `cli focus_desktop` let go of it, `up` and
+`down` only after two seconds without input. After a `focus_desktop`
+sent straight to the owner's KiwiDesk, run `scripts/desk-io release`,
+never with somebody at the Mac.
 
 To swap a rebuilt bundle in mid-run, quit the desk's instance and
 run `open --env KIWIDESK_HOME=<root> <bundle>`, with `<root>`

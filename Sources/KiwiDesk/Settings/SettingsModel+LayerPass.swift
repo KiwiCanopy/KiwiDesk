@@ -21,6 +21,9 @@ extension SettingsModel {
         LayeredReachCache.Key(
             edits: reachEdits,
             page: config.layers,
+            // A delete here looks its trashed rows up in it (#4604).
+            opened: reachEdits.deletedLayers.isEmpty
+                ? nil : cleanConfig.layers,
             profile: reachProfile,
             switchedBase: switchedShortcutBase,
             // The switch's gesture pass reads the draft's map (#3444).
@@ -124,7 +127,11 @@ extension SettingsModel {
             .keys
         let gone = Set(edits.deletedLayers.keys)
         try snapshot.deleteLayers(gone.subtracting(here), from: nil)
-        try snapshot.deleteLayers(Set(here), from: editing)
+        try snapshot.deleteLayers(
+            Set(here),
+            from: editing,
+            leaving: trashedRows(edits, in: snapshot)
+        )
     }
 
     /// Every rename as ONE stored → page name map, applied at once,
@@ -146,6 +153,7 @@ struct LayeredReachCache {
     struct Key: Equatable {
         let edits: RuleReachEdits
         let page: [KeyLayer]
+        let opened: [KeyLayer]?
         let profile: String?
         let switchedBase: ShortcutBase?
         let gesture: LayerGestures?

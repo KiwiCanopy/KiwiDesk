@@ -85,6 +85,16 @@ struct EncodedReachCacheTests {
         #expect(model.encodedCache?.key != cached.key)
     }
 
+    /// A delete here looks its trashed rows up in them (#4604).
+    @Test("The rows the page was opened with move the layer pass")
+    func openedRowsMoveTheLayerPass() throws {
+        let model = try makeModel()
+        model.reachEdits.deletedLayers["Gone"] = LayerDelete(removal: .here)
+        let cached = model.layeredReachKey
+        model.cleanConfig.layers[0].bindings[0].combo = "alt+z"
+        #expect(model.layeredReachKey != cached)
+    }
+
     @Test("A checklist pick after a read is seen by the next read")
     func pickMovesTheMemo() throws {
         let model = try makeModel()
