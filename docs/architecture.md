@@ -17,6 +17,8 @@ algorithms are **pure functions over that array** (`state-and-layout.md`).
 
 ```mermaid
 graph LR
+    accTitle: How work flows through KiwiDesk
+    accDescr: Events from macOS are reconciled into the flat window state, which tiling and the layouts turn into frames that the OS layer places. Commands reach the state from keys, gestures, Lua and IPC, the GUI writes it too, and resolved config feeds tiling.
     OSq[macOS / AX / SkyLight] -->|events| EV[Events / AX]
     EV --> RC[reconcile]
     RC --> ST[State: flat WindowID per space]
@@ -39,6 +41,8 @@ graph LR
 
 ```mermaid
 flowchart TD
+    accTitle: From a macOS event to placed windows
+    accDescr: An event is reconciled against the known state, a native tab pair becomes one re-keyed window, and the flat state then feeds tiling, the layouts and the placement of windows.
     OS["macOS: AXObserver / event listener<br/>created · destroyed · moved · focused"] --> RC{"reconcile delta<br/>vs known state"}
     RC -->|normal delta| ST
     RC -->|tab pair at same frame| TR["TabReconciler coalesce<br/>→ .windowRekeyed"]
@@ -70,8 +74,7 @@ flowchart TD
    state. macOS **native tabs** surface as one window vanishing
    while another appears at the same frame; `TabReconciler`
    coalesces that pair into a single `.windowRekeyed` — id swapped
-   in place, one slot per group — never a destroy + create (`state-and-layout-tabs.md`,
-   and the tab-reconcile notes in `design-decisions.md`). A
+   in place, one slot per group — never a destroy + create (`state-and-layout-tabs.md`). A
    window's `CGWindowID` is **not** stable. A reconcile does not
    remove a window the on-screen census still shows (#1157,
    `accessibility-removals.md`).
@@ -129,6 +132,8 @@ retile's tail (`CellPlates`, `KiwiCore+CellPlates`, #3808).
 
 ```mermaid
 flowchart LR
+    accTitle: How a native tab switch is recognized
+    accDescr: A window that disappears while another appears at the same frame, both seen in one pass over the app's windows and with a tab group on either side, keeps its slot and changes its id. Otherwise, and in a Desktop switch's batch, the two are a destroy and a create. A tracked id listed under a fresh element raises no event.
     A["AX: a window disappears"] --> C{"same frame within the<br/>coalesce window, and an<br/>AXTabGroup on either side?"}
     B["AX: a window appears<br/>at the same frame"] --> C
     C -->|yes| R[".windowRekeyed<br/>slot kept, id swapped in place"]
@@ -177,6 +182,8 @@ closed while away with a corrective `closed`.
 
 ```mermaid
 flowchart TD
+    accTitle: How a command is dispatched
+    accDescr: Keys, gestures, init.lua and event callbacks run Lua, which calls execute. The CLI and MCP reach it through the socket, and some menus call it directly. After the preflight the command's arm changes state or settings and runs a pass where it needs one.
     K["Keys: hotkey, tap, sequence"] --> L["Lua: the bound code"]
     G["Gestures"] --> L
     C["init.lua, event callbacks"] --> L
@@ -297,12 +304,16 @@ the main thread (`lua.md`).
 
 ```mermaid
 flowchart TD
+    accTitle: How the settings are resolved
+    accDescr: Either init.lua or gui.json owns the config. A profile's sparse overrides go on top, then the shared look where the profile follows it. The settings merge field by field from global to layout to Space, clamps apply last, and the layouts read the result.
     OWN{"KiwiCore.isGuiManaged?"} -->|Lua| INI["init.lua"]
     OWN -->|GUI| GUI["gui.json"]
     INI --> CFG["Config: decode owner → settings"]
     GUI --> CFG
     CFG --> PRO["Profiles: sparse override layer<br/>tiling + behavior, never profile-selecting keys"]
-    PRO --> RES["resolve: merge field-by-field<br/>global → layout → space"]
+    PRO --> LOOK["shared look: painted on<br/>where the profile follows it"]
+    GUI -.->|carries the look| LOOK
+    LOOK --> RES["resolve: merge field-by-field<br/>global → layout → space"]
     RES --> CLP["cross-field clamps applied LAST<br/>on the merged values"]
     CLP --> LA["Layouts read resolved values<br/>pure, before layout math"]
 ```
@@ -347,6 +358,8 @@ hand rests, never replayed as frames (`state-and-layout-passes.md`).
 
 ```mermaid
 flowchart LR
+    accTitle: How windows are animated on each screen
+    accDescr: Each screen has its own display link. Interpolated frames go to the placement path, with the ring and the marks following each one. The last animation to end settles the z-order, the raises and the ring. Writes held by the slide or the pocket leave when their motion lands.
     P["placement (animated, not snapped)"] --> DL1["DisplayLink · screen 1"]
     P --> DL2["DisplayLink · screen 2"]
     DL1 --> AN["Animation: interpolate frames"]
@@ -367,6 +380,8 @@ with 109 running apps). The argument, and the rejected shapes, are
 
 ```mermaid
 flowchart TD
+    accTitle: How KiwiDesk boots
+    accDescr: After the config loads, eligible apps are attached in chunks that yield the run loop between them. An app over its own budget is dropped and drained after the tail, which restores the session, runs one retile and starts the services.
     S["start(): arm machine seams · loadConfig"] --> Q["Events: queue one step per eligible app<br/>(WindowServer prefilter decides who is warmed)"]
     Q --> C{"chunk: attach apps until<br/>the chunk budget is spent"}
     C -->|"queue not empty"| Y["yield the run loop<br/>publish scanning(scanned, total)"]
@@ -421,7 +436,6 @@ pass about 30 s after launch pairs the rest by title.
 
 - **AGENTS.md §1** — the subsystem/target map.
 - **`.claude/rules/`** — the guardrails each step above links to, indexed by AGENTS.md §5.
-- **`design-decisions.md`** — the layout navigation/overflow table
-  and the tab-reconcile model; the
-  [Accepted limitations](accepted-limitations.md) page collects
+- **`design-decisions.md`** — the layout navigation/overflow table;
+  the [Accepted limitations](accepted-limitations.md) page collects
   the bugs-by-design.

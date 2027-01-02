@@ -142,13 +142,27 @@ family's shared rules and its index.
   - **A grab feeds the drag pipeline, never a drop path of its
     own**: it writes the frame through `applyFrame`, hands each
     frame to `DragCoordinator.windowMoved`, and its window's AX
-    echoes stay out of the coordinator until the drop settles,
-    since they read as our own animation — every echo arm asks the
-    one `modifierGrabTakesEcho(of:)` first (`modifierGrabOwns`,
-    `ModifierGrabWiringTests` ▸ `echoesAreLeftOut`,
-    `lateEchoIsLeftOut`). **A grab's frames are latest-wins per
+    echoes stay out of the coordinator until a drop that waits
+    has settled, since they read as our own animation — every echo arm
+    asks the one `modifierGrabTakesEcho(of:)` first
+    (`modifierGrabOwns`, `ModifierGrabWiringTests` ▸
+    `echoesAreLeftOut`, `lateEchoIsLeftOut`). **A move drops at its
+    release, through `DragCoordinator.drop`, and only the grab may
+    take that door**: it saw the release and wrote the frame, while a
+    hand drag's moves trail its release. Everything else keeps the
+    settle: a resize and a move that left its screen, both judged by
+    the size the app took, an end that is no release (a stop, a
+    config load), and a grab that moved nothing
+    (`ModifierGrabDropTests`). A reader on the drop path asks
+    `drag.cursor` and `drag.dropFrame`, never `cursorLocation` or the
+    app, which have moved on or lag (`DragDropReaderCensusTests`).
+    **A move sends
+    its position alone between a whole first frame and a whole
+    last one, and whole frames once it has left its screen**, whose
+    size macOS may clamp on the way (`ModifierGrabPositionTests`).
+    **A grab's frames are latest-wins per
     window; never one queued set per pointer event** (#3266): the
-    grab's one `applyFrame` passes `latestWins`, and every write
+    grab's every `applyFrame` passes `latestWins`, and every write
     to the window without it, instant or spring, retires a waiting
     grab frame at its entry point; a glide write merges instead
     (#3997)

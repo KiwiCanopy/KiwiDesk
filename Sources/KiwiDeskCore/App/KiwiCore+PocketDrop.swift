@@ -143,7 +143,7 @@ extension KiwiCore {
     /// (Cocoa points), nil where none. With the drag reveal off an
     /// Auto handle's tab takes no drop (#3522).
     func pocketUnderPointer() -> DisplayID? {
-        let cursor = drag.cursorLocation()
+        let cursor = drag.cursor
         let tabs = tiler.settings.kiwishelf.pocketDragReveal
         return pocketPlate.specs.values.first {
             $0.frame.contains(cursor)

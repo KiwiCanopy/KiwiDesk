@@ -34,33 +34,11 @@ extension KiwiCore {
             self?.mouse.leftButtonHeld == true
         }
         drag.cursorLocation = { NSEvent.mouseLocation }
+        drag.liveFrame = { [weak self] id in
+            self?.eventLoop.element(for: id).map(AXHelper.frame(of:))
+        }
         wireSpaceBarDrop()
         wireDragCrossing()
-    }
-
-    /// Drop over another window's layout slot: the two windows
-    /// swap positions and everything readjusts. Drop anywhere
-    /// else: the window snaps back to its own slot. A drop
-    /// that changed the window's SIZE during the gesture is a
-    /// resize gesture and adjusts the layout instead (see
-    /// handleResizeEnd). Move vs resize is judged against the
-    /// gesture's start frame, never the slot: a window that
-    /// can't match its slot's size (min sizes, character
-    /// grids — every overflow-cascade window whose app can't
-    /// shrink that far) differs from it permanently, and slot
-    /// comparison would turn every plain move into a resize.
-    /// The window's true frame at drop time. The last AX event of
-    /// a fast drag lags the real drop, so read it fresh from the
-    /// element; fall back to the reported frame when the element is
-    /// gone or reads empty.
-    private func liveDropFrame(
-        _ id: WindowID,
-        fallback: CGRect
-    ) -> CGRect {
-        guard let element = eventLoop.element(for: id)
-        else { return fallback }
-        let live = AXHelper.frame(of: element)
-        return live == .zero ? fallback : live
     }
 
     /// The last left press, while it is a SINGLE click released
@@ -81,6 +59,17 @@ extension KiwiCore {
         isEffectiveFloatOnActiveSpace(id)
     }
 
+    /// Drop over another window's layout slot: the two windows
+    /// swap positions and everything readjusts. Drop anywhere
+    /// else: the window snaps back to its own slot. A drop
+    /// that changed the window's SIZE during the gesture is a
+    /// resize gesture and adjusts the layout instead (see
+    /// handleResizeEnd). Move vs resize is judged against the
+    /// gesture's start frame, never the slot: a window that
+    /// can't match its slot's size (min sizes, character
+    /// grids — every overflow-cascade window whose app can't
+    /// shrink that far) differs from it permanently, and slot
+    /// comparison would turn every plain move into a resize.
     func handleDragEnd(
         _ id: WindowID,
         start: CGRect,
@@ -117,7 +106,7 @@ extension KiwiCore {
         let barDrop: SpaceBarDropCoordinator.Outcome =
             drag.isLateGesture(id)
             ? .none
-            : spaceBarDrop.ended(id, cursor: drag.cursorLocation())
+            : spaceBarDrop.ended(id, cursor: drag.cursor)
         switch barDrop {
         case .relocate(let target):
             finishPocketGesture(id)
@@ -149,7 +138,7 @@ extension KiwiCore {
         // hides its title bar and makes it ungrabbable — clamp it
         // back below the strip (#242, #1178).
         if dropLandsUnmanaged(id) {
-            let frame = liveDropFrame(id, fallback: frame)
+            let frame = drag.dropFrame(id, reported: frame)
             // A gesture that began on a float's Maximize (#3036).
             if settleMaximizedFloatDrop(id, start: start, frame: frame) {
                 return
@@ -192,7 +181,7 @@ extension KiwiCore {
             return
         }
 
-        let frame = liveDropFrame(id, fallback: frame)
+        let frame = drag.dropFrame(id, reported: frame)
         // A run's hidden window is no drop target (#2235).
         let slots = shownSlots()
         // Resolve the swap target from the cursor, exactly as the
@@ -201,7 +190,7 @@ extension KiwiCore {
         // Cocoa mouse location.
         let target = DragTarget.swapTarget(
             of: id,
-            at: GeometryUtils.axPoint(drag.cursorLocation()),
+            at: GeometryUtils.axPoint(drag.cursor),
             slots: slots
         )
         // A drop whose cursor ends on ANOTHER display moves the

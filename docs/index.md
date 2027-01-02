@@ -12,6 +12,9 @@ the Settings app, or in Lua (`~/.config/KiwiDesk/init.lua`).
 
 ## Where to go
 
+- **[Quick Start](https://kiwidesk.kiwicanopy.com/guide/)** — new
+  to tiling? Install KiwiDesk, learn the first shortcuts and meet
+  the layouts.
 - **[User Guide](user-guide.md)** — what the Settings app
   cannot tell you: how settings interact, where things live,
   which profile loads.
@@ -25,6 +28,11 @@ the Settings app, or in Lua (`~/.config/KiwiDesk/init.lua`).
   and the raw socket protocol.
 - **[Actions](commands.md)** — every action a key can run, each
   linked to its Lua reference entry.
+- **[AI Apps](cli.md#using-kiwidesk-from-ai-apps)** — connect
+  an AI app to KiwiDesk.
+- **[Accepted Limitations](accepted-limitations.md)** — behavior
+  that is known and stays, each with its reason.
+- **[Performance](performance.md)** — what a Space switch costs.
 - **[Recipes](recipes/index.md)** — ready-to-copy integrations:
   [SketchyBar](recipes/sketchybar.md),
   [JankyBorders](recipes/jankyborders.md), and
@@ -32,6 +40,8 @@ the Settings app, or in Lua (`~/.config/KiwiDesk/init.lua`).
 
 ## For contributors
 
+- **[Architecture](architecture.md)** — how work flows through the
+  code, pipeline by pipeline.
 - **[Design Decisions](design-decisions.md)** — the why behind
   settled product and UX behavior.
 - **[Settings UI Patterns](ui-patterns.md)** — the shared
