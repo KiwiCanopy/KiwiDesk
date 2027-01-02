@@ -38,6 +38,7 @@ struct TestDeskStub {
             ("open", Self.fakeOpen), ("defaults", "#!/bin/sh\nexit 0\n"),
             ("swiftc", "#!/bin/sh\nexit 1\n"),
             ("codesign", "#!/bin/sh\nexit 1\n"),
+            ("desk-io", Self.fakeIO), ("sleep", Self.fakeSleep),
         ] {
             let tool = bin.appendingPathComponent(name)
             try Data(text.utf8).write(to: tool)
@@ -88,6 +89,9 @@ struct TestDeskStub {
         env["HOME"] = root.appendingPathComponent("home").path
         env["STUB_DIR"] = root.path
         env["STUB_OPEN"] = mode
+        // Never the real one: it would read and release real keys.
+        env["KIWIDESK_DESK_IO"] = bin.appendingPathComponent("desk-io").path
+        env["KIWIDESK_DESK_PACE"] = "0"
         return env
     }
 
@@ -113,13 +117,20 @@ struct TestDeskStub {
 
     /// `scripts/test-desk down` with the fakes first on `PATH`.
     /// `open` is "run", "none" (it returns and starts nothing, as
-    /// beside a running instance) or "brief" (the app quits within a second,
-    /// as on the machine-wide lock). `exported` is a KIWIDESK_HOME
+    /// beside a running instance), "brief" (the app quits within a second,
+    /// as on the machine-wide lock) or "beside" (bundle `other` starts
+    /// right after it). `exported` is a KIWIDESK_HOME
     /// the calling shell exports.
-    func down(open: String = "run", exported: String? = nil) throws
-        -> ScriptRun
-    {
-        try script(["down"], open: open, exported: exported)
+    func down(
+        open: String = "run",
+        exported: String? = nil,
+        more: Bool = false
+    ) throws -> ScriptRun {
+        try script(
+            ["down"] + (more ? ["--more"] : []),
+            open: open,
+            exported: exported
+        )
     }
 
     /// `scripts/test-desk cli <args>` on this desk.
@@ -146,7 +157,7 @@ struct TestDeskStub {
         // spawn() clears KIWIDESK_HOME, so the shell exports it.
         let line = """
             [ -n "$1" ] && export KIWIDESK_HOME="$1"
-            shift; exec /bin/bash "$@"
+            shift; cd "$STUB_DIR"; exec /bin/bash "$@"
             """
         return try spawn(
             "/bin/bash",
@@ -325,5 +336,11 @@ struct TestDeskStub {
         sleep "$life" < /dev/null 2> /dev/null \
             | env "${envs[@]}" "$exe" "${args[@]}" > /dev/null 2>&1 &
         echo "$!" >> "$STUB_DIR/opened"
+        if [ "$STUB_OPEN" = beside ]; then
+            sleep "$life" < /dev/null 2> /dev/null \
+                | "$STUB_DIR/other/KiwiDesk.app/Contents/MacOS/KiwiDesk" \
+                    > /dev/null 2>&1 &
+            echo "$!" >> "$STUB_DIR/opened"
+        fi
         """#
 }

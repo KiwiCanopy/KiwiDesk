@@ -182,7 +182,7 @@ struct KeyPageLink {
     }
 
     /// Each opened row's id with the id its files' row has.
-    private static func pairs(_ opened: [KeyRow], _ files: [KeyLayer])
+    static func pairs(_ opened: [KeyRow], _ files: [KeyLayer])
         -> [UUID: UUID]
     {
         var free = KeyRowTable.rows(files)
