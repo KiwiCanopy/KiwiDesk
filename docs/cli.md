@@ -629,6 +629,8 @@ makes a shortcut written with a side, such as `rcmd+h`, keep it
 ([`set_modifier_sides`](lua-reference.md#set_modifier_sides)).
 
 :::unreleased
+### The Shortcut Base
+
 `set_shortcut_base control+option|hyper` does what **Shortcuts use**
 in Settings does and saves at once: the shortcuts and gestures on one
 base move to the other, in every profile that shares them. The reply's
@@ -639,6 +641,8 @@ only — Lua cannot call it.
 :::
 
 :::unreleased
+### Sharing a Value between Profiles
+
 `set_reach <id> <profile>…` does what **Applies to** in Settings does
 and saves at once: it gives the live profile's value of one setting to
 the profiles you name, the live one among them. `set_reach <id> shared
@@ -681,11 +685,15 @@ kiwidesk set_reach /lenses/Writing Work Home
 ```
 :::
 
+### Taking Over a Hyper Remap
+
 `take_over_hyper_remap` takes over a Hyper remap another tool
 left in place when it is exactly the one KiwiDesk would write for
 the chosen key ([`set_hyper_key`](lua-reference.md#set_hyper_key)).
 KiwiDesk then removes it when it quits, and an app still listening
 for F18 keeps hearing the key. CLI only — Lua cannot call it.
+
+### Backup and Restore
 
 `export_setup <path>` writes the same backup file as **Export…** in
 Settings, replacing a file already at that path, and `restore_setup
@@ -701,6 +709,8 @@ directory; any other caller passes an absolute one. CLI only — Lua
 cannot call them.
 
 :::unreleased
+### Log Files, Looks, Resets and Screen Numbers
+
 `export_log <path> [range]` writes the file the log's **Export…** in
 Settings writes, replacing a file already at that path. `range` is
 `last_15_minutes` (default), `last_hour` or `since_launch`. The reply
@@ -747,7 +757,7 @@ either.
 settings ▸ Reset…** does, with no confirmation: the removed files
 go to the Trash, the config reloads, unsaved edits in an open
 Settings window are dropped, and this Mac stops following a sync
-folder ([Sync](user-guide.md#the-guijson-file)).
+folder ([Sync](user-guide.md#keeping-several-macs-in-sync)).
 `discard_saved_arrangement` does what **General ▸ Files & Reset ▸
 Saved window arrangement ▸ Discard** does. `restore_starter` rebuilds
 the Starter for the connected screens and loads it, as **Restore…**
@@ -761,6 +771,8 @@ and a Space without a pin stay on their screens. It refuses a number
 past the connected screens, and one whose areas do not fit the
 screen. It lasts for the session; `save_profile` stores it. CLI
 only — Lua cannot call them.
+
+### Renaming and Reordering Spaces and Lineups
 
 `rename_space <old> <new>` renames a Space of the live profile: its
 windows stay, and its layout, pin, app rules, shortcuts and gestures
@@ -777,6 +789,8 @@ four write the profile at once. They refuse where `init.lua` owns the
 config, a Space the profile does not store, and a temporary lineup or
 one `define_lineup` declares. CLI only — Lua cannot call them.
 :::
+
+### Reading Settings and Wearing Looks
 
 `get_config_status` returns the Config Issues and the sync
 folder's status
@@ -805,6 +819,8 @@ closes it. See
 [look.show_picker](lua-reference.md#lookshow_picker).
 
 :::unreleased
+### Opening Windows and Quitting
+
 `open_settings [page]` opens the Settings window and brings it to
 the front. See [open_settings](lua-reference.md#open_settings).
 
@@ -816,6 +832,8 @@ report in your browser, filled in with your versions; it attaches no
 log and sends nothing. `quit_kiwidesk` answers and then quits KiwiDesk, so
 unsaved live changes go; it refuses while the Settings window holds
 unsaved edits. All three are CLI only — Lua cannot call them.
+
+### Language, Login, Updates and Screens
 
 These change what General and Screens in Settings change. They are CLI
 only too, and unlike other `set_*` commands each is saved at once:
@@ -835,7 +853,9 @@ only too, and unlike other `set_*` commands each is saved at once:
   shift helps. It moves the screens in
   macOS's own arrangement, and no command puts them back.
 
-**Sync across Macs** ([user guide](user-guide.md#the-guijson-file)) has
+### Syncing Several Macs
+
+**Sync across Macs** ([user guide](user-guide.md#keeping-several-macs-in-sync)) has
 five commands, CLI only as well:
 
 - `get_sync_status` returns the chosen `folder`, whether this Mac is
@@ -860,6 +880,8 @@ five commands, CLI only as well:
   its `init_lua` is `replaced`, or `removed` where the folder holds
   none.
 
+### Adopting init.lua
+
 `adopt_config` does what **Adopt into Visual Editor…** does, with no
 confirmation: Settings takes over the settings, rules and shortcuts of
 your `init.lua`, which stay in the file as comments
@@ -871,11 +893,15 @@ already manages the configuration, while Settings holds unsaved edits,
 and while `init.lua` has an error. With Sync across Macs on, the
 change reaches your other Macs. CLI only — Lua cannot call it.
 
+### Release Notes and Update Checks
+
 `open_whats_new [version]` opens What's new on a release, and
 `check_for_updates` checks for updates as Settings does. See
 [open_whats_new](lua-reference.md#open_whats_new) and
 [check_for_updates](lua-reference.md#check_for_updates).
 :::
+
+### Editing Shortcuts
 
 `shortcut.list`, `shortcut.set <chord> <command> [argument…]` and
 `shortcut.remove <chord>` read and write the saved shortcuts; a
@@ -912,6 +938,8 @@ layer's name edits that layer instead of the default one:
 layer's shortcuts back
 ([`shortcut.restore_defaults`](lua-reference.md#shortcutrestore_defaults)).
 
+### Editing Shortcut Layers
+
 These edit the live profile's keybinding layers and save at once. They
 are CLI only — a hand-written config has
 [`define_layer`](lua-reference.md#shortcut-layers) — and refuse while
@@ -938,6 +966,8 @@ The default layer can be neither renamed nor deleted.
 [`switch_layer <name>`](lua-reference.md#switch_layer) makes a layer
 the active one.
 :::
+
+### Groups, App Rules, Windows and KiwiVision
 
 `shortcut.list_groups` lists the shortcut groups a binding's `group`
 can name: the built-in tokens and the groups your shortcuts make
@@ -992,6 +1022,8 @@ one into your slot instead ([`swap_here`](lua-reference.md#swap_here)).
 ([KiwiVision](lua-reference.md#kiwivision)). `kiwivision.current`
 says whether KiwiVision is on, which lens is on, its settings and
 every lens with why it cannot turn on.
+
+### Command Table
 
 | Category | Command | Arguments |
 |---|---|---|
@@ -1067,10 +1099,10 @@ every lens with why it cannot turn on.
 | | `delete_profile` | name |
 | | `set_default_profile` | name (this Mac's default for the connected screen count) |
 | | `list_profiles` | — |
-| | `get_profile_status` | — (returns `{name, standard, isDirty}`) |
+| | [`get_profile_status`](lua-reference.md#get_profile_status) | — (returns `{name, standard, isDirty}`) |
 | | `bind_profile_to_desktop` | Desktop number, profile, screen fingerprints… (optional; scopes the binding to that setup) (fires when that Desktop becomes current on the main screen and the profile is saved for the connected screen count) |
-| Diagnostics | `get_layout_info` | — |
-| | `list_monitors` | — (returns each screen's `id`, `name`, `frame`, `layout_frame`, `fingerprint` and `space_id`, the Space it shows; the full field list is [list_windows](lua-reference.md#list_windows)'s) |
+| Diagnostics | [`get_layout_info`](lua-reference.md#get_layout_info) | — |
+| | `list_monitors` | — (returns each screen's `id`, `name`, `frame`, `layout_frame`, `fingerprint` and `space_id`, the Space it shows; the full field list is [list_monitors](lua-reference.md#list_monitors)'s) |
 | | `list_windows` | [space] |
 | | `debug_log` | [message] |
 | Animation | `animations.set_duration` | ms (50–1000) |
@@ -1525,7 +1557,7 @@ which follows macOS's own Natural scrolling
 the KiwiShelf expand on a Space switch, and
 `animations.set_on_reveal` and `animations.set_reveal_duration` a
 hidden bar's reveal; see
-[animations.set_on_expand](lua-reference.md#animationsset_on_expand).
+[animations.set_on_expand](lua-reference.md#animationsset_on_expand-animationsset_expand_duration).
 
 Both durations refuse `0` and below with `a duration must be above
 0; …`, naming the `set_on_*` verb that turns the motion off.
@@ -1632,7 +1664,7 @@ space only.
 floating focused window resizes itself directly in any mode
 (width for `x`, height for `y`, floored at `min_window_size`),
 splitting the delta between both edges and pinning one that is
-already against the screen edge or a bar (#1091). "Floating" is
+already against the screen edge or a top bar (#1091). "Floating" is
 the effective float (#1184): the window's own flag, or any window
 in a floating-layout space, which places nothing.
 

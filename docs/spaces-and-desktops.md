@@ -22,6 +22,8 @@ and keeps its own Spaces on top.
 
 ```mermaid
 flowchart TD
+    accTitle: How screens, Desktops, profiles and Spaces relate
+    accDescr: A screen shows a macOS Desktop. On the main screen a Desktop can be bound to a profile. The profile owns the list of Spaces, and the Spaces sit on screens. Each Desktop remembers the Space it last showed.
     S["Screen<br/>(the main one has the menu bar)"] --> D["macOS Desktop<br/>Mission Control's Desktop 2"]
     D -->|"main screen only,<br/>and only where you bound one"| P["Profile<br/>one at a time, for the whole desk"]
     P --> SP["Spaces<br/>KiwiDesk's — one list per profile"]
@@ -66,6 +68,18 @@ highest one in use, so a held `3` beside
 your own `1`–`5` becomes `6`, and a held `Mail` beside your own
 `Mail` becomes a number too. A held Space moves to a new number
 again whenever a profile that loads uses its current one.
+
+```mermaid
+flowchart TD
+    accTitle: What happens to the Spaces of a screen you unplug
+    accDescr: If the same profile stays live, its Spaces move to the screens that are left and go home when the screen is back. If another profile or a built-in Standard goes live, each Space with windows is held on a screen that is left, and a temporary Space with windows is held either way. It goes home once its screen and its profile are both back, and ends when its last window leaves.
+    U["You unplug a screen"] --> Q{"Does another profile<br/>or a Standard go live?"}
+    Q -->|"No"| M["The profile's Spaces<br/>move to other screens"]
+    Q -->|"Yes"| S["Spaces with windows<br/>are held on another"]
+    M -->|"screen back"| H["Home again,<br/>windows included"]
+    S -->|"screen and<br/>profile both back"| H
+    S -->|"last window<br/>leaves"| G["The held<br/>Space ends"]
+```
 
 Where KiwiDesk manages your config, a Space missing its go-to,
 move or move-and-follow digit shortcut gets it for its own number —
@@ -247,7 +261,14 @@ each screen count keeps for itself is its **arrangement**: which
 Spaces each Screen N holds, how each screen is split, and the bars'
 per-screen edges and Show. Screen 2 of the two-screen arrangement and
 Screen 2 of the three-screen one are separate, so a change at one
-count leaves every other count as it was.
+count leaves every other count as it was. A profile with Spaces
+1 to 5 could hold:
+
+| Connected | Screen 1 | Screen 2 | Screen 3 |
+|---|---|---|---|
+| 1 screen | 1 · 2 · 3 · 4 · 5 | | |
+| 2 screens | 1 · 2 · 3 | 4 · 5 | |
+| 3 screens | 1 · 2 | 3 · 4 | 5 |
 
 On a screen count the profile has no arrangement for, its Spaces
 take a suggested one: those of a screen that is missing show on
