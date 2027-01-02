@@ -45,10 +45,13 @@ extension KiwiCore {
         shown: [WindowID],
         anchor: WindowID?
     )? {
-        let tiled = state.effectiveTiledMembers(of: space)
-        guard tiled.count > 1,
+        let members = state.effectiveTiledMembers(of: space)
+        guard members.count > 1,
             let input = tiler.layoutInput(state: state)
         else { return nil }
+        // A window its column hides is parked, in no pile.
+        let parked = parkedByRun(input)
+        let tiled = members.filter { !parked.contains($0) }
         let anchor = state.focusAnchor(of: space, tiled: tiled)
         // A focused float has no slot: a fixed anchor's seated slot
         // then decides what is buried, as it decides the frames.
@@ -59,7 +62,11 @@ extension KiwiCore {
             tiled,
             focusIndex: seated.flatMap { tiled.firstIndex(of: $0) } ?? 0,
             frames: tiler.calculatedFrames(state: state),
-            on: input.context.usable
+            on: input.context.usable,
+            columns: ColumnID.columns(
+                of: tiled,
+                labels: input.context.sharedColumns
+            )
         )
         return (plan.raise, plan.floor, plan.shown, anchor)
     }

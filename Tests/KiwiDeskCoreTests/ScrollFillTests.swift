@@ -1,0 +1,93 @@
+import CoreGraphics
+import Testing
+
+@testable import KiwiDeskCore
+
+/// "Fill the screen when there's room" on a short row (#4619).
+@Suite("Scrolling fills a short row (#4619)")
+struct ScrollFillTests {
+    private let tiled = (1...3).map { WindowID($0) }
+
+    private func context(
+        _ anchor: ScrollingParams.Anchor,
+        fills: Bool = true
+    ) -> LayoutContext {
+        var context = LayoutContext(
+            bounds: CGRect(x: 0, y: 0, width: 1000, height: 800),
+            focused: tiled[0],
+            minWindowSize: 100
+        )
+        context.gaps.inner.horizontal = 20
+        context.scrolling.slotSize = .points(200)
+        context.scrolling.anchor = anchor
+        context.scrolling.fillWhenAlone = fills
+        return context
+    }
+
+    private func widths(
+        _ count: Int,
+        _ context: LayoutContext
+    ) -> [CGFloat] {
+        let row = Array(tiled.prefix(count))
+        let frames = ScrollingLayout().calculateGeometry(
+            for: row,
+            in: context
+        )
+        return row.map { frames[$0]?.width ?? 0 }
+    }
+
+    @Test("Follow stretches a short row, a fixed anchor one column")
+    func anchors() {
+        #expect(widths(1, context(.follow)) == [1000])
+        #expect(widths(2, context(.follow)) == [490, 490])
+        #expect(widths(3, context(.follow)) == [320, 320, 320])
+        for anchor in [ScrollingParams.Anchor.center, .start, .end] {
+            #expect(widths(1, context(anchor)) == [1000])
+            #expect(widths(3, context(anchor)) == [200, 200, 200])
+        }
+    }
+
+    @Test("Off, nothing stretches", arguments: 1...3)
+    func off(count: Int) {
+        for anchor in ScrollingParams.Anchor.allCases {
+            #expect(
+                widths(count, context(anchor, fills: false))
+                    == Array(repeating: 200, count: count)
+            )
+        }
+    }
+
+    @Test("A row that is full keeps its set size")
+    func fullRow() {
+        var context = context(.follow)
+        context.scrolling.slotSize = .points(400)
+        #expect(widths(3, context) == [400, 400, 400])
+    }
+
+    @Test("The others take what a window refuses")
+    func refusal() {
+        var context = context(.follow)
+        context.sizeBounds[tiled[1]] = EffectiveSizeBound(
+            width: [
+                .init(asked: 200, answered: 200),
+                .init(asked: 320, answered: 260),
+            ],
+            height: []
+        )
+        #expect(widths(3, context) == [350, 260, 350])
+    }
+
+    @Test("A single shared column fills the screen")
+    func singleColumn() {
+        var context = context(.center)
+        let label = ColumnID()
+        context.sharedColumns = [tiled[0]: label, tiled[1]: label]
+        let frames = ScrollingLayout().calculateGeometry(
+            for: Array(tiled.prefix(2)),
+            in: context
+        )
+        #expect(frames[tiled[0]]?.width == 1000)
+        #expect(frames[tiled[0]]?.minY == 0)
+        #expect(frames[tiled[1]]?.maxY == 800)
+    }
+}

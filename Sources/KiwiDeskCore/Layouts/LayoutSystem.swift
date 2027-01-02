@@ -93,6 +93,10 @@ public struct LayoutContext: Sendable {
     public var scrollRest: ScrollRest?
     /// The offset the fingers hold a Scrolling row at (#4515).
     var heldScrollOffset: CGFloat?
+    /// Scrolling's shared columns (`Space.sharedColumns`, #4619).
+    public var sharedColumns: [WindowID: ColumnID] = [:]
+    /// The members each stand-in of a `ScrollRow` speaks for.
+    var columnMembers: [WindowID: [WindowID]] = [:]
     /// Track layout break markers (#128).
     public var trackBreaks: Set<WindowID>
     /// Where each Stack zone's or Track track's run rests

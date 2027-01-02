@@ -112,14 +112,14 @@ extension KiwiCore {
         else { return }
         // A slide it catches goes on from where it is drawn.
         var drawn: [WindowID: CGRect] = [:]
-        for window in pan.row.tiled {
+        for window in pan.row.moving {
             drawn[window] = tiler.animation.drawnFrame(window: window)
         }
         if let offset = pan.row.offset(drawn: drawn) {
             pan.row.start(at: offset)
         }
         var reported: [WindowID: CGRect] = [:]
-        for window in pan.row.tiled {
+        for window in pan.row.moving {
             reported[window] = state.windows[window]?.frame
         }
         _ = tiler.beginRowPan(pan, reported: reported, on: screen)
@@ -135,6 +135,12 @@ extension KiwiCore {
             ),
             !raiseCrossesDesktops(arriving)
         else { return }
+        // A shared column comes to the front whole.
+        let column = pan.row.row?.shown(of: arriving) ?? [arriving]
+        for id in column where id != arriving {
+            pan.raised.append(id)
+            raiseWindow(id)
+        }
         pan.raised.append(arriving)
         raiseWindow(arriving)
     }
@@ -160,7 +166,7 @@ extension KiwiCore {
         )
         if landing.index != row.startIndex,
             focusWindow(
-                row.tiled[landing.index],
+                landedWindow(row, at: landing.index),
                 warp: false,
                 panned: true
             )
@@ -182,6 +188,23 @@ extension KiwiCore {
             swapping: false,
             warp: false,
             wrap: landing.flicked ? focusWrap.mode.withinScreen : .off
+        )
+    }
+
+    /// The window the lift focuses, a shared column's by the rule a
+    /// step onto it takes (#4619).
+    private func landedWindow(_ row: ScrollPan, at index: Int) -> WindowID {
+        row.window(
+            landingOn: index,
+            tie: activeSpace.map {
+                navigationTie(
+                    from: row.tiled[row.startIndex],
+                    tiled: row.windows,
+                    in: $0,
+                    swapping: false
+                )
+            } ?? .none,
+            skipping: lensKeySkip() ?? { _ in false }
         )
     }
 

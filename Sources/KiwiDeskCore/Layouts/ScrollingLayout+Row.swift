@@ -10,6 +10,11 @@ extension ScrollingLayout {
         for windows: [WindowID],
         in context: LayoutContext
     ) -> [WindowID: CGRect] {
+        if let row = ScrollRow(windows, in: context) {
+            return row.expand(
+                rowFrames(for: row.standIns, in: row.context)
+            )
+        }
         guard !windows.isEmpty, !fillsAlone(windows, context: context)
         else {
             return ScrollingLayout().calculateGeometry(

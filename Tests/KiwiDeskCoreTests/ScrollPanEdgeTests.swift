@@ -52,7 +52,7 @@ struct ScrollPanEdgeTests {
     private func raises(
         _ pan: inout ScrollPan,
         by run: CGFloat,
-        skipping skip: (WindowID) -> Bool = { _ in false }
+        skipping skip: @escaping (WindowID) -> Bool = { _ in false }
     ) -> [WindowID] {
         var seen: [WindowID] = []
         for _ in 0..<Int(abs(run) / 4) {

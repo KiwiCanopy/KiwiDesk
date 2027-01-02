@@ -139,16 +139,28 @@ extension KiwiCore {
         let order =
             front.map {
                 Self.scrollingRaiseOrder(tiled, focusIndex: $0) + [tiled[$0]]
-            } ?? []
+            }?.filter { !laid.parked.contains($0) } ?? []
+        let covers = ColumnCovers(
+            ColumnID.columns(
+                of: tiled.filter { !laid.parked.contains($0) },
+                labels: space.sharedColumns
+            ),
+            frames: laid.frames
+        )
         // Judged against the area the layout fills, so the row's
         // edge sliver measures as the sliver.
         for id in tiled {
+            // A window its column hides waits parked (#4619).
+            guard !laid.parked.contains(id) else {
+                verdicts[id] = .hidden
+                continue
+            }
             let rank = order.firstIndex(of: id)
             let over = rank.map { order[($0 + 1)...] } ?? []
             verdicts[id] = BarVisibility.judge(
                 laid.frames[id],
                 on: laid.usable,
-                above: over.compactMap { laid.frames[$0] }
+                above: covers.over(id, by: over)
             )
         }
         return verdicts

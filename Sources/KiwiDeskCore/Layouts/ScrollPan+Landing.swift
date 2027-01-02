@@ -24,8 +24,9 @@ extension ScrollPan {
     /// it. A window `skip` leaves out is passed over.
     func landing(
         speed: CGFloat,
-        skipping skip: (WindowID) -> Bool = { _ in false }
+        skipping skip: @escaping (WindowID) -> Bool = { _ in false }
     ) -> Landing {
+        let skip = columnSkip(skip)
         let open = tiled.indices.filter {
             $0 == startIndex || !skip(tiled[$0])
         }
@@ -72,7 +73,7 @@ extension ScrollPan {
         let from = frames(at: offset)
         let to = frames(at: rest)
         return Dictionary(
-            uniqueKeysWithValues: tiled.map { id in
+            uniqueKeysWithValues: moving.map { id in
                 let a = from[id] ?? .zero
                 let b = to[id] ?? a
                 let left = horizontal ? b.minX - a.minX : b.minY - a.minY
@@ -88,6 +89,37 @@ extension ScrollPan {
                 )
             }
         )
+    }
+
+    /// The window a landing on column `index` focuses: the shown
+    /// member nearest the start window by centre, as a step there
+    /// would (#2619), never one `skip` leaves out.
+    func window(
+        landingOn index: Int,
+        tie: Navigation.TieBreak,
+        skipping skip: (WindowID) -> Bool = { _ in false }
+    ) -> WindowID {
+        let column = tiled[index]
+        guard let row, index != startIndex else { return column }
+        let frames = frames(at: settled)
+        let open = row.shown(of: column).filter { !skip($0) }
+        guard let start = frames[tiled[startIndex]] else { return column }
+        return Navigation.beside(
+            start,
+            crossIsY: horizontal,
+            candidates: open.compactMap { id in
+                frames[id].map { (id, $0) }
+            },
+            tie: tie
+        ) ?? column
+    }
+
+    /// `skip` as it reads on a column: every shown member is out.
+    func columnSkip(
+        _ skip: @escaping (WindowID) -> Bool
+    ) -> (WindowID) -> Bool {
+        guard let row else { return skip }
+        return { row.shown(of: $0).allSatisfy(skip) }
     }
 
     /// How many windows past an end's own the travel leads, signed

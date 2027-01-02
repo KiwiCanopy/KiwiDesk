@@ -5,7 +5,13 @@ import CoreGraphics
 /// row may not cross. Built from the layout's own metrics and rests,
 /// measured once as the fingers start. Pure.
 struct ScrollPan {
+    /// Every tiled window, as the pass hands them in.
+    let windows: [WindowID]
+    /// The window each column stands in the row as (`ScrollRow`):
+    /// the row's own windows where none is shared.
     let tiled: [WindowID]
+    /// Nil where every window has a column of its own.
+    let row: ScrollRow?
     let context: LayoutContext
     let metrics: ScrollingLayout.Metrics
     /// The offset the row rests at with each window focused.
@@ -32,7 +38,10 @@ struct ScrollPan {
 
     /// Nil for a row with nowhere to go: a lone window, and slots
     /// two walls hold in place.
-    init?(_ tiled: [WindowID], in context: LayoutContext) {
+    init?(_ windows: [WindowID], in context: LayoutContext) {
+        let row = ScrollRow(windows, in: context)
+        let tiled = row?.standIns ?? windows
+        let context = row?.context ?? context
         guard tiled.count > 1 else { return nil }
         let metrics = ScrollingLayout.metrics(
             for: tiled,
@@ -50,7 +59,9 @@ struct ScrollPan {
             ?? tiled.indices.min {
                 abs(rests[$0] - settled) < abs(rests[$1] - settled)
             } ?? 0
+        self.windows = windows
         self.tiled = tiled
+        self.row = row
         self.context = context
         self.metrics = metrics
         self.rests = rests
@@ -88,6 +99,19 @@ struct ScrollPan {
 
     /// Every window's frame with the row at `offset`.
     func frames(at offset: CGFloat) -> [WindowID: CGRect] {
+        let slots = slots(at: offset)
+        return row?.expand(slots) ?? slots
+    }
+
+    /// The windows that move with the row: every one but those a
+    /// shared column hides.
+    var moving: [WindowID] {
+        guard let row else { return tiled }
+        return tiled.flatMap(row.shown(of:))
+    }
+
+    /// Each column's slot with the row at `offset`.
+    private func slots(at offset: CGFloat) -> [WindowID: CGRect] {
         ScrollingLayout().frames(
             windows: tiled,
             area: context.usable,
@@ -139,8 +163,9 @@ struct ScrollPan {
     /// neighbour, which an edge the row may not cross holds in place.
     /// Each arriving window is decided once, on contact.
     mutating func arrival(
-        skipping skip: (WindowID) -> Bool = { _ in false }
+        skipping skip: @escaping (WindowID) -> Bool = { _ in false }
     ) -> WindowID? {
+        let skip = columnSkip(skip)
         let run = offset - startOffset
         let walls = ScrollingLayout.blockedEdges(
             context.screenNeighbors,
@@ -150,8 +175,8 @@ struct ScrollPan {
         guard run != 0, run > 0 ? walls.trailing : walls.leading
         else { return nil }
         let way = run > 0 ? -1 : 1
-        let now = frames(at: offset)
-        let before = frames(at: startOffset)
+        let now = slots(at: offset)
+        let before = slots(at: startOffset)
         var raise: WindowID?
         var index = startIndex + way
         while tiled.indices.contains(index) {
@@ -187,9 +212,9 @@ struct ScrollPan {
 
     /// Whether half a screen of travel moves any window.
     private var canMove: Bool {
-        let still = frames(at: offset)
+        let still = slots(at: offset)
         return [-metrics.along / 2, metrics.along / 2].contains { run in
-            let moved = frames(at: held(offset + run))
+            let moved = slots(at: held(offset + run))
             return tiled.contains { id in
                 guard let a = still[id], let b = moved[id] else {
                     return false

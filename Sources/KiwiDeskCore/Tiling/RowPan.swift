@@ -24,7 +24,7 @@ final class RowPan {
     /// needs no line here, save the two that decide only where the
     /// row may go from there.
     func matches(_ tiled: [WindowID], in context: LayoutContext) -> Bool {
-        tiled == row.tiled
+        tiled == row.windows
             && context.scrolling.anchor == row.context.scrolling.anchor
             && context.screenNeighbors == row.context.screenNeighbors
             && ScrollingLayout().calculateGeometry(
@@ -48,7 +48,7 @@ extension TilingEngine {
         on screen: NSScreen
     ) -> Bool {
         var frames: [WindowID: CGRect] = [:]
-        for id in pan.row.tiled {
+        for id in pan.row.moving {
             frames[id] =
                 animation.drawnFrame(window: id)
                 ?? commandedFrame(of: id) ?? reported[id]

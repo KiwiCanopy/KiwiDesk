@@ -13,6 +13,11 @@ public struct ScrollingLayout: LayoutSystem {
         in context: LayoutContext
     ) -> [WindowID: CGRect] {
         guard !windows.isEmpty else { return [:] }
+        if let row = ScrollRow(windows, in: context) {
+            return row.expand(
+                calculateGeometry(for: row.standIns, in: row.context)
+            )
+        }
 
         let area = context.usable
         let horizontal = context.scrolling.axisIsHorizontal
@@ -25,6 +30,24 @@ public struct ScrollingLayout: LayoutSystem {
         if Self.fillsAlone(windows, context: context),
             let only = windows.first
         {
+            // A shared column is centered by its widest member and
+            // keeps the whole other axis, which its run divides.
+            if context.columnMembers[only] != nil {
+                let along = horizontal ? area.width : area.height
+                let span = context.slotSpan(
+                    of: only,
+                    asking: along,
+                    horizontal: horizontal
+                )
+                return [
+                    only: Self.slot(
+                        lead: max((along - span) / 2, 0),
+                        span: span,
+                        area: area,
+                        horizontal: horizontal
+                    )
+                ]
+            }
             return [
                 only: context.sizeBounds[only]?
                     .centered(
@@ -95,21 +118,13 @@ public struct ScrollingLayout: LayoutSystem {
                 context.minWindowSize.along(horizontal: horizontal)
             )
         )
-        let spans = windows.map { window -> CGFloat in
-            let bound = context.sizeBounds[window]
-            let generalizing = !context.probesBeyondBounds
-            let consumed =
-                horizontal
-                ? bound?.consumedWidth(
-                    asking: size,
-                    generalizing: generalizing
-                )
-                : bound?.consumedHeight(
-                    asking: size,
-                    generalizing: generalizing
-                )
-            return consumed ?? size
-        }
+        let spans = Self.spans(
+            of: windows,
+            size: size,
+            along: along,
+            gap: gap,
+            context: context
+        )
         var positions: [CGFloat] = []
         positions.reserveCapacity(spans.count)
         var cursor: CGFloat = 0

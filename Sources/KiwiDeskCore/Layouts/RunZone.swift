@@ -21,19 +21,25 @@ public struct RunZone: Sendable, Equatable {
     /// along-span — what a push's length names (`RunSize.zone`), so
     /// a reorder or a track opening beside it keeps the length.
     public let ordinal: Int
+    /// The shared Scrolling column this zone is, whose slot moves
+    /// with the row (#4619). A member's own learned minimum is its
+    /// floor there, since a column plates none.
+    public let column: ColumnID?
 
     public init(
         members: [WindowID],
         region: CGRect,
         vertical: Bool,
         slots: [CGRect]? = nil,
-        ordinal: Int = 0
+        ordinal: Int = 0,
+        column: ColumnID? = nil
     ) {
         self.members = members
         self.region = region
         self.vertical = vertical
         self.slots = slots
         self.ordinal = ordinal
+        self.column = column
     }
 
     /// The zones `mode` lays `tiled` along, nil for a layout that
@@ -51,6 +57,7 @@ public struct RunZone: Sendable, Equatable {
         case .track: TrackLayout.zones(for: tiled, in: context)
         case .grid: GridLayout.zones(for: tiled, in: context)
         case .bsp: BspLayout.zones(for: tiled, in: context)
+        case .scrolling: ScrollRow(tiled, in: context)?.zones ?? []
         default: nil
         }
     }
@@ -207,7 +214,14 @@ public struct RunZone: Sendable, Equatable {
             context.minWindowSize.along(horizontal: !vertical),
             cell
         )
-        let bare = members.map { _ in floor }
+        let bare = members.map { member in
+            guard column != nil else { return floor }
+            let own = context.learnedFloor(
+                of: member,
+                horizontal: !vertical
+            )
+            return max(floor, min(own ?? 0, span))
+        }
         // A window a push sized (#2709) is planned at its length
         // and takes none of what is left; its zero share never fits
         // whole, so the zone lays out as a run.
