@@ -71,6 +71,8 @@ struct TileRefusalSeamTests {
                 "Events/EventLoop+Notifications.swift",
                 "Events/EventLoop+Tabs.swift",
                 "Events/EventLoop+Queries.swift",
+                // What an adoption owes after a changed guess.
+                "Events/EventLoop+FloatVerdict.swift",
             ]
         )
     }
@@ -151,8 +153,9 @@ struct TileRefusalSeamTests {
                 "Commands/KiwiCore+FloatCommands.swift": 2,
                 // The latch's kept verdict and the reason change.
                 "Events/EventLoop+Tracking.swift": 3,
-                // The overlay classification.
-                "Events/EventLoop+FloatVerdict.swift": 1,
+                // The overlay classification, and the adoptions a
+                // changed guess judges again.
+                "Events/EventLoop+FloatVerdict.swift": 2,
                 // The reason's own switches: its guess, refusal and
                 // renderings.
                 "Models/AutoFloatReason.swift": 2,
