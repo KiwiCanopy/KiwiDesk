@@ -55,7 +55,8 @@ struct TileOverRuleTests {
                 frame: .zero,
                 autoReason: reason,
                 traits: nil
-            )
+            ),
+            since: core.eventLoop.offMain.writes
         )
         for event in events { core.handle(event) }
     }

@@ -29,7 +29,8 @@ extension ReconcileSnapshotTests {
             id: first,
             pid: pid,
             app: ref,
-            reading: reading("AXUnknown")
+            reading: reading("AXUnknown"),
+            since: loop.offMain.writes
         )
         #expect(box.events.contains("subrole w41 AXUnknown"))
         box.events = []
@@ -38,7 +39,8 @@ extension ReconcileSnapshotTests {
                 id: first,
                 pid: pid,
                 app: ref,
-                reading: reading(read)
+                reading: reading(read),
+                since: loop.offMain.writes
             )
         }
         #expect(!box.events.contains { $0.hasPrefix("subrole") })

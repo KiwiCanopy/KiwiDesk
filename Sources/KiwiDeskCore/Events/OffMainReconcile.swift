@@ -108,11 +108,12 @@ struct OffMainReconcile {
     /// Outlives `dropDebts`, or a read from before a stop could
     /// carry the ticket of one asked after it.
     private var issued = 0
-    /// What a main-actor read wrote of a window: its frame, or
-    /// its detection (fullscreen state and float verdict).
+    /// What a main-actor read wrote of a window.
     enum FreshValue: CaseIterable {
         case frame
-        case detection
+        case fullscreen
+        case subrole
+        case verdict
     }
 
     /// Per window and value, when a main-actor read last wrote it

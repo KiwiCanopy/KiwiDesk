@@ -280,7 +280,7 @@ public final class EventLoop {
         AXHelper.windows
 
     /// A window's native-fullscreen reading — `track`'s snapshot
-    /// and `recheckFullscreen`'s change-only re-read (#670); a
+    /// and `recheckFloat`'s change-only re-read (#670); a
     /// test drives both directions of the flag through it (#1272).
     var readFullscreen: @Sendable (AXUIElement) -> Bool =
         AXHelper.isFullscreen

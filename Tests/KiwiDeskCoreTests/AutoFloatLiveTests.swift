@@ -50,7 +50,8 @@ struct AutoFloatLiveTests {
             id: Self.id,
             pid: Self.pid,
             app: app,
-            reading: fixedSizeReading()
+            reading: fixedSizeReading(),
+            since: loop.offMain.writes
         )
         #expect(loop.detectedFloating[Self.id] == .tiles)
         #expect(box.floats.isEmpty)
@@ -62,7 +63,8 @@ struct AutoFloatLiveTests {
             id: Self.id,
             pid: Self.pid,
             app: app,
-            reading: fixedSizeReading()
+            reading: fixedSizeReading(),
+            since: loop.offMain.writes
         )
         #expect(loop.detectedFloating[Self.id] == .floats(.fixedSize))
         #expect(box.floats == [true])
@@ -136,11 +138,23 @@ struct AutoFloatLiveTests {
             [],
             guess: FloatGuess(tileRules: ["com.valvesoftware.steam"])
         )
-        loop.recheckFloat(id: Self.id, pid: Self.pid, app: app, reading: tiled)
+        loop.recheckFloat(
+            id: Self.id,
+            pid: Self.pid,
+            app: app,
+            reading: tiled,
+            since: loop.offMain.writes
+        )
         #expect(box.log == ["float false", "overlay false"])
         box.log = []
         loop.floatRules = FloatRules([], guess: FloatGuess())
-        loop.recheckFloat(id: Self.id, pid: Self.pid, app: app, reading: tiled)
+        loop.recheckFloat(
+            id: Self.id,
+            pid: Self.pid,
+            app: app,
+            reading: tiled,
+            since: loop.offMain.writes
+        )
         #expect(box.log == ["float true", "overlay true"])
     }
 
@@ -193,7 +207,8 @@ struct AutoFloatLiveTests {
                 frame: .zero,
                 autoReason: .panel,
                 traits: nil
-            )
+            ),
+            since: loop.offMain.writes
         )
         #expect(loop.detectedFloating[Self.id] == .floats(.panel))
         #expect(box.log.isEmpty)

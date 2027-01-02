@@ -80,7 +80,8 @@ struct FailedFloatReadTests {
                 id: id,
                 pid: pid,
                 app: AppRef(pid: pid),
-                reading: reading
+                reading: reading,
+                since: loop.offMain.writes
             )
         }
     }
@@ -114,6 +115,27 @@ struct FailedFloatReadTests {
         #expect(try listed(loop).isEmpty)
         #expect(loop.detectedFloating[id] == .floats(.panel))
         #expect(loop.rejudged == [id])
+    }
+
+    /// A failed read answers false for full screen, so only a true one
+    /// proves it was read.
+    @Test("a live read outdates only the values it read")
+    func liveOutdatesWhatItRead() {
+        for (read, fullscreen, fresh) in [
+            (Read.noRole, true, [.fullscreen, .subrole]),
+            (.noRole, false, [.subrole]),
+            (.neither, true, [.fullscreen]),
+            (.neither, false, []),
+        ] as [(Read, Bool, [OffMainReconcile.FreshValue])] {
+            let loop = make(.tiles, facts(read))
+            loop.readFullscreen = { _ in fullscreen }
+            let mark = loop.offMain.writes
+            _ = live(loop)
+            let wrote = OffMainReconcile.FreshValue.allCases.filter {
+                loop.offMain.wroteFresh($0, of: id, since: mark)
+            }
+            #expect(wrote == fresh)
+        }
     }
 
     @Test("a read that answers still floats a dialog")

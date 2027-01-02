@@ -257,6 +257,18 @@ struct ReconcileSnapshotTests {
         #expect(!box.events.contains("fullscreen w41 false"))
     }
 
+    @Test("full screen read live stands where the role read failed")
+    func fullscreenOutlivesAFailedRole() {
+        let (loop, box) = makeLoop()
+        box.held = []
+        loop.reconcileOffMain(pid: pid, app: ref)
+        (box.fullscreen, box.role) = (true, "")
+        loop.recheckFloat(elementOne, id: first, pid: pid, app: ref)
+        (box.fullscreen, box.role) = (false, kAXWindowRole)
+        for work in box.held ?? [] { work() }
+        #expect(loop.detectedFullscreen[first] == true)
+    }
+
     @Test("a reading with no fresher write still applies")
     func readingAppliesWithoutAFresherWrite() {
         // The negative control for the stale-reading skip.

@@ -194,11 +194,20 @@ extension EventLoop {
         pid: pid_t,
         app: AppRef
     ) {
-        recheckFullscreen(element, id: id)
+        // A green-button transition has no destroy/create pair, so the
+        // flag, and the focus ring with it, follows here.
+        let fullscreen = readFullscreen(element)
+        applyFullscreen(fullscreen, id: id)
         let layer = FloatDetection.windowLayer(of: id)
         let facts = offMain.readFacts(element, layer)
         applySubrole(facts.subrole, id: id)
-        if facts.answered { offMain.noteFreshWrite(id, [.detection]) }
+        // Only what was read outdates an older list read: a failed
+        // one answers no fullscreen, no subrole and no verdict.
+        var fresh: [OffMainReconcile.FreshValue] = []
+        if fullscreen || facts.answered { fresh.append(.fullscreen) }
+        if !facts.subrole.isEmpty { fresh.append(.subrole) }
+        if facts.answered { fresh.append(.verdict) }
+        offMain.noteFreshWrite(id, fresh)
         let verdict = autoFloatVerdict(
             .facts(facts),
             id: id,
@@ -273,16 +282,25 @@ extension EventLoop {
         }
     }
 
-    /// `recheckFloat` over what the off-main read found (#1933):
-    /// the same two verdicts, no AX call.
+    /// `recheckFloat` over what the off-main read asked at `mark`
+    /// found (#1933), no AX call: each value a main-actor read wrote
+    /// since stands, and so does a verdict whose rules changed.
     func recheckFloat(
         id: WindowID,
         pid: pid_t,
         app: AppRef,
-        reading: TrackedReading
+        reading: TrackedReading,
+        since mark: Int
     ) {
-        applyFullscreen(reading.fullscreen, id: id)
-        applySubrole(reading.subrole, id: id)
+        if !offMain.wroteFresh(.fullscreen, of: id, since: mark) {
+            applyFullscreen(reading.fullscreen, id: id)
+        }
+        if !offMain.wroteFresh(.subrole, of: id, since: mark) {
+            applySubrole(reading.subrole, id: id)
+        }
+        guard !offMain.wroteFresh(.verdict, of: id, since: mark),
+            !offMain.outdated(since: mark)
+        else { return }
         let verdict = autoFloatVerdict(
             .read(reading.autoReason),
             id: id,
@@ -295,17 +313,6 @@ extension EventLoop {
             id: id,
             pid: pid
         )
-    }
-
-    /// Re-reads native-fullscreen state on reconcile so a
-    /// green-button transition (no destroy/create pair) flips
-    /// the snapshot flag and the focus ring follows. Change-only,
-    /// like the float recheck above.
-    private func recheckFullscreen(
-        _ element: AXUIElement,
-        id: WindowID
-    ) {
-        applyFullscreen(readFullscreen(element), id: id)
     }
 
     /// Emits a changed subrole (#1788): a window may drop its

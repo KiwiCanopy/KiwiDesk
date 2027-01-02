@@ -31,6 +31,8 @@ struct RuleRereadTests {
         var fixedSize = false
         /// Whether the window's reads fail.
         var fails = false
+        /// Whether a callback has changed the rules.
+        var changed = false
 
         /// Lands the oldest held read of `pid`.
         func land(_ pid: pid_t) throws {
@@ -282,6 +284,50 @@ struct RuleRereadTests {
         box.fails = false
         try box.land(quick)
         #expect(loop.detectedFloating[window(quick)] == .floats(.rule))
+    }
+
+    /// A callback of the first window turns the guess on while the
+    /// second still waits in the same reading. A fixed size is judged at
+    /// adoption alone, so the old rules' verdict would stay for good.
+    @Test(
+        "rules changed while a list is applied judge the rest of it",
+        arguments: [false, true]
+    )
+    func midApplyChangeJudgesTheRest(tracked: Bool) throws {
+        let (core, box) = makeCore(tracked: false)
+        let loop = core.eventLoop
+        defer { loop.stop() }
+        let ids = [window(slow), window(quick)]
+        let listed = [slow, quick].map { AXUIElementCreateApplication($0) }
+        loop.axWindows = onMain { _ in listed }
+        box.fixedSize = true
+        core.installFloatRules(
+            FloatRules([], guess: FloatGuess(enabled: false))
+        )
+        if tracked {
+            loop.elements[quick] = Dictionary(
+                uniqueKeysWithValues: zip(ids, listed)
+            )
+            for id in ids { loop.detectedFloating[id] = .tiles }
+            // Each window's first event.
+            loop.readFullscreen = { _ in true }
+        }
+        loop.reconcileOffMain(pid: quick, app: ref(quick))
+        let forward = loop.onEvent
+        loop.onEvent = { event in
+            forward(event)
+            guard !box.changed else { return }
+            box.changed = true
+            core.installFloatRules(FloatRules([], guess: FloatGuess()))
+            loop.reconcileAll()
+        }
+        try box.land(quick)
+        #expect(box.changed)
+        #expect(ids.map { loop.detectedFloating[$0] } == [.tiles, .tiles])
+        try box.land(quick)
+        for id in ids {
+            #expect(loop.detectedFloating[id] == .floats(.fixedSize))
+        }
     }
 
     @Test("rules installed unchanged outdate no reading")

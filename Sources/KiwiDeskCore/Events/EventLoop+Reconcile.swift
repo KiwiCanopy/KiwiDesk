@@ -268,14 +268,13 @@ extension EventLoop {
                 {
                     // A value a main-actor read wrote during the
                     // flight is fresher: it stands.
-                    if !offMain.wroteFresh(.detection, of: id, since: mark) {
-                        recheckFloat(
-                            id: id,
-                            pid: pid,
-                            app: app,
-                            reading: tracked
-                        )
-                    }
+                    recheckFloat(
+                        id: id,
+                        pid: pid,
+                        app: app,
+                        reading: tracked,
+                        since: mark
+                    )
                     if !offMain.wroteFresh(.frame, of: id, since: mark) {
                         trackedFrames[id] = tracked.frame
                     }
@@ -317,6 +316,13 @@ extension EventLoop {
                 appeared: appeared
             )
         )
+        // An adoption's callback changed the rules: what was adopted
+        // behind it judged by the old ones, so the read that change
+        // asked for judges it as at adoption.
+        if let prefetched, offMain.outdated(since: prefetched.writesAtRead) {
+            let adopted = Set((elements[pid] ?? [:]).keys)
+            rejudged.formUnion(adopted.intersection(appeared.map(\.id)))
+        }
         // Past the sweep, so a spent budget here abandons nothing
         // of the list; the app is completed after the pass (#803).
         if !retireShadows(

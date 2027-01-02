@@ -78,7 +78,10 @@ family's shared rules and its index.
   again, by the read parked behind it or a fresh one. Ask
   `OffMainReconcile.outdated(since:)` before you apply a reading at a
   new door (`RuleRereadTests` ▸ `arrivalIsJudgedByTheNewRules`,
-  `arrivalWaitsForTheParkedRead`, `switchReadingIsReadAgain`).
+  `arrivalWaitsForTheParkedRead`, `switchReadingIsReadAgain`). A
+  callback can change the rules while a reading is applied, so judge
+  no window by it after that: a tracked one's verdict stands, and one
+  adopted then joins `rejudged` (`midApplyChangeJudgesTheRest`).
 - **A bulk pass asks the WindowServer before it asks AX
   (#1037).** Every bulk pass — `reconcileAll` (the config
   reload's and a rule install's) and the Desktop switch's batch
