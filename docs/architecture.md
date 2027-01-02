@@ -74,8 +74,7 @@ flowchart TD
    state. macOS **native tabs** surface as one window vanishing
    while another appears at the same frame; `TabReconciler`
    coalesces that pair into a single `.windowRekeyed` — id swapped
-   in place, one slot per group — never a destroy + create (`state-and-layout-tabs.md`,
-   and the tab-reconcile notes in `design-decisions.md`). A
+   in place, one slot per group — never a destroy + create (`state-and-layout-tabs.md`). A
    window's `CGWindowID` is **not** stable. A reconcile does not
    remove a window the on-screen census still shows (#1157,
    `accessibility-removals.md`).
@@ -437,7 +436,6 @@ pass about 30 s after launch pairs the rest by title.
 
 - **AGENTS.md §1** — the subsystem/target map.
 - **`.claude/rules/`** — the guardrails each step above links to, indexed by AGENTS.md §5.
-- **`design-decisions.md`** — the layout navigation/overflow table
-  and the tab-reconcile model; the
-  [Accepted limitations](accepted-limitations.md) page collects
+- **`design-decisions.md`** — the layout navigation/overflow table;
+  the [Accepted limitations](accepted-limitations.md) page collects
   the bugs-by-design.
