@@ -26,18 +26,20 @@ struct HeldSpaceProfileGoneTests: CrossSessionFixture {
         core.state.workspaces.add(inT1, to: "T1")
     }
 
+    private func onBoth(_ name: String, _ spaces: [SpaceID]) -> Profile {
+        desk.profile(
+            name,
+            screens: [desk.builtIn.fingerprint, desk.dell.fingerprint],
+            spaces: spaces
+        )
+    }
+
     /// `desk`'s T1, 3 and 4 held while `other` is live on both
     /// screens.
     private func switchedAway() throws -> KiwiCore {
         let core = try desk.docked()
         try addT1(core)
-        try core.profiles.write(
-            desk.profile(
-                "other",
-                screens: [desk.builtIn.fingerprint, desk.dell.fingerprint],
-                spaces: ["1", "2"]
-            )
-        )
+        try core.profiles.write(onBoth("other", ["1", "2"]))
         run("load_profile", "other", core)
         try #require(core.state.heldSpaces["T1"] != nil)
         try #require(core.state.heldSpaces["4"]?.isTemporary == false)
@@ -163,13 +165,7 @@ struct HeldSpaceProfileGoneTests: CrossSessionFixture {
         #expect(core.spaceDeleteBlock("T1") == .hasWindows)
         #expect(core.canAddToProfile("T1"))
         // A later profile of that name takes nothing over.
-        try core.profiles.write(
-            desk.profile(
-                "desk",
-                screens: [desk.builtIn.fingerprint, desk.dell.fingerprint],
-                spaces: ["1", "2", "3", "4"]
-            )
-        )
+        try core.profiles.write(onBoth("desk", ["1", "2", "3", "4"]))
         run("load_profile", "desk", core)
         #expect(
             core.state.heldSpaces["T1"]?.arrangement == .profile("other")
@@ -210,8 +206,20 @@ struct HeldSpaceProfileGoneTests: CrossSessionFixture {
         #expect(core.sessionRatios(of: "T1").masterRatio == 0.7)
     }
 
-    /// The next profile's apply forwards a Space nobody holds, so the
-    /// hold ends only after it.
+    /// Released ahead of that switch, the Space would be held again,
+    /// for the profile it leaves.
+    @Test("a deletion that switches profiles leaves the Space unheld")
+    func deletionThatSwitches() throws {
+        let core = try switchedAway()
+        // Ahead of `other` by name, so the deletion's match picks it.
+        try core.profiles.write(onBoth("an", ["1", "2"]))
+        run("delete_profile", "desk", core)
+        try #require(core.profiles.currentName == "an")
+        expectTemporaryT1(core)
+    }
+
+    /// Nothing is live ahead of the next profile's apply, which would
+    /// forward a Space released by then.
     @Test("deleting the live profile keeps the Space it held")
     func liveDeletionKeepsTheSpace() throws {
         let core = try coveringBoth()
@@ -278,13 +286,7 @@ struct HeldSpaceProfileGoneTests: CrossSessionFixture {
         let core = try desk.docked()
         try addT1(core)
         core.tiler.settings.spaceIcons = ["T1": "star", "4": "moon"]
-        try core.profiles.write(
-            desk.profile(
-                "other",
-                screens: [desk.builtIn.fingerprint, desk.dell.fingerprint],
-                spaces: ["1", "2"]
-            )
-        )
+        try core.profiles.write(onBoth("other", ["1", "2"]))
         run("load_profile", "other", core)
         try #require(core.state.heldSpaces["T1"]?.icon == "star")
         try #require(core.tiler.settings.spaceIcons["T1"] == nil)

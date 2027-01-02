@@ -60,8 +60,8 @@ incoming arrangement does not name*. The obligations:
   held Space.
 - **A hold names its profile, so a rename carries it and a deletion
   ends it (#4612).** `deleteProfile` releases the holds through
-  `releaseHolds(ofProfiles:)` AFTER the monitor change, whose prune
-  forwards a Space nobody holds, and BEFORE
+  `releaseHolds(ofProfiles:)` AFTER the monitor change, whose switch
+  holds a released Space again, for the profile it leaves, and BEFORE
   `forgetArrangementSession`, which drops the sizes the released
   Space keeps; never inside that forget, which `restoreStarter` takes
   with the profile still there. Boot, and each apply once its

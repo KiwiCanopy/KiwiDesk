@@ -63,9 +63,9 @@ extension KiwiCore {
         // crossing with it.
         forgetAppWideCapture(of: name)
         handleMonitorChange()
-        // After it, since a switch keeps a held Space where it would
-        // forward a plain one (#4612); ahead of the forget, which
-        // drops the sizes a released Space keeps.
+        // After it, since a switch holds a Space released by then
+        // again, for the profile it leaves (#4612); ahead of the
+        // forget, which drops the sizes a released Space keeps.
         if releaseHolds(ofProfiles: { $0 == name }) { retile() }
         forgetArrangementSession(.profile(name))
         if wasLive, profiles.currentName == nil { dropOwnValues() }
