@@ -70,21 +70,27 @@ public struct KeptLeaves: Equatable {
         return kept
     }
 
-    /// These leaves in the names a draft gave its Spaces and lineups.
+    /// These leaves in the names a draft gave its Spaces and lineups. A
+    /// Space whose name another took is off the draft, and so are its own
+    /// values.
     func inNames(
         spaces: [SpaceID: SpaceID],
         lineups names: [String: String]
     ) -> KeptLeaves {
         var renamed = self
+        let taken = Set(spaces.values).subtracting(spaces.keys)
         renamed.settings = [:]
         for (path, value) in settings {
-            renamed.settings.updateValue(
-                value,
-                forKey: Self.renaming(path, spaces)
-            )
+            let space = Self.space(in: path)
+            if let space, taken.contains(space.name) { continue }
+            var path = path
+            if let space, let name = spaces[space.name] {
+                path[space.at] = name.raw
+            }
+            renamed.settings.updateValue(value, forKey: path)
         }
         renamed.spaceModes = [:]
-        for (space, mode) in spaceModes {
+        for (space, mode) in spaceModes where !taken.contains(space) {
             renamed.spaceModes[spaces[space] ?? space] = mode
         }
         renamed.fallback = fallback.map { kept in
@@ -99,19 +105,13 @@ public struct KeptLeaves: Equatable {
         return renamed
     }
 
-    /// `path` under the draft's name of the Space whose own value it is.
-    private static func renaming(
-        _ path: [String],
-        _ spaces: [SpaceID: SpaceID]
-    ) -> [String] {
-        for map in TilingSettings.spaceMapPaths
-        where path.count > map.count && path.starts(with: map) {
-            guard let name = spaces[SpaceID(path[map.count])] else { break }
-            var path = path
-            path[map.count] = name.raw
-            return path
-        }
-        return path
+    /// The Space whose own value is at `path`, and where it is named.
+    private static func space(
+        in path: [String]
+    ) -> (at: Int, name: SpaceID)? {
+        TilingSettings.spaceMapPaths.first {
+            path.count > $0.count && path.starts(with: $0)
+        }.map { ($0.count, SpaceID(path[$0.count])) }
     }
 }
 

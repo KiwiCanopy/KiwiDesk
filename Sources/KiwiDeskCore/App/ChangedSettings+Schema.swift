@@ -5,6 +5,8 @@ import Foundation
 /// against: each root as its own encoder writes it, with every value
 /// the encoder leaves out while unset filled in. A value missing here
 /// prints as a count (`LogHeaderPrivacyTests` ▸ `settersPrintInFull`).
+/// A kept leaf finds its Space through `spaceMapPaths`, off the same
+/// filled settings.
 extension KiwiCore {
     static let headerSchemas: [String: JSONValue] = headerDefaults.merging([
         KeepRoot.settings: TilingSettings.headerSchema,

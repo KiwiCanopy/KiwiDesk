@@ -43,6 +43,9 @@ public struct RenameRecord: Equatable, Sendable {
     var dropped: [Dropped] = []
     /// Whether a Save landed the rules' half alone.
     private var rulesLanded = false
+    /// The Space renames a Save stored while it was refused the rules,
+    /// shortcuts and gestures (#4485), the files' name → the stored one.
+    public var landedSpaces: [SpaceID: SpaceID] = [:]
 
     public init() {}
 
@@ -145,6 +148,12 @@ public struct RenameRecord: Equatable, Sendable {
     public mutating func landRules() {
         rulesLanded = rulesLanded || !ruleHalf.isEmpty
         ruleHalf = Half()
+    }
+
+    /// The profile took the page's Spaces and the files refused the rest:
+    /// the names the Spaces have now are the saved ones.
+    public mutating func landSpaces() {
+        landedSpaces = keyHalf.fileSpaces.names
     }
 
     /// The Spaces renamed since the rules landed, which is all a landed

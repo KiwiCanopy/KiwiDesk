@@ -60,11 +60,9 @@ extension SettingsModel {
     func revertSpaceList() {
         let names = draftLog.spaces.names
         // Ahead of the renames below, which go by name (#4441).
-        let entries = draftLog.underLandedNames(
-            draftLog.renames.takingSpacesBack(
-                config,
-                names: PageRenames(spaces: replayedSpaces)
-            )
+        let entries = draftLog.renames.takingSpacesBack(
+            config,
+            names: PageRenames(spaces: replayedSpaces)
         )
         let saved = Set(cleanConfig.spaces)
         let renamed = Set(names.values)

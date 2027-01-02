@@ -124,6 +124,7 @@ extension SettingsModel {
 
     /// Marks global fields clean without wiping unpersisted tiling edits.
     private func adoptGlobalsBaseline() {
+        draftLog.renames.landedSpaces = [:]
         Self.copyGlobals(from: config, into: &cleanConfig)
         var sidecar = savedSidecar ?? config
         Self.copyGlobals(from: config, into: &sidecar)

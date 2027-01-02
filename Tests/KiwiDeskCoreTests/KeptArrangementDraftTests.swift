@@ -107,6 +107,20 @@ struct KeptArrangementDraftTests {
         #expect(settings.spaceIcons == ["5": "globe", "1": "star"])
     }
 
+    /// The draft deleted Space Five and gave 5 its name.
+    @Test("a Space the draft deleted lends the renamed one nothing")
+    func takenName() throws {
+        var leaves = try kept {
+            $0.spaceIcons = ["5": "globe", "Five": "star"]
+        }
+        leaves.spaceModes["Five"] = .stack
+        let named = leaves.inNames(spaces: ["5": "Five"], lineups: [:])
+        #expect(named.settings.count == 1)
+        let settings = named.applied(to: TilingSettings())
+        #expect(settings.spaceIcons == ["Five": "globe"])
+        #expect(named.spaceModes == ["Five": .monocle])
+    }
+
     /// A screen's key and a group's are no Space, whatever it is called.
     @Test("a key that is no Space keeps its name")
     func otherKeysStay() throws {

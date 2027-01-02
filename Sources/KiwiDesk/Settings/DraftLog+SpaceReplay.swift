@@ -26,32 +26,31 @@ extension DraftLog {
     }
 
     /// `names`, from the baseline's Spaces, as the renames of the rule
-    /// files' names: the landed ones with what came since.
+    /// files' names: the landed ones with what came since. A landed one
+    /// whose name another Space took since was deleted, and is out.
     func fromFiles(_ names: [SpaceID: SpaceID]) -> [SpaceID: SpaceID] {
-        let landed = landedSpaces.mapValues { names[$0] ?? $0 }
-        let known = Set(landedSpaces.values)
-        return landed.merging(names.filter { !known.contains($0.key) }) {
-            file,
-            _ in file
-        }
+        let landed = renames.landedSpaces
+        let known = Set(landed.values)
+        let taken = Set(names.values).subtracting(names.keys)
+        return landed.filter { !taken.contains($0.value) }
+            .mapValues { names[$0] ?? $0 }
+            .merging(names.filter { !known.contains($0.key) }) {
+                file,
+                _ in file
+            }
     }
 
-    /// `page`, whose rules have the files' names, with them under the
-    /// Space names that landed (#4485).
+    /// `page`, whose rules, shortcuts and gestures have the files' names,
+    /// with them under the Space names that landed (#4485).
     func underLandedNames(_ page: GuiConfig) -> GuiConfig {
-        guard !landedSpaces.isEmpty else { return page }
+        let landed = renames.landedSpaces
+        guard !landed.isEmpty else { return page }
         var files = page
-        let gone = Set(landedSpaces.values)
-        files.spaces = Set(page.spaces.filter { !gone.contains($0) })
-            .union(landedSpaces.keys).sorted { $0.raw < $1.raw }
-        files = files.replaying(PageRenames(spaces: landedSpaces))
+        files.spaces = Set(page.spaces).subtracting(landed.values)
+            .union(landed.keys).sorted { $0.raw < $1.raw }
+        files = files.replaying(PageRenames(spaces: landed))
         var page = page
-        page.layers = files.layers
-        // Rules that landed since have the page's names already.
-        guard renames.spacesSinceLanding == nil else { return page }
-        page.appRules = files.appRules
-        page.titledAppRules = files.titledAppRules
-        page.gesture = files.gesture
+        SettingsModel.copyRuleHalf(from: files, into: &page)
         return page
     }
 
