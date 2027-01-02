@@ -68,6 +68,9 @@ incoming arrangement does not name*. The obligations:
   arrangement is live, release the holds of profiles no longer on
   disk, and none where none is listed (`ProfileManager.missingOnDisk`):
   a restored backup and a sync replace the files without a deletion.
+  A sync that deletes a file and writes it again ends the hold if an
+  apply falls between; accepted, since the Space keeps its windows as
+  a temporary one.
   Release none while no arrangement is live, since the Space would be
   neither held nor temporary and the next load would forward it. The
   Space stays as it is, its icon included, a temporary one
