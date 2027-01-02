@@ -12,10 +12,12 @@ extension SpaceRenameReachTests {
     /// Home, whose file a newer build holds; `old` is what it held.
     private func refused(
         as name: SpaceID = "Five",
+        home: [SpaceID] = ["1", "5"],
         _ edit: (SettingsModel) -> Void = { _ in }
     ) throws -> (model: SettingsModel, old: Data) {
         let model = try makeModel(
             work: ["1", "2", "5"],
+            home: home,
             rules: [Self.other: "1"]
         )
         edit(model)
@@ -59,6 +61,14 @@ extension SpaceRenameReachTests {
         #expect(!model.isDirty)
         #expect(held(model, "Work") == all("Five"))
         #expect(held(model, "Home") == all("5"))
+    }
+
+    /// Home follows the rename, having no Space 5 of its own.
+    @Test("nor for a profile whose entries the rename took along")
+    func refusedWithAFollower() throws {
+        let (model, _) = try refused(home: ["1"])
+        #expect(held(model, "Home") == all("Five"))
+        #expect(keys(model) == [.appRules(.appRules)])
     }
 
     @Test("so does a second refusal, and the retry lands all of it")
