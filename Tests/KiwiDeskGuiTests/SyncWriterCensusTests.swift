@@ -74,6 +74,8 @@ struct SyncWriterCensusTests {
         "KiwiCore+Reset.swift": 1,
         "KiwiCore+Commands.swift": 1,
         "KiwiCore+Profiles.swift": 2,
+        "AppDelegate+DashboardAdopters.swift": 1,
+        "SettingsModel+Persistence.swift": 1,
     ]
 
     private static let pass = try! NSRegularExpression(
@@ -83,7 +85,7 @@ struct SyncWriterCensusTests {
 
     @Test("every load, screen and Desktop pass is ruled for the boot")
     func everyPassIsRuled() throws {
-        #expect(try counts(of: Self.pass) == Self.passes)
+        #expect(try counts(of: Self.pass, under: "Sources") == Self.passes)
     }
 
     private static let writer = try! NSRegularExpression(
@@ -92,10 +94,11 @@ struct SyncWriterCensusTests {
     )
 
     private func counts(
-        of needle: NSRegularExpression
+        of needle: NSRegularExpression,
+        under tree: String = "Sources/KiwiDeskCore"
     ) throws -> [String: Int] {
         let files = try SourceScan.censusSources(
-            under: Self.root.appendingPathComponent("Sources/KiwiDeskCore")
+            under: Self.root.appendingPathComponent(tree)
         )
         #expect(!files.isEmpty)
         var counts: [String: Int] = [:]
