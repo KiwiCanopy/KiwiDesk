@@ -96,7 +96,16 @@ struct RuleRereadTests {
             return WindowID(UInt32(pid))
         }
         loop.readFullscreen = { _ in false }
+        // Drawn on the normal layer, as the list read judged it.
         loop.offMain.readLayers = { _ in { _ in 0 } }
+        loop.readLevel = { _ in 0 }
+        loop.readServer = { _ in
+            FloatDetection.WindowServerSnapshot(
+                layer: 0,
+                alpha: 1,
+                bounds: CGRect(x: 0, y: 0, width: 800, height: 600)
+            )
+        }
         loop.offMain.readFacts = { _, layer in
             let fails = MainActor.assumeIsolated { box.fails }
             return WindowFacts(

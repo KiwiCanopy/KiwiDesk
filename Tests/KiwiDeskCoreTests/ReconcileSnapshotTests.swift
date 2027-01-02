@@ -39,6 +39,9 @@ struct ReconcileSnapshotTests {
         var hidden = false
         /// The off-main read's hidden answer, where it differs.
         var readHidden: Bool?
+        /// What every window answers; empty is a failed read.
+        var role = ""
+        var subrole = ""
         var traitReads = 0
         var events: [String] = []
         /// Read work held back, where a test pumps it by hand.
@@ -111,6 +114,18 @@ struct ReconcileSnapshotTests {
                 box.asked("fullscreen")
                 return box.fullscreen
             }
+        }
+        loop.offMain.readFacts = { _, layer in
+            let (role, subrole) = MainActor.assumeIsolated {
+                (box.role, box.subrole)
+            }
+            return WindowFacts(
+                role: role,
+                subrole: subrole,
+                layer: layer,
+                zoomable: { true },
+                title: { "" }
+            )
         }
         loop.shadows.traits = onMain { _, id in
             box.asked("traits")
@@ -193,13 +208,19 @@ struct ReconcileSnapshotTests {
         #expect(loop.detectedFullscreen[first] == true)
     }
 
+    private func answerPanels(_ box: Box) {
+        box.role = kAXWindowRole as String
+        box.subrole = kAXFloatingWindowSubrole as String
+    }
+
     @Test("the float verdict read off main matches the main-actor one")
     func floatVerdictMatchesTheSyncPath() {
-        // The fabricated elements answer no role, so detection
-        // calls them panels on either path.
+        // A panel on either path.
         let (offMain, box) = makeLoop()
+        answerPanels(box)
         offMain.reconcileOffMain(pid: pid, app: ref)
-        let (sync, _) = makeLoop()
+        let (sync, syncBox) = makeLoop()
+        answerPanels(syncBox)
         sync.reconcile(pid: pid, app: ref)
         #expect(box.events.contains("float w41 true"))
         for id in [first, second] {
@@ -221,6 +242,7 @@ struct ReconcileSnapshotTests {
     @Test("a reading older than a main-actor write does not revert it")
     func staleReadingDoesNotRevert() {
         let (loop, box) = makeLoop()
+        answerPanels(box)
         box.held = []
         loop.reconcileOffMain(pid: pid, app: ref)
         // During the flight a synchronous reconcile reads the

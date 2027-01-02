@@ -118,6 +118,13 @@ struct EventLoopWindowLedgerParityTests {
         return loop
     }
 
+    /// What a store holds of `id`: a dictionary's value, or that a
+    /// set has it.
+    private func carried(_ store: Any, _ id: WindowID) -> String? {
+        storeEntry(store, id)
+            ?? (storeNames(store, id) ? "a member" : nil)
+    }
+
     /// The registered stores a door is owed on.
     private func owed(_ door: Door) -> Set<String> {
         Self.register.subtracting(Self.exempt[door, default: [:]].keys)
@@ -186,10 +193,10 @@ struct EventLoopWindowLedgerParityTests {
             )
         }
         for name in owed(.rekeyCarries) {
-            let was = before[name].flatMap { storeEntry($0, old) }
+            let was = before[name].flatMap { carried($0, old) }
             #expect(was != nil, "\(name) has no seeded entry")
             #expect(
-                after[name].flatMap { storeEntry($0, new) } == was,
+                after[name].flatMap { carried($0, new) } == was,
                 "the re-key does not carry \(name)"
             )
         }
