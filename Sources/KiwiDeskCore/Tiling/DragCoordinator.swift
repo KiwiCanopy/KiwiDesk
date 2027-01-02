@@ -32,6 +32,26 @@ public final class DragCoordinator {
         .zero
     }
 
+    /// A window's frame as its app reports it now, nil where it has
+    /// no element; the read blocks on the app.
+    var liveFrame: @MainActor (WindowID) -> CGRect? = { _ in nil }
+
+    /// Set while `drop` ends a gesture: the release point (Cocoa).
+    private var released: CGPoint?
+
+    /// The pointer a gesture is judged by: the release point while
+    /// `drop` ends one, else the live pointer.
+    var cursor: CGPoint { released ?? cursorLocation() }
+
+    /// The frame a drop is judged by: the app's own, since a hand
+    /// drag's last event lags the release, save under `drop`, whose
+    /// writes the app may still owe an answer to.
+    func dropFrame(_ id: WindowID, reported: CGRect) -> CGRect {
+        guard released == nil, let live = liveFrame(id), live != .zero
+        else { return reported }
+        return live
+    }
+
     /// Quiet time after last move event before drop is considered settled
     /// (seconds).
     public var settleDelay: TimeInterval = 0.35
@@ -129,12 +149,27 @@ public final class DragCoordinator {
         lateOpened.remove(id)
     }
 
+    /// Ends `id`'s gesture now, at its last reported frame and at
+    /// the release `point` (Cocoa): for a caller that wrote that frame
+    /// and saw the release itself, so neither the quiet time nor the
+    /// button read is owed. No gesture, no drop.
+    func drop(_ id: WindowID, at point: CGPoint) {
+        released = point
+        defer { released = nil }
+        pending[id]?.cancel()
+        finish(id)
+    }
+
     private func settle(_ id: WindowID) {
-        pending[id] = nil
         guard !isMousePressed() else {
             schedule(id, after: releasePollDelay)
             return
         }
+        finish(id)
+    }
+
+    private func finish(_ id: WindowID) {
+        pending[id] = nil
         guard let frame = latestFrames[id] else {
             startFrames[id] = nil
             lateOpened.remove(id)
