@@ -201,12 +201,16 @@ struct SpaceColumnTests {
         let float = id(9)
         let start = space("1 9 23 4")
         var swapped = start
-        #expect(
-            swapped.swapColumns(id(1), delta: 1, isTiled: { $0 != float })
+        let traded = swapped.swapColumns(
+            id(1),
+            delta: 1,
+            isTiled: { $0 != float }
         )
+        #expect(traded)
         #expect(row(swapped) == "9 23 1 4")
         var pushed = start
-        #expect(pushed.push(id(1), to: id(4), in: [1, 2, 3, 4].map(id)))
+        let wrapped = pushed.push(id(1), to: id(4), in: [1, 2, 3, 4].map(id))
+        #expect(wrapped)
         #expect(row(pushed) == "9 23 4 1")
         var dropped = start
         dropped.reorder(
