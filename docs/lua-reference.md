@@ -2,6 +2,7 @@
 title: Lua Reference
 description: The complete init.lua / config API — every setting
   in expects → does → example form.
+tableOfContents: { maxHeadingLevel: 2 }
 ---
 
 # Lua Reference
@@ -15,6 +16,21 @@ KiwiDesk is configured through a single Lua file:
 It is created with a commented starter template on first launch
 and re-read on `kiwidesk reload_config`. The embedded
 interpreter is **Lua 5.5** with the full standard library.
+
+**Start here:**
+
+- [Keybindings](#keybindings): run an action from a key.
+- [Navigation & Movement](#navigation--movement): the actions you
+  bind most.
+- [Layouts & Gaps](#layouts--gaps): a layout and gaps per Space.
+- [Window Rules](#window-rules): where an app's windows open,
+  and which never tile.
+- [Events](#events) and [External Commands](#external-commands):
+  react to KiwiDesk and run programs.
+- [Startup Scripts](#startup-scripts): what runs when the file loads.
+- [What coexists with the Settings
+  app](#what-coexists-with-the-settings-app-and-what-doesnt): read
+  it before the first `bind`.
 
 Three safety rails apply to all Lua code:
 
@@ -66,7 +82,7 @@ event hooks and custom Lua. For the GUI workflow, see the
 
 A migrated file's previous version is kept in
 `~/Library/Application Support/KiwiDesk/migration-backups/` — see
-the [user guide](user-guide.md#the-guijson-file).
+the [user guide](user-guide.md#older-versions-and-migration-copies).
 
 ### profile or shared
 
@@ -481,7 +497,7 @@ area it names, under one screen count. `define_lineup` adds one
 for this session, or replaces the one of its name; a name is
 case-sensitive and names one lineup. Each cell's key is the area's
 full slot, `"C/N"` for Screen N of C screens, or `"C/N#id"` for
-one of its areas, as [list_monitors](#list_windows)' `areas[].slot`
+one of its areas, as [list_monitors](#list_monitors)' `areas[].slot`
 prints it; its value is a Space. The options are `icon`, an SF
 Symbol name, and `focus`, the key of the cell whose area takes the
 focus when
@@ -498,7 +514,7 @@ A count the profile has no screen setup for yet is accepted, since
 `init.lua` runs before KiwiDesk knows the screens and a screen
 setup with that count can arrive later. [get_state](#get_state)
 marks such a lineup with `known_count` false, and
-[list_monitors](#list_windows)' `areas[].slot` shows the counts
+[list_monitors](#list_monitors)' `areas[].slot` shows the counts
 and slots of the screens connected now.
 
 Like the other declarations, a lineup lasts the session: each
@@ -11761,6 +11777,15 @@ when GUI-managed, or in your hand-written `init.lua` otherwise.
 per-profile tier; profile bindings do not, since they select the
 profile itself.
 
+### get_profile_status
+
+**Expects:** nothing.
+
+**Does:** returns `name`, the loaded profile; `standard`, the
+built-in Standard that runs in its place; and `isDirty`, whether the
+live settings differ from the saved profile. `name` and `standard`
+are `nil` where there is none.
+
 ### rename_profile, copy_profile
 
 :::unreleased
@@ -13202,6 +13227,14 @@ for _, window in ipairs(state.windows) do
 end
 ```
 
+### get_layout_info
+
+**Expects:** nothing.
+
+**Does:** returns the active Space's `space_id`, its layout in `mode`,
+its `window_count` and the id of its `focused` window, `nil` where
+none is. It fails where no Space is active.
+
 ### explain_window
 
 **Expects:** optionally a window id from `get_state`'s `windows`;
@@ -13385,31 +13418,6 @@ full-screen window has no `visibility`.
 a number. To hand a window's screen to one, pass the `fingerprint`
 of its Space from [`get_state`](#get_state).
 
-`list_monitors` reports each screen's `frame` (`x`, `y`, `width`,
-`height`) in the same coordinates, and `layout_frame`, the area
-its shown Space lays windows out in.
-
-It lists the screens as Screen 1 onwards, each with its number in
-`screen` and `main: true` on the main screen.
-
-It also reports `space_id`, the Space that screen shows (`null`
-while it shows none) — on a screen that is not split, the Space
-[`get_state`](#get_state) marks `shown` on that `display`.
-
-On a screen [split into areas](#set_display_areas), `areas` lists
-each area in reading order with its `key`, `name` (`null` for none
-given), `x`, `y`, `w` and `h` in the screen's own points, and
-`space_id`, the Space that area shows. The screen's own `space_id`
-is always its first area's, `areas[0].space_id`, whichever area
-has the focus, and `layout_frame` is that Space's. On a screen that
-is not split, `areas` is empty.
-
-Each area also carries `numbered_key`, `"N#id"`, the key a script
-names it by.
-
-And `slot`, `"C/N#id"`, the full key a
-[lineup](#define_lineup--delete_lineup) cell names it by.
-
 Each `list_windows` entry also carries `app`, `pid`, `index` (the
 window's place in its Space's row, from 1; `null` for a window no
 Space holds) and `z`: its stacking rank among the windows KiwiDesk
@@ -13440,6 +13448,42 @@ for _, w in ipairs(KiwiDesk.list_windows()) do
     end
 end
 ```
+
+### list_monitors
+
+**Expects:** nothing.
+
+**Does:** returns each connected screen's `id`, `name`, `fingerprint`
+and `frame` (`x`, `y`, `width`, `height`), in the coordinates
+[`list_windows`](#list_windows) uses, and `layout_frame`, the area
+its shown Space lays windows out in.
+
+It lists the screens as Screen 1 onwards, each with its number in
+`screen` and `main: true` on the main screen.
+
+It also reports `space_id`, the Space that screen shows (`null`
+while it shows none) — on a screen that is not split, the Space
+[`get_state`](#get_state) marks `shown` on that `display`.
+
+On a screen [split into areas](#set_display_areas), `areas` lists
+each area in reading order with its `key`, `name` (`null` for none
+given), `x`, `y`, `w` and `h` in the screen's own points, and
+`space_id`, the Space that area shows. The screen's own `space_id`
+is always its first area's, `areas[0].space_id`, whichever area
+has the focus, and `layout_frame` is that Space's. On a screen that
+is not split, `areas` is empty.
+
+Each area also carries `numbered_key`, `"N#id"`, the key a script
+names it by.
+
+And `slot`, `"C/N#id"`, the full key a
+[lineup](#define_lineup--delete_lineup) cell names it by.
+
+### version
+
+**Expects:** nothing.
+
+**Does:** returns the running `version` and `commit`.
 
 ### help
 

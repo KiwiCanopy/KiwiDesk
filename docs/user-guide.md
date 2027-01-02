@@ -173,7 +173,8 @@ in, and a window opened while it was not running opens there too.
 file with your settings, every profile, your saved palettes and
 your Desktop bindings; **Restore from backup ▸ Restore…** puts it
 back. Not included: the remembered window arrangement. For
-continuous sync see [The gui.json File](#the-guijson-file).
+continuous sync see [Keeping Several Macs in
+Sync](#keeping-several-macs-in-sync).
 
 A backup does not carry which Space each Desktop remembers
 either: that stays on the Mac it was made on ([Spaces and
@@ -223,7 +224,9 @@ configuration. On a fresh install it is created at first launch
 with the [default shortcuts](#default-shortcuts); on a
 hand-written configuration, the first time you Save in Settings.
 
-**Keeping several Macs in sync.** Pick a folder under Settings ›
+### Keeping Several Macs in Sync
+
+Pick a folder under Settings ›
 General › Sync across Macs: iCloud Drive, or any folder Dropbox,
 Syncthing, Nextcloud or a similar app keeps in step. With **Keep
 in sync automatically** on, KiwiDesk copies `gui.json`, your
@@ -248,6 +251,8 @@ Settings turns the switch off, so the folder keeps the
 configuration the other Macs use; turning it back on, or restoring
 a backup while it is on, asks which configuration to keep with
 Compare and Copy.
+
+### Older Versions and Migration Copies
 
 When an update moves `gui.json`, a profile, your palettes or your
 looks to a newer file format, KiwiDesk first keeps the file as it
@@ -274,6 +279,8 @@ the file under menu bar › Config Issues…, and a save that would
 write it is refused until that Mac is updated. Versions before
 3.0.0 do not have this check, so update every Mac sharing a synced
 folder together.
+
+### What gui.json Holds
 
 ```json
 {
