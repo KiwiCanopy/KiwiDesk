@@ -24,8 +24,9 @@ struct SettingsDisclosureLockTests {
         let caller = try squashed("Layouts/MinWindowSizeRows.swift")
         #expect(count("locked:model.minSizesDiffer", in: caller) == 1)
         let gaps = try squashed("GapsAndBorders/GapsEditor.swift")
-        for held in ["outerMixed", "innerMixed"] {
-            #expect(count("locked:\(held)", in: gaps) == 1, "\(held)")
+        for group in ["outer", "inner"] {
+            let held = "locked:gates.followersDiffer(for:.gaps(.\(group)))"
+            #expect(count(held, in: gaps) == 1, "\(group)")
         }
         let wrapper = try squashed("Common/SettingsDisclosure.swift")
         // The hop from the drawer into its style.
