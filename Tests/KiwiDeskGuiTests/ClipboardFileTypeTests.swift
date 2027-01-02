@@ -22,9 +22,10 @@ struct ClipboardFileTypeTests {
         arguments: [
             (ClipboardFileType.documents, "a.txt a.docx a.doc a.odt a.xlsx"),
             (.documents, "a.key a.pages a.rtfd/ a.pages/ a.ts a.swift a.csv"),
+            (.documents, "a.toml a.tsx a.lua a.srt a.eml a.mobi"),
             (.audio, "a.mp3 a.M4A a.wav"),
-            (.video, "a.mov a.mp4 a.mkv"),
-            (.archives, "a.zip a.dmg a.tar a.gz"),
+            (.video, "a.mov a.mp4 a.mkv a.vob"),
+            (.archives, "a.zip a.dmg a.tar a.gz a.rar a.zst a.deb"),
             (.folders, "a/ a.b/ v1.2/"),
             (.other, "a a.zzunknown A.app/"),
         ]
@@ -150,7 +151,10 @@ struct ClipboardFileTypeTests {
         #expect(try title(filters) == "b.zip and 2 more")
         filters.kinds = [.files]
         #expect(try title(filters) == "b.zip and 2 more")
+        filters.kinds = [.files, .image]
+        #expect(try title(filters) == "b.zip and 2 more")
         filters.pick(.pdf)
+        filters.toggle(.image)
         #expect(try title(filters) == "d.pdf and 2 more")
         #expect(
             try title(ClipboardFilters(kinds: [.image]))

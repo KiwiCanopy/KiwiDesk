@@ -97,7 +97,7 @@ struct ClipboardSideRenderTests {
         await rig.open()
         for locale in LocalizationManager.shared.available {
             LocalizationManager.shared.select(locale)
-            var widest: CGFloat = 0
+            var widths: [CGFloat] = []
             for type in ClipboardFileType.allCases {
                 rig.model.clipboard?.filters = ClipboardFilters(
                     kinds: Set(ClipboardKind.allCases),
@@ -107,10 +107,12 @@ struct ClipboardSideRenderTests {
                 let line = NSHostingView(
                     rootView: ClipboardChips(model: rig.model).fixedSize()
                 )
-                widest = max(widest, line.fittingSize.width)
+                widths.append(line.fittingSize.width)
             }
-            #expect(widest > 200)
-            #expect(widest <= JumpPanelRoom.fieldWidth, "\(locale)")
+            let (least, most) = (widths.min() ?? 0, widths.max() ?? 0)
+            // The type's own chip is drawn: nothing else here changes.
+            #expect(most > least + 10, "\(locale)")
+            #expect(most <= JumpPanelRoom.fieldWidth, "\(locale)")
         }
         LocalizationManager.shared.select("en")
     }

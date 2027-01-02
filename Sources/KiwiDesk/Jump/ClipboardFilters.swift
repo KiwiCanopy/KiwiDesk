@@ -54,18 +54,22 @@ struct ClipboardFilters: Equatable {
         if kinds.isEmpty { return true }
         // Images finds a copied picture file too, beside a narrowed
         // Files as well as alone.
-        guard item.kind == .files, !kinds.contains(.files) || fileType != nil
+        guard item.kind == .files, asksForAFile
         else { return kinds.contains(item.kind) }
         return file(of: item) != nil
+    }
+
+    /// Whether the chips want some files of an item and not others.
+    private var asksForAFile: Bool {
+        kinds.contains(.files)
+            ? fileType != nil : kinds.contains(.image)
     }
 
     /// The place of the first file the chips ask for, which then names
     /// the row; nil where they ask for none in particular.
     func file(of item: ClipboardItem) -> Int? {
+        guard asksForAFile else { return nil }
         let findsImages = kinds.contains(.image)
-        guard findsImages || fileType != nil,
-            !kinds.contains(.files) || fileType != nil
-        else { return nil }
         return item.files.firstIndex {
             fileType?.holds($0) == true
                 || findsImages && ClipboardFileType.isImage($0)
@@ -100,7 +104,7 @@ struct ClipboardFilters: Equatable {
     }
 
     /// ⌥← and ⌥→: the types in the menu's order. From any other filter
-    /// they turn Files on alone.
+    /// they turn Files on alone, with the first or the last type.
     mutating func stepFileType(_ delta: Int, wrap: Bool) {
         let all = ClipboardFileType.allCases
         guard kinds.contains(.files) else {

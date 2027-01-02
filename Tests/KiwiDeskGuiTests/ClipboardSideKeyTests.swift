@@ -240,6 +240,14 @@ struct ClipboardSideKeyTests {
         let files = footer(state { $0.showsFiles = true }, []).hints
         let filter = files.firstIndex(of: "←→ Filter")
         #expect(filter.map { files[$0 + 1] } == "⌥←→ File type")
+        var side = ClipboardSide(
+            target: nil,
+            recording: .recording,
+            pastes: true
+        )
+        #expect(!ClipboardFooterState(side).showsFiles)
+        side.filters.kinds = [.files]
+        #expect(ClipboardFooterState(side).showsFiles)
         let none = state {
             $0.numbered = 0
             $0.showsFiles = true

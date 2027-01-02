@@ -184,6 +184,11 @@ code owes.
   would put another item under ↩ and ⌘1. A new group of the list, or
   another place for one, changes the search too
   (`ClipboardSidePartsTests` ▸ `searchOrder`).
+- **Judge a copied file by its stored location while filtering or
+  building rows, and never ask the disk there** (#4640): the list is
+  built on the main actor, a network volume may hang, macOS may put up
+  a folder question, and a file that is gone would lose its type
+  (`ClipboardFileTypeTests` ▸ `byName`, whose files do not exist).
 - **Start the side's search through `JumpModel.searchClipboard`
   alone**, which ends the one before it: of two answers the older
   could come last and undo a delete on screen

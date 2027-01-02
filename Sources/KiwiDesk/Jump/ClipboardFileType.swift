@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 /// What a copied file is, by its name alone (#4640): nothing more is
 /// stored, and a file that is gone by now still has one. Every file
-/// is of one type, save that a PDF is a document too.
+/// but an image is of one type, save that a PDF is a document too.
 enum ClipboardFileType: CaseIterable, Hashable {
     case documents
     case pdf
@@ -33,6 +33,7 @@ enum ClipboardFileType: CaseIterable, Hashable {
         let name = file.pathExtension.lowercased()
         if documentNames.contains(name) { return .documents }
         if videoNames.contains(name) { return .video }
+        if archiveNames.contains(name) { return .archives }
         guard let type = type(of: file) else { return .other }
         // First, since an SVG is text as well.
         if type.conforms(to: .image) { return nil }
@@ -46,16 +47,22 @@ enum ClipboardFileType: CaseIterable, Hashable {
             ? .documents : .other
     }
 
-    /// Names macOS knows no useful type for. `ts` it takes for a video
-    /// stream, where nearly every one is TypeScript.
+    /// Names macOS 27.3 knows no useful type for by itself: another
+    /// app may add one, and the answer must not hang on that. `ts` it
+    /// takes for a video stream, where nearly every one is TypeScript.
     private static let documentNames: Set<String> = [
         "doc", "odt", "ods", "odp", "rtfd", "pages", "numbers", "key",
-        "ts",
+        "ts", "tsx", "jsx", "toml", "go", "rs", "kt", "cs", "sql", "lua",
+        "tex", "bib", "srt", "eml", "msg", "mobi", "azw3",
     ]
-    private static let videoNames: Set<String> = ["mkv"]
+    private static let videoNames: Set<String> = ["mkv", "vob", "mts"]
+    private static let archiveNames: Set<String> = [
+        "rar", "zst", "lz4", "deb", "rpm",
+    ]
 
-    /// macOS ends a folder's location in a slash as it is copied. A
-    /// package, such as an app, does too and is no folder to the user.
+    /// Finder ends a folder's location in a slash; one that an app
+    /// writes without it reads as a file. A package, such as an app,
+    /// has the slash too and is no folder to the user.
     private static func isFolder(_ file: URL) -> Bool {
         guard file.hasDirectoryPath else { return false }
         return !documentNames.contains(file.pathExtension.lowercased())
