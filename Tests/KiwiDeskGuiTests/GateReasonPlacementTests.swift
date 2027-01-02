@@ -322,7 +322,7 @@ struct GateReasonPlacementTests {
         )
         #expect(
             source.contains(
-                ".searchAnchored(group.border)"
+                ".searchAnchored(optional:besideBorder?group.border:nil)"
                     + "ifcaptions{NeedsCaption(text:caption)}"
                     + "DependentWell(greyed:false){"
             )

@@ -125,8 +125,37 @@ struct GapFollowGroupTests {
         }
         #expect(model.config.settings.gaps(for: nil) == .uniform(15))
         #expect(model.core.tiler.settings == live)
-        let counts = meter.snapshot(reset: false).counts
-        #expect(counts.retiles + counts.passesHeld == 0)
+        func passes() -> Int {
+            let counts = meter.snapshot(reset: false).counts
+            return Int(counts.retiles + counts.passesHeld)
+        }
+        #expect(passes() == 0)
+        // The meter counts: the same edit by command is one pass.
+        model.core.execute("border.set_width", args: [.number(9)])
+        #expect(passes() == 1)
+    }
+
+    /// A plain look, then one whose gaps follow: the draft follows as
+    /// the saved profile does, so no unseen number is left unsaved.
+    @Test("a look that returns to following gaps leaves nothing unsaved")
+    func lookReturnsToFollowing() {
+        let model = model()
+        model.config.settings.gapsGlobal = .uniform(33)
+        model.config.settings.gapsGlobal.border.outer = true
+        model.cleanConfig = model.config
+        let following = ShelfLook.current(
+            named: "Mine",
+            in: model.config.settings
+        )
+        var plain = model.config.settings
+        plain.gapsGlobal = .uniform(10)
+        model.applyLook(ShelfLook.current(named: "Plain", in: plain))
+        #expect(!model.config.settings.gapsGlobal.border.outer)
+        model.applyLook(following)
+        #expect(
+            model.config.settings.gapsGlobal
+                == model.cleanConfig.settings.gapsGlobal
+        )
     }
 
     @Test("the card's picture and sliders read the gaps in force")
@@ -140,15 +169,57 @@ struct GapFollowGroupTests {
             "SpaceOverrideRows.swift",
             "SettingsRevertRegister+Appearance.swift",
             "SettingsValueReadout+Gaps.swift", "SettingKey+Gaps.swift",
-            "SimpleCoverage+Look.swift",
+            "SimpleCoverage+Look.swift", "SettingsDraftDiff.swift",
+            "SettingsModel+Look.swift",
         ]
+        #expect(try Self.readers(under: root) == allowed)
+        // The editor is allowed for its writes: what it shows is the
+        // one `gaps` the picture and every slider take.
+        let editor = try SourceScan.strippedSource(
+            at: root.appendingPathComponent(
+                "Settings/Components/GapsAndBorders/GapsEditor.swift"
+            )
+        )
+        #expect(
+            editor.contains(
+                "var gaps: Gaps { model.config.settings.gaps(for: nil) }"
+            )
+        )
+    }
+
+    /// A Core reader of the stored numbers compiles and is right until
+    /// a gap follows the border, so each is named here: a codec, a
+    /// writer, a copy or the resolver itself.
+    @Test("whatever lays out gaps in Core reads the gaps in force")
+    func coreReadsTheResult() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDeskCore")
+        let allowed: Set<String> = [
+            "ChangedSettings+Schema.swift", "KiwiCore+Config.swift",
+            "KiwiCore+BorderCommands.swift", "KiwiCore+GapCommands.swift",
+            "LookKeys.swift", "ShelfLook+Apply.swift",
+            "ShelfLook+Unpick.swift", "StandardLayout+Tuning.swift",
+            "TilingSettings.swift", "TilingSettings+Coding.swift",
+            "TilingSettings+Encoding.swift",
+            "TilingSettings+Resolution.swift",
+            "TilingSettings+SpaceOverrideReset.swift",
+            "TilingSettings+SpaceRename.swift",
+            "TilingSettings+SpaceResolved.swift",
+        ]
+        #expect(try Self.readers(under: root) == allowed)
+    }
+
+    /// The files under `root` that name the stored gaps.
+    private static func readers(under root: URL) throws -> Set<String> {
         var readers: Set<String> = []
-        for url in try SourceScan.censusSources(under: root)
-        where try SourceScan.strippedSource(at: url)
-            .contains("gapsGlobal")
-        {
-            readers.insert(url.lastPathComponent)
+        for url in try SourceScan.censusSources(under: root) {
+            let source = try SourceScan.strippedSource(at: url)
+            if ["gapsGlobal", "gapsOverride"].contains(
+                where: source.contains
+            ) {
+                readers.insert(url.lastPathComponent)
+            }
         }
-        #expect(readers == allowed)
+        return readers
     }
 }

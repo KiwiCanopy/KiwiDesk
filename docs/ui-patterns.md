@@ -616,8 +616,8 @@ fill rather than a border in a new colour. Class is otherwise
 expressed through native style + control size:
 `.borderedProminent` regular for a surface commit on a
 mode-varying ground (a popover confirm, an editor's apply);
-`.bordered` large for row actions (Load, Apply, Set Gap
-Values), level with large dropdowns; `.bordered` regular
+`.bordered` large for row actions (Load, Apply),
+level with large dropdowns; `.bordered` regular
 for stateful input triggers (the shortcut recorder); and
 `.borderless` regular for icon-only row actions (trash,
 ×-clear, rename, a Space's Customize). List-add actions stay
@@ -1565,7 +1565,8 @@ and Long swipes' Step length. Four rules shape it:
 
 - **A well never draws a plate inside a plate.** A disclosure's
   content is already sunken, so a `DependentWell` there or inside
-  another well draws none and only greys.
+  another well draws none and only greys. A drawer inside a well
+  draws its rows with no plate either.
 - **A second wait is a caption, not a second well.** A row in a
   well that also waits on a setting other than its parent greys
   alone and takes a `NeedsCaption` naming that setting ("Needs a

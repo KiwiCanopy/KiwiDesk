@@ -15,8 +15,8 @@ struct BorderGeometry: Equatable {
     /// Corner radius of stroke centerline path.
     let cornerRadius: CGFloat
     /// Outward margin for glow bloom expansion (#358); 0 when
-    /// glow is off. Part of `outwardReach` since #1378: Fit
-    /// layout gaps and the float inset clear the bloom on the
+    /// glow is off. Part of `outwardReach` since #1378: gaps
+    /// fitted to the border and the float inset clear the bloom on the
     /// focused side, while a hand-set gap may still let it bleed.
     let glowMargin: CGFloat
     /// The stroke's `BorderSheen` strength (#1644), 0 for none. A

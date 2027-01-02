@@ -54,6 +54,19 @@ struct GapBorderCommandTests {
         #expect(general.inner == .init())
     }
 
+    @Test("the exported log names the gap that follows")
+    func logNamesTheGroup() {
+        core.execute(
+            "set_gap_global",
+            args: [.object(["outer": .string("border")])]
+        )
+        #expect(
+            core.changedSettingsLines.contains {
+                $0.hasSuffix("/gap/global/border = [\"outer\"]")
+            }
+        )
+    }
+
     @Test("numbers end the choice")
     func numbersEndIt() {
         core.tiler.settings.gapsGlobal.border = .init(

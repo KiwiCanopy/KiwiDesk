@@ -52,8 +52,9 @@ why they are here rather than beside the views:
 - **A diff row's label follows the destination line, not the
   ordinary-row one** — shorten it to fit. `SettingsDiffRowsView`
   draws it inside the detail panel, sharing that width with the
-  old→new value pair, so a label sized for a section body breaks
-  over several short lines there. Nothing guards
+  old→new value pair, capped by its `lineLimit`, so a label sized
+  for a section body breaks over several short lines and can then
+  truncate. Nothing guards
   the fit, which is why it is stated here: the #788
   translation round shipped four labels at 45–52 characters
   against an English 11–28 before an audit caught them, each

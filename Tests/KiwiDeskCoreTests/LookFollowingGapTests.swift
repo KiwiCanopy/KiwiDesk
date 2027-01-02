@@ -20,15 +20,19 @@ struct LookFollowingGapTests {
     }
 
     @Test(
-        "the look carries the border's room, the border on or off",
-        arguments: [true, false]
+        "the look carries the border's room, whatever is switched on",
+        arguments: [true, false],
+        [true, false]
     )
-    func storesTheRoom(enabled: Bool) throws {
+    func storesTheRoom(enabled: Bool, unfocused: Bool) throws {
+        var settings = following(enabled: enabled)
+        settings.borderStyle.unfocusedEnabled = unfocused
         let value = try #require(
-            LookKeys.extract(from: following(enabled: enabled))["gap.global"]
+            LookKeys.extract(from: settings)["gap.global"]
         )
         let stored = try #require(GapSetting.stored(value))
         var expected = GapSetting.uniform(7)
+        expected.inner = .init(horizontal: 14, vertical: 14)
         expected.border = .init(outer: true, inner: true)
         #expect(stored == expected)
     }

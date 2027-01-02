@@ -530,8 +530,9 @@ A new window of a running app follows its app rule the same way.
 ### Shared by all borders
 
 **Width** and **Corners** at the top set the focus border; the
-drag markers take the corners too. Keep gaps at least twice the
-width so two neighbouring borders do not touch.
+drag markers take the corners too. With unfocused borders on, keep
+inner gaps at least twice the width so two neighbouring borders do
+not touch.
 
 ### Focus Border
 

@@ -1703,7 +1703,7 @@ KiwiDesk.set_gap_global({ outer = "border", inner = 8 })
 ```
 
 A group the table leaves out is 10 pt, as a missing edge is.
-A later `set_gap_global` or `border.fit_gaps` with numbers ends the
+A later `set_gap_global` with numbers, or `border.fit_gaps`, ends the
 following. A KiwiDesk older than this choice uses the numbers last
 stored beneath it.
 :::
@@ -5755,13 +5755,18 @@ KiwiDesk next reads the file.
 KiwiDesk draws a thin border around the focused window. It is
 **on by default** and marks only the focused window;
 `border.set_unfocused_enabled` adds one on every other window.
-The border is a pure overlay: it never changes where windows
-tile (no gap coupling), and the configured width is the
+The border is an overlay, and the configured width is the
 thickness drawn outward into the gap. It is stacked directly
 against its window, so popovers, sheets, and other windows the
 system places above the target stay above its border.
 Overflow piles and monocle show a border only on the visible top
 window.
+
+:::unreleased
+The border moves windows only through a gap set to `"border"`
+([`set_gap_global`](#set_gap_global)): such a gap follows the width,
+the glow and both on/off switches. A gap given as a number stays.
+:::
 
 ### border.set_enabled
 
@@ -6329,6 +6334,11 @@ Looks & Animations; a look you saved carries the animations too. These verbs rea
 from Lua, the CLI and an AI app. The global `look` table holds
 them; an `init.lua` that assigns its own global `look` replaces
 it for that config.
+
+:::unreleased
+A look that sets the gaps also sets whether each follows the border:
+applying one with plain numbers ends the following.
+:::
 
 ### look.list
 
@@ -12486,6 +12496,12 @@ stripped, grouped by namespace — `set_gap_override` becomes
   ]
 }
 ```
+
+:::unreleased
+A gap that follows the focus border is listed beside its numbers, in
+`gap.global` or a Space's override: `"border": ["outer", "inner"]`,
+naming one or both. Any other word there fails the file.
+:::
 
 `space_monitor_map` sits at the profile's top level, beside
 `monitor_sets`, and pins each Space to a screen NUMBER. A monitor

@@ -19,9 +19,16 @@ struct OverrideGapsRow: View {
             isOn: overrideToggle($value, global: global),
             inherited: (Self.label, Self.summary(global, style: style)),
             stacks: true,
+            help: GapsBordersGateHelp.followingGaps,
+            subject: Self.label,
             inheritsName: SettingsDestination.gapsAndBorders.title
         ) {
-            VStack(alignment: .leading, spacing: 8) {
+            // The checkbox beside this line covers both groups.
+            VStack(alignment: .leading, spacing: Self.groupSpacing) {
+                SettingsRowLabel(
+                    label: Self.label,
+                    help: GapsBordersGateHelp.followingGaps
+                )
                 ForEach(GapGroup.allCases, id: \.self) { group in
                     GapGroupRows(
                         group: group,
@@ -29,11 +36,34 @@ struct OverrideGapsRow: View {
                         saved: saved,
                         style: style,
                         stacks: true,
+                        besideBorder: false,
                         captions: captions
                     ) {}
                 }
+                if captions, !style.enabled { borderLink }
             }
         }
+    }
+
+    /// Sets a group apart from the next: the row's plate is the well,
+    /// so neither draws one.
+    private static let groupSpacing: CGFloat = 14
+
+    /// The border's switch is on another page, so the wait is a link.
+    private var borderLink: some View {
+        CrossReferenceRow(
+            prose: Self.borderProse,
+            linkTitle: SettingsDestination.gapsAndBorders.title,
+            destination: .gapsAndBorders
+        )
+    }
+
+    static var borderProse: String {
+        L(
+            "shortcuts.tiling_off.border_link",
+            "Works when the focus border is on in %1$@.",
+            CrossReferenceRow.linkSlot
+        )
     }
 
     static var label: String { L("gaps.title", "Gaps") }

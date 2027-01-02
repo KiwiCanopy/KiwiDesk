@@ -31,7 +31,7 @@ extension KiwiCore {
                     )
                 }
                 // Whole points, clamped like the other border
-                // magnitudes; bounds shared with the GUI field.
+                // magnitudes.
                 let range = BorderStyle.remainingGapRange
                 remaining = min(
                     max(raw.rounded(), range.lowerBound),

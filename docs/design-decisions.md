@@ -2676,10 +2676,11 @@ on every dim ring would undercut the one it exists to make pop, and
 opposite intent.
 
 And its outward extent is part of **`outwardReach`** (#1378): a
-hand-set gap may still let the bloom bleed, but Fit is the one
-action that leaves no gap beyond the stroke, so under Fit a
-bloom outside the reach lands entirely on the neighbour's
-content and its unfocused ring. Fit grows by the
+hand-set gap may still let the bloom bleed, but a gap fitted to the
+border ("Fit": `border.fit_gaps`, or a gap that follows it, #4608)
+leaves no room beyond the stroke, so a bloom outside the reach would
+land entirely on the neighbour's content and its unfocused ring. Fit
+grows by the
 **full** resolved blur, **once, on the focused side** (`inner =
 reach + blur + (unfocused ? reach : 0) + extra`) — full rather
 than half because the boost layer's radius is half the margin,
@@ -11464,11 +11465,12 @@ the same page but a different card, which is the one channel
 (#815). The general rule is the placement ladder in
 `docs/ui-patterns.md`.
 
-The entry was written for the button that set the gaps from the
-border once. **Focus border width** replaced it (#4608) and keeps its
-place on the Gaps card for the same reason.
+:::unreleased
+**Focus border width**, the gap's own choice (#4608), sits on the
+Gaps card for the same reason.
+:::
 
-### Gaps follow the focus border only where the user says so
+### Gaps follow the focus border only where the user says so (#4608)
 
 **[Principle]**
 
@@ -11480,9 +11482,9 @@ around every window. A floor under every gap was refused, since it
 would widen a gap of 0 that someone chose. So following is a choice
 per gap, off until it is made.
 
-It is a choice for the whole outer or the whole inner gap, never for
-one edge: an edge that follows beside three that do not is a layout
-nobody asked for, and the picture of it needs four more controls.
+It is a choice for the whole outer or the whole inner gap. Single
+edges are left out; a later choice for them takes a key of its own,
+never a new word in this list, which an older KiwiDesk would refuse.
 
 The stored numbers stay in the file beside the choice, in a list of
 their own (`border`), so an older KiwiDesk still reads the profile.

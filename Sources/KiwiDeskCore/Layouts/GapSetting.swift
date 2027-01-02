@@ -55,9 +55,12 @@ public struct GapSetting: Sendable, Equatable {
 
     /// This choice with the border's room written beneath each
     /// following group, as a look stores it. Read off the border's
-    /// shape alone, since a look carries no on/off.
+    /// shape alone, two borders between windows, since a look carries
+    /// neither on/off switch.
     func settled(on style: BorderStyle) -> GapSetting {
-        let fit = style.fittingGaps()
+        var shape = style
+        shape.unfocusedEnabled = true
+        let fit = shape.fittingGaps()
         var out = self
         if border.outer { out.outer = fit.outer }
         if border.inner { out.inner = fit.inner }
@@ -67,7 +70,7 @@ public struct GapSetting: Sendable, Equatable {
     /// This choice with `current`'s number beneath a group both
     /// follow: a look moves no gap there, so it changes nothing and
     /// still reads as applied.
-    func keepingBeneath(_ current: GapSetting) -> GapSetting {
+    public func keepingBeneath(_ current: GapSetting) -> GapSetting {
         var out = self
         if border.outer, current.border.outer { out.outer = current.outer }
         if border.inner, current.border.inner { out.inner = current.inner }

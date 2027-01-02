@@ -101,6 +101,13 @@ struct OverrideGapsRowTests {
         let row = try Self.source("OverrideGapsRow.swift")
         #expect(row.contains("ForEach(GapGroup.allCases,id:\\.self)"))
         #expect(row.contains("GapGroupRows(group:group,"))
+        // The border's switch is on another page: one link for both
+        // groups, and no anchor of that page's here (#4608).
+        #expect(row.contains("besideBorder:false,"))
+        #expect(row.contains("ifcaptions,!style.enabled{borderLink}"))
+        #expect(
+            OverrideGapsRow.borderProse.contains(CrossReferenceRow.linkSlot)
+        )
         #expect(!row.contains("SettingsSlider("))
         #expect(row.contains("overrideToggle($value,global:global)"))
         #expect(

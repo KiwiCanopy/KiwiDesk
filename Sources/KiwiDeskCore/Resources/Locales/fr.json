@@ -816,7 +816,7 @@
   "footer.unsaved.to": "Modifications non enregistrées pour %1$@",
   "footer.unsaved_changes": "Modifications non enregistrées",
   "gaps.border_width": "Épaisseur de la bordure de focus",
-  "gaps.border_width.help": "« %1$@ » laisse juste assez de place pour la bordure et son halo. Les écarts internes laissent la place de deux bordures quand les fenêtres inactives en affichent une aussi.",
+  "gaps.border_width.help": "« %1$@ » laisse juste assez de place pour la bordure et son halo. Les écarts internes laissent de la place pour deux bordures quand les fenêtres inactives en affichent une aussi.",
   "gaps.border_width.off": "0 pt tant que « %1$@ » est désactivé.",
   "gaps.bottom": "Bas",
   "gaps.horizontal": "Horizontal",

@@ -104,9 +104,8 @@ public struct BorderStyle: Sendable, Equatable {
     }
 
     /// Computes gaps fitting border widths without overlap (#295).
-    /// A one-shot convenience: `remaining` is an action parameter,
-    /// never a persisted setting, and the layout math itself stays
-    /// free of any border coupling (AGENTS.md §5). The glow joins
+    /// `remaining` is an action parameter, never a persisted setting,
+    /// and the layouts see the plain numbers alone. The glow joins
     /// ONCE, on the focused side (#1378): only one side of an inner
     /// gap is focused, and the unfocused ring has no bloom.
     public func fittingGaps(remaining: CGFloat = 0) -> Gaps {
