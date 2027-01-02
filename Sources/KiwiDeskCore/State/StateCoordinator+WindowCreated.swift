@@ -151,6 +151,12 @@ extension StateCoordinator {
                 ?? TrackOverride())
                 .resolved(onto: trackParams)
             : nil
+        let tiles = !tilingOff && !window.isFloating
+        let isTiled: (WindowID) -> Bool = { [windows] id in
+            guard let window = windows[id] else { return false }
+            // Fullscreen window occupies no tiled slot (#670).
+            return !window.isFloating && !window.isFullscreen
+        }
         if remembered?.space == target,
             let slot = departedSlots[window.id]
         {
@@ -186,7 +192,7 @@ extension StateCoordinator {
                     $0.takeShareBack(share, for: window.id)
                 }
             }
-        } else if let track, !tilingOff, !window.isFloating {
+        } else if let track, tiles {
             workspaces.add(
                 window.id,
                 to: target,
@@ -194,18 +200,9 @@ extension StateCoordinator {
                 trackPosition: track.newWindowPosition,
                 spillCapacity: trackCapacities[target],
                 trackCap: track.trackCap,
-                isTiled: { [windows] id in
-                    guard let window = windows[id] else {
-                        return false
-                    }
-                    // Fullscreen window occupies no tiled slot (#670).
-                    return !window.isFloating
-                        && !window.isFullscreen
-                }
+                isTiled: isTiled
             )
-        } else if mode == .scrolling, !tilingOff, !window.isFloating,
-            joinsFocusedColumn(in: target)
-        {
+        } else if mode == .scrolling, tiles, joinsFocusedColumn(in: target) {
             // No step places it in the stored rows: an undo step
             // naming the Space ends, as for a Track spawn (#4619).
             workspaces.add(
@@ -213,10 +210,7 @@ extension StateCoordinator {
                 toFocusedColumnOf: target,
                 position: spawnOverride[target]
                     ?? scrollingParams.newWindowPlacement,
-                isTiled: { [windows] id in
-                    guard let window = windows[id] else { return false }
-                    return !window.isFloating && !window.isFullscreen
-                }
+                isTiled: isTiled
             )
         } else {
             let placement =

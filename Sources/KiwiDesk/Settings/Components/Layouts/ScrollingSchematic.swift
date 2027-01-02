@@ -251,7 +251,12 @@ struct ScrollingSchematic: View {
 
     /// The focused window and the incoming one in one column.
     @ViewBuilder private var sharedColumn: some View {
-        let first = placement == .first || placement == .beforeFocused
+        let first =
+            SchematicPlacement.splice(
+                placement,
+                count: 1,
+                focus: 0
+            ).incoming == 0
         let layout =
             horizontal
             ? AnyLayout(VStackLayout(spacing: Self.slotGap))

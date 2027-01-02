@@ -39,9 +39,8 @@ extension APIReference {
             .choice("placement", SpawnPlacement.self)
         ),
         "set_fill_when_alone": APIRecord(
-            "A single column or row takes the whole screen, and "
-                + "with the follow anchor several with room to "
-                + "spare stretch; off keeps the slot size.",
+            "A lone column or row fills the screen; with the "
+                + "follow anchor, any short row does.",
             .boolean("enabled")
         ),
         "set_slot_size_override": APIRecord(

@@ -118,8 +118,8 @@ extension KiwiCore {
     /// is an edge's few points, and it stands on most steps of a
     /// row. The focus is none of these, its re-assert closing the
     /// restore. `columns` names the windows that share a slot
-    /// (#4619): a shared column covers as one, gaps included, and
-    /// none of its windows covers another.
+    /// (#4619): a shared column lies over others as one, gaps
+    /// included, and none of its windows lies over another.
     nonisolated static func scrollingRestorePlan(
         _ windows: [WindowID],
         focusIndex: Int,
@@ -132,19 +132,19 @@ extension KiwiCore {
         }
         let order = scrollingRaiseOrder(windows, focusIndex: focusIndex)
         let stacked = order + [windows[focusIndex]]
-        let covers = ColumnCovers(columns, frames: frames)
+        let shared = ColumnCovers(columns, frames: frames)
         var raise: [WindowID] = []
         var floor: [WindowID] = []
         var shown: [WindowID] = []
         for (rank, id) in order.enumerated() {
-            let over = covers.over(id, by: stacked[(rank + 1)...])
+            let over = shared.over(id, by: stacked[(rank + 1)...])
             guard let rect = frames[id],
                 !isBuried(rect, under: over, on: usable)
             else {
                 floor.append(id)
                 continue
             }
-            let others = covers.over(id, by: stacked.filter { $0 != id })
+            let others = shared.over(id, by: stacked.filter { $0 != id })
             guard others.contains(where: { overlaps(rect, $0) })
             else { continue }
             raise.append(id)

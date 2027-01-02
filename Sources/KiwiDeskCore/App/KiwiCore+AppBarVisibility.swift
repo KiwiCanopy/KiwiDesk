@@ -140,7 +140,7 @@ extension KiwiCore {
             front.map {
                 Self.scrollingRaiseOrder(tiled, focusIndex: $0) + [tiled[$0]]
             }?.filter { !laid.parked.contains($0) } ?? []
-        let covers = ColumnCovers(
+        let columns = ColumnCovers(
             ColumnID.columns(
                 of: tiled.filter { !laid.parked.contains($0) },
                 labels: space.sharedColumns
@@ -160,7 +160,7 @@ extension KiwiCore {
             verdicts[id] = BarVisibility.judge(
                 laid.frames[id],
                 on: laid.usable,
-                above: covers.over(id, by: over)
+                above: columns.over(id, by: over)
             )
         }
         return verdicts

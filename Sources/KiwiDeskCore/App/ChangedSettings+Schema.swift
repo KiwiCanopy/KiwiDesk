@@ -104,6 +104,8 @@ extension TilingSettings {
         scrolling.slotSize = .auto
         scrolling.anchor = self.scrolling.anchor
         scrolling.orientation = self.scrolling.orientation
+        scrolling.sharedTracks = true
+        scrolling.newWindow = self.scrolling.newWindow
         self.scrolling.override[space] = scrolling
         var grid = GridOverride()
         grid.type = self.grid.type

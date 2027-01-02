@@ -45,7 +45,7 @@ extension LayoutHelp {
                 + "%1$@ set to %2$@, several that leave room stretch "
                 + "to fill it too. When off, each keeps its set size.",
             L("scroll_grid.focus_anchor", "Focus anchor"),
-            L("scroll_grid.anchor.follow", "Follow")
+            ScrollAnchorLabel.text(for: .follow, isVertical: false)
         )
     }
 

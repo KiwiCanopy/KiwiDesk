@@ -118,21 +118,23 @@ extension KiwiCore {
     ) -> CommandResponse {
         let horizontal =
             tiler.settings.resolvedScrolling(for: space.id).axisIsHorizontal
-        let drawn = flashRefusalPill(
-            window,
-            text: horizontal
-                ? L(
-                    "scroll.pill.shared_columns_off",
-                    "Shared columns are off in this Space"
-                )
-                : L(
-                    "scroll.pill.shared_rows_off",
-                    "Shared rows are off in this Space"
-                ),
-            symbol: horizontal ? "rectangle.split.2x1" : "rectangle.split.1x2",
-            announce: true
+        soundIfDrawn(
+            flashRefusalPill(
+                window,
+                text: horizontal
+                    ? L(
+                        "scroll.pill.shared_columns_off",
+                        "Shared columns are off in this Space"
+                    )
+                    : L(
+                        "scroll.pill.shared_rows_off",
+                        "Shared rows are off in this Space"
+                    ),
+                symbol: horizontal
+                    ? "rectangle.split.2x1" : "rectangle.split.1x2",
+                announce: true
+            )
         )
-        if drawn { soundRefusal() }
         return .fail("shared tracks are off in space \(space.id)")
     }
 }

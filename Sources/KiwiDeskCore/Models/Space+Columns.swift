@@ -201,9 +201,10 @@ extension Space {
         gatherColumns()
     }
 
-    /// Moves every window off the inside of a column it is not in: a
-    /// rewrite of the tiled slots leaves the others where they were,
-    /// and a float inside would split the column once it tiles.
+    /// Closes every shared column up at one of its members, so no
+    /// other window stands inside: a rewrite of the tiled slots
+    /// leaves the others where they were, and a float inside would
+    /// split the column once it tiles.
     mutating func gatherColumns() {
         guard !sharedColumns.isEmpty else { return }
         for window in windows {
