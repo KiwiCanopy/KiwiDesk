@@ -369,7 +369,7 @@
   "guide_meta_desc": "Neu bei KiwiDesk? Eine freundliche, einfache Anleitung: Installation, die Layouts, die Einstellungen-App und ob es das Richtige für dich ist.",
   "guide_meta_title": "KiwiDesk-Handbuch — ein ruhiger, aufgeräumter Mac in wenigen Minuten",
   "guide_on_this_page": "Auf dieser Seite",
-  "guide_profiles_callout_p": "Sobald du ein Profil gesichert hast, öffnet sich bei Bildschirmen, die es nicht kennt, das Fenster <strong>Neues Bildschirm-Setup</strong>. Wähle <strong>Verwenden</strong>, um diese Bildschirme zum angezeigten Profil hinzuzufügen, oder <strong>Kopieren…</strong>, um ihnen ein eigenes Profil zu geben. <strong>Später</strong> sichert nichts, und KiwiDesk fragt beim nächsten Mal wieder.",
+  "guide_profiles_callout_p": "Sobald du ein Profil gesichert hast, öffnet sich bei Bildschirmen, die keines deiner Profile kennt, das Fenster <strong>Neues Bildschirm-Setup</strong>, außer du hast für diese Anzahl an Bildschirmen ein bevorzugtes Profil festgelegt. Wähle <strong>Verwenden</strong>, um diese Bildschirme zum angezeigten Profil hinzuzufügen, oder <strong>Kopieren…</strong>, um ihnen ein eigenes Profil zu geben. <strong>Später</strong> sichert nichts, und KiwiDesk fragt beim nächsten Mal wieder.",
   "guide_profiles_callout_title": "Neue Bildschirme?",
   "guide_profiles_eyebrow": "Ein Mac, viele Arbeitsplätze",
   "guide_profiles_p1": "Ein Profil ist ein ganzes Setup, unter einem Namen gespeichert: deine Spaces, ihre Layouts, Abstände und Regeln. Behalte eines für konzentriertes Arbeiten und ein anderes zum Präsentieren, und wechsle mit <kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd>, wann immer sich dein Tag ändert.",

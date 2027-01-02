@@ -709,7 +709,7 @@ directory; any other caller passes an absolute one. CLI only — Lua
 cannot call them.
 
 :::unreleased
-### Log Files, Look Files and Resets
+### Log Files, Looks, Resets and Screen Numbers
 
 `export_log <path> [range]` writes the file the log's **Export…** in
 Settings writes, replacing a file already at that path. `range` is
@@ -819,7 +819,7 @@ closes it. See
 [look.show_picker](lua-reference.md#lookshow_picker).
 
 :::unreleased
-### Opening Windows
+### Opening Windows and Quitting
 
 `open_settings [page]` opens the Settings window and brings it to
 the front. See [open_settings](lua-reference.md#open_settings).

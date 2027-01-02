@@ -72,14 +72,12 @@ again whenever a profile that loads uses its current one.
 ```mermaid
 flowchart TD
     accTitle: What happens to the Spaces of a screen you unplug
-    accDescr: If the same profile stays live, the Spaces move to the screens that are left and go home when the screen is back. If a different profile goes live, each Space with windows is held on a screen that is left. It goes home once its screen and its profile are both back, and ends when its last window leaves.
-    U["You unplug a screen"] --> Q{"Does a different<br/>profile go live?"}
-    Q -->|"No"| M["Its Spaces move to<br/>the screens left"]
-    Q -->|"Yes"| S["Its Spaces with windows<br/>are held on a screen left"]
+    accDescr: If the same profile stays live, its Spaces move to the screens that are left and go home when the screen is back. If another profile or a built-in Standard goes live, each Space with windows is held on a screen that is left, and a temporary Space with windows is held either way. It goes home once its screen and its profile are both back, and ends when its last window leaves.
+    U["You unplug a screen"] --> Q{"Does another profile<br/>or a Standard go live?"}
+    Q -->|"No"| M["The profile's Spaces<br/>move to other screens"]
+    Q -->|"Yes"| S["Spaces with windows<br/>are held on another"]
     M -->|"screen back"| H["Home again,<br/>windows included"]
-    S -->|"screen and<br/>profile back"| H
-    S -->|"only the<br/>screen back"| K["On its own screen,<br/>still held"]
-    K -->|"profile back"| H
+    S -->|"screen and<br/>profile both back"| H
     S -->|"last window<br/>leaves"| G["The held<br/>Space ends"]
 ```
 

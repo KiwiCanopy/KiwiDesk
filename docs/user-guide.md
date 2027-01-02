@@ -252,6 +252,11 @@ configuration the other Macs use; turning it back on, or restoring
 a backup while it is on, asks which configuration to keep with
 Compare and Copy.
 
+The socket, the instance lock, the saved window arrangement,
+`machine.json` and `bindings.json` (your Desktop bindings) live in
+`~/Library/Application Support/KiwiDesk/` itself, so a synced
+config folder carries neither file; Reset All Settings clears both.
+
 ### Older Versions and Migration Copies
 
 When an update moves `gui.json`, a profile, your palettes or your
@@ -267,11 +272,6 @@ broke the JSON, say — is replaced by the next save that writes it,
 after the broken file is kept in the same folder with `.corrupt`
 added, one copy per file. A backup does not carry the folder, and
 Reset All Settings leaves it.
-
-The socket, the instance lock, the saved window arrangement,
-`machine.json` and `bindings.json` (your Desktop bindings) live in
-`~/Library/Application Support/KiwiDesk/` itself, so a synced
-config folder carries neither file; Reset All Settings clears both.
 
 An older KiwiDesk never writes over `gui.json`, a profile, your
 palettes or your looks once a newer one has saved them. It lists
@@ -1065,7 +1065,7 @@ bindings fire. ("Layer", not "mode": *mode* names a space's
 layout.)
 
 > **Upgrading and every shortcut is gone?** See [The gui.json
-> File](#the-guijson-file) for the `"modes"` → `"layers"` fix,
+> File](#what-guijson-holds) for the `"modes"` → `"layers"` fix,
 > before opening Settings.
 
 ### Your first run
@@ -1636,6 +1636,6 @@ exists and the app is managing tiling (check the banner).
 
 **Profile not loading after a screen change?**  
 See [Which Profile Loads](#which-profile-loads). For screens no
-profile holds, the New Screen Setup window asks which profile to use
-([One Profile on Every Screen
+profile holds, this Mac's default for that many screens loads; with
+no default, the New Screen Setup window asks ([One Profile on Every Screen
 Setup](#one-profile-on-every-screen-setup)).

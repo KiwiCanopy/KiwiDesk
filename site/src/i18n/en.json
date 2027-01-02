@@ -369,7 +369,7 @@
   "guide_meta_desc": "New to KiwiDesk? A friendly, plain-language walkthrough: installing, the layouts, the Settings app, and whether it's right for you.",
   "guide_meta_title": "KiwiDesk Guide — a calm, tidy Mac in a few minutes",
   "guide_on_this_page": "On this page",
-  "guide_profiles_callout_p": "Once you've saved a profile, connecting screens it doesn't know opens the <strong>New Screen Setup</strong> window. Choose <strong>Use</strong> to add these screens to the profile shown, or <strong>Copy…</strong> to give them a profile of their own. <strong>Later</strong> saves nothing, and KiwiDesk asks again next time.",
+  "guide_profiles_callout_p": "Once you've saved a profile, connecting screens none of your profiles knows opens the <strong>New Screen Setup</strong> window, unless you've set a default for that many screens. Choose <strong>Use</strong> to add these screens to the profile shown, or <strong>Copy…</strong> to give them a profile of their own. <strong>Later</strong> saves nothing, and KiwiDesk asks again next time.",
   "guide_profiles_callout_title": "New screens?",
   "guide_profiles_eyebrow": "One Mac, many desks",
   "guide_profiles_p1": "A profile is a whole setup saved under a name: your Spaces, their layouts, gaps and rules. Keep one for focused work and another for presenting, and switch with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd> whenever your day changes.",

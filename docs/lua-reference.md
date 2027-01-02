@@ -10843,8 +10843,7 @@ stays the number you wrote and
 Session values behave like the stack's per-window weights:
 never saved to a profile, gone when KiwiDesk quits, reseeded from config
 on a real mode change, `reload_config`, `load_profile` (or any
-other explicit profile/preset/GUI apply), a Desktop switch or
-screen change that loads a *different* profile, and dropped
+other explicit profile/preset/GUI apply), and dropped
 for a
 field the moment you set it explicitly — its global
 (`bsp.set_ratio_h`, `stack.set_master_ratio`,
