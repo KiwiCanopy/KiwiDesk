@@ -16,6 +16,7 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/ModifierGrabGeometry*.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+ClickProvenance*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Vision*.swift"
 ---
 
 # Input: the pointer tap, hover focus and own-window presses

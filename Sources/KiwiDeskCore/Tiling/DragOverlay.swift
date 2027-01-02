@@ -36,7 +36,7 @@ public final class DragOverlay {
         let frame: CGRect
         let look: DragMarkerLook
         let window: CGWindowID
-        let glass: Bool
+        let ground: SwitchPlateView.Ground
         let ink: CGColor
         let dark: Bool
     }
@@ -152,7 +152,10 @@ public final class DragOverlay {
             ),
             look: look,
             window: window,
-            glass: LiquidGlassGate.rendered(glass: look.storedGlass),
+            ground: SwitchPlateView.Ground(
+                shelf: look.shelf,
+                glass: LiquidGlassGate.rendered(glass: look.storedGlass)
+            ),
             ink: DragMarkerView.focusInk(look.focusColor).cgColor,
             dark: marker.panel.effectiveAppearance.bestMatch(
                 from: [.aqua, .darkAqua]

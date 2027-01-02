@@ -101,6 +101,36 @@ struct DragMarkerOrderTests {
         #expect(box.orders == [window.raw])
     }
 
+    /// The material wears the Fill at its own alpha, and at full alpha
+    /// under Reduce transparency: no glass in either.
+    @Test("Reduce transparency draws the ghost again without glass")
+    func reduceTransparencyRedraws() throws {
+        let (overlay, _) = makeOverlay(reported: true)
+        defer { overlay.hideAll() }
+        var shelf = KiwiShelf()
+        shelf.tintHubAndPlates = true
+        shelf.fillColor = "#14201C80"
+        let tinted = DragMarkerLook(
+            cornerRadius: 8,
+            focusColor: look.focusColor,
+            shelf: shelf,
+            storedGlass: false
+        )
+        func alpha(reduce: Bool) throws -> CGFloat {
+            LiquidGlassGate.pinning(reduce: reduce) {
+                overlay.showGhost(
+                    at: slot,
+                    look: tinted,
+                    beneath: window.raw
+                )
+            }
+            let frost = overlay.ghost?.plate?.ground.frost
+            return try #require(frost).alpha
+        }
+        #expect(try alpha(reduce: false) < 1)
+        #expect(try alpha(reduce: true) == 1)
+    }
+
     /// A ring or a dim plate goes directly beneath the window in
     /// hand, over the markers, and no reorder event says so.
     @Test("a ring pass puts the shown markers back on top")
