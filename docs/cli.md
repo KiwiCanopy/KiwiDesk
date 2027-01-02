@@ -1557,7 +1557,7 @@ which follows macOS's own Natural scrolling
 the KiwiShelf expand on a Space switch, and
 `animations.set_on_reveal` and `animations.set_reveal_duration` a
 hidden bar's reveal; see
-[animations.set_on_expand](lua-reference.md#animationsset_on_expand).
+[animations.set_on_expand](lua-reference.md#animationsset_on_expand-animationsset_expand_duration).
 
 Both durations refuse `0` and below with `a duration must be above
 0; …`, naming the `set_on_*` verb that turns the motion off.

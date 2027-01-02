@@ -781,7 +781,7 @@ focused window's ring bumps.
 
 It is **Go to last Space** under Settings ▸ Shortcuts, with no key
 by default; the trackpad's three-finger tap runs it
-([trackpad gestures](#trackpad-gestures)).
+([trackpad gestures](#gestures)).
 
 **Example:**
 
