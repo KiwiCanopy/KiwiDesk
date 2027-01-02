@@ -10,6 +10,13 @@ final class SpaceOverviewModel {
     struct Doors {
         var overview: () -> DesktopOverview
         var desk: (SpaceID, WindowID?) -> SpaceDesk?
+        /// The bars a Space shows at rest.
+        var shelf: (SpaceID) -> SpaceShelf? = { _ in nil }
+        /// One of them as drawn for a screen, an old one where it is
+        /// the same.
+        var picture:
+            (SpaceShelf, Int, DisplayID, [SpaceShelfPicture])
+                -> SpaceShelfPicture? = { _, _, _, _ in nil }
         /// What a drop of a window does at a place of a Space, or in
         /// it for none.
         var landing:
@@ -229,6 +236,7 @@ final class SpaceOverviewModel {
         guard let desk = doors.desk(id, focus) else { return nil }
         if let space = known[id] {
             space.read(line: line, desk: desk, focus: focus)
+            space.bars.owe()
             return space
         }
         return SpaceOverviewSpace(

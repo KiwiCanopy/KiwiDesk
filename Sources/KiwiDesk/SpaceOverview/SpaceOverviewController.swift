@@ -25,6 +25,7 @@ final class SpaceOverviewController: NSObject {
         /// Drawn at least once: its pictures came or the wait ended.
         var isDrawn = false
         var sink: UUID?
+        var fontSet: NSObjectProtocol?
         var wants: [WindowPictures.Want] = []
     }
 
@@ -100,6 +101,7 @@ final class SpaceOverviewController: NSObject {
         wire(opening)
         model.latchOpener(heldModifiers())
         askFirst()
+        prepareShelves()
         for panel in opening.panels { panel.orderFrontRegardless() }
         let current = number
         handBack.present(opening.keys) { [weak self] in
@@ -135,6 +137,15 @@ final class SpaceOverviewController: NSObject {
         SpaceOverviewModel.Doors(
             overview: { [core] in core.desktopOverview(on: hub) },
             desk: { [core] in core.spaceDesk(of: $0, focusing: $1) },
+            shelf: { [core] in core.spaceShelf(of: $0) },
+            picture: { [weak self] in
+                $0.picture(
+                    $1,
+                    scale: self?.pixels(on: $2) ?? 2,
+                    appearance: NSApp.effectiveAppearance,
+                    among: $3
+                )
+            },
             landing: { [core] in core.overviewLanding($0, at: $1, in: $2) },
             preview: { [core] in
                 core.overviewPreview(of: $0, at: $1, in: $2, focusing: $3)

@@ -57,7 +57,7 @@ private func desk(
 private func shelf(
     _ core: KiwiCore,
     _ look: TilingSettings
-) throws -> LookCardShelfView? {
+) throws -> HostedShelfView? {
     core.lookCardShelf(on: try desk(core, look), wearing: look)
 }
 

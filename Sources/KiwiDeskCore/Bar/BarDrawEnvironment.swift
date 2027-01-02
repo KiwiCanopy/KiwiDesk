@@ -5,8 +5,9 @@ import AppKit
 /// draw-time read belongs here or the skip keeps the old drawing
 /// (bars.md). Read once per show; every field is cheap.
 struct BarDrawEnvironment: Equatable {
-    /// Liquid Glass after Reduce transparency (#1374).
-    let glass: Bool
+    /// Takes Liquid Glass away and makes a Fill opaque (#1374), which
+    /// it does before macOS 26 too.
+    let reducesTransparency: Bool
     /// Bumped by `BarFont.invalidate` when the font set changes.
     let fonts: Int
     /// The system accent, the fallback of an unparseable colour.
@@ -16,7 +17,7 @@ struct BarDrawEnvironment: Equatable {
 
     @MainActor static var current: BarDrawEnvironment {
         BarDrawEnvironment(
-            glass: LiquidGlassGate.drawsGlass,
+            reducesTransparency: LiquidGlassGate.reducesTransparency,
             fonts: BarFont.generation,
             accent: NSColor.controlAccentColor
                 .usingColorSpace(.sRGB)
