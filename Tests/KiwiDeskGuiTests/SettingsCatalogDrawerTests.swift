@@ -18,10 +18,10 @@ struct SettingsCatalogDrawerTests {
         // Monitor fingerprints are per-display readouts, labelled
         // by the display.
         "monitors.advanced.title",
-        // The Desktop moves' and Track families' rows are
+        // The Desktop moves' and column families' rows are
         // `.dynamic` (#2655, #1440); the door is a searchable name.
         "shortcuts.desktops.move",
-        "shortcuts.tracks.move",
+        "shortcuts.columns.move",
         // Profiles per macOS Desktop: one binding row per Desktop,
         // `.dynamic`, since the switch cue left for Shortcuts ▸
         // macOS Desktops (#2655). A row under a count the Screen
