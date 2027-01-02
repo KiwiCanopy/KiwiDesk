@@ -106,8 +106,7 @@ extension LayoutSchematicView {
             slotSize: settings.scrolling.slotSize,
             placement: settings.scrolling.newWindowPlacement,
             fillWhenAlone: settings.scrolling.fillWhenAlone,
-            joinsFocused: settings.scrolling.sharedTracks
-                && settings.scrolling.newWindow == .focusedTrack,
+            joinsFocused: settings.scrolling.joinsFocusedColumn,
             windows: windows,
             scale: scale,
             focusStep: motion.focus

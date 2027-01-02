@@ -28,6 +28,8 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Issue.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Areas.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ZOrder.swift"
+  - "Sources/KiwiDeskCore/Layouts/ScrollRow.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ColumnResize.swift"
 ---
 
 # Overflow runs and parked windows
@@ -114,3 +116,6 @@ family's shared rules and its index.
   differently (`ParkCornerScoringTests`).
   `ScreenNeighborsPlumbingTests` pins the threading and the
   default; `ScrollingBlockedEdgeTests` the clamp forms.
+- **A Scrolling column plates nothing: a member's learned minimum is its
+  floor in the run (#4619).** A cell plate answers a cell that cannot
+  grow, and the column has its "+n" instead.

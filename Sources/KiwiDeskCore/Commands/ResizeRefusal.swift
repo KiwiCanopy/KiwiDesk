@@ -34,6 +34,9 @@ enum ResizeRefusal: Equatable {
     /// cell already filling the axis (#2707), which the wording
     /// tells apart and no consumer acts on.
     case ownMaximum(WindowID, axis: String, atBoundary: Bool)
+    /// A shrink of a Scrolling slot whose row stretches to fill the
+    /// screen whatever the slot is (#4619).
+    case rowFillsScreen(WindowID, axis: String)
     /// A press stopped at the largest or smallest share the ratio or
     /// weight it moves can give (#3643): a BSP split's 0.1/0.9 bound,
     /// or Stack's and Track's weight range, with the windows above
@@ -93,7 +96,7 @@ extension ResizeRefusal {
     var window: WindowID {
         switch self {
         case .ownMinimum(let id, _, _), .ownMaximum(let id, _, _),
-            .ratioLimit(let id, _, _),
+            .ratioLimit(let id, _, _), .rowFillsScreen(let id, _),
             .noAxisHere(let id, _), .nothingToDivide(let id, _),
             .gridNoOtherTrack(let id, _), .layoutHasNoResize(let id),
             .windowIsFullscreen(let id),
@@ -112,7 +115,7 @@ extension ResizeRefusal {
     var axis: String? {
         switch self {
         case .ownMinimum(_, let axis, _), .ownMaximum(_, let axis, _),
-            .ratioLimit(_, let axis, _),
+            .ratioLimit(_, let axis, _), .rowFillsScreen(_, let axis),
             .noAxisHere(_, let axis), .gridNoOtherTrack(_, let axis):
             axis
         case .neighborMinimum(_, _, let axis, _, _):
@@ -136,7 +139,7 @@ extension ResizeRefusal {
     var bumpDirection: Direction? {
         switch self {
         case .ownMinimum(_, let axis, _), .ownMaximum(_, let axis, _),
-            .ratioLimit(_, let axis, _):
+            .ratioLimit(_, let axis, _), .rowFillsScreen(_, let axis):
             axis == "y" ? .down : .right
         case .neighborMinimum(_, _, let axis, _, _):
             axis == "y" ? .down : .right

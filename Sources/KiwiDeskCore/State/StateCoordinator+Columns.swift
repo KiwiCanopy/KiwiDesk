@@ -5,9 +5,9 @@ import Foundation
 extension StateCoordinator {
     /// Whether a window new to `space` shares its focused column.
     func joinsFocusedColumn(in space: SpaceID) -> Bool {
-        let params = (scrollingParams.override[space] ?? ScrollingOverride())
+        (scrollingParams.override[space] ?? ScrollingOverride())
             .resolved(onto: scrollingParams)
-        return params.sharedTracks && params.newWindow == .focusedTrack
+            .joinsFocusedColumn
     }
 
     /// The labels of `space`'s windows that are away.
@@ -73,9 +73,7 @@ extension StateCoordinator {
                 guard rememberedSpaces[id]?.space == space else { continue }
                 departedSlots[id]?.column = column
             } else if workspaces[space]?.windows.contains(id) == true {
-                workspaces.withSpace(space) {
-                    $0.sharedColumns[id] = column
-                }
+                workspaces.withSpace(space) { $0.label(id, column) }
             }
         }
     }

@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import Testing
@@ -223,7 +224,10 @@ struct ScrollColumnCommandTests {
         )
     }
 
-    @Test("resize across the row changes a shared window's part alone")
+    @Test(
+        "resize across the row changes a shared window's part alone",
+        .enabled(if: NSScreen.main != nil)
+    )
     func resize() {
         let space = desk("1 23 4", focus: 2)
         let slot = core.tiler.settings.scrolling.slotSize
@@ -249,7 +253,19 @@ struct ScrollColumnCommandTests {
         #expect(core.state.workspaces[space]?.sharedColumns.isEmpty == true)
     }
 
-    @Test("A stretched row refuses a shrink and keeps its stored size")
+    @Test("focus_space_window walks every window of a shared column")
+    func walk() {
+        let space = desk("1 23 4", focus: 1)
+        for landing in [2, 3, 4, 1] {
+            #expect(run("focus_space_window", .string("next")))
+            #expect(core.state.workspaces[space]?.focused == id(landing))
+        }
+    }
+
+    @Test(
+        "A full row refuses a shrink and keeps its stored size",
+        .enabled(if: NSScreen.main != nil)
+    )
     func stretchedShrink() {
         let space = desk("1 2 3", focus: 2)
         core.execute("scroll.set_slot_size", args: [.string("20%")])

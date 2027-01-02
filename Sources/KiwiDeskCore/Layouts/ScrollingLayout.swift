@@ -85,6 +85,8 @@ public struct ScrollingLayout: LayoutSystem {
         let along: CGFloat
         let size: CGFloat
         let spans: [CGFloat]
+        /// Whether a smaller size would draw the same full row (#4619).
+        let holdsFull: Bool
         let positions: [CGFloat]
         let rowLength: CGFloat
         let subject: WindowID?
@@ -118,7 +120,7 @@ public struct ScrollingLayout: LayoutSystem {
                 context.minWindowSize.along(horizontal: horizontal)
             )
         )
-        let spans = Self.spans(
+        let (spans, holdsFull) = Self.spans(
             of: windows,
             size: size,
             along: along,
@@ -141,6 +143,7 @@ public struct ScrollingLayout: LayoutSystem {
             along: along,
             size: size,
             spans: spans,
+            holdsFull: holdsFull,
             positions: positions,
             rowLength: rowLength,
             subject: subject,

@@ -64,6 +64,43 @@ struct ScrollFillTests {
         #expect(widths(3, context) == [400, 400, 400])
     }
 
+    @Test("Only a row that stays full at a smaller slot refuses a shrink")
+    func holdsFull() {
+        func holds(
+            _ slot: CGFloat,
+            _ anchor: ScrollingParams.Anchor = .follow,
+            fills: Bool = true,
+            floor: CGFloat? = nil
+        ) -> Bool {
+            var context = context(anchor, fills: fills)
+            context.scrolling.slotSize = .points(slot)
+            if let floor {
+                context.sizeBounds[tiled[1]] = EffectiveSizeBound(
+                    width: [
+                        .init(asked: slot, answered: floor),
+                        .init(asked: slot - 50, answered: floor),
+                    ],
+                    height: []
+                )
+            }
+            return ScrollingLayout.holdsFull(tiled, in: context)
+        }
+        let short = holds(200)
+        #expect(short)
+        // Exactly full: a smaller slot draws this row again.
+        let exact = holds(320)
+        #expect(exact)
+        let long = holds(400)
+        #expect(!long)
+        // One app's minimum overflows the row, which then follows.
+        let pinned = holds(300, floor: 500)
+        #expect(!pinned)
+        let centered = holds(200, .center)
+        #expect(!centered)
+        let off = holds(200, fills: false)
+        #expect(!off)
+    }
+
     @Test("The others take what a window refuses")
     func refusal() {
         var context = context(.follow)

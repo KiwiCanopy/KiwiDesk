@@ -156,13 +156,6 @@ extension KiwiCore {
             ),
             drawnAlong
         )
-        // A stretched row stays full at any smaller slot, so a shrink
-        // would only move the stored size unseen (#4619).
-        if delta < 0, let focused = space.focused, let engineDrawn,
-            engineDrawn > capped + 0.5, rowStretches(space)
-        {
-            return refuseShrinkWhileFilled(focused)
-        }
         let consumed =
             axis == "x"
             ? bound?.consumedWidth(asking: capped)
@@ -175,7 +168,8 @@ extension KiwiCore {
             configured: configured,
             globalMin: CGFloat(effectiveMin),
             appMin: appMin,
-            appMax: appMax.map { CGFloat($0) }
+            appMax: appMax.map { CGFloat($0) },
+            rowFills: rowHoldsFull(space)
         )
         if let focused = space.focused {
             switch outcome.refusal {
@@ -189,6 +183,8 @@ extension KiwiCore {
                 )
             case .ownMaximum:
                 refuseGrowAtMaximum(focused, axis: axis)
+            case .rowFills:
+                refuseShrinkOfFullRow(focused, axis: axis)
             case nil:
                 break
             }

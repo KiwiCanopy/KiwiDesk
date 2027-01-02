@@ -31,7 +31,7 @@ extension ResizeRefusal {
     /// no error.
     var pillSymbol: String {
         switch self {
-        case .ownMinimum, .neighborMinimum:
+        case .ownMinimum, .neighborMinimum, .rowFillsScreen:
             "arrow.down.right.and.arrow.up.left"
         case .ownMaximum:
             "arrow.up.left.and.arrow.down.right"
@@ -91,6 +91,8 @@ extension ResizeRefusal {
             grows
                 ? L("resize.share_max_reached", "Largest share reached")
                 : L("resize.share_min_reached", "Smallest share reached")
+        case .rowFillsScreen:
+            L("scroll.pill.filled", "Stays this size to fill the screen")
         case .noAxisHere(_, let axis):
             axis == "y"
                 ? L(

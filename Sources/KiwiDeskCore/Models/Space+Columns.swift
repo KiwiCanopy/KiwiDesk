@@ -4,7 +4,9 @@ import Foundation
 /// label alone in the row stays: its mate may be away and comes
 /// back to it.
 extension Space {
-    /// The members that carry `window`'s label, itself among them.
+    /// The members that carry `window`'s label, itself among them,
+    /// wherever they stand; `ColumnID.columns` says what is drawn as
+    /// one column.
     func columnMates(of window: WindowID) -> [WindowID] {
         guard let label = sharedColumns[window] else { return [window] }
         return windows.filter { sharedColumns[$0] == label }
@@ -127,6 +129,7 @@ extension Space {
         else { return false }
         columns.swapAt(at, at + delta)
         rewrite(Array(columns.joined()), over: tiled)
+        gatherColumns()
         return true
     }
 
@@ -163,10 +166,10 @@ extension Space {
         }
     }
 
-    /// Settles the label of windows a reorder moved as one block to
-    /// where they stand in `order`, the tiled row: between two mates
-    /// they join that column, beside their own they stay, and a whole
-    /// column keeps its label anywhere else.
+    /// Settles the columns after a reorder moved a block to where it
+    /// stands in `order`, the tiled row: between two mates it joins
+    /// that column; a part no longer beside its mates leaves them; a
+    /// whole column stays one anywhere.
     mutating func settleColumn(
         of moved: [WindowID],
         in order: [WindowID]
@@ -175,26 +178,54 @@ extension Space {
             let start = order.firstIndex(where: moved.contains),
             let end = order.lastIndex(where: moved.contains)
         else { return }
-        func label(_ index: Int) -> ColumnID? {
-            order.indices.contains(index)
-                ? sharedColumns[order[index]] : nil
+        if start > 0, end + 1 < order.count,
+            let label = sharedColumns[order[start - 1]],
+            sharedColumns[order[end + 1]] == label
+        {
+            for window in moved { sharedColumns[window] = label }
+        } else {
+            var seats: [ColumnID: [WindowID]] = [:]
+            let columns = ColumnID.columns(of: order, labels: sharedColumns)
+            // A column's unmoved part is its seat, else its first one.
+            for column in columns.filter({ !$0.allSatisfy(moved.contains) })
+                + columns
+            {
+                guard let label = sharedColumns[column[0]] else { continue }
+                if let seat = seats[label], seat != column {
+                    for id in column { sharedColumns[id] = nil }
+                } else {
+                    seats[label] = column
+                }
+            }
         }
-        let before = label(start - 1)
-        let after = label(end + 1)
-        let enclosing = before == after ? before : nil
-        for window in moved {
-            guard let own = sharedColumns[window] else {
-                sharedColumns[window] = enclosing
+        gatherColumns()
+    }
+
+    /// Moves every window off the inside of a column it is not in: a
+    /// rewrite of the tiled slots leaves the others where they were,
+    /// and a float inside would split the column once it tiles.
+    mutating func gatherColumns() {
+        guard !sharedColumns.isEmpty else { return }
+        for window in windows {
+            guard let index = windows.firstIndex(of: window) else {
                 continue
             }
-            if let enclosing {
-                sharedColumns[window] = enclosing
-            } else if own != before, own != after,
-                !columnMates(of: window).allSatisfy(moved.contains)
-            {
-                sharedColumns[window] = nil
-            }
+            windows.remove(at: index)
+            let slot = ColumnID.slot(
+                index,
+                in: windows,
+                column: sharedColumns[window],
+                labels: sharedColumns,
+                side: .after
+            )
+            windows.insert(window, at: slot)
         }
+    }
+
+    /// Gives a member the label a record holds for it. It moves
+    /// nothing: the record's row is replayed before its labels.
+    mutating func label(_ window: WindowID, _ column: ColumnID) {
+        sharedColumns[window] = column
     }
 
     /// Ends every shared column: each window has its own, in order.

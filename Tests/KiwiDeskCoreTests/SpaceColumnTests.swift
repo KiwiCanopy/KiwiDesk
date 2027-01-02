@@ -180,6 +180,10 @@ struct SpaceColumnTests {
             ([2], "13452", "1 34 5 2"),
             ([2, 3, 4], "15234", "1 5 234"),
             ([2, 3], "14523", "1 4 5 2 3"),
+            ([4, 5], "14523", "1 4 5 23"),
+            ([5, 2], "15234", "1 5 234"),
+            ([1, 2], "34125", "34 1 2 5"),
+            ([4, 5], "45123", "4 5 1 23"),
         ]
     )
     func barReorder(moved: [Int], stream: String, expected: String) {
@@ -190,6 +194,27 @@ struct SpaceColumnTests {
             moving: moved.map(id)
         )
         #expect(row(space) == expected)
+    }
+
+    @Test("A rewrite leaves no float inside a shared column")
+    func floatsStayOutside() {
+        let float = id(9)
+        let start = space("1 9 23 4")
+        var swapped = start
+        #expect(
+            swapped.swapColumns(id(1), delta: 1, isTiled: { $0 != float })
+        )
+        #expect(row(swapped) == "9 23 1 4")
+        var pushed = start
+        #expect(pushed.push(id(1), to: id(4), in: [1, 2, 3, 4].map(id)))
+        #expect(row(pushed) == "9 23 4 1")
+        var dropped = start
+        dropped.reorder(
+            tiled: [2, 3, 4, 1].map(id),
+            among: Set([1, 2, 3, 4].map(id)),
+            moving: [id(1)]
+        )
+        #expect(row(dropped) == "9 23 4 1")
     }
 
     @Test("A head that leaves and returns finds its column", arguments: 0..<6)

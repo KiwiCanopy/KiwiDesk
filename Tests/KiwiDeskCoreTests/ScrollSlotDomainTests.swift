@@ -18,7 +18,8 @@ struct ScrollSlotDomainTests {
         configured: CGFloat? = nil,
         globalMin: CGFloat = 300,
         appMin: CGFloat? = nil,
-        appMax: CGFloat? = nil
+        appMax: CGFloat? = nil,
+        rowFills: Bool = false
     ) -> ScrollSlotDomain.Outcome {
         ScrollSlotDomain.decide(
             delta: delta,
@@ -29,8 +30,34 @@ struct ScrollSlotDomainTests {
             configured: configured ?? stored,
             globalMin: globalMin,
             appMin: appMin,
-            appMax: appMax
+            appMax: appMax,
+            rowFills: rowFills
         )
+    }
+
+    @Test("A full row refuses a shrink, the app's minimum first")
+    func fullRowRefusesShrink() {
+        func shrink(_ rowFills: Bool, appMin: CGFloat? = nil)
+            -> ScrollSlotDomain.Outcome
+        {
+            decide(
+                delta: -50,
+                stored: 400,
+                drawnFocused: 575,
+                appMin: appMin,
+                rowFills: rowFills
+            )
+        }
+        #expect(shrink(true) == .init(write: nil, refusal: .rowFills))
+        #expect(shrink(false).write == 350)
+        #expect(shrink(true, appMin: 575).refusal == .ownMinimum)
+        let grown = decide(
+            delta: 50,
+            stored: 400,
+            drawnFocused: 575,
+            rowFills: true
+        )
+        #expect(grown.write == 625)
     }
 
     @Test("A grow at the window's maximum refuses in place")

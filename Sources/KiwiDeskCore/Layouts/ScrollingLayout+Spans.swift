@@ -19,14 +19,15 @@ extension ScrollingLayout {
     /// Each window's span at the row's `size`, a refused size
     /// consumed (#677). Under `follow` a row with room to spare
     /// stretches to fill the screen, where the fill switch is on
-    /// (#4619); a fixed anchor fills a single column alone.
+    /// (#4619); a fixed anchor fills a single column alone. `holds`
+    /// says a smaller size would draw the same full row.
     static func spans(
         of windows: [WindowID],
         size: CGFloat,
         along: CGFloat,
         gap: CGFloat,
         context: LayoutContext
-    ) -> [CGFloat] {
+    ) -> (spans: [CGFloat], holds: Bool) {
         let horizontal = context.scrolling.axisIsHorizontal
         func span(_ index: Int, _ size: CGFloat) -> CGFloat {
             context.slotSpan(
@@ -37,10 +38,11 @@ extension ScrollingLayout {
         }
         var spans = windows.indices.map { span($0, size) }
         let room = along - gap * CGFloat(windows.count - 1)
-        guard context.scrolling.fillWhenAlone,
-            context.scrolling.anchor.keepsRowOnScreen,
-            spans.reduce(0, +) < room
-        else { return spans }
+        let set = spans.reduce(0, +)
+        guard context.scrolling.stretchesShortRow,
+            set <= room + edgeTolerance
+        else { return (spans, false) }
+        guard set < room else { return (spans, true) }
         // A slot that answers another size than its share keeps the
         // answer, and the rest divide what it leaves.
         var open = Array(windows.indices)
@@ -53,6 +55,24 @@ extension ScrollingLayout {
             guard !fixed.isEmpty else { break }
             open.removeAll { fixed.contains($0) }
         }
-        return spans
+        return (spans, true)
+    }
+
+    /// Whether `windows` lie in several columns that fill the screen
+    /// at any smaller size too, so a shrink would change nothing.
+    static func holdsFull(
+        _ windows: [WindowID],
+        in context: LayoutContext
+    ) -> Bool {
+        if let row = ScrollRow(windows, in: context) {
+            return holdsFull(row.standIns, in: row.context)
+        }
+        guard windows.count > 1 else { return false }
+        return metrics(
+            for: windows,
+            context: context,
+            area: context.usable,
+            horizontal: context.scrolling.axisIsHorizontal
+        ).holdsFull
     }
 }

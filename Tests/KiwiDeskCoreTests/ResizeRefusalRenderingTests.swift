@@ -55,6 +55,10 @@ struct ResizeRefusalRenderingTests {
                 anchorApp: "App2"
             ).bumpDirection == .down
         )
+        #expect(
+            ResizeRefusal.rowFillsScreen(window, axis: "x")
+                .bumpDirection == .right
+        )
         // No wall: these three say a limit does not exist.
         #expect(
             ResizeRefusal.noAxisHere(window, axis: "y")

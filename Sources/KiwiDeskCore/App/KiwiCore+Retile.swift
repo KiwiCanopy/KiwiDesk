@@ -74,6 +74,7 @@ extension KiwiCore {
         let retired = retireEndedFills()  // #2448
         fitOpenedPlates()  // #3822, ahead of the motion it arms
         armPlateMotion()  // #3808
+        endUnsharedColumns()  // #4619, ahead of the pan's row check
         let owesRestack = endRowPanIfRowChanged()  // #4515
         defer { if owesRestack { scheduleZOrderRestore() } }
         // Ambient motion waits for the hand to rest (#804): the pass
@@ -128,7 +129,6 @@ extension KiwiCore {
         tiler.withForcedPass(pass.probes) {
             healTrackSessionWeights()
         }
-        endUnsharedColumns()  // #4619
         // A space entering floating mode inherits the previous
         // layout's frames (#1177): seed the out-of-bounds members
         // a gather target, ahead of the strand net so a corner

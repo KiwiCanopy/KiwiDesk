@@ -62,6 +62,7 @@ struct ResizeRefusalSymbolTests {
             // #3643: a ratio or weight stopped at its stored limit.
             .ratioLimit(window, axis: "x", grows: true),
             .ratioLimit(window, axis: "x", grows: false),
+            .rowFillsScreen(window, axis: "x"),  // #4619
             // #2972: a move stopped, each way.
             .moveAtBoundary(window, direction: .left),
             .moveAtBoundary(window, direction: .right),

@@ -65,8 +65,8 @@ extension KiwiCore {
                 focused,
                 target,
                 step: step,
-                column: columns[at],
-                among: Array(columns.joined()),
+                column: at,
+                of: columns,
                 space: space
             )
         } else {
@@ -125,16 +125,18 @@ extension KiwiCore {
 
     /// The swap's commit. Round an end, a step inside a column pushes
     /// the window there and its mates close up; a window alone in its
-    /// column goes to the row's other end, a column of its own
+    /// column goes past the one it lands on, a column of its own
     /// (#3755). Every other swap trades places.
     private func commitColumnSwap(
         _ focused: WindowID,
         _ target: WindowID,
         step: Int,
-        column: [WindowID],
-        among tiled: [WindowID],
+        column at: Int,
+        of columns: [[WindowID]],
         space: Space
     ) {
+        let tiled = Array(columns.joined())
+        let column = columns[at]
         guard let from = tiled.firstIndex(of: focused),
             let to = tiled.firstIndex(of: target),
             Self.isWrap(from: from, to: to, step: step)
@@ -142,7 +144,8 @@ extension KiwiCore {
         if column.contains(target) {
             pushWrap(focused, to: target, in: column, space: space)
         } else if column.count == 1,
-            let end = step > 0 ? tiled.first : tiled.last
+            let landing = columns.first(where: { $0.contains(target) }),
+            let end = step > 0 ? landing.first : landing.last
         {
             pushWrap(focused, to: end, in: tiled, space: space)
         } else {

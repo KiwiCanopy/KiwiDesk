@@ -25,6 +25,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+ArrivalStage.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AwayBootSeed.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+Columns.swift"
 ---
 
 # Snapshots, restarts and restore

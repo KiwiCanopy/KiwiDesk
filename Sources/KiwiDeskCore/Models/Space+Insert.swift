@@ -50,9 +50,8 @@ extension Space {
     }
 
     /// Where a member of `rank` goes in `members`: before the
-    /// first one ranked above it, else last. The one copy the
-    /// fold and the away-member merge (#1146) share.
-    public static func rankedInsertionIndex(
+    /// first one ranked above it, else last.
+    private static func rankedInsertionIndex(
         rank: Int,
         in members: [WindowID],
         ranks: [WindowID: Int]
@@ -64,7 +63,8 @@ extension Space {
 
     /// `rankedInsertionIndex` past the shared columns (#4619): among
     /// the mates `column` still has in `members`, else off the inside
-    /// of any other column.
+    /// of any other column. The one copy the fold, the held row and
+    /// the away-member merge (#1146) share.
     static func rankedSlot(
         rank: Int,
         in members: [WindowID],

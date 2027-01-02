@@ -17,7 +17,7 @@ struct ScrollFillPreviewTests {
         context.scrolling.anchor = .follow
         context.scrolling.fillWhenAlone = true
         let windows = (1...count).map { WindowID(UInt32($0)) }
-        let spans = ScrollingLayout.spans(
+        let (spans, _) = ScrollingLayout.spans(
             of: windows,
             size: size,
             along: 1000,

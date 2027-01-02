@@ -17,8 +17,8 @@ extension KiwiCore {
     }
 
     /// Ends the shared columns of every Space whose setting is off:
-    /// its row, the windows away from it and its undo steps alike, so
-    /// none brings one back.
+    /// its row, the windows away from it and its undo steps alike, an
+    /// open one too, so none brings one back.
     func endUnsharedColumns() {
         for space in state.workspaces.allSpaces
         where space.mode == .scrolling && !sharesColumns(space.id) {
@@ -27,6 +27,7 @@ extension KiwiCore {
             }
             state.forgetDepartedColumns(in: space.id)
             let id = space.id
+            layoutHistory.pending?.before[id]?.sharedColumns = [:]
             guard layoutHistory.history.holdsColumns(id) else { continue }
             layoutHistory.history.rebase { side, arrangement in
                 guard side == id else { return arrangement }
@@ -97,26 +98,17 @@ extension KiwiCore {
         return .ok()
     }
 
-    /// Whether `space`'s row may stretch its columns to fill the screen,
-    /// more than one of them.
-    func rowStretches(_ space: Space) -> Bool {
-        let params = tiler.settings.resolvedScrolling(for: space.id)
-        return params.fillWhenAlone && params.anchor.keepsRowOnScreen
-            && scrollColumns(of: space).count > 1
-    }
-
-    func refuseShrinkWhileFilled(_ window: WindowID) {
-        let drawn = flashRefusalPill(
-            window,
-            text: L(
-                "scroll.pill.filled",
-                "Stays this size to fill the screen"
-            ),
-            symbol: "arrow.left.and.right",
-            announce: true
+    /// Whether `space`'s row stays full on its screen at any smaller
+    /// slot.
+    func rowHoldsFull(_ space: Space) -> Bool {
+        guard let screen = TilingEngine.screen(for: space.id, in: state)
+        else { return false }
+        let input = tiler.layoutInput(
+            state: state,
+            space: space,
+            screen: screen
         )
-        if drawn { soundRefusal() }
-        keys.endGlide()
+        return ScrollingLayout.holdsFull(input.tiled, in: input.context)
     }
 
     /// The pill a column command draws while the setting is off.

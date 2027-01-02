@@ -4,7 +4,7 @@ import Foundation
 /// family row): one step of the walk family — the active Space's
 /// next or previous window, along the row on Scrolling and Monocle,
 /// in the Space's own order elsewhere. It runs the pan's own step
-/// (`stepScrollPan`), so a split direction pre-filled with it does
+/// (`walkWindows`), so a split direction pre-filled with it does
 /// what the family did.
 extension KiwiCore {
     func focusSpaceWindow(_ args: [JSONValue]) -> CommandResponse {
@@ -15,7 +15,7 @@ extension KiwiCore {
             state.focusAnchor(of: space) != nil
         else { return .fail("no focused window") }
         let step = direction == .next ? 1 : -1
-        guard stepScrollPan(space, by: step, swipe: nil) else {
+        guard walkWindows(space, by: step) else {
             return .fail("no window to focus that way")
         }
         return .ok()

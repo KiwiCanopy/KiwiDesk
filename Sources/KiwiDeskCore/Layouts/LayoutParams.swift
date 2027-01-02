@@ -141,6 +141,16 @@ public struct ScrollingParams: Sendable, Equatable, Codable,
     public var sharedTracks = true
     /// Where a new window goes while columns can be shared.
     public var newWindow: NewWindow = .ownTrack
+
+    /// Whether several columns stretch while they leave room (#4619).
+    public var stretchesShortRow: Bool {
+        fillWhenAlone && anchor.keepsRowOnScreen
+    }
+
+    /// Whether a new window shares the focused column (#4619).
+    public var joinsFocusedColumn: Bool {
+        sharedTracks && newWindow == .focusedTrack
+    }
     /// Counts columns, or the windows inside the focused one under
     /// `.focusedTrack`.
     public var newWindowPlacement: SpawnPlacement = .afterFocused

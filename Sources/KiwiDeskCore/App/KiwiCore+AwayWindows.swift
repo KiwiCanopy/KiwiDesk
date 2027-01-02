@@ -317,12 +317,9 @@ extension KiwiCore {
 }
 
 extension KiwiCore {
-    /// `base` with the space's away members inserted by the rank
-    /// they will return in — the fold's own insert
-    /// (`Space.insert(_:rank:ranks:)`), so the Open-or-Focus ring
-    /// walks the row as the return will rebuild it. NOT for a bar
-    /// derivation: the bar draws the Desktop in front of the user
-    /// (#1228).
+    /// `base` with the space's away members where the fold's own
+    /// insert (`Space.rankedSlot`) will put them back. NOT for a bar
+    /// derivation: the bar draws the Desktop before the user (#1228).
     func withAwayMembers(
         _ base: [WindowID],
         of space: SpaceID
@@ -330,6 +327,7 @@ extension KiwiCore {
         let away = awayMembers(of: space)
         guard !away.isEmpty else { return base }
         var members = base
+        let labels = state.allColumns(of: space)
         for id in away where !members.contains(id) {
             guard let rank = state.departedSlots[id]?.rank else {
                 members.append(id)
@@ -337,10 +335,12 @@ extension KiwiCore {
             }
             members.insert(
                 id,
-                at: Space.rankedInsertionIndex(
+                at: Space.rankedSlot(
                     rank: rank,
                     in: members,
-                    ranks: state.departedRanks
+                    ranks: state.departedRanks,
+                    column: labels[id],
+                    labels: labels
                 )
             )
         }

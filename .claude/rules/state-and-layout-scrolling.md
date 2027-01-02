@@ -15,6 +15,12 @@ paths:
   - "Sources/KiwiDeskCore/Models/Space+Place.swift"
   - "Sources/KiwiDeskCore/Models/Space+Rekey.swift"
   - "Sources/KiwiDeskCore/Models/Space+StackZones.swift"
+  - "Sources/KiwiDeskCore/Models/Space+Insert.swift"
+  - "Sources/KiwiDeskCore/Models/Space+Columns.swift"
+  - "Sources/KiwiDeskCore/Models/ColumnID.swift"
+  - "Sources/KiwiDeskCore/Layouts/ColumnCovers.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ColumnResize.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+Columns.swift"
 ---
 
 # Scrolling offsets and slot sizes
@@ -205,3 +211,19 @@ family's shared rules and its index.
   rule, and the floor outranking the ceiling. That the ceiling
   is not in the value type is review's: no suite can see a
   maximum nobody wrote.
+- **A shared column is what `ColumnID.columns` answers over the tiled
+  members (#4619)**, never a run a caller cuts itself. An insert goes
+  through `ColumnID.slot` (`clearOfColumns`, `rankedSlot`, `putBack`),
+  and a reorder of tiled slots ends in `settleColumn` or
+  `gatherColumns`, so no window stands inside a column it is not in.
+  Labels are written by `Space` primitives alone, and an absent window's
+  record carries its own, which `forgetDepartedColumns` clears
+  (`SpaceColumnTests`, `SharedColumnMemoryTests`).
+- **A reader of the row's spans or offset takes `ScrollRow`, one
+  stand-in per column; a judge of which windows cover which takes
+  `ColumnCovers` (#4619).** Either read over the plain window list
+  counts a column's mates as slots of the row.
+- **Whether a shrink would show is `ScrollingLayout.holdsFull`'s
+  answer**, from the spans the render lays out, never the focused
+  window's drawn width, which an app's own minimum widens too
+  (`ScrollFillTests`).

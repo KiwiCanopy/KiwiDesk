@@ -252,12 +252,14 @@ extension KiwiCore {
             let forward =
                 family.stepsForward(direction) ?? direction.isBackward
             let step = forward ? 1 : -1
-            let horizontal = direction.isHorizontal
-            _ = stepScrollPan(
-                space,
-                by: step,
-                swipe: family == .focus ? horizontal : nil
-            )
+            _ =
+                family == .walk
+                ? walkWindows(space, by: step)
+                : stepScrollPan(
+                    space,
+                    by: step,
+                    swipe: direction.isHorizontal
+                )
         case .space, .lineup, .swap, .display, .track, .layout:
             runGestureLua(family.lua(direction), key.spelling)
         }
