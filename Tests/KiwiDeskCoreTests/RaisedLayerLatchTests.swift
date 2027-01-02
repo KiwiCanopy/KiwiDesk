@@ -49,7 +49,8 @@ struct RaisedLayerLatchTests {
                 frame: .zero,
                 autoReason: reason,
                 traits: nil
-            )
+            ),
+            since: core.eventLoop.offMain.writes
         )
         return events
     }
