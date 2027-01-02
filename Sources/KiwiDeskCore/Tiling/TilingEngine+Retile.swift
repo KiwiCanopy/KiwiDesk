@@ -80,8 +80,10 @@ extension TilingEngine {
                     pass: pass,
                     reissues: pass.reissues
                         && (id == newlyCreatedWindow
-                            || !(state.windows[id]
-                                .flatMap(state.renderSpace(of:))
+                            // It follows the focus from one shown
+                            // Space to another, so none spares it.
+                            || state.windows[id]?.stickyScope == .global
+                            || !(state.workspaces.space(of: id)
                                 .map(settled.contains) ?? false)),
                     animated: animated,
                     isNew: id == newlyCreatedWindow,

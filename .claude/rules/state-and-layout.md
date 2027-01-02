@@ -144,8 +144,10 @@ row its doors fall under, and add the file to each sibling's
   switch the user made and its settle, re-issues only the windows of a
   Space that came into view or changed its area, through
   `SpaceArrivals`, and leaves a Space that stayed in place to the
-  tolerance, which still puts back a window an app moved
-  (`SpaceSwitchStayingTests`). A new caller that activates a Space and
+  tolerance, which still puts back a window an app moved, save a
+  global sticky, which follows the focus between two that stayed
+  (`SpaceSwitchStayingTests`, `SpaceSwitchStayingTests` ▸
+  `settleResendsTheVisitor`). A new caller that activates a Space and
   is not an explicit apply takes `.spaceSwitch` only where no window
   can have arrived behind the state's back, as one does on a Desktop
   switch, a wake, a screen change or a restore; those take `.reissue`,

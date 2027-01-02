@@ -96,16 +96,20 @@ extension SpaceSwitchStayingTests {
         #expect(issued(meter) == arriving.count)
     }
 
-    /// Its home Space stays shown, but it draws on the one arriving.
-    @Test("a settle sends a sticky visitor again with the Space it is on")
-    func settleResendsTheVisitor() throws {
+    /// It follows the focus: onto a Space that arrives while its own
+    /// stays shown, or between two that both stay.
+    @Test(
+        "a settle sends a window that is sticky everywhere again",
+        arguments: [(21, 4), (11, 2), (41, 2)]
+    )
+    func settleResendsTheVisitor(raw: Int, space: Int) throws {
         let (core, _) = try makeCore()
-        let visitor = staying[0]
+        let visitor = WindowID(UInt32(raw))
         var window = try #require(core.state.windows[visitor])
         window.stickyScope = .global
         core.state.windows.upsert(window)
         for _ in 0..<2 { try settle(core) }
-        core.execute("focus_space", args: [.string("4")])
+        core.execute("focus_space", args: [.string("\(space)")])
         try echo(core)
         // The app dropped the switch's ask, and state still reads it.
         core.tiler.placements.forget(visitor)
