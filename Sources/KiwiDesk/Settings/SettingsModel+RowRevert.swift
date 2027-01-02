@@ -23,14 +23,29 @@ extension SettingsModel {
     }
 
     /// Whether `row`'s ↺ takes more than its own row — a whole
-    /// layer or lens, or every shortcut change — and so asks first.
+    /// layer or lens, every shortcut change, or a gap group's numbers
+    /// listed beside its choice — and so asks first.
     func revertTakesGroup(_ row: SettingsDiffRow) -> Bool {
         switch row.revert {
         case .census:
             SettingsRevertRegister.writers[row.key]?.takesGroup == true
+                || choiceTakesListedRows(row.key)
         case .layer, .lens: true
         default: false
         }
+    }
+
+    /// Whether `key` is the choice of a group whose numbers changed
+    /// too (#4608). Its writer puts both back, and a choice listed on
+    /// its own lists those numbers beside it.
+    private func choiceTakesListedRows(_ key: SettingKey) -> Bool {
+        guard
+            let master = SettingKey.summaryChoices
+                .first(where: { $0.value == key })?.key
+        else { return false }
+        let changed = Set(draftDiff.changedSettings)
+        return SettingKey.summaryAxes[master, default: []]
+            .contains { !changed.isDisjoint(with: $0) }
     }
 
     /// Takes `row`'s change back to the baseline.

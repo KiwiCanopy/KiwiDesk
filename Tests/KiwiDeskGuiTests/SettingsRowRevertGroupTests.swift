@@ -109,7 +109,8 @@ struct SettingsRowRevertGroupTests {
     }
 
     /// A ↺ asks only where it takes more than its row: every
-    /// shortcut change, or a whole layer or lens (#2412).
+    /// shortcut change, or a whole layer or lens (#2412). A gap's
+    /// choice asks by what the draft lists (`GapChoiceRevertTests`).
     @Test("only a ↺ that takes more than its row asks")
     func onlyShortcutsAsk() {
         let model = makeTestModel()
@@ -128,6 +129,9 @@ struct SettingsRowRevertGroupTests {
         let groups = SettingsRevertRegister.writers
             .filter { $0.value.takesGroup }.keys
         #expect(Set(groups) == [.shortcuts(.layers)])
+        for choice in SettingKey.summaryChoices.values {
+            #expect(!model.revertTakesGroup(censusRow(choice, nil)))
+        }
         var row = censusRow(.shortcuts(.layers), nil)
         for (revert, asks) in [
             (SettingsRowRevert.layer(stored: "A", page: nil), true),

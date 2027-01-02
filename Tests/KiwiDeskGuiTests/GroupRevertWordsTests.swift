@@ -51,6 +51,23 @@ struct GroupRevertWordsTests {
         )
     }
 
+    /// A gap's choice names its own group, never the shortcuts
+    /// (#4608).
+    @Test func gapChoiceNamesItsGap() {
+        LocalizationManager.shared.select("en")
+        let words = GapGroup.allCases.map { group in
+            var row = row(.census)
+            row.key = group.borderKey
+            return (W.button(for: row), W.title(for: row))
+        }
+        #expect(words[0] == ("Revert the outer gap", "Revert the outer gap?"))
+        #expect(words[1] == ("Revert the inner gap", "Revert the inner gap?"))
+        var row = row(.census)
+        row.key = .gaps(.outerBorder)
+        #expect(W.message(for: row).contains("“Focus border width”"))
+        #expect(W.confirm(for: row) == "Revert Gap")
+    }
+
     /// A base entry's note names what it is: a shortcut is no rule.
     @Test func newProfilesNoteNamesTheEntry() {
         LocalizationManager.shared.select("en")

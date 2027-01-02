@@ -278,9 +278,10 @@ chord moved between, read from the one `BindingRevertSet` the ↺'s
 words read too (#2412, `BindingRevertSetTests`), a gesture row with
 the key it moved from, through the one `GestureRowInstance`
 (#3183, `GestureDiffRowsTests`) — and a ↺ that
-takes more than its row asks first, a whole layer or lens and the
+takes more than its row asks first, a whole layer or lens, the
 "Layers edited" row (`SettingsRowRevertGroupTests` ▸
-`onlyShortcutsAsk`) — and the
+`onlyShortcutsAsk`) and, while numbers it takes are listed beside it,
+a gap's "Focus border width" (#4608, `GapChoiceRevertTests`) — and the
 `docs/design-decisions.md` entry names each such group
 (`SettingsRowRevertTests`). A rule-list row's instance is a
 `ListEntryInstance`, minted and parsed by that one type. **Other

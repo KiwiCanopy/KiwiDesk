@@ -9,8 +9,8 @@ import SwiftUI
 struct DiffRowRevert {
     let alwaysVisible: Bool
     let can: (SettingsDiffRow) -> Bool
-    /// Whether the row's ↺ takes every shortcut change back and so
-    /// asks first (owner, 2026-10-19).
+    /// Whether the row's ↺ takes more than its row and so asks first
+    /// (`SettingsModel.revertTakesGroup`).
     let takesGroup: (SettingsDiffRow) -> Bool
     let perform: (SettingsDiffRow) -> Void
     /// A live row's revert (#2411), answering whether every leaf
@@ -33,8 +33,8 @@ struct DiffRowRevert {
         companions = { [weak model] in model?.revertCompanions($0) ?? [] }
     }
 
-    /// The ↺'s words: what it takes back — every shortcut change
-    /// for a group, else the value it returns to, where the row
+    /// The ↺'s words: what it takes back — the whole group
+    /// where it asks, else the value it returns to, where the row
     /// states one. A label rather than a sentence, since a value
     /// may be a clause ("Opens its own track") no preposition takes.
     static func label(
@@ -101,8 +101,9 @@ struct RowRevertButton: View {
 }
 
 /// The question a ↺ asks before it takes more than its row: every
-/// shortcut change (owner, 2026-10-19), or a whole layer or lens
-/// (#2412) — what goes, then the one way to let it go.
+/// shortcut change (owner, 2026-10-19), a whole layer or lens
+/// (#2412), or a gap's listed numbers (#4608) — what goes, then the
+/// one way to let it go.
 @MainActor
 enum GroupRevertWords {
     /// The layer or lens a row's ↺ puts back, by the name it shows;
@@ -131,7 +132,8 @@ enum GroupRevertWords {
         case (false, let name, false)?:
             L("diff.revert.lens", "Revert the “%1$@” lens", name)
         case nil:
-            L("diff.revert.group", "Revert all shortcut changes")
+            gapButton(for: row)
+                ?? L("diff.revert.group", "Revert all shortcut changes")
         }
     }
 
@@ -154,7 +156,11 @@ enum GroupRevertWords {
         case (false, let name, false)?:
             L("diff.revert.lens.title", "Revert the “%1$@” lens?", name)
         case nil:
-            L("diff.revert.group.title", "Revert all shortcut changes?")
+            gapTitle(for: row)
+                ?? L(
+                    "diff.revert.group.title",
+                    "Revert all shortcut changes?"
+                )
         }
     }
 
@@ -185,11 +191,12 @@ enum GroupRevertWords {
                     + "shortcut."
             )
         case nil:
-            L(
-                "diff.revert.group.message",
-                "This reverts every shortcut change in this draft, not "
-                    + "only this one."
-            )
+            gapMessage(for: row)
+                ?? L(
+                    "diff.revert.group.message",
+                    "This reverts every shortcut change in this draft, "
+                        + "not only this one."
+                )
         }
     }
 
@@ -203,7 +210,9 @@ enum GroupRevertWords {
             L("diff.revert.lens.added.confirm", "Remove Lens")
         case (false, _, false)?:
             L("diff.revert.lens.confirm", "Revert Lens")
-        case nil: L("diff.revert.group.confirm", "Revert Shortcuts")
+        case nil:
+            gapConfirm(for: row)
+                ?? L("diff.revert.group.confirm", "Revert Shortcuts")
         }
     }
 }

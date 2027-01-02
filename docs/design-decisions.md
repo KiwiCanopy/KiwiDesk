@@ -12064,7 +12064,10 @@ than its own words name asks first (a binding's names every
 binding it takes): a layer's or a lens's create, delete
 or rename puts the whole layer or lens back with its bindings, and
 a "Layers edited" row, which names nothing, takes every shortcut
-change (`RevertWriter.grouped`). A row for a layer's switch or a lens's
+change (`RevertWriter.grouped`). A gap's "Focus border width" goes
+back with that gap's numbers, since a click on it writes both
+(#4608), and asks only while the list shows some of those numbers in
+rows of their own: a plain on or off has nothing else to lose. A row for a layer's switch or a lens's
 toggle goes back with that layer or lens, since alone it would
 bring back a row for a name the page no longer has, and a layer or
 lens whose saved name another one now holds draws no ↺: it cannot
