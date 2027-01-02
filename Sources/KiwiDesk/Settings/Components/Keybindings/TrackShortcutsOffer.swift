@@ -56,13 +56,14 @@ struct TrackShortcutsOffer: View {
     var helpText: String {
         L(
             "shortcuts.columns.help",
-            "In a Scrolling Space, windows can share a column, or "
+            "In a %1$@ Space, windows can share a column, or "
                 + "a row where the layout scrolls up and down. "
                 + "Previous is the one to the left or above, next "
-                + "the one to the right or below. Moving takes a "
-                + "window out of a shared one first, then into the "
-                + "next. Swapping trades whole columns or rows. "
-                + "Tune the layout in **%1$@**.",
+                + "the one to the right or below. Moving a window out "
+                + "of a shared column or row gives it its own; move "
+                + "it again to join the next. Swapping trades whole "
+                + "columns or rows. Tune the layout in **%2$@**.",
+            L("layout.scrolling.name", "Scrolling"),
             SettingsDestination.layoutDefaults.title
         )
     }

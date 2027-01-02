@@ -97,6 +97,28 @@ extension KiwiCore {
         return .ok()
     }
 
+    /// Whether `space`'s row may stretch its columns to fill the screen,
+    /// more than one of them.
+    func rowStretches(_ space: Space) -> Bool {
+        let params = tiler.settings.resolvedScrolling(for: space.id)
+        return params.fillWhenAlone && params.anchor.keepsRowOnScreen
+            && scrollColumns(of: space).count > 1
+    }
+
+    func refuseShrinkWhileFilled(_ window: WindowID) {
+        let drawn = flashRefusalPill(
+            window,
+            text: L(
+                "scroll.pill.filled",
+                "Stays this size to fill the screen"
+            ),
+            symbol: "arrow.left.and.right",
+            announce: true
+        )
+        if drawn { soundRefusal() }
+        keys.endGlide()
+    }
+
     /// The pill a column command draws while the setting is off.
     func refuseSharedColumns(
         _ window: WindowID,
@@ -109,11 +131,11 @@ extension KiwiCore {
             text: horizontal
                 ? L(
                     "scroll.pill.shared_columns_off",
-                    "Sharing a column is off in this Space"
+                    "Shared columns are off in this Space"
                 )
                 : L(
                     "scroll.pill.shared_rows_off",
-                    "Sharing a row is off in this Space"
+                    "Shared rows are off in this Space"
                 ),
             symbol: horizontal ? "rectangle.split.2x1" : "rectangle.split.1x2",
             announce: true

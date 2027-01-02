@@ -237,6 +237,41 @@ struct ScrollColumnCommandTests {
         )
     }
 
+    @Test(
+        "A Settings Save keeps shared columns; a reload ends them"
+    )
+    func reloadKeeps() {
+        let space = desk("1 23 4", focus: 2)
+        core.loadConfig(.keepingModesExcept([]))
+        #expect(core.state.workspaces[space]?.mode == .scrolling)
+        #expect(row(space) == "1 23 4")
+        core.loadConfig()
+        #expect(core.state.workspaces[space]?.sharedColumns.isEmpty == true)
+    }
+
+    @Test("A stretched row refuses a shrink and keeps its stored size")
+    func stretchedShrink() {
+        let space = desk("1 2 3", focus: 2)
+        core.execute("scroll.set_slot_size", args: [.string("20%")])
+        core.execute("scroll.set_anchor", args: [.string("follow")])
+        func stored() -> ScrollSize {
+            core.tiler.settings.resolvedScrolling(
+                for: core.state.workspaces[space]!,
+                session: core.sessionRatios(of: space)
+            ).slotSize
+        }
+        let before = stored()
+        #expect(run("resize", .string("x"), .number(-40)))
+        #expect(stored() == before)
+        #expect(run("resize", .string("x"), .number(40)))
+        #expect(stored() != before)
+        core.execute("scroll.set_slot_size", args: [.string("20%")])
+        core.execute("scroll.set_anchor", args: [.string("start")])
+        let fixed = stored()
+        #expect(run("resize", .string("x"), .number(-40)))
+        #expect(stored() != fixed)
+    }
+
     @Test("A drag across the row reads as a part of the column")
     func acrossRow() {
         let slot = CGRect(x: 0, y: 0, width: 400, height: 300)

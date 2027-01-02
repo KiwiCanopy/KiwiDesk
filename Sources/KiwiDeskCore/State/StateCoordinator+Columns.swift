@@ -38,9 +38,38 @@ extension StateCoordinator {
         in space: SpaceID
     ) {
         guard workspaces[space]?.mode == record.mode else { return }
-        for (raw, column) in record.sharedColumns ?? [:] {
-            let id = WindowID(raw)
-            if windows[id] == nil {
+        adoptColumns(
+            Dictionary(
+                uniqueKeysWithValues: (record.sharedColumns ?? [:]).map {
+                    (WindowID($0.key), $0.value)
+                }
+            ),
+            in: space
+        )
+    }
+
+    /// Every label of `space`'s row: its members', and those of its
+    /// windows that are away or in the pocket.
+    func allColumns(of space: SpaceID) -> [WindowID: ColumnID] {
+        var columns = departedColumns(in: space)
+        for entry in pocket where entry.place?.space == space {
+            columns[entry.window] = entry.place?.column
+        }
+        return columns.merging(workspaces[space]?.sharedColumns ?? [:]) {
+            $1
+        }
+    }
+
+    mutating func adoptColumns(
+        _ columns: [WindowID: ColumnID],
+        in space: SpaceID
+    ) {
+        for (id, column) in columns {
+            if let index = pocket.firstIndex(where: {
+                $0.window == id && $0.place?.space == space
+            }) {
+                pocket[index].place?.column = column
+            } else if windows[id] == nil {
                 guard rememberedSpaces[id]?.space == space else { continue }
                 departedSlots[id]?.column = column
             } else if workspaces[space]?.windows.contains(id) == true {

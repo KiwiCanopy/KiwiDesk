@@ -4,7 +4,7 @@ import Foundation
 extension KiwiCore {
     /// The reload itself; `KiwiCore.reload(keeping:)` is its one
     /// caller.
-    func loadConfigBody(_ kept: [SpaceID: LayoutMode]) {
+    func loadConfigBody(_ kept: [SpaceID: KeptLayout]) {
         // A load may move who owns the setup, which a lens's reach
         // reads (#2103 ruling 40).
         defer { liveProfileChanged() }
