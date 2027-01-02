@@ -68,7 +68,12 @@ extension KiwiCore {
         state.settling = SettlingReading()
         emitMonitorChange()
         // The follow's switch laid the screens out (#11).
-        if !followed, !defersEventRetiles { retile() }
+        guard !followed else { return }
+        guard !defersEventRetiles else {
+            deferredEventRetile = true
+            return
+        }
+        retile()
     }
 
     /// Any profile apply outranks a pending settle — a user's
