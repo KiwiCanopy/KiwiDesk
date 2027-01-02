@@ -30,6 +30,9 @@ struct ClipboardListState: Equatable {
         let item: ClipboardItem
         /// Where the query was found, nil without one.
         let match: ClipboardMatch?
+        /// The place of the file the chips found, nil where they ask
+        /// for none in particular.
+        let file: Int?
         let group: ClipboardGroup
         /// The first of its group, which draws the heading.
         let opensGroup: Bool
@@ -148,6 +151,7 @@ struct ClipboardListState: Equatable {
                 Row(
                     item: item,
                     match: matches?[item.id],
+                    file: filters.file(of: item),
                     group: group,
                     opensGroup: place == 0
                 )

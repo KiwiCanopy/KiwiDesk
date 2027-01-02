@@ -4,12 +4,13 @@ import SwiftUI
 /// A chip of the Clipboard side's filter line, for the pointer.
 enum ClipboardChip: Hashable {
     case kind(ClipboardKind)
+    case fileType
     case span
 }
 
-/// The line under the field (#4167): Text, Images and Files lead,
-/// the date chip trails. A chip that is on has the View side's
-/// filled check and semibold name, never an accent fill.
+/// The line under the field (#4167): Text, Images, Files and the
+/// files' type lead, the date chip trails. A chip that is on has the
+/// View side's filled check and semibold name, never an accent fill.
 struct ClipboardChips: View {
     @ObservedObject var model: JumpModel
     @Environment(\.kiwiHubPaint) private var paint
@@ -23,6 +24,7 @@ struct ClipboardChips: View {
     var body: some View {
         HStack(spacing: 6) {
             ForEach(ClipboardKind.allCases, id: \.self, content: chip)
+            if filters.kinds.contains(.files) { fileType }
             Spacer(minLength: 12)
             span
         }
@@ -47,29 +49,48 @@ struct ClipboardChips: View {
         .hovers(chip, in: model)
     }
 
+    /// It belongs to Files and is there only beside it (#4640).
+    private var fileType: some View {
+        menu(
+            .fileType,
+            name: ClipboardText.fileTypeName,
+            options: [nil] + ClipboardFileType.allCases,
+            value: filters.fileType,
+            title: ClipboardText.fileType
+        ) { type in model.filterClipboard { $0.pick(type) } }
+    }
+
     private var span: some View {
-        let now = filters.span
-        return Menu {
-            Picker(
-                ClipboardText.spanName,
-                selection: Binding(
-                    get: { now },
-                    set: { span in
-                        model.filterClipboard { $0.span = span }
-                    }
-                )
-            ) {
-                ForEach(ClipboardSpan.allCases, id: \.self) {
-                    Text(ClipboardText.span($0)).tag($0)
-                }
+        menu(
+            .span,
+            name: ClipboardText.spanName,
+            options: ClipboardSpan.allCases,
+            value: filters.span,
+            title: ClipboardText.span
+        ) { span in model.filterClipboard { $0.span = span } }
+    }
+
+    /// A chip that opens its choices, the first of which filters
+    /// nothing.
+    private func menu<Value: Hashable>(
+        _ chip: ClipboardChip,
+        name: String,
+        options: [Value],
+        value: Value,
+        title: @escaping (Value) -> String,
+        pick: @escaping @MainActor (Value) -> Void
+    ) -> some View {
+        Menu {
+            Picker(name, selection: Binding(get: { value }, set: pick)) {
+                ForEach(options, id: \.self) { Text(title($0)).tag($0) }
             }
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
             face(
-                ClipboardText.span(now),
-                isOn: now != .anyTime,
-                chip: .span,
+                title(value),
+                isOn: value != options.first,
+                chip: chip,
                 opens: true
             )
         }
@@ -78,9 +99,9 @@ struct ClipboardChips: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .focusable(false)
-        .accessibilityLabel(ClipboardText.spanName)
-        .accessibilityValue(ClipboardText.span(now))
-        .hovers(.span, in: model)
+        .accessibilityLabel(name)
+        .accessibilityValue(title(value))
+        .hovers(chip, in: model)
     }
 
     private func face(

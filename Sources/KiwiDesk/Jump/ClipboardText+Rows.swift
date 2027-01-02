@@ -27,11 +27,12 @@ extension ClipboardText {
         }
     }
 
-    /// Several files are named by the first, or by the one found.
+    /// Several files are named by the first, or by the one the query
+    /// or else the chips found.
     private static func files(_ row: ClipboardListState.Row) -> Title {
         let files = row.item.files
         var title: Title
-        var url = files.first
+        var url = row.file.map { files[$0] } ?? files.first
         if let match = row.match, case .file(let place) = match.place {
             title = Title(text: match.text, range: match.range)
             if files.indices.contains(place) { url = files[place] }

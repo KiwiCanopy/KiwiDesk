@@ -43,7 +43,9 @@ struct ClipboardSideKeyTests {
     func others() {
         #expect(key(JumpKey.left) == .side(-1))
         #expect(key(JumpKey.right, .command) == .clipboard(.span(1)))
-        #expect(key(JumpKey.right, .option) == nil)
+        #expect(key(JumpKey.left, .option) == .clipboard(.fileType(-1)))
+        #expect(key(JumpKey.right, .option) == .clipboard(.fileType(1)))
+        #expect(key(JumpKey.right, [.shift, .option]) == nil)
         #expect(key(19, .command) == .clipboard(.quick(1, plain: false)))
         #expect(
             key(19, [.command, .option])
@@ -155,6 +157,10 @@ struct ClipboardSideKeyTests {
         #expect(
             opened.key(for: event(JumpKey.left, "", both)) == .side(-1)
         )
+        // Nor is the file type's ⌥ (#4640).
+        #expect(
+            panel.key(for: event(JumpKey.left, "", opener)) == .side(-1)
+        )
     }
 
     private func footer(
@@ -208,6 +214,11 @@ struct ClipboardSideKeyTests {
                 == ["⌥⌘1–9 Quick paste"]
         )
         #expect(lit(footer(state, .control)).isEmpty)
+        let files = self.state { $0.showsFiles = true }
+        #expect(
+            lit(footer(files, .option))
+                == ["⌥↩ Paste as plain text", "⌥←→ File type"]
+        )
     }
 
     @Test("the hints follow what the side can do")
@@ -225,6 +236,17 @@ struct ClipboardSideKeyTests {
         #expect(
             footer(state { $0.numbered = 0 }, []).hints
                 == ["←→ Filter", "⇥ Windows"]
+        )
+        let files = footer(state { $0.showsFiles = true }, []).hints
+        let filter = files.firstIndex(of: "←→ Filter")
+        #expect(filter.map { files[$0 + 1] } == "⌥←→ File type")
+        let none = state {
+            $0.numbered = 0
+            $0.showsFiles = true
+        }
+        #expect(
+            footer(none, []).hints
+                == ["←→ Filter", "⌥←→ File type", "⇥ Windows"]
         )
         let empty = state {
             $0.numbered = 0
