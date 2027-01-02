@@ -80,7 +80,7 @@ extension KiwiCore {
         retargetVisionAppearance(nil)
         desktopMemory.keyPress.payOwed()
         let config = signposter.beginInterval("loadConfig")
-        loadConfig()
+        loadConfigCarryingSync()  // #4611
         clipboard.launch()  // init.lua's limits hold by now (#4167)
         // A launch is no wear: a look's picture is set from here on.
         lookWallpaperSeams.armed = true
@@ -205,12 +205,7 @@ extension KiwiCore {
         // After the seed, so an away window keeps its hold (#1646).
         retireGoneRestoredFilings()
         drainDeferredBootApps()
-        crossLegacyShortcutOffer()  // #2324
-        topUpDesktopShortcuts(
-            desktops: desktopMemory.readDesktops().userDesktops
-        )
-        topUpGenerationShortcuts()  // #2211
-        followSyncFolder(sync.followedFolder())  // #2324
+        topUpAndFollowSync()  // #2324, #4611
         otherWindowManagers.scanRunning(  // #1882
             eventLoop.liveApps(owners: []).map { ($0.pid, $0.ref.bundleID) }
         )

@@ -266,6 +266,15 @@ the chosen folder and the follow switch only through
 following included, since boot resumes from the stored pick (#4186,
 `ResetCommandTests` ▸ `resetStoresFollowOff`).
 
+**Run a rewrite KiwiDesk makes of a synced file while it starts
+between `beginSyncCarry` and `endSyncCarry`, with nothing awaited
+inside (#4611).** Outside them it reads as the user's change; a
+stretch an edit can land in takes the edit for a rewrite and loses
+it. A new store that syncs joins `readSyncedStores`, or its first
+read after the pass migrates it uncarried (`SyncAfterUpdateTests`,
+`SyncCarryWiringTests`). Keep `SyncLedger` at a format 6.4.0 loads
+and add optional keys alone (`SyncLedgerCarryTests`).
+
 **A new door that reads the sync folder asks `syncFolderRefusal`
 before its first read, a listing included (#4370).** A file its sync
 app keeps in the cloud downloads when it is read, which on the main

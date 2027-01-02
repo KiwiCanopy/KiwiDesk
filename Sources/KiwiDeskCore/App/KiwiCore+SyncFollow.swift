@@ -65,7 +65,8 @@ extension KiwiCore {
         let plan = SyncPlan.plan(
             here: here,
             folder: there,
-            agreed: ledger?.agreed
+            agreed: ledger?.agreed,
+            carried: ledger?.carried ?? [:]
         )
         guard plan.diverged.isEmpty else {
             sync.status = .changedOnBoth
@@ -127,7 +128,8 @@ extension KiwiCore {
     }
 
     /// Records every path the two sides now hold alike; a path a
-    /// failed copy left apart keeps its earlier agreement.
+    /// failed copy left apart keeps its earlier agreement, and its
+    /// carried hash while this Mac still holds it.
     private func recordAgreement(
         with folder: URL,
         over ledger: SyncLedger?,
@@ -140,9 +142,13 @@ extension KiwiCore {
         for path in Set(here.keys).union(there.keys).union(agreed.keys) {
             if here[path] == there[path] { agreed[path] = here[path] }
         }
+        let carried = (ledger?.carried ?? [:]).filter { path, hash in
+            here[path] == hash && there[path] != hash
+        }
         let next = SyncLedger(
             folder: folder.standardizedFileURL.path,
-            agreed: agreed
+            agreed: agreed,
+            carried: carried.isEmpty ? nil : carried
         )
         guard next != ledger else { return }
         do {

@@ -73,6 +73,32 @@ struct SyncPlanTests {
         #expect(plan.diverged == ["gui.json"])
         #expect(plan.copiesNothing)
     }
+
+    @Test("A file KiwiDesk rewrote here counts as unchanged (#4611)")
+    func carriedFollowsTheFolder() {
+        let plan = SyncPlan.plan(
+            here: ["changed": "new", "dropped": "new", "same": "new"],
+            folder: ["changed": "theirs", "same": "old"],
+            agreed: ["changed": "old", "dropped": "old", "same": "old"],
+            carried: ["changed": "new", "dropped": "new", "same": "new"]
+        )
+        #expect(plan.pull == ["changed"])
+        #expect(plan.removeHere == ["dropped"])
+        #expect(plan.push == ["same"])
+        #expect(plan.diverged.isEmpty)
+    }
+
+    @Test("A file changed or deleted after the rewrite still diverges")
+    func editAfterTheRewriteDiverges() {
+        let plan = SyncPlan.plan(
+            here: ["edited": "mine"],
+            folder: ["edited": "theirs", "deleted": "theirs"],
+            agreed: ["edited": "old", "deleted": "old"],
+            carried: ["edited": "new", "deleted": "new"]
+        )
+        #expect(plan.diverged == ["deleted", "edited"])
+        #expect(plan.copiesNothing)
+    }
 }
 
 /// Which names a folder pass reads (#2324 slice 3): the setup's,

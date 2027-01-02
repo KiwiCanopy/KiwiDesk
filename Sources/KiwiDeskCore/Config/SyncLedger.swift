@@ -8,6 +8,12 @@ import Foundation
 /// change is then the one to copy across. Our own copies leave both
 /// sides equal, so they are never echoed back.
 ///
+/// An update rewrites this Mac's files with no change of the user's,
+/// so a file it took from the agreed version is `carried` and counts
+/// as unchanged here (#4611). The map is optional and adds no format:
+/// a build before it reads the ledger and drops the map, and this
+/// build reads a ledger without one.
+///
 /// Kept in `MachineLocation`'s folder: it names this Mac's copy,
 /// and another Mac's ledger is not this one.
 struct SyncLedger: Codable, Equatable, Sendable {
@@ -20,6 +26,31 @@ struct SyncLedger: Codable, Equatable, Sendable {
     var folder: String
     /// Path below the setup's root → SHA-256, hex.
     var agreed: [String: String] = [:]
+    /// Path → the hash KiwiDesk's own rewrite left here, until both
+    /// sides hold that path alike again; nil where there is none.
+    var carried: [String: String]?
+
+    /// The ledger once KiwiDesk itself took this Mac's files from
+    /// `before` to `after`. A file that was neither the agreed one
+    /// nor one carried earlier holds the user's change and is never
+    /// carried. One the rewrite made new counts like any other.
+    func carrying(
+        from before: [String: String],
+        to after: [String: String]
+    ) -> SyncLedger {
+        var next = self
+        var carried = carried ?? [:]
+        for (path, hash) in after where hash != agreed[path] {
+            let start = before[path]
+            if start == agreed[path]
+                || (start != nil && start == carried[path])
+            {
+                carried[path] = hash
+            }
+        }
+        next.carried = carried.isEmpty ? nil : carried
+        return next
+    }
 
     /// The ledger stored at `url` for `folder`, nil where there is
     /// none, it names another folder or it does not read.

@@ -9,6 +9,7 @@ import Foundation
 extension KiwiCore {
     func handle(_ event: KiwiEvent) {
         tiler.meter.add(\.events)  // #1508
+        beginSyncCarryAtScanEnd(event)  // #4611
         // A Tile over a rule, ahead of every reader (#2975).
         guard let event = applyingTileOverRule(event) else { return }
         noteVisionMaskEvent(event)

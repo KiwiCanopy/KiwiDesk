@@ -2,8 +2,9 @@ import Foundation
 
 /// What one sync pass copies (#2324 slice 3), decided from three
 /// hash maps alone: this Mac's files, the folder's, and the
-/// versions the two last agreed on (`SyncLedger`). A file only one
-/// side changed is copied to the other; a file both changed is
+/// versions the two last agreed on (`SyncLedger`), beside those
+/// KiwiDesk itself rewrote here since. A file only one side
+/// changed is copied to the other; a file both changed is
 /// DIVERGED, and a diverged pass copies nothing — Compare and Copy
 /// settles it.
 struct SyncPlan: Equatable, Sendable {
@@ -27,10 +28,13 @@ struct SyncPlan: Equatable, Sendable {
     /// `agreed`. With no ledger the sides must already match, or
     /// the folder be empty, which takes this Mac's setup; anything
     /// else is diverged, since nothing says which side is newer.
+    /// A file still at its `carried` hash is unchanged here where the
+    /// folder's copy changed, and goes out where it did not (#4611).
     static func plan(
         here: [String: String],
         folder: [String: String],
-        agreed: [String: String]?
+        agreed: [String: String]?,
+        carried: [String: String] = [:]
     ) -> SyncPlan {
         var plan = SyncPlan()
         let paths = Set(here.keys).union(folder.keys).sorted()
@@ -54,7 +58,9 @@ struct SyncPlan: Equatable, Sendable {
                 } else {
                     plan.push.append(path)
                 }
-            } else if mine == base {
+            } else if mine == base
+                || (mine != nil && mine == carried[path])
+            {
                 if theirs == nil {
                     plan.removeHere.append(path)
                 } else {
@@ -81,10 +87,27 @@ enum SyncScan {
     /// or refused — since a file read as absent would be deleted
     /// on the other side.
     static func hashes(in root: URL) -> [String: String]? {
+        hashes(in: root) { _ in true }
+    }
+
+    /// `hashes(in:)` of the files KiwiDesk rewrites on its own: all
+    /// but `init.lua`, which is the user's, and the look pictures,
+    /// each named by its hash.
+    static func rewritableHashes(in root: URL) -> [String: String]? {
+        let pictures = SyncFolder.name(of: .wallpapers) + "/"
+        return hashes(in: root) {
+            $0 != SyncFolder.initLua && !$0.hasPrefix(pictures)
+        }
+    }
+
+    private static func hashes(
+        in root: URL,
+        of isWanted: (String) -> Bool
+    ) -> [String: String]? {
         guard isFolder(root), folders(in: root).allSatisfy(isListable)
         else { return nil }
         var result: [String: String] = [:]
-        for path in syncedPaths(in: root) {
+        for path in syncedPaths(in: root) where isWanted(path) {
             let url = root.appendingPathComponent(path)
             guard !isDataless(url), let data = try? Data(contentsOf: url)
             else { return nil }
