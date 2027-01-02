@@ -41,6 +41,69 @@ struct TestDeskScriptTests {
         }
     }
 
+    /// Once stopped, the owner's KiwiDesk has no sizes left to record,
+    /// and nothing can take them before it runs again. No test runs
+    /// these arms: they would stop the real one.
+    @Test(
+        "a swap records the owner's sizes, and gives them back last",
+        arguments: [
+            (
+                "scripts/test-desk", "up)", "down)",
+                #"stop pids_of "$PREV""#, #"open "$PREV""#
+            ),
+            (
+                measureScripts + "swap-instance.sh", "start)", "restore)",
+                #"stop "$PREV" || exit 1"#, #"launch "$PREV" || exit 1"#
+            ),
+            (
+                measureScripts + "fixture-desk.sh", "up)", "down)",
+                #"stop "$PREV" || exit 1"#, #"if launch "$PREV"; then"#
+            ),
+        ]
+    )
+    func recordsBeforeTheStop(
+        path: String,
+        out: String,
+        back: String,
+        stop: String,
+        reopen: String
+    ) throws {
+        let text = try String(
+            contentsOf: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(path),
+            encoding: .utf8
+        )
+        func arm(_ name: String) throws -> [String] {
+            let start = try #require(text.range(of: "\n\(name)\n"))
+            let rest = text[start.upperBound...]
+            let end = try #require(rest.range(of: "\n    ;;\n"))
+            return rest[..<end.lowerBound].split(separator: "\n")
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+        }
+        func line(_ start: String, in arm: [String]) throws -> Int {
+            try #require(
+                arm.firstIndex { $0.hasPrefix(start) },
+                "\(path): no line starts \(start)"
+            )
+        }
+        let quits = try arm(out)
+        let record = try line(#"record_sizes "$PREV" "#, in: quits)
+        #expect(
+            quits[record + 1].hasPrefix("|| {")
+                && quits[record + 1].hasSuffix("exit 1; }"),
+            "\(path) quits KiwiDesk though nothing was recorded"
+        )
+        #expect(try record < line(stop, in: quits))
+        let returns = try arm(back)
+        #expect(
+            try line(reopen, in: returns)
+                < line(#"give_back_sizes "$PREV" "#, in: returns)
+        )
+    }
+
+    private static let measureScripts =
+        ".claude/skills/measure-work/scripts/"
+
     /// The desk tools open only the subject a run builds (#4203): a
     /// stock app holds the owner's documents, and AppleScript's word
     /// on its windows is what misreported one. Needles are spelled in

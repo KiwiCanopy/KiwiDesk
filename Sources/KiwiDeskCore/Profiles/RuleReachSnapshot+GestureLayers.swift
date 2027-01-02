@@ -18,10 +18,11 @@ extension RuleReachSnapshot {
     /// `layers` deleted from `profiles`' overrides alone, or with nil
     /// from every profile and the shared base. A gesture map is not
     /// gated by layer membership, so nil means every profile file, not
-    /// the layer's holders.
+    /// the layer's holders. `trashed` stay as `deleteLayers` says.
     public mutating func dropGestureLayers(
         _ layers: Set<String>,
-        profiles: [String]?
+        profiles: [String]?,
+        leaving trashed: Set<LayerGestureKey> = []
     ) throws {
         func left(_ own: LayerGestures?)
             -> (base: LayerGestures, own: LayerGestures?)
@@ -36,9 +37,13 @@ extension RuleReachSnapshot {
         }
         var overrides: [String: LayerGestures?] = [:]
         for name in profiles ?? gestures.profiles {
-            overrides[name] = .some(
-                left(gestures.gestureOverride(for: name)).own
-            )
+            let own = gestures.gestureOverride(for: name)
+            var new = left(own).own
+            for row in trashed where !layers.contains(row.layer) {
+                new = new ?? LayerGestures()
+                new?[row.layer][row.key] = own?[row.layer][row.key]
+            }
+            overrides[name] = .some(new)
         }
         try rewriteGestureLayers(base: left(nil).base) { name, own in
             overrides[name] ?? own

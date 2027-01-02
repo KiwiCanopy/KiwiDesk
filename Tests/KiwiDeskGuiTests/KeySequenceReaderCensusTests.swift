@@ -91,6 +91,8 @@ struct KeySequenceReaderCensusTests {
                 "a lineup rename keeps one press row; its end keys"
                     + " follow through mappingActions (#3821)"
             ),
+        "KiwiDeskCore/Profiles/TrashedRows.swift":
+            (3, "trashed rows kept by id, a sequence whole (#4604)"),
         "KiwiDeskCore/Config/HeldChords.swift":
             (4, "a chord is held by its row, a sequence by its leader"),
         "KiwiDeskCore/Config/ShortcutBaseSwitch.swift":

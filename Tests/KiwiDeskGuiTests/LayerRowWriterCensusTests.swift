@@ -186,6 +186,19 @@ struct LayerRowWriterCensusTests {
                 "the rows left on ⌃⌥: a copy with the held rows, never"
                     + " stored (#4579)"
             ),
+        "KiwiDeskCore/Profiles/TrashedRows.swift":
+            (
+                1,
+                "a layer's delete leaves the trashed rows to the encode:"
+                    + " only rows the files had, each in its old place"
+                    + " (#4604, LayerRevertRenameTests)"
+            ),
+        "KiwiDesk/Settings/SettingsModel+TrashedRows.swift":
+            (
+                1,
+                "a switch added again takes its opened row's id, in"
+                    + " place: adds none (#4604, LayerRevertRenameTests)"
+            ),
         "KiwiDesk/Settings/SettingsModel+HeldChords.swift":
             (
                 1,

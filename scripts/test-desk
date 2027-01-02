@@ -5,7 +5,8 @@
 # Usage: scripts/test-desk up <bundle.app> [--root <dir>]
 #        scripts/test-desk windows <n>     open n subject windows
 #        scripts/test-desk cli <args…>     the CLI, on the test desk
-#        scripts/test-desk down
+#        scripts/test-desk down [--more]
+#        scripts/test-desk sizes           what `down` gives back, again
 #        scripts/test-desk regen           rewrite the fixture
 #
 # `up` copies the fixture to a short root (the socket path must fit
@@ -22,6 +23,11 @@
 # only the desk's own subject app, built under the root by
 # scripts/desk-subject, never one of the owner's apps. Run `down`
 # before the next `up`; one desk at a time.
+#
+# A quit drops the sizes the owner set by hand, so `up` records those of
+# their Scrolling Spaces and `down` gives them back (scripts/desk-sizes).
+# With somebody at the Mac it stops, and `sizes` tries again later.
+# `down --more` leaves them for a later `down` of the same run.
 set -uo pipefail
 # An exported KIWIDESK_HOME would reach the owner's reopened KiwiDesk
 # through `open` (#4029); the desk's own calls set it per command.
@@ -32,6 +38,7 @@ FIXTURE="$HERE/Tests/KiwiDeskCoreTests/TestDesk"
 SUITE="com.kiwicanopy.kiwidesk.testdesk"
 LABEL="org.kiwidesk.KiwiDesk"
 POINTER="${TMPDIR:-/tmp}/kiwidesk-test-desk.root"
+. "$HERE/scripts/owner-sizes.sh"
 SUBJECT="KDSubject.app"
 SUBJECT_ID="org.kiwidesk.test-desk-subject"
 
@@ -46,6 +53,7 @@ pids_of() {  # pids whose whole command is bundle $1's executable
     for pid in $(pgrep -U "$(id -u)" -f "KiwiDesk\.app/$EXE\$"); do
         [ "$(ps -o command= -p "$pid")" = "$1/$EXE" ] && echo "$pid"
     done
+    return 0  # not the last pid's answer, which may be another app's
 }
 
 running() {  # the bundle of the KiwiDesk running now, if any
@@ -152,6 +160,19 @@ reap_subjects() {  # stop root $1's subjects; never dies, so `down`
     return 1
 }
 
+let_go_idle() {  # of a Control 6.4.0 left held (#4522), unless
+                 # somebody is at the Mac: theirs reads the same
+    local idle
+    [ -n "$("$IO" control)" ] || return 0
+    idle=$("$IO" idle) || return 0
+    if [ "${idle%%.*}" -lt 2 ]; then
+        echo "test-desk: Control is held and the Mac in use;" \
+            "left as it is" >&2
+        return 0
+    fi
+    "$IO" release || true
+}
+
 untracked() {  # of window ids $@, those the desk's get_state lacks
     local state
     state=$(desk_cli get_state 2>/dev/null) || { echo "$@"; return; }
@@ -185,7 +206,11 @@ up)
     PREV="$(running)"
     printf 'prev=%s\nmine=%s\n' "$PREV" "$MINE" > "$ROOT/state"
     echo "$ROOT" > "$POINTER"
-    [ -n "$PREV" ] && stop pids_of "$PREV"
+    if [ -n "$PREV" ]; then
+        record_sizes "$PREV" "$ROOT/state" \
+            || { rm -rf "$ROOT" "$POINTER"; exit 1; }
+        stop pids_of "$PREV"
+    fi
     seed_defaults "$MINE"
     open --env "KIWIDESK_HOME=$ROOT" "$MINE"
     for _ in $(seq 100); do
@@ -193,6 +218,7 @@ up)
         sleep 0.2
     done
     desk_cli get_state >/dev/null 2>&1 || die "the test desk did not answer"
+    let_go_idle
     echo "test desk up: $ROOT"
     echo "CLI: scripts/test-desk cli <command>, or KIWIDESK_HOME=$ROOT"
     ;;
@@ -226,7 +252,24 @@ windows)
 cli)
     [ -n "$(root_dir)" ] || die "no test desk is up"
     shift
+    case "${1:-}" in
+    focus_desktop*)
+        # Only a Control the press left: one held before is a hand's.
+        before=$("$IO" control)
+        desk_cli "$@"; status=$?
+        sleep 0.3
+        [ -z "$before" ] && [ -n "$("$IO" control)" ] && "$IO" release
+        exit "$status" ;;
+    esac
     desk_cli "$@"
+    ;;
+sizes)
+    [ -z "$(root_dir)" ] || die "a test desk is up; run down first"
+    PREV="$(running)"
+    [ -n "$PREV" ] || die "no KiwiDesk is running"
+    [ -z "$(swapped_out "$PREV")" ] || die "a swap is up;" \
+        "give the owner's KiwiDesk back first: $(swapped_out "$PREV")"
+    give_back_sizes "$PREV" ""
     ;;
 down)
     ROOT="$(root_dir)"
@@ -256,7 +299,10 @@ down)
         done
         [ -n "$back" ] || die "$PREV did not start; open it by hand"
         echo "running: $PREV"
+        let_go_idle
+        give_back_sizes "$PREV" "$ROOT/state" "${2:-}"
     fi
+    let_go_idle
     exit "$left"
     ;;
 regen)
@@ -264,6 +310,6 @@ regen)
         swift test --filter TestDeskFixtureTests
     ;;
 *)
-    sed -n 2,20p "$0"; exit 2
+    sed -n 2,30p "$0"; exit 2
     ;;
 esac
