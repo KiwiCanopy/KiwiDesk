@@ -2286,7 +2286,7 @@ detail:
 | **BSP** | geometric | `Navigation.neighbor` over slots, which sees only the shown windows of the scrolling line; along that line, focus and swap step in drawn order (`runStep`, #2542) | where a split cannot hold two windows at min-size, the trailing chain of same-direction splits scrolls along the last split (`BspLayout+Run`, #2542); a whole-space cascade only where not even one window fits at min-size |
 | **Stack** | geometric | `Navigation.neighbor` over slots, which sees only a zone's shown windows; along a zone that hides windows, focus and swap step in drawn order (`runStep`, #2235) | a zone that overflows scrolls (`ZoneRun`, #2235); the emergency pile — a zone that cannot hold one window at min-size, or two zones that cannot coexist — cascades downward, whatever the arrangement (#222) |
 | **Grid** | geometric | `Navigation.neighbor` over slots, which sees only the shown windows of the last track; along that track, focus and swap step in drawn order (`runStep`, #2541) | the last track scrolls the windows past the cells (`GridLayout+Run`, #2541); a whole-grid cascade only where not even one cell fits at min-size (`GridLayout`) |
-| **Scrolling** | array-order | steps along the scroll axis (`scrollingStep`), geometric fallback cross-axis | no min-size cascade — the edge pile (#142; walled at a screen seam, #878) is a viewport pin, not an `OverlapStack` fallback |
+| **Scrolling** | array-order | steps column to column along the scroll axis and window to window inside a shared column (`scrollingStep`, #4619); past either, only floats answer | no min-size cascade — a shared column that overflows scrolls (`ZoneRun`, #4619), and the edge pile (#142; walled at a screen seam, #878) is a viewport pin, not an `OverlapStack` fallback |
 | **Monocle** | array-order | steps along the orientation (`monocleCycle`) — same 1-D shape as scrolling | no — every window shares one frame |
 | **Track** | array-order | steps both axes (`trackStep`) | surplus tracks merge into one far-edge **overflow track** (#192), and every track that overflows scrolls (`ZoneRun`, #2235); only a track that cannot hold one window at min-size, or tracks that cannot keep it side by side, pile (`OverlapStack`) |
 | **Floating** | geometric (live frames) | `Navigation.neighbor` with no slots: every member navigates by its live frame (the slot→frame fallback), flagged floats via the #488 float tier | n/a |
@@ -4158,6 +4158,10 @@ what the user wants, and a second switch to make it true is
 one control too many. With "If one window, fill the screen"
 on (#1389) the lone case never arises; the anchors matter for
 the rows fill leaves alone.
+
+*Amended (#4619, owner 2027-01-02):* the switch counts columns, not
+windows, and under `follow` it also stretches several columns while they
+leave room. Stack's switch is unchanged.
 
 **A scrolling share is a share of the pitch (#1382).** A slot
 of "50%" was half the bare axis, so two of them plus the gap
@@ -7549,6 +7553,54 @@ its cells widths no column carries.
 Since #4236 the list ends whole once a departure leaves one window,
 which it no longer divides; a departure that leaves more keeps it.
 :::
+
+### Scrolling columns share their height (#4619)
+
+**[Principle]**
+
+(Owner, 2027-01-02.) A column of a Scrolling row may hold several
+windows, or a row may where the Space scrolls up and down. By default
+nothing changes: a new window still opens in a column of its own, and a
+column is shared only where the user puts a window into it.
+
+**Two limits, and no third.** A column takes as many windows as its
+minimum window size allows, and the row takes as many columns as there
+are. There is no column cap and no cap per column. The row scrolls, so a
+further column always has a place, and a cap would only answer a shortage
+that Scrolling does not have. For the same reason a full column never
+opens another one by itself: the newcomer shows, and another window of
+the column waits behind the "+n". A spill would make the same windows
+arrange differently on a larger screen.
+
+**One width for all.** A width per column would make a resize depend on
+which column has the focus, and would break the count a slot size is
+chosen for: a third of the screen shows three columns because every
+column is a third.
+
+**A column is a label, not a mark between two windows.**
+`Space.sharedColumns` gives a window the label of its column; a run of
+neighbours with one label is a column, and no label means a column of its
+own. State stays the flat array. A mark on the boundary would have to be
+lent to the next window whenever the first one leaves, and a window that
+comes back could join a stranger. With a label neither can happen, and a
+lost label costs only the sharing, never the order. A label held by one
+window is kept, since the window it shared with may be on another Desktop
+or minimized.
+
+**Scrolling plates nothing.** An app's learned minimum is its floor
+inside the column, and the windows that then no longer fit wait behind
+the "+n". A cell plate (*An app's minimum plates a cell, never moves a
+cut*) answers a cell that cannot grow; a scrolling column has the "+n"
+instead.
+
+**A short row stretches under `follow` only.** #1356 refused every
+stretch, because a fill would undo each resize of a two-window row. What
+changed is that the switch says so on its face and that the stored slot
+size is never rewritten: a third column finds the width the user set, and
+a shrink that could show nothing is refused with a pill and not stored
+unseen. `follow` is the anchor that keeps the screen filled. The fixed
+anchors promise a place for the focused column, and a stretched row has no
+place to choose, so there only a single column fills.
 
 ### Maximize is one window for a while, not a layout (#2448)
 
@@ -23527,6 +23579,10 @@ points on any display this app targets;
 bounds and to a step the standard lands on.
 
 **[Rationale]**
+
+*Amended (#4619, owner 2027-01-02):* under the `follow` anchor, with the
+fill switch on, a short row does stretch; *Scrolling columns share their
+height* says why. What follows still holds for every other anchor.
 
 **A short scrolling row does not stretch to fill its axis.**
 (#1356, owner ruling 2026-09-09.) Two windows at a
