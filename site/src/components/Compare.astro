@@ -102,6 +102,7 @@ const src = {
     "https://nikitabobko.github.io/AeroSpace/guide#a-note-on-displays-have-separate-spaces",
   rift: "https://github.com/acsandmann/rift",
   omniwm: "https://github.com/OmniNull/OmniWM",
+  omniwmSeparate: "https://omniwm.app/help/known-limitations/",
   magnet: "https://magnet.crowdcafe.com/",
   sipDecision:
     "/docs/design-decisions/#blocked-by-macos-sip",
@@ -392,7 +393,7 @@ const jsonLd = [
         <Fragment set:html={t("compare_anchor_permissions_body")
           .replace("{sip}", `<a href="${src.sipDecision}">`)
           .replace("{/sip}", "</a>")
-          .replace("{omni}", `<a href="${src.omniwm}" target="_blank" rel="noopener">`)
+          .replace("{omni}", `<a href="${src.omniwmSeparate}" target="_blank" rel="noopener">`)
           .replace("{/omni}", `<span aria-hidden="true"> ↗</span></a>`)
           .replace("{yabai}", `<a href="${src.yabaiSeparate}" target="_blank" rel="noopener">`)
           .replace("{/yabai}", `<span aria-hidden="true"> ↗</span></a>`)
