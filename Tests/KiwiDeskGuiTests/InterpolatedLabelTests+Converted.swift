@@ -185,6 +185,7 @@ extension InterpolatedLabelTests {
         "border.fit_gaps.disabled": 1,
         "gaps.border_width.help": 1,
         "gaps.border_width.off": 1,
+        "diff.revert.gaps.message": 1,
         // #1517: the KiwiShelf card's frames, authored
         // interpolating from the start.
         "kiwishelf.alignment.label.help": 2,
