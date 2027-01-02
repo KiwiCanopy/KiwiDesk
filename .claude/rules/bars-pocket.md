@@ -17,6 +17,7 @@ paths:
   - "Sources/KiwiDeskCore/Layouts/ShelfEdge*.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingSettings+PocketRest.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingSettings+Shelf.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+SpaceShelf.swift"
 ---
 
 # The pocket is a shelf section

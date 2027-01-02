@@ -203,7 +203,9 @@ final class ShelfCountView: NSView {
         )
     }
 
-    override func mouseEntered(with event: NSEvent) { setHovered(true) }
+    override func mouseEntered(with event: NSEvent) {
+        setHovered(BarHoverHit.owns(self, event))
+    }
     override func mouseExited(with event: NSEvent) { setHovered(false) }
 
     func setHovered(_ hovered: Bool) {

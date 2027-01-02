@@ -6,7 +6,7 @@ import AppKit
 public final class AppBarManager {
     /// Resolved bar configuration and geometry for one area
     /// (#3517): an unsplit screen is its one area.
-    public struct Bar {
+    public struct Bar: Equatable {
         public let placement: PlacementID
         /// The physical screen the area is part of.
         public var display: DisplayID { placement.display }

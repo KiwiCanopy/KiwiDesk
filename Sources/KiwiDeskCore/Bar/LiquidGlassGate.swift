@@ -95,7 +95,13 @@ public enum LiquidGlassGate {
     /// the shelf's (#1517), so the looks' overloads route here and
     /// the list has one copy.
     static func rendered(_ shelf: KiwiShelf) -> KiwiShelf {
-        guard reducesTransparency else { return shelf }
+        reducesTransparency ? flat(shelf) : shelf
+    }
+
+    /// `shelf` with a solid Fill for its glass: while transparency is
+    /// reduced, and in a still picture, which has nothing behind it to
+    /// blur (#4528). Every field that touches, in one place.
+    static func flat(_ shelf: KiwiShelf) -> KiwiShelf {
         var copy = shelf
         copy.liquidGlass = false
         copy.fillColor = opaque(shelf.fillColor)

@@ -141,10 +141,15 @@ struct LayoutBoundsRoutingTests {
         // menu bar, a containment box read for its top edge alone;
         // its region is `layoutBounds(on:for:settings:)`.
         "App/KiwiCore+LookCardDesk.swift": 1,
-        // The card's shelf (#3777) measures its strips on the
-        // visible frame, as `updateBars` does: the shelves are what
-        // the layout region is carved from.
-        "App/KiwiCore+LookCardShelf.swift": 1,
+        // The resting shelves a card (#3777) or a picture (#4528)
+        // draws measure their strips on the visible frame, as
+        // `updateBars` does: the shelves are what the layout region
+        // is carved from.
+        "App/KiwiCore+RestingShelves.swift": 1,
+        // The overview's bar picture (#4528) carries the frame its
+        // strips were measured on, a containment box that places
+        // them in the Space's picture.
+        "App/KiwiCore+SpaceShelf.swift": 1,
         // The Space overview's picture (#4528) maps the Space's whole
         // area, a containment box; its slots come from the layout
         // pass, which reads `layoutBounds(on:)`.

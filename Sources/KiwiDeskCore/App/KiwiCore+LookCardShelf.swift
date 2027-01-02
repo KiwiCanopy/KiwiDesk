@@ -14,76 +14,27 @@ extension KiwiCore {
     public func lookCardShelf(
         on desk: LookCardDesk,
         wearing settings: TilingSettings
-    ) -> LookCardShelfView? {
+    ) -> HostedShelfView? {
         guard let stored = activeSpace,
             let placementID = state.workspaces.placement(of: stored.id),
             let screen = TilingEngine.screen(for: stored.id, in: state)
         else { return nil }
-        // The bounds hook `lookCardDesk`'s region reads, so the
-        // strips and the region come from one screen (#3777).
-        let visible = tiler.visibleBounds(screen)
         let shown = shelfSettings(on: placementID, wearing: settings)
-        let look = shown.spaceBarLook
-        let app = appBarContent(on: placementID, settings: shown)
-            .map(Self.namingApps)
-        let items = spaceBarContent(on: placementID, style: look)
-        guard app != nil || items != nil else { return nil }
-        let planned = shelfPlans(
-            // A screen with no area record yet is one area.
-            visible: state.workspaces[placement: placementID].map {
-                shelfFrame(of: $0, visible: visible, on: screen)
-            } ?? visible,
-            settings: shown,
-            mode: shownMode(of: stored.id),
-            spaceItems: items,
-            lineup: spaceBarLineup(style: look),
-            app: app,
+        let shelves = restingShelves(
+            of: placementID,
+            on: screen,
+            wearing: shown,
+            app: appBarContent(on: placementID, settings: shown)
+                .map(Self.namingApps),
             pocket: false,
-            hover: [],
+            namesWindow: false,
             // An Auto bar shows as it would revealed, so the card
             // shows the look (owner, #3777); Hidden draws nothing.
             drawn: { $0.drawnAtRest.union($0.handled(hover: [])) }
         )
-        let plans = planned.filter(\.drawsAny)
-        guard !plans.isEmpty else { return nil }
-        let view = LookCardShelfView(screen: desk.screen)
-        for plan in plans {
-            var sections: [ShelfOverlay.Section] = []
-            if let items,
-                let bar = placedSpaceBar(
-                    items,
-                    placement: placementID,
-                    plan: plan,
-                    appBarShows: planned.contains {
-                        $0.resting.arrangement.app != nil
-                    },
-                    style: look,
-                    marks: stateMarkColors(in: shown),
-                    namesWindow: false
-                )
-            {
-                let overlay = SpaceBarOverlay()
-                overlay.show(bar)
-                view.keep(overlay)
-                overlay.section.map { sections.append($0) }
-            }
-            if let app,
-                let bar = placedBar(app, placement: placementID, plan: plan)
-            {
-                let overlay = AppBarOverlay()
-                overlay.show(bar)
-                view.keep(overlay)
-                overlay.section.map { sections.append($0) }
-            }
-            view.place(
-                strip: plan.strip,
-                edge: plan.edge,
-                shelf: LiquidGlassGate.rendered(shown.kiwishelf),
-                sheen: shown.borderStyle.sheen,
-                sections: sections,
-                divider: plan.arrangement.divider
-            )
-        }
+        guard !shelves.isEmpty else { return nil }
+        let view = HostedShelfView(screen: desk.screen)
+        view.draw(shelves)
         return view
     }
 
