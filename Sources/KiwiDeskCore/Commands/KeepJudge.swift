@@ -51,6 +51,8 @@ struct KeepJudge {
     /// that landed included, where neither side holds it any more. An
     /// own value the file only matches by following the shared one is
     /// stored only while that one is: keeping that would move it.
+    /// A number beneath a gap that follows the border on both sides
+    /// counts as stored, though the two may differ (#4608).
     func holds(_ path: [String]) -> Bool {
         if path.first == KeepRoot.appWide { return holdsAppWide(path) }
         if isBeneathFollowingGap(path) { return true }
