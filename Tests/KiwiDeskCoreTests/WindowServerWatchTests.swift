@@ -6,8 +6,8 @@ import Testing
 /// The one WindowServer stream (#2275): consumers register their
 /// windows, the watch requests the union, and an event fans out by
 /// phase — frames, restacks, hides — in `Consumer` order, the
-/// mark ahead of the ring and KiwiVision's plate after it
-/// (borders-vision.md ▸ KiwiVision).
+/// mark ahead of the ring, KiwiVision's plate after it and the
+/// drag markers last (borders-vision.md ▸ KiwiVision).
 @Suite("WindowServer watch")
 @MainActor
 struct WindowServerWatchTests {
@@ -23,7 +23,7 @@ struct WindowServerWatchTests {
         for consumer in WindowServerWatch.Consumer.allCases {
             let name = "\(consumer)"
             var hooks = WindowServerWatch.Hooks()
-            if consumer != .vision {
+            if consumer != .vision, consumer != .drag {
                 hooks.frame = { _, _, _ in log.calls.append(name + ".frame") }
             }
             hooks.restack = { _ in log.calls.append(name + ".restack") }
@@ -35,11 +35,11 @@ struct WindowServerWatchTests {
 
     /// The overflow mark (#2235) rides beside the sticky mark,
     /// both above the ring they stack over.
-    @Test("the consumers fan out mark, overflow, ring, then vision")
+    @Test("the consumers fan out mark, overflow, ring, vision, then drag")
     func consumerOrder() {
         #expect(
             WindowServerWatch.Consumer.allCases
-                == [.mark, .overflow, .ring, .vision]
+                == [.mark, .overflow, .ring, .vision, .drag]
         )
     }
 
@@ -54,7 +54,7 @@ struct WindowServerWatchTests {
             calls() == [
                 "mark.frame", "overflow.frame", "ring.frame",
                 "mark.restack", "overflow.restack", "ring.restack",
-                "vision.restack",
+                "vision.restack", "drag.restack",
             ]
         )
         let (reorder, reordered) = recordingWatch()
@@ -65,7 +65,7 @@ struct WindowServerWatchTests {
         #expect(
             reordered() == [
                 "mark.restack", "overflow.restack", "ring.restack",
-                "vision.restack",
+                "vision.restack", "drag.restack",
             ]
         )
         let (hide, hidden) = recordingWatch()

@@ -26,7 +26,8 @@ struct HostedEnginePictureTests {
     /// Core views this tree hosts whose glass comes from the live
     /// overlays they nest, each with its ruling.
     private static let nestedGlassHosts: [String: String] = [
-        "LookCardShelfView": "a look card's shelf is the desk's (#3777)"
+        "HostedShelfView":
+            "a look card's shelf is the desk's (#3777)"
     ]
 
     private static var repo: URL {
@@ -91,7 +92,7 @@ struct HostedEnginePictureTests {
     @Test("the glass needle tells a glass view from a plain one")
     func needleSeesGlass() throws {
         #expect(try Self.drawsGlass("DragMarkerView"))
-        #expect(try !Self.drawsGlass("LookCardShelfView"))
+        #expect(try !Self.drawsGlass("HostedShelfView"))
     }
 
     @Test("every hosted Core view that draws glass is registered")

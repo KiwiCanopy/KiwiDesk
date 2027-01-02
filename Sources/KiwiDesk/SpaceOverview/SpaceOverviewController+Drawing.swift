@@ -17,7 +17,7 @@ extension SpaceOverviewController {
         var wants = wallpaperWants()
         for column in opening.model.columns
         where column.spaces.indices.contains(column.zoomed) {
-            let pixels = pixels(on: column)
+            let pixels = pixels(on: column.display)
             wants += onScreen(column).map {
                 WindowPictures.Want(
                     window: $0.id,
@@ -47,8 +47,9 @@ extension SpaceOverviewController {
         }
     }
 
-    private func pixels(on column: SpaceOverviewColumn) -> CGFloat {
-        core.screen(for: column.display)?.backingScaleFactor ?? 2
+    /// Pixels a point, for every picture on `display`.
+    func pixels(on display: DisplayID) -> CGFloat {
+        core.screen(for: display)?.backingScaleFactor ?? 2
     }
 
     /// Asked again after a Desktop switch: each has its own wallpaper.
@@ -68,7 +69,7 @@ extension SpaceOverviewController {
         guard let opening else { return [] }
         return opening.wallpapers.compactMap { id, display in
             opening.model.column(of: display).map { column in
-                let pixels = pixels(on: column)
+                let pixels = pixels(on: column.display)
                 return WindowPictures.Want(
                     window: id,
                     size: CGSize(
@@ -125,7 +126,7 @@ extension SpaceOverviewController {
                 spaces: column.spaces,
                 geometry: column.geometry,
                 offset: column.offset.target,
-                pixelsPerPoint: pixels(on: column)
+                pixelsPerPoint: pixels(on: column.display)
             )
         }
         let known = Set(wants.map(\.window))
@@ -133,7 +134,7 @@ extension SpaceOverviewController {
             .filter { !known.contains($0.id) }
         wants += SpaceOverviewStreams.held(
             held,
-            pixelsPerPoint: columns.map(pixels).max() ?? 2
+            pixelsPerPoint: columns.map { pixels(on: $0.display) }.max() ?? 2
         )
         guard wants != opening.wants else { return }
         opening.wants = wants
@@ -159,6 +160,7 @@ extension SpaceOverviewController {
     func draw() {
         guard var opening, !opening.isDrawn else { return }
         opening.isDrawn = true
+        opening.model.readShownShelves()
         self.opening = opening
         let model = opening.model
         var zooms = false
@@ -230,9 +232,25 @@ extension SpaceOverviewController {
             clock?.stop()
             return
         }
-        let busy = opening.model.step(min(dt, 0.05))
+        let moves = opening.model.step(min(dt, 0.05))
+        let owes = opening.model.readShelf()
         askPictures()
         redraw()
-        if !busy { clock?.stop() }
+        if !moves, !owes { clock?.stop() }
+    }
+}
+
+extension SpaceOverviewController {
+    /// Draws the bars of the Spaces in view one a turn while the first
+    /// pictures are awaited, so the first frames draw few.
+    func prepareShelves() {
+        guard let opening, !opening.isDrawn else { return }
+        let owes = opening.model.readShelf()
+        guard owes else { return }
+        let current = number
+        after(0) { [weak self] in
+            guard self?.number == current else { return }
+            self?.prepareShelves()
+        }
     }
 }

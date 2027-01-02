@@ -78,6 +78,11 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+DragMove.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+StickyMarks.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSlide.swift"
+  # A Space's own bars in the Space overview (#4528).
+  - "Sources/KiwiDeskCore/App/KiwiCore+RestingShelves.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+SpaceShelf.swift"
+  - "Sources/KiwiDeskCore/App/SpaceShelf.swift"
+  - "Sources/KiwiDesk/SpaceOverview/SpaceOverview*Shel*.swift"
 ---
 
 # Bars (App Bar & Space Bar overlays)
@@ -108,7 +113,7 @@ row its doors fall under, and add the file to each sibling's
 | [glides](bars-glides.md) | a section, item or box that joins, leaves, glides or fades; a leaving view; a retired overlay |
 | [app-bar-row](bars-app-bar-row.md) | the App Bar's order, its floats and their break, an item's visibility, a bar click or drop |
 | [areas](bars-areas.md) | a bar built per area, and what it reads of the shown Space, the focus or a window |
-| [panel](bars-panel.md) | the shelf's panel and its frame, the plate, a section's slot, a view that shows a hover, a look card's shelf |
+| [panel](bars-panel.md) | the shelf's panel and its frame, the plate, a section's slot, a view that shows a hover, a look card's shelf, a Space's bars in the overview |
 | [motion](bars-motion.md) | any animation of a bar surface, Reduce Motion, the reveal's slide, grow, unfold or fade and its length, a new view that draws a box |
 | [strokes](bars-strokes.md) | a rule or divider, an idle or empty Space's ink, a badge, the active indicator, a rim |
 | [glass-gate](bars-glass-gate.md) | a surface that hosts glass, a read of Reduce transparency |

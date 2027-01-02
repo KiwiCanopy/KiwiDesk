@@ -63,7 +63,7 @@ extension LookPickerController {
         for cards: [LookPickerEntry],
         on desks: [LookCardDesk?],
         _ settings: TilingSettings
-    ) -> [LookCardShelfView?] {
+    ) -> [HostedShelfView?] {
         zip(cards, desks).map { card, desk in
             desk.flatMap {
                 core.lookCardShelf(

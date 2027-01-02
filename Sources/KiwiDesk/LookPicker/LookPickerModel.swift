@@ -71,7 +71,7 @@ final class LookPickerModel: ObservableObject {
     @Published var desks: [LookCardDesk?]
     /// Each card's shelf, the live bars wearing its look (#3777),
     /// taken with its desk.
-    @Published var shelves: [LookCardShelfView?] = []
+    @Published var shelves: [HostedShelfView?] = []
     /// Each card's rings, the live focus rings wearing its look.
     @Published var rings: [LookCardRingsView?] = []
     /// Each card's picture, decoded once (#3478).
@@ -154,7 +154,7 @@ final class LookPickerModel: ObservableObject {
         desks.indices.contains(index) ? desks[index] : nil
     }
 
-    func shelf(_ index: Int) -> LookCardShelfView? {
+    func shelf(_ index: Int) -> HostedShelfView? {
         shelves.indices.contains(index) ? shelves[index] : nil
     }
 

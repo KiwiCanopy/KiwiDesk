@@ -61,12 +61,12 @@ extension SpaceOverviewController {
     /// so they share one.
     static let lateWait: TimeInterval = 0.2
 
-    /// A picture carries its window's title, a panel or a cell plate is
-    /// written.
+    /// A picture carries its window's title; a panel, a cell plate and
+    /// a bar write it.
     func titleChanged() {
         guard let opening,
             opening.art.mode == .panels
-                || opening.model.columns.contains(where: \.showsPlate)
+                || opening.model.columns.contains(where: \.writesTitles)
         else { return }
         oweLateRead()
     }

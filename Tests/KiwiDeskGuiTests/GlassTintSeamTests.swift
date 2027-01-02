@@ -150,13 +150,16 @@ struct GlassTintSeamTests {
     /// Scope is Core, whole, with the home file exempt — and the
     /// home file is held PRESENT as the pinning site, so this
     /// clause cannot pass by the pin having been deleted (tests-guards.md
-    /// ▸ a negative pin fails OPEN). No allow map: nothing in Core
+    /// ▸ a negative pin fails OPEN). No allow map: no glass in Core
     /// pinned an appearance before #1308, and a surface that needs
-    /// one owes an argument in `docs/design-decisions.md` first.
+    /// one owes an argument in `docs/design-decisions.md` first. The
+    /// one exempt file draws no glass: a still picture's view is in no
+    /// window to take its appearance from (#4528).
     @Test("Nothing in Core pins a view's appearance beside GlassTint")
     func noSurfacePinsAppearance() throws {
         var strays: [String] = []
         var homePins = false
+        var picturePins = false
         var scanned = 0
         for file in try SourceScan.censusSources(under: Self.coreRoot) {
             scanned += 1
@@ -167,9 +170,14 @@ struct GlassTintSeamTests {
                 homePins = true
                 continue
             }
+            if name == "SpaceShelfPicture.swift" {
+                picturePins = true
+                continue
+            }
             strays.append(name)
         }
         #expect(scanned >= 200, "scanned \(scanned) files")
+        #expect(picturePins, "the exempt file pins none; drop it here")
         #expect(
             homePins,
             "\(Self.home) no longer pins the glass variant"

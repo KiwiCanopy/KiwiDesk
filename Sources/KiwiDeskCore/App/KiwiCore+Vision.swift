@@ -157,8 +157,11 @@ extension KiwiCore {
     }
 
     /// Re-draws the plates from the live focus. Costs nothing
-    /// while the mode is off and every plate has faded.
+    /// while the mode is off and every plate has faded. The last
+    /// step of every ring pass too, so a drag marker goes back over
+    /// what either ordered beneath the window in hand.
     func updateVision(reassertOrder: Bool = false) {
+        defer { dragOverlay.restackShown() }
         noteVisionLastWindow()
         guard
             vision.isOn || vision.hasShownPlates

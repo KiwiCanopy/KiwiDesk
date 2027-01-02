@@ -36,9 +36,11 @@ struct SpaceOverviewRingTests {
         return view
     }
 
-    /// What the window layer holds, back to front.
+    /// What the window layers hold, back to front.
     private func order(_ view: SpaceOverviewView) -> [String] {
-        (view.windows.sublayers ?? []).map { layer in
+        let all =
+            (view.windows.sublayers ?? []) + (view.air.layer?.sublayers ?? [])
+        return all.map { layer in
             if layer === view.ring { return "ring" }
             if layer === view.ringGap { return "gap" }
             if layer === view.hover { return "hover" }
@@ -166,9 +168,18 @@ struct SpaceOverviewRingTests {
         view.draw()
         #expect(rig.model.columns[0].spaces[1].flying == [WindowID(2)])
         #expect(order(view) == ["1", "gap", "ring", "2"])
+        #expect(view.ring.superlayer === view.windows)
+        let box = try #require(view.windowLayers[WindowID(2)]?.box)
+        #expect(box.superlayer === view.air.layer)
+        // Selected on the way, its own ring goes along.
+        rig.model.select(WindowID(2), in: 1, of: rig.model.columns[0])
+        view.draw()
+        #expect(order(view) == ["1", "2", "gap", "ring"])
+        #expect(view.ring.superlayer === view.air.layer)
         rig.rest()
         view.draw()
         #expect(view.ring.superlayer === view.marks)
+        #expect(box.superlayer === view.windows)
     }
 
     /// One edge at one place, reached from two starts.

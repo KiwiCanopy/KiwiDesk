@@ -176,6 +176,15 @@ struct SpaceOverviewPanelsOpeningTests {
         pictures.rig.model.reload()
         pictures.controller.titleChanged()
         #expect(pictures.due.count == 1)
+        // So has a window on a Space's App Bar.
+        let bars = Fixture(.pictures)
+        bars.rig.shelves["1"] = SpaceOverviewShelvesTests.shelf(
+            "1",
+            window: 1
+        )
+        bars.rig.model.readShelf()
+        bars.controller.titleChanged()
+        #expect(bars.due.count == 1)
         let fixture = Fixture(.panels)
         fixture.rig.desk[0][0].windows = [1, 3]
         for _ in 0..<5 { fixture.controller.titleChanged() }

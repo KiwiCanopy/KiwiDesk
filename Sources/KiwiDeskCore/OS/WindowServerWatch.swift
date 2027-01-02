@@ -14,9 +14,10 @@ public final class WindowServerWatch {
     /// above a front ring, and the plate restacks after the ring,
     /// which it stacks under. KiwiVision's consumer also hears the
     /// float tier, whose landing re-enters the fan-out for the
-    /// target (`KiwiCore.visionWindowRestacked`).
+    /// target (`KiwiCore.visionWindowRestacked`). The drag markers
+    /// come last, nearest beneath the dragged window.
     enum Consumer: CaseIterable {
-        case mark, overflow, ring, vision
+        case mark, overflow, ring, vision, drag
     }
 
     /// What a consumer does with an event; a nil hook is a phase
