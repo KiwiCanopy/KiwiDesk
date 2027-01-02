@@ -6349,8 +6349,10 @@ since its echoes lag and strand windows — the probe as well,
 under which every window is asked at its cell and nothing plates
 (#3808). `RetilePass`
 spells the choice at each site — `.apply` for an explicit `set_*`
-apply, where re-asking is what the user asked for; `.reissue` for
-a Space or Desktop activation, its settle, and a drag that
+apply, where re-asking is what the user asked for; `.spaceSwitch`
+for a Space switch and its settle, which re-issues the Spaces that
+came into view and leaves a Space on another screen or area alone;
+`.reissue` for a Desktop switch, its settle, a wake, and a drag that
 activates a Space — and `RetilePassRoutingTests` is the one
 census of who chooses what, since a wrong choice compiles and
 draws. (`TrackCeilingHealTests`, `TrackResizeFoldTests`,

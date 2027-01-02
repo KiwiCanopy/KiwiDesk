@@ -26,9 +26,9 @@ extension KiwiCore {
     /// size, the rest of the pass keeping `animated` and `sizing`.
     ///
     /// `pass` is the caller's classification of the pass (#1488):
-    /// `.apply` for an explicit `set_*` apply (§5), `.reissue` for
-    /// a switch that must re-issue frames the lagging echoes
-    /// still report in place, `.event` for everything else —
+    /// `.apply` for an explicit `set_*` apply (§5), `.spaceSwitch`
+    /// and `.reissue` for a switch that must re-issue frames the
+    /// lagging echoes still report in place, `.event` for everything else —
     /// `RetilePass` owns why the two halves are spelled apart.
     ///
     /// `latestWins` (#3997) merges the pass's instant layout writes
@@ -42,6 +42,9 @@ extension KiwiCore {
         userResized: Set<WindowID> = [],
         latestWins: Bool = false
     ) {
+        // One pass, one read of each screen's usable area.
+        let closeAreas = GeometryUtils.keepUsableAreas()
+        defer { closeAreas() }
         // After the pass, held or run, the layouts it shows (#3989).
         defer {
             settleLayouts()

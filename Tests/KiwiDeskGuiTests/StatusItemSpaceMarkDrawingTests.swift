@@ -210,4 +210,23 @@ struct StatusItemSpaceMarkDrawingTests {
         #expect(two.size.width > one.size.width + 10)
         #expect(one.size.height == two.size.height)
     }
+
+    /// A menu-bar digit measures 5.95 to 8.29 pt, so the glyph's own
+    /// width is the control that the rounding had work to do.
+    @Test("the image is whole points wide and clips no glyph")
+    func widthIsWholePoints() {
+        let font = NSFont.menuBarFont(ofSize: 0)
+        for space in ["1", "2", "3", "4"] {
+            let text = (space as NSString)
+                .size(withAttributes: [.font: font]).width
+            #expect(text != text.rounded())
+            let image = StatusItemController.spaceMarkImage(
+                StatusSpaceMark(
+                    layer: nil,
+                    screens: [screen(1, x: 0, space: space)]
+                )
+            )
+            #expect(image.size.width == text.rounded(.up))
+        }
+    }
 }

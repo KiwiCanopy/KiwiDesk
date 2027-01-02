@@ -71,7 +71,8 @@ extension KiwiCore {
             to: owed.space,
             focusing: owed.window,
             leaving: leaving,
-            byUser: false
+            byUser: false,
+            pass: .reissue
         )
     }
 
