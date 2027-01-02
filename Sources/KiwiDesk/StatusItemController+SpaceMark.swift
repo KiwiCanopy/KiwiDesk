@@ -135,7 +135,9 @@ extension StatusItemController {
         var width = runs.reduce(0) { $0 + $1.size.width }
         width += CGFloat(runs.count - 1) * (gap * 2 + 1)
         width += CGFloat(marked.filter { $0 }.count) * markerWidth
-        let size = CGSize(width: max(width, 1), height: height)
+        // Whole points: macOS lays the item's window out again to
+        // round a fractional width.
+        let size = CGSize(width: max(width.rounded(.up), 1), height: height)
         let image = SpaceMarkImage(size: size, flipped: false) { _ in
             var x: CGFloat = 0
             for (index, run) in runs.enumerated() {

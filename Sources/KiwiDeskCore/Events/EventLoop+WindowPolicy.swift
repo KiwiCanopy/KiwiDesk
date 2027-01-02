@@ -219,7 +219,9 @@ extension EventLoop {
     /// admitted app that shows nothing is still visited, which
     /// is the #662 warm the sweep exists to pay.
     ///
-    /// And the census can never JOIN this predicate: a
+    /// The scan asks the census beside this and leaves an app
+    /// without a window to the sweep; the census can never JOIN
+    /// this predicate, which the sweep asks too: a
     /// windowless agent's observer is the only channel that
     /// reports its first window (#177), because the
     /// WindowServer announces apps and Mission Control to a

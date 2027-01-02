@@ -45,6 +45,7 @@ extension EventLoop {
             }
         }
         if let prefetched { notePolicy(prefetched.policy, of: pid) }
+        let guess = floatRules.guess
         let activationPolicy = policy(of: pid)
         guard
             Self.ownsObservation(
@@ -268,14 +269,13 @@ extension EventLoop {
                 {
                     // A value a main-actor read wrote during the
                     // flight is fresher: it stands.
-                    if !offMain.wroteFresh(.detection, of: id, since: mark) {
-                        recheckFloat(
-                            id: id,
-                            pid: pid,
-                            app: app,
-                            reading: tracked
-                        )
-                    }
+                    recheckFloat(
+                        id: id,
+                        pid: pid,
+                        app: app,
+                        reading: tracked,
+                        since: mark
+                    )
                     if !offMain.wroteFresh(.frame, of: id, since: mark) {
                         trackedFrames[id] = tracked.frame
                     }
@@ -317,6 +317,9 @@ extension EventLoop {
                 appeared: appeared
             )
         )
+        if prefetched != nil {
+            oweAdoptions(appeared.map(\.id), of: app, from: guess)
+        }
         // Past the sweep, so a spent budget here abandons nothing
         // of the list; the app is completed after the pass (#803).
         if !retireShadows(

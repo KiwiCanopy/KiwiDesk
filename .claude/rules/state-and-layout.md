@@ -135,14 +135,25 @@ row its doors fall under, and add the file to each sibling's
   Event-driven retiles stay on the `.event` default so
   echo lag can't wobble windows. Profile applies classify
   themselves: see [profiles.md](profiles.md). **A Space or
-  Desktop activation takes `retile(pass: .reissue)`, never
-  `.apply`** (#1488): an apply is also the probe past
+  Desktop activation takes `retile(pass: .spaceSwitch)` or
+  `.reissue`, never `.apply`** (#1488): an apply is also the probe past
   corroborated bounds (#1055), under which every window is asked
   at its cell and nothing plates (#3808), so a switch that forced
   would flash every plated window open on every return. `.reissue`
-  re-issues every LAYOUT frame and probes nothing; a new caller that
-  activates a Space and is not an explicit apply takes it, and
-  every site that spells either case is pinned with its reason
+  re-issues every LAYOUT frame and probes nothing; `.spaceSwitch`, a
+  switch the user made and its settle, re-issues only the windows of a
+  Space that came into view or changed its area, through
+  `SpaceArrivals`, and leaves a Space that stayed in place to the
+  tolerance, which still puts back a window an app moved, save a
+  global sticky, which follows the focus between two that stayed
+  (`SpaceSwitchStayingTests`, `SpaceSwitchStayingTests` ▸
+  `settleResendsTheVisitor`). A new caller that activates a Space and
+  is not an explicit apply takes `.spaceSwitch` only where no window
+  can have arrived behind the state's back, as one does on a Desktop
+  switch, a wake, a screen change or a restore; those take `.reissue`,
+  a follow after one through `followSwitch`'s `pass`
+  (`SpaceSwitchStayingTests` ▸ `unplugFollowSparesNothing`). Every site that
+  spells a case is pinned with its reason
   in `RetilePassRoutingTests`' `allowed` map — the one copy of
   who chooses what (`SpaceSwitchReissueTests`,
   `RetileBoundSkipTests` ▸ `reissueIssuesTheBound`).

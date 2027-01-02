@@ -24,6 +24,7 @@ struct ListLayerReadSeamTests {
     private static let listReadFiles = [
         "Events/EventLoop+ListedWindows.swift",
         "Events/EventLoop+ReconcileOffMain.swift",
+        "Events/OffMainReconcile.swift",
         "Events/EventLoop+SwitchReconcile.swift",
         "Events/EventLoop+Reconcile.swift",
     ]
@@ -62,7 +63,7 @@ struct ListLayerReadSeamTests {
     @Test("both list paths read layers through the reader")
     func listPathsTakeTheReader() throws {
         let offMain = try Self.source(
-            "Events/EventLoop+ReconcileOffMain.swift"
+            "Events/OffMainReconcile.swift"
         ).filter { !$0.isWhitespace }
         #expect(
             offMain.contains(

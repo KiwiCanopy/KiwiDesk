@@ -22,10 +22,18 @@ struct DrawnMenuBarsWiringTests {
         )
         let body = try #require(
             SourceScan.declarationBody(
+                after: "func readVisibleFrame(of screen: NSScreen)",
+                in: text
+            )
+        )
+        let door = try #require(
+            SourceScan.declarationBody(
                 after: "static func visibleFrame(of screen: NSScreen)",
                 in: text
             )
         )
+        #expect(door.contains("return readVisibleFrame(of: screen)"))
+        #expect(door.contains("let area = readVisibleFrame(of: screen)"))
         // RETURNED, not merely called: a dropped result is the
         // same bug with the needle still present.
         #expect(body.contains("return clearingMenuBar("))
@@ -202,7 +210,7 @@ struct DrawnMenuBarsWiringTests {
         )
         let door = try #require(
             SourceScan.declarationBody(
-                after: "static func visibleFrame(of screen: NSScreen)",
+                after: "func readVisibleFrame(of screen: NSScreen)",
                 in: geometry
             )
         )

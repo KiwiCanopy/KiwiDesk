@@ -35,7 +35,7 @@ struct EventLoopWindowLedgerParityTests {
     /// Every stored property whose type names `WindowID`.
     private static let register: Set<String> = [
         "elements", "detectedFloating", "detectedFullscreen",
-        "detectedSubroles",
+        "detectedSubroles", "rejudged",
         "ignorePending", "trackedFrames", "tabCarriers",
         "removalDistrusted", "healQuiet", "transientRetried",
         "eagerDepartureInFlight",
@@ -105,6 +105,7 @@ struct EventLoopWindowLedgerParityTests {
         loop.onScreenNormalWindowIDs = { [:] }
         loop.elements[pid] = [old: element]
         loop.detectedFloating[old] = .floats(.fixedSize)
+        loop.rejudged = [old]
         loop.detectedFullscreen[old] = true
         loop.detectedSubroles[old] = "AXUnknown"
         loop.ignorePending.insert(old)
@@ -115,6 +116,13 @@ struct EventLoopWindowLedgerParityTests {
         loop.transientRetried[pid] = [old]
         loop.eagerDepartureInFlight = (old, 0)
         return loop
+    }
+
+    /// What a store holds of `id`: a dictionary's value, or that a
+    /// set has it.
+    private func carried(_ store: Any, _ id: WindowID) -> String? {
+        storeEntry(store, id)
+            ?? (storeNames(store, id) ? "a member" : nil)
     }
 
     /// The registered stores a door is owed on.
@@ -185,10 +193,10 @@ struct EventLoopWindowLedgerParityTests {
             )
         }
         for name in owed(.rekeyCarries) {
-            let was = before[name].flatMap { storeEntry($0, old) }
+            let was = before[name].flatMap { carried($0, old) }
             #expect(was != nil, "\(name) has no seeded entry")
             #expect(
-                after[name].flatMap { storeEntry($0, new) } == was,
+                after[name].flatMap { carried($0, new) } == was,
                 "the re-key does not carry \(name)"
             )
         }

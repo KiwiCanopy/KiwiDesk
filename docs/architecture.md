@@ -239,7 +239,8 @@ Every retile an explicit `set_*` triggers is an **apply**
 (`retile(pass: .apply)`): it bypasses the ±2 pt tolerance, so a
 1 pt gap edit moves windows (`state-and-layout.md`), and probes past the learned app
 size bounds once. A Space or Desktop switch is a **reissue** —
-past the tolerance, no probe — and everything event-driven is the
+past the tolerance, no probe; a Space switch spares the windows of a
+Space that stayed shown in its place (`SpaceArrivals`) — and everything event-driven is the
 default `.event` pass (`RetilePass`). A reissue forces the park
 of only the Spaces that just left view; a window parked longer
 keeps its place (`StashDepartures`).
@@ -382,7 +383,7 @@ with 109 running apps). The argument, and the rejected shapes, are
 flowchart TD
     accTitle: How KiwiDesk boots
     accDescr: After the config loads, eligible apps are attached in chunks that yield the run loop between them. An app over its own budget is dropped and drained after the tail, which restores the session, runs one retile and starts the services.
-    S["start(): arm machine seams · loadConfig"] --> Q["Events: queue one step per eligible app<br/>(WindowServer prefilter decides who is warmed)"]
+    S["start(): arm machine seams · loadConfig"] --> Q["Events: queue one step per eligible app<br/>that has a window"]
     Q --> C{"chunk: attach apps until<br/>the chunk budget is spent"}
     C -->|"queue not empty"| Y["yield the run loop<br/>publish scanning(scanned, total)"]
     Y --> C
@@ -398,9 +399,10 @@ flowchart TD
 2. **`Events`** — the queue admits only apps a pass can act on
    (`EventLoop.bootPassAdmits`): faceless helpers and ignore-listed
    apps never enter it. Among the admitted, one
-   `CGWindowListCopyWindowInfo` snapshot decides which apps get the
-   AX window query and warmup at attach; the rest keep their
-   observer and are warmed by a later reconcile (`accessibility-boot-scan.md`, the #662
+   `CGWindowListCopyWindowInfo` snapshot decides which apps own a
+   window: those are attached, queried and warmed now, and the rest
+   wait for the startup sweep, so the first arrangement waits for no
+   app it cannot place (`accessibility-boot-scan.md`, the #662
    promise).
 3. **chunks** — each chunk attaches apps until its budget is
    spent, then hands the run loop back, so the menu answers at any
@@ -419,8 +421,8 @@ flowchart TD
 
 The startup sweep one second later takes the same chunked,
 budgeted path and re-tracks what cold AX trees under-reported. It
-retiles after each chunk and once at its end, and each deferred app
-retiles when it completes.
+retiles after a chunk that skipped a retile and once at its end, and
+each deferred app retiles when it completes.
 
 After a restart of the Mac the tail has no session to replay by
 id. A snapshot the logout freeze wrote — or a plain Quit's,

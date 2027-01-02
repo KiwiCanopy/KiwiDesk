@@ -3,6 +3,7 @@ paths:
   - "Sources/KiwiDeskCore/Events/EventLoop+SwitchReconcile*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+ReconcileAll*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+ReconcileOffMain*.swift"
+  - "Sources/KiwiDeskCore/Events/OffMainReconcile*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+BootScan*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+Apps*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+Reconcile.swift"
@@ -64,6 +65,26 @@ family's shared rules and its index.
   (`DesktopSwitchRuleSweepSeamTests`; `DesktopBindingRuleSweepTests`
   holds the skip). A new path into `handleDesktopChange` owes the
   switch's sweep after it.
+- **A config load's and a rule write's bulk pass reads each app off
+  the main actor, and returns before any window is judged again**:
+  `reconcileAll` asks `reconcileOffMain` per app, so an app that
+  does not answer holds back its own windows alone
+  (`RuleRereadTests` ▸ `slowAppWaitsAlone`). Until an app's read
+  lands, its windows keep the verdict the old rules gave, so a reader
+  after that call hears the old answer, never none
+  (`AutoFloatLiveTests` ▸ `installRejudges`). New float rules reach the loop through
+  `KiwiCore.installFloatRules` alone, which outdates every reading
+  begun under the old ones: none is applied, and the app is read
+  again, by the read parked behind it or a fresh one. Ask
+  `OffMainReconcile.outdated(since:)` before you apply a reading at a
+  new door (`RuleRereadTests` ▸ `arrivalIsJudgedByTheNewRules`,
+  `arrivalWaitsForTheParkedRead`, `switchReadingIsReadAgain`). A
+  callback can change the rules while a reading is applied, so judge
+  no tracked window by it after that, and where the guess for its app
+  changed, owe an adopted one a judgement through `oweAdoptions`, which
+  leaves out a raised float (`RuleRereadTests` ▸
+  `midApplyChangeJudgesTheRest`, `midApplyKeepsARaisedFloat`,
+  `midApplyKeepsATile`, `midApplyNamesTheNewReason`).
 - **A bulk pass asks the WindowServer before it asks AX
   (#1037).** Every bulk pass — `reconcileAll` (the config
   reload's and a rule install's) and the Desktop switch's batch

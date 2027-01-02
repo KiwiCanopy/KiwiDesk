@@ -220,7 +220,7 @@ public final class WorkMeter: Sendable {
             "\(String(describing: pass), privacy: .public)"
         )
         let start = now()
-        if pass == .reissue { add(\.reissuePasses) }
+        if pass.reissues, !pass.probes { add(\.reissuePasses) }
         return { [self] in
             Self.signposter.endInterval("retile", state)
             add(\.retiles)

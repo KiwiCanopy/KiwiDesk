@@ -281,9 +281,9 @@ extension KiwiCore {
         default:
             break
         }
-        let willRetile =
-            TilingEngine.shouldRetile(after: event)
-            && !defersEventRetiles && !settleRetiles
+        let retiles = TilingEngine.shouldRetile(after: event)
+        if retiles, defersEventRetiles { deferredEventRetile = true }
+        let willRetile = retiles && !defersEventRetiles && !settleRetiles
         // Only ahead of the event retile, which draws it (#3822).
         if willRetile {
             fitPlates(

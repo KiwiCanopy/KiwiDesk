@@ -6349,8 +6349,10 @@ since its echoes lag and strand windows — the probe as well,
 under which every window is asked at its cell and nothing plates
 (#3808). `RetilePass`
 spells the choice at each site — `.apply` for an explicit `set_*`
-apply, where re-asking is what the user asked for; `.reissue` for
-a Space or Desktop activation, its settle, and a drag that
+apply, where re-asking is what the user asked for; `.spaceSwitch`
+for a Space switch and its settle, which re-issues the Spaces that
+came into view and leaves a Space on another screen or area alone;
+`.reissue` for a Desktop switch, its settle, a wake, and a drag that
 activates a Space — and `RetilePassRoutingTests` is the one
 census of who chooses what, since a wrong choice compiles and
 draws. (`TrackCeilingHealTests`, `TrackResizeFoldTests`,
@@ -29387,21 +29389,23 @@ row; the panel puts it on the item itself.
 
 **[Trade-off]**
 
-**The count is apps looked at, not apps adopted — over a queue
-of apps worth looking at.** Both halves earn their keep. The
-queue admits only apps a boot pass can act on
+**The count is apps looked at, not apps adopted — over a queue of
+apps worth looking at.** Both halves earn their keep. The queue
+admits only apps a boot pass can act on
 (`EventLoop.bootPassAdmits`): faceless helpers and ignore-listed
 apps can never attach, and on a heavy session they are most of
-`NSWorkspace`'s list, so counting them narrated the whole
-process table — "apps: 3 of 145" over a desk showing five, a
-number that reads as scanning things nobody asked about. Within
-that queue the tally is apps *visited*, never apps attached: an
-app can refuse its observer, so an attach tally can stop short
-of its total and reads as a progress bar that stalled. Visited
-reaches its total, which is the difference between accurate and
-honest. The same number is what the tour's grant screen shows
-while it is arranging, so a user who reads both surfaces never
-finds two.
+`NSWorkspace`'s list, so counting them narrated the whole process
+table — "apps: 3 of 145" over a desk showing five, a number that
+reads as scanning things nobody asked about. An app that owns no
+window on any Desktop is left out of the count too: the check a
+second after the start takes it, so neither the number nor the first
+arrangement waits for an app with nothing to arrange. Within that
+queue the tally is apps *visited*, never apps attached: an app can
+refuse its observer, so an attach tally can stop short of its total
+and reads as a progress bar that stalled. Visited reaches its total,
+which is the difference between accurate and honest. The same number
+is what the tour's grant screen shows while it is arranging, so a
+user who reads both surfaces never finds two.
 
 **A screen that claims a finished job must wait for it.** The
 tour's post-grant screen tells the user their windows *have been*
@@ -29659,25 +29663,25 @@ Accessibility is the only reader that can say what a window *is*,
 and the only one that can block: a message to an app not servicing
 AX — one App-Napped with every window on another Desktop, or a
 headless agent — returns when the messaging timeout fires, not
-before. A bulk re-sync sent to every observed app waits ~1 s on each such
-app — in series on the main actor for a config reload, and for a
-Desktop switch, whose reads run off it (#2347), the switch's one
-fold held to its bound with that app's departures left standing
-until its read returns — and an empty target Desktop costs exactly
-as much, because the price was never the windows
-that arrived but the apps that did not answer
+before. A bulk re-sync sent to every observed app waits ~1 s on each
+such app. Every read runs off the main actor, so what waits differs:
+a config reload leaves that app's own windows unjudged, and a
+Desktop switch (#2347) holds its one fold to its bound, with that
+app's departures left standing until its read returns. An empty
+target Desktop costs exactly as much, because the price was never
+the windows that arrived but the apps that did not answer
 ([#1037](https://github.com/KiwiCanopy/KiwiDesk/issues/1037)). The
 WindowServer census answers the one question a bulk pass needs
 *before* reading — is there anything here to change — in ~1 ms and
 cannot block, the same trade the boot prefilter
-([#662](https://github.com/KiwiCanopy/KiwiDesk/issues/662)) and
-the adoption heal
-([#675](https://github.com/KiwiCanopy/KiwiDesk/issues/675))
-already made. An app tracking a window has a departure to remove
-or a verdict to re-check; one showing a window has an arrival to
-adopt; one doing neither has nothing the pass could change, and is
-skipped whole — never read partway, since the sweep that derives
-destroys from a live list must see all of it.
+([#662](https://github.com/KiwiCanopy/KiwiDesk/issues/662)) and the
+adoption heal
+([#675](https://github.com/KiwiCanopy/KiwiDesk/issues/675)) already
+made. An app tracking a window has a departure to remove or a
+verdict to re-check; one showing a window has an arrival to adopt;
+one doing neither has nothing the pass could change, and is skipped
+whole — never read partway, since the sweep that derives destroys
+from a live list must see all of it.
 
 The price is a beat, taken deliberately. The switch notification
 can fire before the arriving window composites (the

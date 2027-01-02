@@ -210,6 +210,34 @@ struct MotionGateTests {
         #expect(desk.gate.owed?.pass == .reissue)
     }
 
+    /// A wake's pass waits, and the user's next switch pays it: every
+    /// window is still sent, a Space that stayed shown included.
+    @Test("a held full pass keeps its strength through a switch")
+    func heldReissueOutranksASwitch() throws {
+        let desk = try Desk()
+        func owed(_ pass: RetilePass) -> MotionGate.Owed {
+            MotionGate.Owed(
+                animated: false,
+                pass: pass,
+                newlyCreatedWindow: nil,
+                sizing: .mayInstantSize
+            )
+        }
+        for (held, admitted) in [
+            (RetilePass.reissue, RetilePass.spaceSwitch),
+            (.spaceSwitch, .reissue),
+        ] {
+            desk.stillFor = 0
+            #expect(desk.gate.admit(owed(held)) == nil)
+            var run: MotionGate.Owed?
+            desk.gate.exemptingSwitch {
+                run = desk.gate.admit(owed(admitted))
+            }
+            #expect(run?.pass == .reissue)
+            #expect(desk.gate.owed == nil)
+        }
+    }
+
     /// What was owed rides the admitted pass, so a weaker pass
     /// never drops an apply's probe or a new window's entrance.
     @Test("An admitted pass carries the debt")

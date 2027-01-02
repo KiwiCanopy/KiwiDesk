@@ -38,6 +38,7 @@ extension KiwiCore {
             // says ready. A chunk is the
             // shortest batch that still collapses the burst.
             self.defersEventRetiles = true
+            self.deferredEventRetile = false
             self.driveChunkedPass(
                 onChunk: { [weak self] _ in
                     self?.foldSweepChunk()
@@ -50,7 +51,9 @@ extension KiwiCore {
     }
 
     /// One chunk's discoveries land as one retile, and the
-    /// deferral is re-raised for the next chunk.
+    /// deferral is re-raised for the next chunk. A chunk that
+    /// skipped no retile lays nothing out; the epilogue's pass
+    /// runs either way.
     ///
     /// The retile is per chunk; the z-order arm is NOT. A sweep
     /// over a hundred apps would otherwise arm dozens of times
@@ -61,7 +64,11 @@ extension KiwiCore {
     /// "Harmless, it re-raises the same order" is exactly the
     /// argument state-and-layout-raise-order.md ▸ "Arm narrowly"
     /// rejects, so the single arm stays in the epilogue.
-    private func foldSweepChunk() {
+    ///
+    /// Internal, not private: `SweepChunkPassTests` drives it.
+    func foldSweepChunk() {
+        guard deferredEventRetile else { return }
+        deferredEventRetile = false
         defersEventRetiles = false
         retile()
         defersEventRetiles = true

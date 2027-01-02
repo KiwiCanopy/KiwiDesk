@@ -80,6 +80,36 @@ public enum GeometryUtils {
     /// `VisibleFrameReadCensusTests` holds the exceptions.
     @MainActor
     static func visibleFrame(of screen: NSScreen) -> CGRect {
+        guard keepsUsableAreas > 0, let id = screen.kiwiDisplayID
+        else { return readVisibleFrame(of: screen) }
+        if let kept = usableAreas[id] { return kept }
+        let area = readVisibleFrame(of: screen)
+        usableAreas[id] = area
+        return area
+    }
+
+    /// Reads each screen's usable area once until the returned close
+    /// runs, and nests. Only for one synchronous main-actor turn: the
+    /// answer must not outlive the pass that asked (#1386).
+    @MainActor
+    static func keepUsableAreas() -> () -> Void {
+        keepsUsableAreas += 1
+        return {
+            keepsUsableAreas -= 1
+            if keepsUsableAreas == 0 { usableAreas = [:] }
+        }
+    }
+
+    /// Drops what an open `keepUsableAreas` holds.
+    @MainActor
+    static func forgetUsableAreas() { usableAreas = [:] }
+
+    @MainActor private static var keepsUsableAreas = 0
+    @MainActor private static var usableAreas: [DisplayID: CGRect] = [:]
+
+    /// The corrected read behind `visibleFrame(of:)`.
+    @MainActor
+    private static func readVisibleFrame(of screen: NSScreen) -> CGRect {
         let visible = appKitVisibleFrame(of: screen)
         if menuBarAutoHides {
             return reclaimingMenuBar(

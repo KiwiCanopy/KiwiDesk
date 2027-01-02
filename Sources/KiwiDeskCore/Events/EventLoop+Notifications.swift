@@ -233,6 +233,7 @@ extension EventLoop {
         awayElements.noteRelease(id, elements[pid]?[id])
         elements[pid]?[id] = nil
         detectedFloating[id] = nil
+        rejudged.remove(id)
         detectedFullscreen[id] = nil
         detectedSubroles[id] = nil
         ignorePending.remove(id)

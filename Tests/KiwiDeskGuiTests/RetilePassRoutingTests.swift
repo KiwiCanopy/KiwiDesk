@@ -4,7 +4,8 @@ import Testing
 /// `RetilePass` (#1488) is a choice every non-event retile
 /// spells at its call site: `.apply` re-issues every frame AND
 /// probes past corroborated bounds (#1055), `.reissue` re-issues
-/// alone. The probe used to ride the re-issue flag, and a Space
+/// alone, `.spaceSwitch` for the Spaces that came into view. The
+/// probe used to ride the re-issue flag, and a Space
 /// switch that needed only the re-issue probed too — under which
 /// the automatic track count and every heal stand down, so each
 /// return redrew the overlap the heal had removed. Nothing about
@@ -25,6 +26,7 @@ struct RetilePassRoutingTests {
     private struct Site: Equatable {
         let applies: Int
         let reissues: Int
+        var switches = 0
     }
 
     private var sourcesRoot: URL {
@@ -108,10 +110,21 @@ struct RetilePassRoutingTests {
         // `.reissue` — a Space or Desktop activation, whose
         // lagging echoes would strand windows behind the
         // "already there" check, and which asks for no probe.
+        // A switch the user made is `.spaceSwitch`; boot, a wake and a
+        // restore re-issue everything.
         "KiwiDeskCore/Commands/KiwiCore+SpaceTransition.swift":
-            Site(applies: 0, reissues: 1),
-        // The switch's 300 ms settle re-issue (#207).
+            Site(applies: 0, reissues: 1, switches: 1),
+        // The switch's 300 ms settle re-issue (#207), as its door and
+        // its scheduler default to.
         "KiwiDeskCore/Commands/KiwiCore+SpaceFocusHandoff.swift":
+            Site(applies: 0, reissues: 0, switches: 2),
+        // A follow is a switch, save after a screen change or a
+        // restore, which may have moved windows on a Space that stays.
+        "KiwiDeskCore/Commands/KiwiCore+DisplayFocus.swift":
+            Site(applies: 0, reissues: 0, switches: 1),
+        "KiwiDeskCore/Profiles/KiwiCore+UnplugFocus.swift":
+            Site(applies: 0, reissues: 1),
+        "KiwiDeskCore/Profiles/KiwiCore+RestoreFollow.swift":
             Site(applies: 0, reissues: 1),
         // The native Desktop switch, the secondary-display switch
         // it drives (#888), and that one beside a main screen in
@@ -132,7 +145,10 @@ struct RetilePassRoutingTests {
     ]
 
     private static let applyPattern = "pass: \\.apply\\b|\\? \\.apply\\b"
-    private static let reissuePattern = "pass: \\.reissue\\b"
+    private static let reissuePattern =
+        "pass: \\.reissue\\b|: \\.reissue[,)]"
+    private static let switchPattern =
+        "(pass:|\\?|RetilePass =) \\.spaceSwitch\\b"
     /// The retired spelling: a `retile(force:` would not compile
     /// today, but a re-added `force` parameter would.
     private static let retiredPattern = "retile\\([^)]*force:"
@@ -151,7 +167,8 @@ struct RetilePassRoutingTests {
                 reissues: Self.matches(
                     Self.reissuePattern,
                     in: source
-                )
+                ),
+                switches: Self.matches(Self.switchPattern, in: source)
             )
             let retired =
                 "\(file.lastPathComponent) spells retile(force:)"
@@ -171,7 +188,8 @@ struct RetilePassRoutingTests {
         for (file, site) in found.sorted(by: { $0.key < $1.key }) {
             let unlisted =
                 "\(file) spells .apply \(site.applies) time(s) and "
-                + ".reissue \(site.reissues) — classify it (#1488) "
+                + ".reissue \(site.reissues), .spaceSwitch "
+                + "\(site.switches) — classify it (#1488) "
                 + "and re-pin the counts here"
             #expect(
                 allowed[file] == site,
@@ -182,7 +200,8 @@ struct RetilePassRoutingTests {
             let vanished =
                 "\(file) no longer matches its entry "
                 + "(\(expected.applies) applies, "
-                + "\(expected.reissues) reissues) — drop or re-pin it"
+                + "\(expected.reissues) reissues, "
+                + "\(expected.switches) switches) — drop or re-pin it"
             #expect(
                 found[file] == expected,
                 Comment(rawValue: vanished)
