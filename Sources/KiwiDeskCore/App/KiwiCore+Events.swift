@@ -273,7 +273,7 @@ extension KiwiCore {
             // (#2563).
             shelves.peek.dismissHeld()
             closeKeySequence()  // so does a key sequence (#1871)
-            handleDesktopChange()
+            carryingSyncAtBoot { handleDesktopChange() }  // #4611
         case .windowRekeyed(let old, let new):
             // The whole id-retarget lives in
             // `KiwiCore+RekeyEvent.swift` (#308).

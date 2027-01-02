@@ -80,7 +80,7 @@ extension KiwiCore {
         retargetVisionAppearance(nil)
         desktopMemory.keyPress.payOwed()
         let config = signposter.beginInterval("loadConfig")
-        loadConfig()
+        loadConfigCarryingSync()  // #4611
         clipboard.launch()  // init.lua's limits hold by now (#4167)
         // A launch is no wear: a look's picture is set from here on.
         lookWallpaperSeams.armed = true
@@ -175,41 +175,40 @@ extension KiwiCore {
     private func finishBoot() {
         boot.scanDone = ContinuousClock.now
         defersEventRetiles = false
-        arrangeBootDesk(session: crash.takeBootSnapshot())
-        // Files the Desktop each Space shows now, so a full-screen
-        // Space entered before any switch keeps it (#3486); with no
-        // owner filed yet it swaps no toggle.
-        refileTilingToggles()
-        // The per-event #193 pile restore was suppressed with the
-        // retiles, so re-arm it once here — it self-gates on
-        // track + actual overflow.
-        scheduleTrackZOrderRestoreIfOverflowing()
-        mouse.start()
-        shelves.reveal.start()
-        crash.start()
-        do {
-            try socket.start()
-        } catch {
-            onLog("socket server failed: \(error)")
+        // Every write of the tail stays inside, and the pass outside.
+        carryingSync {  // #4611
+            arrangeBootDesk(session: crash.takeBootSnapshot())
+            // Files the Desktop each Space shows now, so a full-screen
+            // Space entered before any switch keeps it (#3486); with no
+            // owner filed yet it swaps no toggle.
+            refileTilingToggles()
+            // The per-event #193 pile restore was suppressed with the
+            // retiles, so re-arm it once here — it self-gates on
+            // track + actual overflow.
+            scheduleTrackZOrderRestoreIfOverflowing()
+            mouse.start()
+            shelves.reveal.start()
+            crash.start()
+            do {
+                try socket.start()
+            } catch {
+                onLog("socket server failed: \(error)")
+            }
+            scheduleStartupSweep()
+            // Paired with the arm above, never with a phase: the
+            // window-rule skip is valid exactly while nothing has
+            // armed the pass that heals it (#836).
+            defersWindowRuleReconcileToSweep = false
+            scheduleAdoptionHeal()
+            startWindowServerWakeUp()
+            // The full cross-Desktop model (#1146): after the
+            // restore filed what the snapshot knows.
+            seedAwayWindows()
+            // After the seed, so an away window keeps its hold (#1646).
+            retireGoneRestoredFilings()
+            drainDeferredBootApps()
+            topUpShortcutsAtBoot()
         }
-        scheduleStartupSweep()
-        // Paired with the arm above, never with a phase: the
-        // window-rule skip is valid exactly while nothing has
-        // armed the pass that heals it (#836).
-        defersWindowRuleReconcileToSweep = false
-        scheduleAdoptionHeal()
-        startWindowServerWakeUp()
-        // The full cross-Desktop model (#1146): after the
-        // restore filed what the snapshot knows.
-        seedAwayWindows()
-        // After the seed, so an away window keeps its hold (#1646).
-        retireGoneRestoredFilings()
-        drainDeferredBootApps()
-        crossLegacyShortcutOffer()  // #2324
-        topUpDesktopShortcuts(
-            desktops: desktopMemory.readDesktops().userDesktops
-        )
-        topUpGenerationShortcuts()  // #2211
         followSyncFolder(sync.followedFolder())  // #2324
         otherWindowManagers.scanRunning(  // #1882
             eventLoop.liveApps(owners: []).map { ($0.pid, $0.ref.bundleID) }

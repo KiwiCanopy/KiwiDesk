@@ -59,20 +59,52 @@ struct SyncWriterCensusTests {
         "KiwiCore+SpaceShortcutDrop.swift": (2, .standsDown),
     ]
 
+    /// The calls that make several machine writers run at once, per
+    /// file. One KiwiDesk makes on its own while it starts is carried
+    /// (#4611, `SyncCarryWiringTests`); the others are a user's act.
+    private static let passes: [String: Int] = [
+        // Carried: the load, a screen report, a Desktop switch.
+        "KiwiCore+SyncCarry.swift": 1,
+        "KiwiCore+NewScreenSetup.swift": 1,
+        "KiwiCore+Events.swift": 1,
+        // A user's act.
+        "KiwiCore+GuiAdopt.swift": 2,
+        "KiwiCore+BackupRestore.swift": 3,
+        "KiwiCore+GuiConfig.swift": 1,
+        "KiwiCore+Reset.swift": 1,
+        "KiwiCore+Commands.swift": 1,
+        "KiwiCore+Profiles.swift": 2,
+        "AppDelegate+DashboardAdopters.swift": 1,
+        "SettingsModel+Persistence.swift": 1,
+    ]
+
+    private static let pass = try! NSRegularExpression(
+        pattern: #"(?<!func )\b(?:loadConfig|handleMonitorChange"#
+            + #"|handleDesktopChange)\("#
+    )
+
+    @Test("every load, screen and Desktop pass is ruled for the boot")
+    func everyPassIsRuled() throws {
+        #expect(try counts(of: Self.pass, under: "Sources") == Self.passes)
+    }
+
     private static let writer = try! NSRegularExpression(
         pattern: #"guiConfigStore\.save\(|\.saveIncludingBindings\("#
             + #"|profiles\.write\(|profiles\.save\("#
     )
 
-    private func counts() throws -> [String: Int] {
+    private func counts(
+        of needle: NSRegularExpression,
+        under tree: String = "Sources/KiwiDeskCore"
+    ) throws -> [String: Int] {
         let files = try SourceScan.censusSources(
-            under: Self.root.appendingPathComponent("Sources/KiwiDeskCore")
+            under: Self.root.appendingPathComponent(tree)
         )
         #expect(!files.isEmpty)
         var counts: [String: Int] = [:]
         for file in files {
             let text = try SourceScan.strippedSource(at: file)
-            let found = Self.writer.numberOfMatches(
+            let found = needle.numberOfMatches(
                 in: text,
                 range: NSRange(text.startIndex..., in: text)
             )
@@ -83,7 +115,7 @@ struct SyncWriterCensusTests {
 
     @Test("every synced-file writer in Core is ruled, at its count")
     func everyWriterIsRuled() throws {
-        let counts = try counts()
+        let counts = try counts(of: Self.writer)
         for (name, count) in counts {
             #expect(
                 Self.ruled[name]?.0 == count,

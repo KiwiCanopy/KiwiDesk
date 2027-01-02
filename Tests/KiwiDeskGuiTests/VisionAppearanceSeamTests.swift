@@ -175,7 +175,9 @@ struct VisionAppearanceSeamTests {
         let pay = try #require(
             body.range(of: "retargetVisionAppearance(nil)")
         )
-        let load = try #require(body.range(of: "loadConfig()"))
+        let load = try #require(
+            body.range(of: "loadConfigCarryingSync()")
+        )
         #expect(pay.lowerBound < load.lowerBound)
     }
 }

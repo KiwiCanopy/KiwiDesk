@@ -9,12 +9,19 @@ import Testing
 /// empty folder settle.
 @Suite("A sync pass copies what one side changed")
 struct SyncPlanTests {
+    private func ledger(
+        _ agreed: [String: String],
+        carried: [String: String]? = nil
+    ) -> SyncLedger {
+        SyncLedger(folder: "/f", agreed: agreed, carried: carried)
+    }
+
     @Test("A change here goes out; a change there comes in")
     func oneSidedChangesCross() {
         let plan = SyncPlan.plan(
             here: ["gui.json": "b", "looks.json": "l"],
             folder: ["gui.json": "a", "looks.json": "m"],
-            agreed: ["gui.json": "a", "looks.json": "l"]
+            ledger: ledger(["gui.json": "a", "looks.json": "l"])
         )
         #expect(plan.push == ["gui.json"])
         #expect(plan.pull == ["looks.json"])
@@ -26,7 +33,7 @@ struct SyncPlanTests {
         let plan = SyncPlan.plan(
             here: ["profiles/A.json": "a"],
             folder: ["profiles/B.json": "b"],
-            agreed: ["profiles/A.json": "a", "profiles/B.json": "b"]
+            ledger: ledger(["profiles/A.json": "a", "profiles/B.json": "b"])
         )
         #expect(plan.removeFromFolder == ["profiles/B.json"])
         #expect(plan.removeHere == ["profiles/A.json"])
@@ -37,7 +44,7 @@ struct SyncPlanTests {
         let plan = SyncPlan.plan(
             here: ["gui.json": "x"],
             folder: ["gui.json": "x"],
-            agreed: ["gui.json": "old"]
+            ledger: ledger(["gui.json": "old"])
         )
         #expect(plan == SyncPlan())
     }
@@ -47,7 +54,7 @@ struct SyncPlanTests {
         let plan = SyncPlan.plan(
             here: ["gui.json": "b", "looks.json": "n"],
             folder: ["gui.json": "c", "looks.json": "l"],
-            agreed: ["gui.json": "a", "looks.json": "l"]
+            ledger: ledger(["gui.json": "a", "looks.json": "l"])
         )
         #expect(plan.diverged == ["gui.json"])
         #expect(plan.copiesNothing)
@@ -58,7 +65,7 @@ struct SyncPlanTests {
         let plan = SyncPlan.plan(
             here: ["gui.json": "a", "init.lua": "l"],
             folder: [:],
-            agreed: nil
+            ledger: nil
         )
         #expect(plan.push == ["gui.json", "init.lua"])
     }
@@ -68,9 +75,39 @@ struct SyncPlanTests {
         let plan = SyncPlan.plan(
             here: ["gui.json": "a"],
             folder: ["gui.json": "b"],
-            agreed: nil
+            ledger: nil
         )
         #expect(plan.diverged == ["gui.json"])
+        #expect(plan.copiesNothing)
+    }
+
+    @Test("A file KiwiDesk rewrote here counts as unchanged (#4611)")
+    func carriedFollowsTheFolder() {
+        let plan = SyncPlan.plan(
+            here: ["changed": "new", "dropped": "new", "same": "new"],
+            folder: ["changed": "theirs", "same": "old"],
+            ledger: ledger(
+                ["changed": "old", "dropped": "old", "same": "old"],
+                carried: ["changed": "new", "dropped": "new", "same": "new"]
+            )
+        )
+        #expect(plan.pull == ["changed"])
+        #expect(plan.removeHere == ["dropped"])
+        #expect(plan.push == ["same"])
+        #expect(plan.diverged.isEmpty)
+    }
+
+    @Test("A file changed or deleted after the rewrite still diverges")
+    func editAfterTheRewriteDiverges() {
+        let plan = SyncPlan.plan(
+            here: ["edited": "mine"],
+            folder: ["edited": "theirs", "deleted": "theirs"],
+            ledger: ledger(
+                ["edited": "old", "deleted": "old"],
+                carried: ["edited": "new", "deleted": "new"]
+            )
+        )
+        #expect(plan.diverged == ["deleted", "edited"])
         #expect(plan.copiesNothing)
     }
 }

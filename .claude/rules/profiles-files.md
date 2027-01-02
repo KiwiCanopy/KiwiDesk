@@ -18,6 +18,8 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+ConfigArtifacts.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+NewerFormat.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Sync*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Boot.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ShortcutTopUp.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SyncCommands.swift"
   - "Sources/KiwiDeskCore/Appearance/PaletteStore.swift"
 ---
@@ -246,7 +248,7 @@ by `SyncPlan` over content hashes against `SyncLedger`, never by
 date, and a pass where both sides changed one file copies nothing
 (`SyncPlanTests`, `SyncFollowTests`). A file follows the folder
 when its `ConfigArtifact` answers `syncs`, read off the register,
-so a new travelling store syncs with no second list. A change
+so a new travelling store's file syncs with no second list. A change
 that came in enters through the one `adoptSyncedChange`; while
 `sync.adopting` is raised no machine event writes a synced file. A
 new Core writer of `gui.json` or a profile is ruled in
@@ -265,6 +267,23 @@ the chosen folder and the follow switch only through
 `chooseSyncFolder` and `setSyncFollowing`, a path that stops
 following included, since boot resumes from the stored pick (#4186,
 `ResetCommandTests` ▸ `resetStoresFollowOff`).
+
+**Run a rewrite KiwiDesk makes of a synced file on its own, while
+it starts or as it takes a change in, inside `carryingSync`
+(#4611).** Outside it, the rewrite reads as the user's change and a
+false conflict follows. Keep a user's act out of it, a command run
+during the boot scan included: what it writes is carried, and a pass
+may copy the folder's file over it. Add a step to the boot's tail
+inside its one `carryingSync`, ahead of the first pass
+(`SyncCarryWiringTests` ▸ `tailCarries`). Rule a new call of the
+config load, the screen pass or the Desktop pass in
+`SyncWriterCensusTests`' `passes`; no suite sees another writer
+called from a new place during the scan, so that is review's. A new store
+that syncs answers the switch in `readSyncedStores`, or its first
+read after the pass migrates it uncarried (`SyncCarryDoorTests` ▸
+`everyStoreIsRead`, `SyncAfterUpdateTests`). Keep `SyncLedger` at a
+format 6.4.0 loads and add optional keys alone
+(`SyncLedgerCarryTests`).
 
 **A new door that reads the sync folder asks `syncFolderRefusal`
 before its first read, a listing included (#4370).** A file its sync

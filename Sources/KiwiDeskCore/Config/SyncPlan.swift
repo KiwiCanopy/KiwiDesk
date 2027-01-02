@@ -1,9 +1,10 @@
 import Foundation
 
-/// What one sync pass copies (#2324 slice 3), decided from three
-/// hash maps alone: this Mac's files, the folder's, and the
-/// versions the two last agreed on (`SyncLedger`). A file only one
-/// side changed is copied to the other; a file both changed is
+/// What one sync pass copies (#2324 slice 3), decided from hash
+/// maps alone: this Mac's files, the folder's, the versions the two
+/// last agreed on and those KiwiDesk itself rewrote here since
+/// (`SyncLedger`). A file only one side
+/// changed is copied to the other; a file both changed is
 /// DIVERGED, and a diverged pass copies nothing — Compare and Copy
 /// settles it.
 struct SyncPlan: Equatable, Sendable {
@@ -24,17 +25,19 @@ struct SyncPlan: Equatable, Sendable {
     }
 
     /// The pass for `here` and `folder` (path → hash) against
-    /// `agreed`. With no ledger the sides must already match, or
+    /// `ledger`. With no ledger the sides must already match, or
     /// the folder be empty, which takes this Mac's setup; anything
     /// else is diverged, since nothing says which side is newer.
+    /// A file still at its `carried` hash is unchanged here where the
+    /// folder's copy changed, and goes out where it did not (#4611).
     static func plan(
         here: [String: String],
         folder: [String: String],
-        agreed: [String: String]?
+        ledger: SyncLedger?
     ) -> SyncPlan {
         var plan = SyncPlan()
         let paths = Set(here.keys).union(folder.keys).sorted()
-        guard let agreed else {
+        guard let ledger else {
             if here == folder { return plan }
             if folder.isEmpty {
                 plan.push = here.keys.sorted()
@@ -46,7 +49,7 @@ struct SyncPlan: Equatable, Sendable {
         for path in paths {
             let mine = here[path]
             let theirs = folder[path]
-            let base = agreed[path]
+            let base = ledger.agreed[path]
             if mine == theirs { continue }
             if theirs == base {
                 if mine == nil {
@@ -54,7 +57,7 @@ struct SyncPlan: Equatable, Sendable {
                 } else {
                     plan.push.append(path)
                 }
-            } else if mine == base {
+            } else if ledger.isUnchangedHere(mine, at: path) {
                 if theirs == nil {
                     plan.removeHere.append(path)
                 } else {
@@ -81,10 +84,27 @@ enum SyncScan {
     /// or refused — since a file read as absent would be deleted
     /// on the other side.
     static func hashes(in root: URL) -> [String: String]? {
+        hashes(in: root) { _ in true }
+    }
+
+    /// `hashes(in:)` of the files KiwiDesk rewrites on its own: all
+    /// but `init.lua`, which is the user's, and the look pictures,
+    /// each named by its hash.
+    static func rewritableHashes(in root: URL) -> [String: String]? {
+        let pictures = SyncFolder.name(of: .wallpapers) + "/"
+        return hashes(in: root) {
+            $0 != SyncFolder.initLua && !$0.hasPrefix(pictures)
+        }
+    }
+
+    private static func hashes(
+        in root: URL,
+        of isWanted: (String) -> Bool
+    ) -> [String: String]? {
         guard isFolder(root), folders(in: root).allSatisfy(isListable)
         else { return nil }
         var result: [String: String] = [:]
-        for path in syncedPaths(in: root) {
+        for path in syncedPaths(in: root) where isWanted(path) {
             let url = root.appendingPathComponent(path)
             guard !isDataless(url), let data = try? Data(contentsOf: url)
             else { return nil }

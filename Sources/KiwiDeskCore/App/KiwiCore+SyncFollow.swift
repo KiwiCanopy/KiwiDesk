@@ -65,7 +65,7 @@ extension KiwiCore {
         let plan = SyncPlan.plan(
             here: here,
             folder: there,
-            agreed: ledger?.agreed
+            ledger: ledger
         )
         guard plan.diverged.isEmpty else {
             sync.status = .changedOnBoth
@@ -126,8 +126,8 @@ extension KiwiCore {
         return copied
     }
 
-    /// Records every path the two sides now hold alike; a path a
-    /// failed copy left apart keeps its earlier agreement.
+    /// Records what the two sides hold after the pass, a failed copy
+    /// included (`SyncLedger.agreeing`).
     private func recordAgreement(
         with folder: URL,
         over ledger: SyncLedger?,
@@ -136,14 +136,9 @@ extension KiwiCore {
         guard let here = SyncScan.hashes(in: configDirectory),
             let there = SyncScan.hashes(in: folder)
         else { return }
-        var agreed = ledger?.agreed ?? [:]
-        for path in Set(here.keys).union(there.keys).union(agreed.keys) {
-            if here[path] == there[path] { agreed[path] = here[path] }
-        }
-        let next = SyncLedger(
-            folder: folder.standardizedFileURL.path,
-            agreed: agreed
-        )
+        let next =
+            (ledger ?? SyncLedger(folder: folder.standardizedFileURL.path))
+            .agreeing(here: here, there: there)
         guard next != ledger else { return }
         do {
             try next.save(to: url)
@@ -218,7 +213,7 @@ extension KiwiCore {
         sync.adopting += 1
         defer { sync.adopting -= 1 }
         onLog("sync: \(change.paths.count) file(s) came in")
-        loadConfig()
+        loadConfigCarryingSync()  // an older build's file (#4611)
         sync.onSyncedIn(change)
         sweepWallpapers()
     }

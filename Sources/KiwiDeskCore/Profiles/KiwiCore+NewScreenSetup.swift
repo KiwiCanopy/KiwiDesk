@@ -17,7 +17,9 @@ extension KiwiCore {
     /// asks. Every call is a screen report, never an in-between one,
     /// so a default it loads takes the setup.
     func handleScreenChange(announcing: Bool) {
-        let ask = handleMonitorChange(storingDefault: true)
+        let ask = carryingSyncAtBoot {  // #4611
+            handleMonitorChange(storingDefault: true)
+        }
         onNewScreenSetup(ask, announcing)
         drawForConnectedScreens()  // #3925
     }

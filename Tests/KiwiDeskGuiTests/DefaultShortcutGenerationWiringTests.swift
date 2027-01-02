@@ -21,6 +21,6 @@ struct DefaultShortcutGenerationWiringTests {
                 ) - source.occurrences(of: "func topUpGenerationShortcuts()")
             if hits > 0 { calls[url.lastPathComponent] = hits }
         }
-        #expect(calls == ["KiwiCore+Boot.swift": 1])
+        #expect(calls == ["KiwiCore+SyncCarry.swift": 1])
     }
 }

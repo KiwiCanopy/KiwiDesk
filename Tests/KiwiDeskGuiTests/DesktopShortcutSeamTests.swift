@@ -28,7 +28,7 @@ struct DesktopShortcutSeamTests {
             ),
             (
                 "topUpDesktopShortcuts(",
-                "Sources/KiwiDeskCore/App", "KiwiCore+Boot.swift"
+                "Sources/KiwiDeskCore/App", "KiwiCore+SyncCarry.swift"
             ),
             (
                 "ShortcutOffer(desktop: .max, generation: .max)",
@@ -52,7 +52,7 @@ struct DesktopShortcutSeamTests {
             ),
             (
                 "crossLegacyShortcutOffer()",
-                "Sources/KiwiDeskCore/App", "KiwiCore+Boot.swift"
+                "Sources/KiwiDeskCore/App", "KiwiCore+SyncCarry.swift"
             ),
             // Following a sync folder (#2324): boot asks the stored
             // pick, and both twins pin the watch, the pick, the

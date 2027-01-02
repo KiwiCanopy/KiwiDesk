@@ -254,6 +254,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         TilingConsent.seedAtLaunch(isTrusted: trusted, hasSetup: core.hasSetup)
         offerWhatsNew(origin: origin, trusted: trusted)
         syncCoreHold()
+        // Settings may open first, and its read migrates (#4611).
+        if coreHold != .running { core.carrySyncedFilesBeforeStart() }
         if coreHold == .notStarted {
             // Granted, but Start Tiling never pressed (#2050).
             showOnboarding(at: .grant)

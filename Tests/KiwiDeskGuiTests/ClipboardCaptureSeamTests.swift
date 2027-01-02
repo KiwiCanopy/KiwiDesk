@@ -155,7 +155,9 @@ struct ClipboardCaptureSeamTests {
                 Self.core + "/App/KiwiCore+Boot.swift"
             )
         )
-        let load = try #require(boot.range(of: "        loadConfig()"))
+        let load = try #require(
+            boot.range(of: "        loadConfigCarryingSync()")
+        )
         let launch = try #require(boot.range(of: "clipboard.launch("))
         #expect(load.upperBound < launch.lowerBound)
         for call in ["turnOn(", "turnOnWithDefaults(", "turnOff("] {
