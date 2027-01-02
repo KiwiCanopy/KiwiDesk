@@ -41,6 +41,7 @@ struct ClipboardFileTypeTests {
         #expect(types("a.pdf") == [.documents, .pdf])
         #expect(types("a.PDF") == [.documents, .pdf])
         #expect(types("a.pdf/") == [.folders])
+        #expect(types("a.ts/") == [.folders])
     }
 
     @Test("an image is of no type, since Images finds it")

@@ -31,7 +31,9 @@ enum ClipboardFileType: CaseIterable, Hashable {
     private static func of(_ file: URL) -> ClipboardFileType? {
         if isFolder(file) { return .folders }
         let name = file.pathExtension.lowercased()
-        if documentNames.contains(name) { return .documents }
+        if documentNames.contains(name) || packageNames.contains(name) {
+            return .documents
+        }
         if videoNames.contains(name) { return .video }
         if archiveNames.contains(name) { return .archives }
         guard let type = type(of: file) else { return .other }
@@ -51,9 +53,13 @@ enum ClipboardFileType: CaseIterable, Hashable {
     /// app may add one, and the answer must not hang on that. `ts` it
     /// takes for a video stream, where nearly every one is TypeScript.
     private static let documentNames: Set<String> = [
-        "doc", "odt", "ods", "odp", "rtfd", "pages", "numbers", "key",
+        "doc", "odt", "ods", "odp",
         "ts", "tsx", "jsx", "toml", "go", "rs", "kt", "cs", "sql", "lua",
         "tex", "bib", "srt", "eml", "msg", "mobi", "azw3",
+    ]
+    /// Documents that may be a folder on the disk.
+    private static let packageNames: Set<String> = [
+        "rtfd", "pages", "numbers", "key",
     ]
     private static let videoNames: Set<String> = ["mkv", "vob", "mts"]
     private static let archiveNames: Set<String> = [
@@ -65,7 +71,7 @@ enum ClipboardFileType: CaseIterable, Hashable {
     /// has the slash too and is no folder to the user.
     private static func isFolder(_ file: URL) -> Bool {
         guard file.hasDirectoryPath else { return false }
-        return !documentNames.contains(file.pathExtension.lowercased())
+        return !packageNames.contains(file.pathExtension.lowercased())
             && type(of: file)?.conforms(to: .package) != true
     }
 
