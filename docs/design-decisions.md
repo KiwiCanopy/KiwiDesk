@@ -14,8 +14,8 @@ model) and **Settings GUI & UX** (decisions about the Settings
 app and menu bar; many from the #68/PR #88 redesign). Deeper
 rationale lives in the linked issues. The cross-cutting
 Settings control conventions live in
-[Settings UI patterns](ui-patterns.md); binding code rules and
-guardrails live in `AGENTS.md`, not here.
+[Settings UI patterns](ui-patterns.md); binding code rules live in
+`AGENTS.md` and subsystem guardrails in `.claude/rules/`, not here.
 
 ## How to read this file (charter)
 
@@ -41,7 +41,9 @@ Each entry is tagged with its **kind** on the line under its heading:
 
 The file is grouped **by topic**, not by kind, so everything decided
 about one area sits together. Adding an entry: give it a kind tag; if
-it can't take one, that's the signal it doesn't belong here.
+it can't take one, that's the signal it doesn't belong here. A new
+entry is its own `###` heading with its issue number in it, never a
+paragraph added to an existing entry's section.
 
 ## Architecture & product model
 
@@ -2460,6 +2462,8 @@ Off is one row away under Shortcuts ▸ Built-in ▸ Focus.
 
 ```mermaid
 flowchart TD
+    accTitle: Which navigation and overflow model a new layout takes
+    accDescr: A layout navigates by geometry, by array order or not at all. A geometric or array-order layout that can produce a pile of overlapping windows needs pile-aware handling, and one that cannot has no minimum-size cascade.
     L["a new layout"] --> M{"navigation model?"}
     M -->|geometric| G["neighbor search over<br/>calculated slots"]
     M -->|array-order| A["steps the flat<br/>window array"]
@@ -10398,14 +10402,13 @@ encoder wrote both ticks on every save, but only builds of `main`
 ran it, so the only explicit values are in profiles those builds
 saved. A file without them reads nil and follows the base, whose
 default is the `false` it read before. Nothing a release wrote
-changes meaning, so no `ConfigMigration` step is owed. The first
-Save at All profiles collapses a value equal to the shared one. The
+changes meaning, so no `ConfigMigration` step is owed. The
 cost, on a `main` build only, is a profile holding an explicit
-`false` that shows as its own value until that Save.
+`false` that shows as its own value.
 
 :::unreleased
 *Amended (#4448):* only a tick joins such a profile to the shared
-value now: its own "All profiles", or its box under another's. See
+value: its own "All profiles", or its box under another's. See
 "A profile's own value stays its own" below.
 
 *A profile's own value stays its own, equal to the shared one or not*

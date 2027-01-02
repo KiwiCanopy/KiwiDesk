@@ -173,7 +173,8 @@ in, and a window opened while it was not running opens there too.
 file with your settings, every profile, your saved palettes and
 your Desktop bindings; **Restore from backup ▸ Restore…** puts it
 back. Not included: the remembered window arrangement. For
-continuous sync see [The gui.json File](#the-guijson-file).
+continuous sync see [Keeping Several Macs in
+Sync](#keeping-several-macs-in-sync).
 
 A backup does not carry which Space each Desktop remembers
 either: that stays on the Mac it was made on ([Spaces and
@@ -223,7 +224,9 @@ configuration. On a fresh install it is created at first launch
 with the [default shortcuts](#default-shortcuts); on a
 hand-written configuration, the first time you Save in Settings.
 
-**Keeping several Macs in sync.** Pick a folder under Settings ›
+### Keeping Several Macs in Sync
+
+Pick a folder under Settings ›
 General › Sync across Macs: iCloud Drive, or any folder Dropbox,
 Syncthing, Nextcloud or a similar app keeps in step. With **Keep
 in sync automatically** on, KiwiDesk copies `gui.json`, your
@@ -249,6 +252,13 @@ configuration the other Macs use; turning it back on, or restoring
 a backup while it is on, asks which configuration to keep with
 Compare and Copy.
 
+The socket, the instance lock, the saved window arrangement,
+`machine.json` and `bindings.json` (your Desktop bindings) live in
+`~/Library/Application Support/KiwiDesk/` itself, so a synced
+config folder carries neither file; Reset All Settings clears both.
+
+### Older Versions and Migration Copies
+
 When an update moves `gui.json`, a profile, your palettes or your
 looks to a newer file format, KiwiDesk first keeps the file as it
 was in `~/Library/Application Support/KiwiDesk/migration-backups/`,
@@ -263,17 +273,14 @@ after the broken file is kept in the same folder with `.corrupt`
 added, one copy per file. A backup does not carry the folder, and
 Reset All Settings leaves it.
 
-The socket, the instance lock, the saved window arrangement,
-`machine.json` and `bindings.json` (your Desktop bindings) live in
-`~/Library/Application Support/KiwiDesk/` itself, so a synced
-config folder carries neither file; Reset All Settings clears both.
-
 An older KiwiDesk never writes over `gui.json`, a profile, your
 palettes or your looks once a newer one has saved them. It lists
 the file under menu bar › Config Issues…, and a save that would
 write it is refused until that Mac is updated. Versions before
 3.0.0 do not have this check, so update every Mac sharing a synced
 folder together.
+
+### What gui.json Holds
 
 ```json
 {
@@ -416,6 +423,9 @@ their space sets are disjoint (Work `{1, 2, 3}` vs Home `{media,
 games}`), give each profile its own override.
 
 ## Layout Defaults
+
+The seven layouts are drawn side by side in the [Lua
+reference](lua-reference.md#layouts--gaps).
 
 ### Per-Layout Tuning
 
@@ -1055,7 +1065,7 @@ bindings fire. ("Layer", not "mode": *mode* names a space's
 layout.)
 
 > **Upgrading and every shortcut is gone?** See [The gui.json
-> File](#the-guijson-file) for the `"modes"` → `"layers"` fix,
+> File](#what-guijson-holds) for the `"modes"` → `"layers"` fix,
 > before opening Settings.
 
 ### Your first run
@@ -1360,9 +1370,9 @@ A combo can also be a modifier tapped alone, `cmd+cmd` or `rcmd`
   your Mac's key-repeat delay the window resizes smoothly, faster
   over the next couple of seconds, scaled to your resize step.
   A floating window grows around its centre;
-  an edge against the screen edge or a bar stays put and the
-  whole step goes to the other side. Floats are held clear of a
-  bar and the screen edge by the focus border's width.
+  an edge against the screen edge or a top bar stays put and the
+  whole step goes to the other side. It stops short of both by the
+  focus border's width.
 - **Applications** — *Open or Focus* focuses a running app's
   window or launches the app, and pressing again cycles its
   windows; which window each press reaches is in
@@ -1496,6 +1506,8 @@ A Save while editing a stored profile keeps a binding change too.
 
 ```mermaid
 flowchart TD
+    accTitle: Which profile a Desktop switch loads
+    accDescr: When your main screen switches to a macOS Desktop, a profile bound to it for these screens activates. With no such binding the current profile stays. A profile you pick by shortcut or menu activates too.
     S["Your main screen switches<br/>to a macOS Desktop"] --> B{"A profile bound<br/>to this Desktop<br/>for these screens?"}
     B -->|"Yes"| A["That profile activates —<br/>its layout, gaps, and rules"]
     B -->|"No binding, or<br/>not for these screens"| K["The current profile<br/>stays active"]
@@ -1615,9 +1627,15 @@ typo is listed under menu bar › Config Issues….
 
 **Windows aren't tiling?**  
 Ensure the space's layout is not Floating and the app is not in
-float_rules. On a hand-written config, make sure `init.lua`
+float_rules. KiwiDesk also floats dialogs, panels and windows of a
+fixed size on its own. `kiwidesk explain_window <id>` says why one
+floats and what would tile it
+([`explain_window`](lua-reference.md#explain_window)); `kiwidesk
+list_windows` lists the ids. On a hand-written config, make sure `init.lua`
 exists and the app is managing tiling (check the banner).
 
 **Profile not loading after a screen change?**  
-See [Which Profile Loads](#which-profile-loads): a new hardware
-combination uses the built-in Standard until you Save on it.
+See [Which Profile Loads](#which-profile-loads). For screens no
+profile holds, and with no Desktop binding for that many screens, this
+Mac's default for the count loads; with no default, the New Screen Setup window asks ([One Profile on Every Screen
+Setup](#one-profile-on-every-screen-setup)).
