@@ -4,24 +4,37 @@ import Foundation
 /// Gap and minimum-size setters. Both accept the values the
 /// GUI's Layouts & Gaps tab produces.
 extension KiwiCore {
+    private static let gapExpected =
+        "expected gap size, \"border\" or table"
+
     func setGaps(
         _ command: String,
         _ args: [JSONValue]
     ) -> CommandResponse {
         if command == "set_gap_global" {
-            guard let gaps = Gaps.parse(from: args.first) else {
-                return .fail("expected gap size or table")
+            guard
+                let gaps = GapSetting.parse(
+                    from: args.first,
+                    beneath: tiler.settings.gapsGlobal
+                )
+            else {
+                return .fail(Self.gapExpected)
             }
             tiler.settings.gapsGlobal = gaps
         } else {
-            guard let space = args.first?.stringValue,
-                let gaps = Gaps.parse(
-                    from: args.dropFirst().first
-                )
-            else {
+            guard let name = args.first?.stringValue else {
                 return .fail("expected space id and size")
             }
-            tiler.settings.gapsOverride[SpaceID(space)] = gaps
+            let space = SpaceID(name)
+            guard
+                let gaps = GapSetting.parse(
+                    from: args.dropFirst().first,
+                    beneath: tiler.settings.gapSetting(for: space)
+                )
+            else {
+                return .fail(Self.gapExpected)
+            }
+            tiler.settings.gapsOverride[space] = gaps
         }
         // Forced: an explicit gap command must apply even when
         // the delta is within the retile tolerance (±2 pt).

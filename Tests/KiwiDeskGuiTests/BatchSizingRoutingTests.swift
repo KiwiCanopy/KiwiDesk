@@ -195,9 +195,11 @@ struct BatchSizingRoutingTests {
         // ratio setters and slot-reassigning commands alike, so
         // the promise is raised per write instead. This file holds
         // the helper and consumes the flag; the raises are counted
-        // in the three files below.
+        // in the three files below, and the one raised here is a
+        // border write moving gaps that follow it (#4608): a gap
+        // edit, as `setGaps` promises.
         "KiwiDeskCore/Commands/KiwiCore+LayoutCommands.swift":
-            Site(names: 3, promises: 2),
+            Site(names: 4, promises: 3),
         // Ratio / slot-size writes, each counted twice: the global
         // setter and its `_override` twin. That cross product is
         // the whole reason these live beside the write rather than

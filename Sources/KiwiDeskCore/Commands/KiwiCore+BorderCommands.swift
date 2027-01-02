@@ -2,7 +2,8 @@ import Foundation
 
 /// `border.*` sub-API (#278): the focus-window border look. Each
 /// setter writes one `BorderStyle` field, and `layoutCommand`'s
-/// repaint draws it with no layout pass (#4327).
+/// repaint draws it with no layout pass (#4327), save where a gap that
+/// follows the border moved with it (#4608).
 ///
 /// Every field but the colours parses through the one
 /// `BorderCommandSetting` a look shares (#1739).
@@ -17,7 +18,7 @@ extension KiwiCore {
             // whitespace past the reach (#295) — command input,
             // not a persisted setting; the zero-argument form
             // stays valid. Shares BorderStyle.fittingGaps with
-            // the GUI action; layoutCommand's forced retile
+            // gaps that follow the border; the forced retile
             // applies it, unlike the setters' repaint.
             var remaining: CGFloat = 0
             if let first = args.first {
@@ -37,10 +38,13 @@ extension KiwiCore {
                     range.upperBound
                 )
             }
-            tiler.settings.gapsGlobal =
+            // Writes numbers, so gaps that followed the border stop
+            // (#4608).
+            tiler.settings.gapsGlobal = GapSetting(
                 tiler.settings.borderStyle.fittingGaps(
                     remaining: remaining
                 )
+            )
             return .ok()
         }
         guard command.hasPrefix("border.set_") else {

@@ -24,7 +24,7 @@ paths:
   - "Sources/KiwiDeskCore/Layouts/MinSize.swift"
   - "Sources/KiwiDeskCore/Layouts/MinWindowSizes.swift"
   - "Sources/KiwiDeskCore/Layouts/*Override.swift"
-  - "Sources/KiwiDeskCore/Layouts/Gaps*.swift"
+  - "Sources/KiwiDeskCore/Layouts/Gap*.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutContext*.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutParams.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutSystem.swift"

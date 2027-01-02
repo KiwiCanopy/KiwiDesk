@@ -17,7 +17,7 @@ struct SettingsDraftDiffTests {
     /// dictionary carries one element so the walk can descend.
     private func seeded() -> GuiConfig {
         var config = GuiConfig()
-        config.settings.gapsOverride["1"] = Gaps()
+        config.settings.gapsOverride["1"] = GapSetting()
         config.settings.spaceIcons["1"] = "star"
         config.settings.placementOverride["1"] = .first
         config.settings.bsp.override["1"] = BspOverride()

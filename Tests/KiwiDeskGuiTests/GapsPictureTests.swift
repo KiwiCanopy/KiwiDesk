@@ -109,7 +109,7 @@ struct GapsPictureTests {
         #expect(square > round, "\(square), \(round)")
     }
 
-    /// The card hands the drawing the draft, first in the card.
+    /// The card hands the drawing the draft's gaps in force, first.
     @Test("the drawing heads the Gaps card")
     func headsTheCard() throws {
         let source = try SourceScan.strippedSource(
@@ -121,9 +121,10 @@ struct GapsPictureTests {
         ).filter { !$0.isWhitespace }
         #expect(
             source.contains(
-                "SettingsSection(SettingsCatalog.gapsAndBorders.gapsCard){"
-                    + "GapsDiagram(outer:outer,inner:inner,"
-                    + "border:model.config.settings.borderStyle)"
+                "SettingsSection(SettingsCatalog.gapsAndBorders.gapsCard,"
+                    + "help:GapsBordersGateHelp.followingGaps){"
+                    + "GapsDiagram(outer:gaps.outer,inner:gaps.inner,"
+                    + "border:style)"
             )
         )
     }

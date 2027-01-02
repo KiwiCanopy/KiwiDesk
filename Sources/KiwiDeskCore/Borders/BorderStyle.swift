@@ -110,10 +110,7 @@ public struct BorderStyle: Sendable, Equatable {
     /// ONCE, on the focused side (#1378): only one side of an inner
     /// gap is focused, and the unfocused ring has no bloom.
     public func fittingGaps(remaining: CGFloat = 0) -> Gaps {
-        let focused = BorderGeometry.outwardReach(
-            width: clampedWidth,
-            glowBlur: glowBlur(focused: true)
-        ).rounded(.up)
+        let focused = reach
         let unfocused = BorderGeometry.outwardReach(
             width: clampedWidth,
             glowBlur: glowBlur(focused: false)
@@ -131,6 +128,27 @@ public struct BorderStyle: Sendable, Equatable {
             ),
             inner: .init(horizontal: inner, vertical: inner)
         )
+    }
+
+    /// How far the focused ring reaches past a window, glow
+    /// included, in whole points.
+    private var reach: CGFloat {
+        BorderGeometry.outwardReach(
+            width: clampedWidth,
+            glowBlur: glowBlur(focused: true)
+        ).rounded(.up)
+    }
+
+    /// The room one focus border takes now, its glow once, and 0 pt
+    /// while it is off: what keeps anything clear of the ring (#4608).
+    public var room: CGFloat { enabled ? reach : 0 }
+
+    /// The gaps in the border's room: `room` on the outside, a second
+    /// border between windows while unfocused ones show it, and 0 pt
+    /// while the focus border is off (#4608). `fittingGaps` answers
+    /// for the border's shape alone.
+    public var gapRoom: Gaps {
+        enabled ? fittingGaps() : .uniform(0)
     }
 }
 

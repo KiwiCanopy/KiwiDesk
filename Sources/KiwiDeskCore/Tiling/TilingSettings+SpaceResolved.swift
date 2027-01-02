@@ -27,7 +27,7 @@ extension TilingSettings {
     /// a size a resize moved is the session layer's.
     public func resolved(for space: SpaceID) -> TilingSettings {
         var out = self
-        out.gapsGlobal = gaps(for: space)
+        out.gapsGlobal = gapSetting(for: space)
         out.gapsOverride = [:]
         out.foldMinWindowSize(for: space)
         out.bsp = resolvedBsp(for: space)

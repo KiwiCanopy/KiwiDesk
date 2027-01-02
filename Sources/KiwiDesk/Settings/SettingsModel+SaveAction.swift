@@ -74,9 +74,7 @@ extension SettingsModel {
 
     /// The one primary Save (#2049): the footer's slot and the
     /// close / quit question both read these, so their verb, gate
-    /// and effect cannot drift apart. `FitGapsAction` names the
-    /// verb off `primarySaveAction` with literal labels, which
-    /// #818's interpolation guard reads.
+    /// and effect cannot drift apart.
     var primarySaveLabel: String {
         switch primarySaveAction {
         case .saveAsNewProfile, .copyStoredStarter:

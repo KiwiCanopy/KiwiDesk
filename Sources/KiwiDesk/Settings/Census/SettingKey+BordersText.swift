@@ -23,10 +23,6 @@ extension BordersKey {
             return .text("border.glow_size")
         case .borderDrawOrder, .stickyDesktopReach:
             return .none
-        case .borderFitGapsExtraSpacing:
-            return .text("border.fit_gaps.extra_spacing")
-        case .borderFitGaps:
-            return .text("border.fit_gaps.action")
         case .stickyMark:
             return .text("sticky.mark", help: "sticky.mark.help")
         case .floatingMark:

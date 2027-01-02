@@ -86,7 +86,10 @@ struct SpaceOverrideRows: View {
         let reason = gates.inertReason(for: .gaps(.perSpaceOverride))
         let row = OverrideGapsRow(
             value: $model.config.settings.gapsOverride[space],
-            global: g.gapsGlobal
+            global: g.gapsGlobal,
+            saved: model.diffBaseline.settings.gapsOverride[space],
+            style: g.borderStyle,
+            captions: reason == nil
         )
         if let reason {
             let sentence = SpacesGateHelp.sentence(for: reason)

@@ -127,7 +127,10 @@ row its doors fall under, and add the file to each sibling's
   `repaints` answer for it where it is drawn at once
   (`CommandTrailerTests` ▸ `repaintsWithoutAPass`). A setter in one
   of `repaints`' namespaces that does move a window, as
-  `border.fit_gaps` does, joins its false arm: a look namespace has
+  `border.fit_gaps` does, joins its false arm, and one that moves
+  windows only through gaps that follow the border (#4608) is
+  answered by `layoutCommand`'s compare of `gapsInForce`, never by a
+  list of border setters (`GapBorderCommandTests`): a look namespace has
   no reservation compare behind it (`CommandTrailerTests` ▸
   `repaintedLooks` names each verb that skips). Nothing scans for a
   setter left on the pass: a new one joins `CommandTrailerTests`'

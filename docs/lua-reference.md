@@ -1656,6 +1656,12 @@ KiwiDesk.set_mode_cycle({ "bsp", "stack", "monocle" })
   `left`, `right`, `inner_horizontal`, `inner_vertical` (all
   optional; missing keys default to 10).
 
+:::unreleased
+- Or `"border"`, for both gaps or for one of them in a table:
+  `outer` and `inner` each take a number or `"border"`, and an edge
+  key cannot stand beside its own group's `"border"`.
+:::
+
 **Does:** sets gaps for all spaces, carved out of the layout;
 bars and windows never overlap. An auto-hiding menu bar's strip
 is reclaimed. On MacBooks with a notch, the camera housing
@@ -1682,6 +1688,26 @@ KiwiDesk.set_gap_global({
 })
 ```
 
+:::unreleased
+**Gaps that follow the focus border:** `"border"` leaves just enough
+room for the border and its glow, and the gaps follow every later
+change of them. The outer gap is the border's width plus the glow
+when it is on. The inner gap adds the width a second time while
+`border.set_unfocused_enabled` is on. With the border off, both are
+0 pt.
+
+```lua
+KiwiDesk.set_gap_global("border")
+-- Only the outer gap follows; the inner gap is 8 pt:
+KiwiDesk.set_gap_global({ outer = "border", inner = 8 })
+```
+
+A group the table leaves out is 10 pt, as a missing edge is.
+A later `set_gap_global` or `border.fit_gaps` with numbers ends the
+following. A KiwiDesk older than this choice uses the numbers last
+stored beneath it.
+:::
+
 <figure>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 632 322" role="img" aria-label="From the screen border inward on a top-edge bar: outer margin, strip, inner margin, then the outer gap, with windows and inner gaps. A 16:10 screen, not to scale inside. Thin lines inside each band lead to labels on both sides and below, and never cross." font-family="-apple-system, system-ui, sans-serif"><text x="10.0" y="20.0" font-size="13" text-anchor="start" fill="currentColor" fill-opacity="1" font-weight="600">From the border inwards (a 16:10 screen, not to scale)</text><rect x="174.0" y="54.0" width="300.0" height="22.0" rx="0" fill="currentColor" fill-opacity="0.24"/><text x="324.0" y="69.0" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity="0.9">the bars live here</text><line x1="174.0" y1="90.0" x2="474.0" y2="90.0" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.2" stroke-dasharray="4 3"/><rect x="190.0" y="106.0" width="131.4" height="106.0" rx="2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity="0.8" stroke-width="1.2"/><text x="255.7" y="164.0" font-size="14" text-anchor="middle" fill="currentColor" fill-opacity="1">A</text><rect x="337.4" y="106.0" width="120.6" height="46.0" rx="2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity="0.8" stroke-width="1.2"/><text x="397.7" y="134.0" font-size="14" text-anchor="middle" fill="currentColor" fill-opacity="1">B</text><rect x="337.4" y="166.0" width="120.6" height="46.0" rx="2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity="0.8" stroke-width="1.2"/><text x="397.7" y="194.0" font-size="14" text-anchor="middle" fill="currentColor" fill-opacity="1">C</text><rect x="174.0" y="40.0" width="300.0" height="188.0" rx="2" fill="currentColor" fill-opacity="0" stroke="currentColor" stroke-opacity="1" stroke-width="2.2"/><path d="M183.5 43.5H188.5M186.0 43.5V50.5M183.5 50.5H188.5" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1"/><polyline fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width=".8" points="183.5,47.0 168.0,47.0 155.0,43.0"/><text x="152.0" y="42.0" font-size="11" text-anchor="end" fill="currentColor" fill-opacity="1" font-weight="600">outer margin</text><text x="152.0" y="56.0" font-size="11" text-anchor="end" fill="currentColor" fill-opacity="0.8">kiwishelf.set_outer_margin</text><path d="M183.5 79.5H188.5M186.0 79.5V86.5M183.5 86.5H188.5" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1"/><polyline fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width=".8" points="183.5,83.0 168.0,83.0 155.0,85.0"/><text x="152.0" y="84.0" font-size="11" text-anchor="end" fill="currentColor" fill-opacity="1" font-weight="600">inner margin</text><text x="152.0" y="98.0" font-size="11" text-anchor="end" fill="currentColor" fill-opacity="0.8">kiwishelf.set_inner_margin</text><path d="M459.5 57.5H464.5M462.0 57.5V72.5M459.5 72.5H464.5" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1"/><polyline fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width=".8" points="464.5,65.0 480.0,65.0 493.0,43.0"/><text x="496.0" y="42.0" font-size="11" text-anchor="start" fill="currentColor" fill-opacity="1" font-weight="600">strip</text><text x="496.0" y="56.0" font-size="11" text-anchor="start" fill="currentColor" fill-opacity="0.8">kiwishelf.set_thickness</text><path d="M459.5 93.5H464.5M462.0 93.5V102.5M459.5 102.5H464.5" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1"/><polyline fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width=".8" points="464.5,98.0 480.0,98.0 493.0,85.0"/><text x="496.0" y="84.0" font-size="11" text-anchor="start" fill="currentColor" fill-opacity="1" font-weight="600">outer gap, top</text><text x="496.0" y="98.0" font-size="11" text-anchor="start" fill="currentColor" fill-opacity="0.8">set_gap_global: top</text><path d="M178.0 167.1V172.1M178.0 169.6H186.5M186.5 167.1V172.1" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1"/><polyline fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width=".8" points="178.0,169.6 155.0,169.6"/><text x="152.0" y="166.6" font-size="11" text-anchor="end" fill="currentColor" fill-opacity="1" font-weight="600">outer gap, left</text><text x="152.0" y="180.6" font-size="11" text-anchor="end" fill="currentColor" fill-opacity="0.8">left</text><path d="M461.5 124.2V129.2M461.5 126.7H470.0M470.0 124.2V129.2" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1"/><polyline fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width=".8" points="470.0,126.7 493.0,126.7"/><text x="496.0" y="123.7" font-size="11" text-anchor="start" fill="currentColor" fill-opacity="1" font-weight="600">outer gap, right</text><text x="496.0" y="137.7" font-size="11" text-anchor="start" fill="currentColor" fill-opacity="0.8">right</text><path d="M439.5 155.5H444.5M442.0 155.5V162.5M439.5 162.5H444.5" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1"/><polyline fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width=".8" points="444.5,159.0 480.0,159.0 493.0,173.0"/><text x="496.0" y="170.0" font-size="11" text-anchor="start" fill="currentColor" fill-opacity="1" font-weight="600">inner gap between rows</text><text x="496.0" y="184.0" font-size="11" text-anchor="start" fill="currentColor" fill-opacity="0.8">inner_vertical</text><path d="M415.5 215.5H420.5M418.0 215.5V224.5M415.5 224.5H420.5" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1"/><polyline fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width=".8" points="420.5,220.0 480.0,220.0 493.0,226.0"/><text x="496.0" y="223.0" font-size="11" text-anchor="start" fill="currentColor" fill-opacity="1" font-weight="600">outer gap, bottom</text><text x="496.0" y="237.0" font-size="11" text-anchor="start" fill="currentColor" fill-opacity="0.8">bottom</text><path d="M324.9 191.5V196.5M324.9 194.0H333.9M333.9 191.5V196.5" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1"/><polyline fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width=".8" points="329.4,195.0 329.4,242.0"/><text x="329.4" y="255.0" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity="1" font-weight="600">inner gap between columns</text><text x="329.4" y="269.0" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity="0.8">inner_horizontal</text><text x="10.0" y="290.0" font-size="11" text-anchor="start" fill="currentColor" fill-opacity="0.85">The heavy frame is the area macOS leaves usable. An edge with no reserved bar has only its outer gap.</text><text x="10.0" y="305.0" font-size="11" text-anchor="start" fill="currentColor" fill-opacity="0.85">One bar stands for both bars.</text></svg>
 </figure>
@@ -1692,6 +1718,10 @@ KiwiDesk.set_gap_global({
 
 - A space identifier.
 - A number or per-edge table, same shape as `set_gap_global`.
+
+:::unreleased
+- Or `"border"`, as in `set_gap_global`.
+:::
 
 **Does:** overrides the global gap for one space. Pass `0` for a
 fullscreen feel.
@@ -5937,15 +5967,19 @@ renderer's hidden overlap is behind the window and does not
 count. The action normalizes asymmetric global gaps. It is a
 one-shot that writes `gap.global` — the remaining gap is command
 input, never a persisted setting — and it never runs
-automatically. The GUI's **Fit layout gaps → Set Gap Values**
-action previews and stages the same calculation.
+automatically.
+
+:::unreleased
+Gaps that should keep following the border take
+[`set_gap_global("border")`](#set_gap_global) instead; this command
+writes numbers and ends that for the global gaps. A Space's own gaps
+stay as they are.
+:::
 
 With `glow` on, the focused ring's reach is the width plus the
 glow's resolved blur, rounded up to whole points and added once:
 every outer edge and each inner axis grow by it, and an
-unfocused ring adds its width alone (it has no bloom). The
-Settings action's preview line shows the values before the
-press.
+unfocused ring adds its width alone (it has no bloom).
 
 **Example:**
 

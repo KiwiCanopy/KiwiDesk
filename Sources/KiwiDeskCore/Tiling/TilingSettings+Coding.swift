@@ -268,12 +268,12 @@ extension TilingSettings: Codable {
         )
         gapsGlobal =
             try gap.decodeIfPresent(
-                Gaps.self,
+                GapSetting.self,
                 forKey: .global
-            ) ?? Gaps()
+            ) ?? GapSetting()
         gapsOverride =
             try gap.decodeIfPresent(
-                [SpaceID: Gaps].self,
+                [SpaceID: GapSetting].self,
                 forKey: .override
             ) ?? [:]
     }

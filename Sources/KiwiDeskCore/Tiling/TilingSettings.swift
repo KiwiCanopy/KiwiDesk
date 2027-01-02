@@ -4,9 +4,9 @@ import Foundation
 /// Tunable tiling parameters shared between profile files and Lua config
 /// (AGENTS.md §5).
 public struct TilingSettings: Sendable, Equatable {
-    public var gapsGlobal = Gaps()
+    public var gapsGlobal = GapSetting()
     /// Space gap overrides (`gap.override[space_id]`).
-    public var gapsOverride: [SpaceID: Gaps] = [:]
+    public var gapsOverride: [SpaceID: GapSetting] = [:]
     /// The minimum window size per layout (`min_window_size`,
     /// #2237); read through `minWindowSize(for:in:)`.
     public var minWindowSizes = MinWindowSizes()

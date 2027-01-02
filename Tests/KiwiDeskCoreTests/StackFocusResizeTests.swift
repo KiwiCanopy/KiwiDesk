@@ -212,7 +212,7 @@ struct StackFocusResizeTests {
         // the 300pt default minimum: the column of two cannot
         // hold w2 grown by 400 with w1 at its floor.
         #expect(core.tiler.settings.minWindowSizes == MinWindowSizes(all: 300))
-        core.tiler.settings.gapsGlobal = Gaps.uniform(10)
+        core.tiler.settings.gapsGlobal = GapSetting.uniform(10)
         core.state.apply(.windowFocused(WindowID(2)))
         // Hammer Grow height far past the cliff: the first press
         // sends w1 into the run (#2709) and w2 fills the column;

@@ -4169,7 +4169,7 @@ So a fraction resolves as `f·(along + gap) − gap` — the share
 of one window plus one inner gap, less that gap — and n slots
 of 1/n tile the axis exactly at any gap on any screen. The
 focus ring paints inside the gap and takes no layout width, and
-after Fit layout gaps the gap is at least the ring's reach, so
+with gaps sized to the border the gap is at least the ring's reach, so
 the count holds with rings clear. Points stay the absolute
 channel. No migration is owed, and not only because the shift
 is small: no file-local crossing EXISTS — the fraction that
@@ -11452,19 +11452,48 @@ label as a stepper does. Owner ruling 2026-10-19,
 
 **[Principle]**
 
-Fit layout gaps writes the GAP values, so it sits last in the
-Gaps card (#1360) — not in the Focus border card that holds the
-width it reads. A user looking for the thing that changes their
-gaps opens Gaps; finding it under Focus border reads as a border
-setting, and showing it in both is two controls for one action.
-Reading a switch on another card is what greys it: the rows dim
-with the focus border off, resolved through the area's gate
-resolver like every census gate, and the reason is drawn inline
-beneath the dim — the cause is on the same page but a different
-card, which is the one channel `GateReasonPlacement` routes to
-words rather than a `?` or a pointer (#815). The general rule
-is the placement ladder in `docs/ui-patterns.md`: an escape hatch
-is last on the card whose values it transforms.
+A control is drawn on the card that holds the values it changes, not
+on the card whose settings it reads (#1360). A user looking for the
+thing that changes their gaps opens Gaps; finding it under Focus
+border reads as a border setting, and showing it in both is two
+controls for one act. Reading a switch on another card is what greys
+it: the row dims through the area's gate resolver like every census
+gate, and the reason is drawn inline beneath the dim — the cause is on
+the same page but a different card, which is the one channel
+`GateReasonPlacement` routes to words rather than a `?` or a pointer
+(#815). The general rule is the placement ladder in
+`docs/ui-patterns.md`.
+
+The entry was written for the button that set the gaps from the
+border once. **Focus border width** replaced it (#4608) and keeps its
+place on the Gaps card for the same reason.
+
+### Gaps follow the focus border only where the user says so
+
+**[Principle]**
+
+:::unreleased
+Each of the outer and the inner gap is a number or **Focus border
+width** (#4608). A one-shot button gave the right gaps until the
+border next changed, and then left rings that touched or a hole
+around every window. A floor under every gap was refused, since it
+would widen a gap of 0 that someone chose. So following is a choice
+per gap, off until it is made.
+
+It is a choice for the whole outer or the whole inner gap, never for
+one edge: an edge that follows beside three that do not is a layout
+nobody asked for, and the picture of it needs four more controls.
+
+The stored numbers stay in the file beside the choice, in a list of
+their own (`border`), so an older KiwiDesk still reads the profile.
+The cost is that it shows the numbers last stored, not the border's
+width, and that saving there drops the choice. A word that list does
+not know is refused like any other unreadable value.
+
+A look carries the choice with it. The numbers written beneath are
+the ones its own border needs, so a look saved by two people with
+different old numbers is the same look.
+:::
 
 ### A repeating slot is offered as a count; a split as a share
 

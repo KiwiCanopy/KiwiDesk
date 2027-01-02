@@ -1,8 +1,8 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Uniform and per-edge gap configuration editor
-/// (`GapsBordersGates`, #68 §3.14).
+/// The general gaps (`GapsBordersGates`, #68 §3.14): each group a
+/// number or the focus border's width (#4608), its edges in a drawer.
 struct GapsEditor: View {
     @ObservedObject var model: SettingsModel
     @State private var outerExpanded = false
@@ -21,150 +21,124 @@ struct GapsEditor: View {
         GapsBordersGates(settings: model.config.settings)
     }
 
+    private var style: BorderStyle { model.config.settings.borderStyle }
+
+    /// The gaps in force, which the picture and every slider show.
+    private var gaps: Gaps { model.config.settings.gaps(for: nil) }
+
     var body: some View {
-        SettingsSection(SettingsCatalog.gapsAndBorders.gapsCard) {
-            GapsDiagram(
-                outer: outer,
-                inner: inner,
-                border: model.config.settings.borderStyle
-            )
-            .padding(.bottom, 4)
+        SettingsSection(
+            SettingsCatalog.gapsAndBorders.gapsCard,
+            help: GapsBordersGateHelp.followingGaps
+        ) {
+            GapsDiagram(outer: gaps.outer, inner: gaps.inner, border: style)
+                .padding(.bottom, 4)
             // A look writes the gaps and the ring's shape (#1739).
             CrossReferenceRow(
                 prose: Self.lookReference,
                 linkTitle: SettingsDestination.looks.title,
                 destination: .looks
             )
-            masterRow(
-                label: L("gaps.outer", "Outer gap"),
-                unified: outerUnified,
-                mixed: outerMixed
-            )
-            SettingsDisclosure(
-                perEdge,
-                chrome: .attached,
-                isExpanded: $outerExpanded,
-                scrollHoisted: true,
-                locked: outerMixed
-            ) {
-                VStack(alignment: .leading, spacing: 6) {
-                    GapRow(
-                        control: perEdge.children.edgeTop,
-                        value: $model.config.settings
-                            .gapsGlobal.outer.top
-                    )
-                    GapRow(
-                        control: perEdge.children.edgeBottom,
-                        value: $model.config.settings
-                            .gapsGlobal.outer.bottom
-                    )
-                    GapRow(
-                        control: perEdge.children.edgeLeft,
-                        value: $model.config.settings
-                            .gapsGlobal.outer.left
-                    )
-                    GapRow(
-                        control: perEdge.children.edgeRight,
-                        value: $model.config.settings
-                            .gapsGlobal.outer.right
-                    )
+            group(.outer) {
+                SettingsDisclosure(
+                    perEdge,
+                    chrome: .attached,
+                    isExpanded: $outerExpanded,
+                    scrollHoisted: true,
+                    locked: gates.followersDiffer(for: .gaps(.outer))
+                ) {
+                    edges(of: .outer) {
+                        edge(
+                            perEdge.children.edgeTop,
+                            \.outer.top,
+                            \.outer.top
+                        )
+                        edge(
+                            perEdge.children.edgeBottom,
+                            \.outer.bottom,
+                            \.outer.bottom
+                        )
+                        edge(
+                            perEdge.children.edgeLeft,
+                            \.outer.left,
+                            \.outer.left
+                        )
+                        edge(
+                            perEdge.children.edgeRight,
+                            \.outer.right,
+                            \.outer.right
+                        )
+                    }
                 }
-                .padding(.top, 4)
             }
             Divider()
-            masterRow(
-                label: L("gaps.inner", "Inner gap"),
-                unified: innerUnified,
-                mixed: innerMixed
-            )
-            SettingsDisclosure(
-                perAxis,
-                chrome: .attached,
-                isExpanded: $innerExpanded,
-                scrollHoisted: true,
-                locked: innerMixed
-            ) {
-                VStack(alignment: .leading, spacing: 6) {
-                    GapRow(
-                        control: perAxis.children.axisHorizontal,
-                        value: $model.config.settings
-                            .gapsGlobal.inner.horizontal
-                    )
-                    GapRow(
-                        control: perAxis.children.axisVertical,
-                        value: $model.config.settings
-                            .gapsGlobal.inner.vertical
-                    )
+            group(.inner) {
+                SettingsDisclosure(
+                    perAxis,
+                    chrome: .attached,
+                    isExpanded: $innerExpanded,
+                    scrollHoisted: true,
+                    locked: gates.followersDiffer(for: .gaps(.inner))
+                ) {
+                    edges(of: .inner) {
+                        edge(
+                            perAxis.children.axisHorizontal,
+                            \.inner.horizontal,
+                            \.inner.horizontal
+                        )
+                        edge(
+                            perAxis.children.axisVertical,
+                            \.inner.vertical,
+                            \.inner.vertical
+                        )
+                    }
                 }
-                .padding(.top, 4)
             }
-            Divider()
-            // Fit writes the gaps, so it lives here (#1360),
-            // greyed with its reason while the border is off.
-            FitGapsAction(
-                model: model,
-                inertReason: gates.inertReason(
-                    for: .borders(.borderFitGaps)
-                )
-            )
         }
     }
 
-    private func masterRow(
-        label: String,
-        unified: Binding<CGFloat>,
-        mixed: Bool
+    private func group<Drawer: View>(
+        _ group: GapGroup,
+        @ViewBuilder drawer: () -> Drawer
     ) -> some View {
-        GapsMasterRow(
-            label: label,
-            value: unified.wrappedValue,
-            mixed: mixed,
-            set: { unified.wrappedValue = $0 }
+        GapGroupRows(
+            group: group,
+            setting: $model.config.settings.gapsGlobal,
+            saved: model.diffBaseline.settings.gapsGlobal,
+            style: style,
+            details: drawer
         )
     }
 
-    private var outer: Gaps.Outer {
-        model.config.settings.gapsGlobal.outer
+    /// A drawer's rows, greyed on the result while the group follows
+    /// the border; the drawer's own label stays live.
+    private func edges<Rows: View>(
+        of group: GapGroup,
+        @ViewBuilder rows: () -> Rows
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6, content: rows)
+            .padding(.top, 4)
+            .modifier(
+                GreyOut(
+                    active: model.config.settings.gapsGlobal
+                        .follows(group)
+                )
+            )
     }
 
-    private var inner: Gaps.Inner {
-        model.config.settings.gapsGlobal.inner
-    }
-
-    private var outerMixed: Bool {
-        gates.followersDiffer(for: .gaps(.outer))
-    }
-
-    private var innerMixed: Bool {
-        gates.followersDiffer(for: .gaps(.inner))
-    }
-
-    /// Master slider binding updating all outer edges simultaneously.
-    private var outerUnified: Binding<CGFloat> {
-        Binding(
-            get: { outer.top },
-            set: { value in
-                model.config.settings.gapsGlobal.outer =
-                    Gaps.Outer(
-                        top: value,
-                        bottom: value,
-                        left: value,
-                        right: value
-                    )
-            }
-        )
-    }
-
-    private var innerUnified: Binding<CGFloat> {
-        Binding(
-            get: { inner.horizontal },
-            set: { value in
-                model.config.settings.gapsGlobal.inner =
-                    Gaps.Inner(
-                        horizontal: value,
-                        vertical: value
-                    )
-            }
+    private func edge(
+        _ control: SettingsControl,
+        _ shown: KeyPath<Gaps, CGFloat>,
+        _ stored: WritableKeyPath<GapSetting, CGFloat>
+    ) -> some View {
+        GapRow(
+            control: control,
+            value: Binding(
+                get: { gaps[keyPath: shown] },
+                set: {
+                    model.config.settings.gapsGlobal[keyPath: stored] = $0
+                }
+            )
         )
     }
 }

@@ -51,6 +51,7 @@ struct SettingsCatalogArgumentTests {
         // future DIRECT mounts, which is where a duplicate id
         // would actually come from.
         "GapsEditor.swift: control",
+        "GapGroupRows.swift: group.border",  // one per `GapGroup`, #4608
         // #2237's axis fields: `MinSizeText.control`'s children
         // (`MinWindowSizeMasterTests` ▸ `anchorsAreOneToOne`).
         "MinSizeFields.swift: optional: anchor(.width)",

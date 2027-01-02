@@ -165,7 +165,7 @@ struct ShelfLookApplyTests {
         source.borderStyle.cornerStyle = .square
         source.borderStyle.glow = true
         source.borderStyle.glowSize = 12
-        source.gapsGlobal = Gaps(
+        source.gapsGlobal = GapSetting(
             outer: .init(top: 3, bottom: 4, left: 5, right: 6),
             inner: .init(horizontal: 7, vertical: 8)
         )

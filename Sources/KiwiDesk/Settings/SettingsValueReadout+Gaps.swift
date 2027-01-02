@@ -60,36 +60,22 @@ extension SettingsValueReadout {
                     newGaps.inner.vertical
                 )
             ]
+        case .outerBorder:
+            return bordersOnOffRow(
+                census,
+                oldGaps.border.outer,
+                newGaps.border.outer
+            )
+        case .innerBorder:
+            return bordersOnOffRow(
+                census,
+                oldGaps.border.inner,
+                newGaps.border.inner
+            )
         case .outer:
-            return [
-                SettingsDiffRow.change(
-                    census,
-                    label: label(for: census),
-                    old: unified([
-                        oldGaps.outer.top, oldGaps.outer.bottom,
-                        oldGaps.outer.left, oldGaps.outer.right,
-                    ]),
-                    new: unified([
-                        newGaps.outer.top, newGaps.outer.bottom,
-                        newGaps.outer.left, newGaps.outer.right,
-                    ])
-                )
-            ]
+            return groupRow(census, .outer, oldGaps, newGaps)
         case .inner:
-            return [
-                SettingsDiffRow.change(
-                    census,
-                    label: label(for: census),
-                    old: unified([
-                        oldGaps.inner.horizontal,
-                        oldGaps.inner.vertical,
-                    ]),
-                    new: unified([
-                        newGaps.inner.horizontal,
-                        newGaps.inner.vertical,
-                    ])
-                )
-            ]
+            return groupRow(census, .inner, oldGaps, newGaps)
         case .perSpaceOverride:
             return overrideRows(
                 census,
@@ -112,18 +98,33 @@ extension SettingsValueReadout {
         )
     }
 
-    /// The master rows' display value: one number while the
-    /// edges agree, "mixed" while they differ — matching what
-    /// the unified slider itself reads.
+    private static func groupRow(
+        _ census: SettingKey,
+        _ group: GapGroup,
+        _ old: GapSetting,
+        _ new: GapSetting
+    ) -> [SettingsDiffRow] {
+        [
+            .change(
+                census,
+                label: label(for: census),
+                old: unified(group, in: old),
+                new: unified(group, in: new)
+            )
+        ]
+    }
+
+    /// A group's one value: the choice's name while it follows the
+    /// border, "mixed" while its edges differ, else the number.
     private static func unified(
-        _ values: [CGFloat]
+        _ group: GapGroup,
+        in setting: GapSetting
     ) -> String {
-        guard let first = values.first,
-            values.allSatisfy({ $0 == first })
-        else {
-            return L("diff.value.mixed", "mixed")
-        }
-        return points(first)
+        if setting.follows(group) { return GapsBordersGateHelp.borderWidth }
+        if setting.differs(group) { return L("diff.value.mixed", "mixed") }
+        return points(
+            Gaps(outer: setting.outer, inner: setting.inner).shown(group)
+        )
     }
 
     /// A structural row per space whose override was added,
@@ -131,8 +132,8 @@ extension SettingsValueReadout {
     /// name, which IS its display label everywhere.
     private static func overrideRows(
         _ census: SettingKey,
-        old: [SpaceID: Gaps],
-        new: [SpaceID: Gaps]
+        old: [SpaceID: GapSetting],
+        new: [SpaceID: GapSetting]
     ) -> [SettingsDiffRow] {
         let base = L("diff.label.gap_override", "Gap override")
         var rows: [SettingsDiffRow] = []

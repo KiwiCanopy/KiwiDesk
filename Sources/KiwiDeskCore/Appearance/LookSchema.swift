@@ -23,7 +23,7 @@ public enum LookSchema {
         /// A non-blank font family name; `KiwiShelf.systemFontFamily`
         /// is the system font, and a blank name is refused.
         case font
-        /// The global gaps' `inner` / `outer` table (`Gaps.stored`).
+        /// The global gaps' `inner` / `outer` table (`GapSetting.stored`).
         case gaps
     }
 

@@ -11,8 +11,6 @@ enum BordersKey: String, CaseIterable, Hashable {
     case borderGlowSizeAuto = "settings.borderStyle.glowSize (auto)"
     case borderGlowSize = "settings.borderStyle.glowSize"
     case borderDrawOrder = "settings.borderStyle.drawOrder"
-    case borderFitGapsExtraSpacing = "(action) border.fit_gaps.extra_spacing"
-    case borderFitGaps = "(action) border.fit_gaps"
     case stickyMark = "settings.stickyStyle.mark"
     case stickyColor = "settings.stickyStyle.color"
     case stickyDesktopReach = "settings.stickyStyle.desktopReach"
@@ -36,16 +34,6 @@ extension BordersKey {
         case .borderWidth, .borderCorner:
             // Every window stroke's (#1742).
             return .row(.gapsAndBorders, .borders, .atRest)
-        case .borderFitGapsExtraSpacing, .borderFitGaps:
-            // In the Gaps card since #1360 — it writes the GAPS —
-            // greyed with its reason while the border it reads
-            // is off.
-            return .row(
-                .gapsAndBorders,
-                .gaps,
-                .atRest,
-                gate: .setting(.borders(.borderEnabled))
-            )
         case .borderFocusedColor:
             return .row(
                 .coloursAndMotion,

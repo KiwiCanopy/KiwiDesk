@@ -7,8 +7,6 @@
 (action) app_rules.add_float
 (action) app_rules.add_space
 (action) app_rules.add_tile
-(action) border.fit_gaps
-(action) border.fit_gaps.extra_spacing
 (action) colors.accent.paint
 (action) colors.second_accent.paint
 (action) general.advanced.backup.export
@@ -173,6 +171,8 @@ settings.dragDropZone.enabled
 settings.dragGhost.enabled
 settings.floatingStyle.color
 settings.floatingStyle.mark
+settings.gapsGlobal.border.inner
+settings.gapsGlobal.border.outer
 settings.gapsGlobal.inner (master)
 settings.gapsGlobal.inner.horizontal
 settings.gapsGlobal.inner.vertical

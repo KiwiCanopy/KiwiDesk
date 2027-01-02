@@ -34,6 +34,7 @@ extension KiwiCore {
             return pocketToggleListCommand()
         }
         let reservation = shelfReservations
+        let gaps = tiler.settings.gapsInForce
         let response: CommandResponse
         if command.hasPrefix("stack.") {
             response = stackCommand(command, args)
@@ -68,8 +69,14 @@ extension KiwiCore {
         } else {
             response = settingsCommand(command, args)
         }
+        let gapsMoved = tiler.settings.gapsInForce != gaps
+        // A border write moving gaps that follow it is the gap edit
+        // `setGaps` promises for (#593, #4608).
+        if gapsMoved, command.hasPrefix("border.set_") {
+            promiseAllWindowsSpringSized()
+        }
         if response.isSuccess, Self.repaints(command),
-            shelfReservations == reservation
+            shelfReservations == reservation, !gapsMoved
         {
             // A write that left the layout bounds alone moves no
             // tiled window: repaint, and re-run the float net, whose
@@ -119,8 +126,9 @@ extension KiwiCore {
     ]
 
     /// Whether `command` repaints and moves no window by itself
-    /// (#4327): it runs a pass only where it moved a shelf strip,
-    /// since a forced one opens every plated window.
+    /// (#4327): it runs a pass only where it moved a shelf strip or a
+    /// gap that follows the border (#4608), since a forced one opens
+    /// every plated window.
     static func repaints(_ command: String) -> Bool {
         switch command {
         case "set_space_icon": true

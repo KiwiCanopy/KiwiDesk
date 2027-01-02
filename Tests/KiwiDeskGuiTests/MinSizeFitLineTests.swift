@@ -122,7 +122,7 @@ struct MinSizeFitLineTests {
         model.core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 0, width: 3110, height: 1270)
         }
-        model.config.settings.gapsGlobal = Gaps(
+        model.config.settings.gapsGlobal = GapSetting(
             outer: Gaps.Outer(top: 0, bottom: 0, left: 0, right: 0),
             inner: Gaps.Inner(horizontal: 10, vertical: 10)
         )

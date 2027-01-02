@@ -7,10 +7,10 @@ struct GapsBordersGates {
     /// Why a row or container is inert (`GapsBordersGateHelp`).
     enum InertReason: Hashable, CaseIterable {
         case borderOff
-        /// The Fit rows on the Gaps card read a border that is
-        /// off — its own sentence, since "these settings" names
-        /// the Focus Border card's rows (#1360).
-        case fitBorderOff
+        /// A gap's "Focus border width" reads a border that is off —
+        /// its own sentence, since "these settings" names the Focus
+        /// Border card's rows (#1360, #4608).
+        case gapBorderOff
         case glowOff
     }
 
@@ -34,11 +34,18 @@ struct GapsBordersGates {
             .borders(.borderGlowSizeAuto):
             guard settings.borderStyle.enabled else { return nil }
             return settings.borderStyle.glow ? nil : .glowOff
-        case .borders(.borderFitGaps),
-            .borders(.borderFitGapsExtraSpacing):
-            // Fit reads the border it sizes for (#1360).
-            return settings.borderStyle.enabled
-                ? nil : .fitBorderOff
+        case .gaps(.outerBorder):
+            return Self.gapBorderReason(
+                for: .outer,
+                in: settings.gapsGlobal,
+                style: settings.borderStyle
+            )
+        case .gaps(.innerBorder):
+            return Self.gapBorderReason(
+                for: .inner,
+                in: settings.gapsGlobal,
+                style: settings.borderStyle
+            )
         default:
             // A gated key with no arm is a bug — fail loud in
             // debug, fail-OPEN in release so a shipped Settings
@@ -63,8 +70,8 @@ struct GapsBordersGates {
     static let resolved: Set<SettingKey> = [
         .borders(.borderGlowSize),
         .borders(.borderGlowSizeAuto),
-        .borders(.borderFitGaps),
-        .borders(.borderFitGapsExtraSpacing),
+        .gaps(.outerBorder),
+        .gaps(.innerBorder),
     ]
 
     /// Declared-but-answered-elsewhere set.
@@ -80,36 +87,22 @@ struct GapsBordersGates {
         guard Self.acknowledged.contains(key) else { return false }
         switch key {
         case .gaps(.outer):
-            return outerGapsDiffer
+            return settings.gapsGlobal.differs(.outer)
         case .gaps(.inner):
-            return innerGapsDiffer
+            return settings.gapsGlobal.differs(.inner)
         default:
             return false
         }
     }
 
-    // MARK: - Predicates
-
-    /// The outer master acknowledges while its four edges
-    /// disagree — it shows the top edge and writes all four.
-    private var outerGapsDiffer: Bool {
-        Self.outerDiffers(settings.gapsGlobal)
-    }
-
-    /// Whether a value's four outer edges differ — the one copy
-    /// both outer masters read (#1383, #1775).
-    static func outerDiffers(_ gaps: Gaps) -> Bool {
-        let o = gaps.outer
-        return !(o.top == o.bottom && o.top == o.left && o.top == o.right)
-    }
-
-    /// The inner master acknowledges while its two axes disagree.
-    private var innerGapsDiffer: Bool {
-        Self.innerDiffers(settings.gapsGlobal)
-    }
-
-    /// Whether a value's two inner axes differ (#1383, #1775).
-    static func innerDiffers(_ gaps: Gaps) -> Bool {
-        gaps.inner.horizontal != gaps.inner.vertical
+    /// Why a gap's "Focus border width" box takes no click: an
+    /// unchecked one waits on the border. A checked one stays live
+    /// with the border off, so it can still be unchecked (#4608).
+    static func gapBorderReason(
+        for group: GapGroup,
+        in setting: GapSetting,
+        style: BorderStyle
+    ) -> InertReason? {
+        style.enabled || setting.follows(group) ? nil : .gapBorderOff
     }
 }

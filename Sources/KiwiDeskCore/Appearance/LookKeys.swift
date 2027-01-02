@@ -110,10 +110,15 @@ public enum LookKeys {
         "which items exist, what they show or what they do"
 
     /// Extracts the look map from settings, every path in `paths`.
+    /// A gap that follows the border carries the border's room as its
+    /// number, for a KiwiDesk that reads the number alone (#4608).
     public static func extract(
         from settings: TilingSettings,
         paths: [String] = all
     ) -> [String: JSONValue] {
+        var settings = settings
+        settings.gapsGlobal = settings.gapsGlobal
+            .settled(on: settings.borderStyle)
         guard let root = JSONValue(encoding: settings) else { return [:] }
         var out: [String: JSONValue] = [:]
         for path in paths {

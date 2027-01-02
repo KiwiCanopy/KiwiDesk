@@ -10,13 +10,15 @@ import Foundation
 extension APIReference {
     static let coreSettingRecords: [String: APIRecord] = [
         "set_gap_global": APIRecord(
-            "Sets the layout gaps in points, or a table of "
-                + "per-edge gaps, across all Spaces.",
+            "Sets the layout gaps across all Spaces: points, "
+                + "\"border\" for the focus border's width, or a "
+                + "table.",
             .number("size")
         ),
         "set_gap_override": APIRecord(
-            "Overrides the layout gaps for one Space; a number "
-                + "or a table of per-edge gaps.",
+            "Overrides the layout gaps for one Space: points, "
+                + "\"border\" for the focus border's width, or a "
+                + "table.",
             .space("space"),
             .number("size")
         ),

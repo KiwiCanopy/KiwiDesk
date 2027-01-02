@@ -70,8 +70,9 @@ struct KiwiVisionScene: View {
     /// windows, the other only the focused one, so the veil goes
     /// between them.
     private func grid(focusedLayer: Bool) -> some View {
-        let outer = settings.gapsGlobal.outer
-        let inner = settings.gapsGlobal.inner
+        let gaps = settings.gaps(for: nil)
+        let outer = gaps.outer
+        let inner = gaps.inner
         let mini = GapPreviewScale.mini
         return VStack(spacing: mini(inner.vertical)) {
             HStack(spacing: mini(inner.horizontal)) {

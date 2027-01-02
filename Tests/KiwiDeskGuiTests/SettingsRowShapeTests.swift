@@ -224,7 +224,7 @@ struct SettingsRowShapeTests {
                     + "help:help,stacks:true)",
                 1
             ),
-            ("SpaceOverrides/OverrideGapsRow", "stacks:true,", 3),
+            ("SpaceOverrides/OverrideGapsRow", "stacks:true,", 2),
             // The chrome leaves a set stacked row's `?` to the row.
             (
                 "SpaceOverrides/OverrideControls",
@@ -252,6 +252,7 @@ struct SettingsRowShapeTests {
             ("Common/SlotSizeRows", "stacks:stacksSlider", 1),
             ("Common/SlotSizeRows", "stacksSlider:Bool{unitStyle==.menu}", 1),
             ("Common/SliderPresetRow", "(alwaysStacks:stacks){", 1),
+            ("GapsAndBorders/GapGroupRows", "stacks:stacks,", 1),
             ("GapsAndBorders/GapsMasterRow", "(alwaysStacks:stacks){", 1),
         ] {
             let source = try squashed(dir + file + ".swift")

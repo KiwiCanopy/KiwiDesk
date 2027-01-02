@@ -228,7 +228,7 @@ struct LuaOverrideIssueTests {
             isStarterSetup: false
         )
         profile.settings.kiwishelf.dimFactor = 0.6
-        profile.settings.gapsGlobal = Gaps()
+        profile.settings.gapsGlobal = GapSetting()
         _ = try core.saveProfile(profile)
         core.apply(profile: profile, cause: .explicit)
         try load(core, two)

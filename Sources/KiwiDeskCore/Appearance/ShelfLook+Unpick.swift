@@ -17,7 +17,7 @@ extension ShelfLook {
     }
 
     /// The writes a pick makes beyond its keys — every glass leaf,
-    /// the per-layout indicators, the origin and the picture — put
+    /// the per-layout indicators, the gaps, the origin and the picture — put
     /// back from `before`: the one list every unpaint reads.
     static func restorePickReach(
         of settings: inout TilingSettings,
@@ -29,6 +29,9 @@ extension ShelfLook {
         for leaf in TilingSettings.layoutIndicatorLeaves {
             settings[keyPath: leaf] = before[keyPath: leaf]
         }
+        // A look carries the border's room beneath a following gap,
+        // not the number that stood there (#4608).
+        settings.gapsGlobal = before.gapsGlobal
         settings.lookOrigin = before.lookOrigin
         settings.lookWallpaper = before.lookWallpaper
     }

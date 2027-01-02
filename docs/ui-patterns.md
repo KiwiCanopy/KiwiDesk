@@ -365,7 +365,7 @@ Three boundaries, because System Settings itself draws them:
   **`SettingsDestination` titles (sidebar rows, page headers)
   stay Title Case** ("Layout Defaults", "App Rules"):
   they name a destination, as System Settings names its panes.
-  So do **action labels** ("Open New", "Set Gap Values") — a
+  So do **action labels** ("Open New", "Save as New Profile…") — a
   verb-phrase command follows the menu-item convention, not
   this one.
 - **An action may be a bare noun where the verb would collide**,
@@ -806,17 +806,23 @@ bottom:
 4. **Secondary, occasional-use toggles** with their own
    captions (auto-derivation, wrap-focus), each still
    gate-above-gated internally.
-5. **Escape-hatch buttons / actions** ("Fit layout gaps")
-   — always last, and on the card whose VALUES they write.
+5. **Escape-hatch buttons / actions** — always last, and on the
+   card whose VALUES they write.
 
 An escape hatch that transforms other staged settings exposes
 the transaction locally: label transient inputs as action
 parameters, preview the resulting values before activation,
 warn when structure will be flattened, and confirm that the
 draft changed while the save pill's Save is still required.
-The **Fit layout gaps** group is the reference pattern; its
-action is opt-in and one-shot, never automatic border-to-gap
-coupling.
+
+:::unreleased
+**A value that should follow another setting is a choice, not an
+action** (#4608). A gap is a number or **Focus border width**: a
+checkbox above the slider it replaces, chosen by the user and never
+switched on for them. While it is checked the slider, and the rows of
+its drawer, grey on the result; unchecked, the slider starts from the
+value just shown.
+:::
 
 Dividers mark tier boundaries, so a new field's tier decides
 which divider-bounded cluster it joins — never wedge a field
@@ -1849,7 +1855,13 @@ under them pre-expands so the values about to be overwritten
 are in view. A master whose followers disagree acknowledges
 through the label's `?`, fed by one comparison (the gaps'
 `followersDiffer`, the KiwiShelf masters' `BarMasterSplit`), and
-never takes a census gate.
+divergence never greys it.
+
+:::unreleased
+A master does grey while a choice directly above it supplies its
+value: a gap's slider under a checked **Focus border width** shows
+the result and takes no input (#4608).
+:::
 
 Which of the two remote shapes a row takes follows from what is
 dimmed, not only from whether a live label exists (#1310): a

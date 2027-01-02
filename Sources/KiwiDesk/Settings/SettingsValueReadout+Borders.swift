@@ -64,10 +64,6 @@ extension SettingsValueReadout {
                 bordersDrawOrderLabel(ob.drawOrder),
                 bordersDrawOrderLabel(nb.drawOrder)
             )
-        case .borderFitGapsExtraSpacing, .borderFitGaps:
-            // The one-shot action and its parameter — neither
-            // is stored state, so there is nothing to diff.
-            return []
         case .stickyMark:
             return bordersOnOffRow(
                 census,

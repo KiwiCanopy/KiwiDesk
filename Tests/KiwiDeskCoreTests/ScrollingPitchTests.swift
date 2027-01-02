@@ -65,11 +65,11 @@ struct ScrollingPitchTests {
         // The gap is the SPACE's, set as an override over a
         // different global, so a writer reading the global gap
         // lands wrong too.
-        core.tiler.settings.gapsGlobal = Gaps(
+        core.tiler.settings.gapsGlobal = GapSetting(
             outer: gaps.outer,
             inner: Gaps.Inner(horizontal: 10, vertical: 10)
         )
-        core.tiler.settings.gapsOverride[space] = gaps
+        core.tiler.settings.gapsOverride[space] = GapSetting(gaps)
         core.execute(
             "set_mode",
             args: [.string(space.raw), .string("scrolling")]

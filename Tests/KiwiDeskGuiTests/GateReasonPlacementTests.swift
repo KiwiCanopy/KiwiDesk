@@ -106,10 +106,9 @@ struct GateReasonPlacementTests {
                 // sidecar to file into — is visible nowhere on
                 // this page.
                 .profiles(.profileBindings),
-                // The same shape since #1360: Fit layout gaps reads
-                // the focus border switch on another card.
-                .borders(.borderFitGaps),
-                .borders(.borderFitGapsExtraSpacing),
+                // #4608: a gap's "Focus border width" reads the focus
+                // border switch on another card.
+                .gaps(.outerBorder), .gaps(.innerBorder),
                 // #1775: a Space's own gaps grey while it floats,
                 // which the Space list picks, not the overrides box.
                 .gaps(.perSpaceOverride),
@@ -301,49 +300,31 @@ struct GateReasonPlacementTests {
         }
     }
 
-    /// The second found row (#1360): the Fit action draws its
-    /// reason as a sibling AFTER its dimmed controls, off the
-    /// derivation, and keeps its title's `?` outside the dim.
-    @Test("the Fit action draws its reason outside the dim")
-    func theFitActionDrawsItsReason() throws {
+    /// A gap's "Focus border width" (#4608) draws its caption right
+    /// under its box and outside the box's grey.
+    @Test("the gap box draws its wait outside the dim")
+    func theGapBoxDrawsItsWait() throws {
         let path = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/"
-                    + "GapsAndBorders/FitGapsAction.swift"
+                    + "GapsAndBorders/GapGroupRows.swift"
             )
         let source = SourceScan.stripComments(
             try String(contentsOf: path, encoding: .utf8)
         )
         .split(whereSeparator: \.isWhitespace)
         .joined()
-        let title = try #require(source.range(of: "title"))
-        let dim = try #require(
-            source.range(of: "GreyOut(active:inertReason!=nil")
-        )
-        // The dim's RECEIVER is `controls`, adjacent to the
-        // title: a stack wrapping both under one GreyOut keeps
-        // the title textually first and dims it all the same
-        // (#1360, guard-prover).
         #expect(
             source.contains(
-                "titlecontrols.modifier(GreyOut(active:inertReason!=nil"
+                "Toggle(group.border.text,isOn:isFollowing)"
+                    + ".modifier(GreyOut(active:borderReason!=nil,"
             )
-        )
-        let sentence = try #require(
-            source.range(
-                of: "ifletinertReason,owesInlineReason{NeedsCaption("
-                    + "text:GapsBordersGateHelp.needs(for:inertReason)"
-            )
-        )
-        #expect(title.upperBound < dim.lowerBound)
-        #expect(
-            dim.upperBound < sentence.lowerBound,
-            "the reason must be a sibling of the dimmed controls"
         )
         #expect(
             source.contains(
-                "GateReasonPlacement.owesInlineReason("
-                    + ".borders(.borderFitGaps))"
+                ".searchAnchored(group.border)"
+                    + "ifcaptions{NeedsCaption(text:caption)}"
+                    + "DependentWell(greyed:false){"
             )
         )
     }

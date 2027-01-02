@@ -23,7 +23,7 @@ struct SettingKeyModelParityTests {
     /// narrowing the walk.
     private static func seededSettings() -> TilingSettings {
         var settings = TilingSettings()
-        settings.gapsOverride["1"] = Gaps()
+        settings.gapsOverride["1"] = GapSetting()
         settings.minWindowSizeOverride["1"] = 200
         settings.maximize.shareOverride["1"] = MaximizeShareOverride(
             height: .fraction(0.4),
