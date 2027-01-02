@@ -11,10 +11,12 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+LateFlick*.swift"
   - "Sources/KiwiDeskCore/Tiling/DragCoordinator*.swift"
   - "Sources/KiwiDeskCore/Tiling/DragCrossingCoordinator*.swift"
+  - "Sources/KiwiDeskCore/Tiling/DragOverlay*.swift"
   - "Sources/KiwiDeskCore/Tiling/MouseResize*.swift"
   - "Sources/KiwiDeskCore/Tiling/ModifierGrabGeometry*.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+ClickProvenance*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Vision*.swift"
 ---
 
 # Input: the pointer tap, hover focus and own-window presses
@@ -257,3 +259,13 @@ family's shared rules and its index.
   gesture was not observed at all — is
   [accessibility-observers.md](accessibility-observers.md)'s, because it constrains
   a file under `AX/` that this rule's `paths:` do not reach.
+- **A drag marker orders itself again only where nobody reports the
+  restack.** `DragOverlay` skips an unchanged marker while its `watch`
+  says the WindowServer delivers the dragged window's reorders, and
+  `restack(beneath:)` answers each one; without that stream every drag
+  event orders it, or a window raised mid-drag buries it. A panel of
+  our own ordered beneath that window raises no such report: the ring
+  and KiwiVision passes end in `restackShown()`, and a new one that
+  orders there owes the same. What a
+  marker draws from, resolved, joins `DragOverlay.Drawn`, or a change to it stays
+  undrawn until the slot changes (`DragMarkerOrderTests`).
