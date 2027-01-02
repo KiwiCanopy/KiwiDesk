@@ -47,6 +47,10 @@ struct ProfileStoreDoorParityTests {
                 + "holds and records are a boot's"
         ],
         .delete: [
+            "state.heldSpaces":
+                "nothing is live after this fixture's deletion, so the "
+                + "hold ends at the next load "
+                + "(`HeldSpaceProfileGoneTests`)",
             "state.crossSession":
                 "closes at its next pass, which finds another "
                 + "arrangement live (`crossSessionStillApplies`)",
