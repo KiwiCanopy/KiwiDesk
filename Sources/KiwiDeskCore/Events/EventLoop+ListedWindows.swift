@@ -38,15 +38,18 @@ struct TrackedReading {
     let autoReason: AutoFloatReason?
     /// nil where the list holds one window, which spares the read.
     let traits: WindowTraits?
+    /// `WindowFacts.answered`: false leaves the verdict standing.
+    var answered = true
 }
 
 /// What `track` would otherwise read on the main actor of a
 /// window untracked when the list read began, so a Desktop
 /// switch's arrivals are adopted without asking their apps again.
-/// Up to one read old, like `TrackedReading`: a title changed or a
-/// float rule reloaded during the read lands at the window's next
-/// title change or recheck, and a window closed or minimized during
-/// it is not adopted from it (`OffMainReconcile.departures`).
+/// Up to one read old, like `TrackedReading`: a title changed during
+/// the read lands at the window's next title change or recheck, and a
+/// window closed or minimized during it is not adopted from it
+/// (`OffMainReconcile.departures`), nor is any where the float rules
+/// changed (`adoptableArrivals`).
 struct ArrivalReading {
     let id: WindowID
     /// The layer detection judged on; `track` reads the window
@@ -190,12 +193,16 @@ struct ListedWindowReader: Sendable {
         }
         var reading: TrackedReading?
         if isTracked == true, !minimized {
+            // The batch carries the frame; `.zero` is a failed read.
+            let batched = traitsRead?.frame ?? .zero
             reading = TrackedReading(
                 fullscreen: fullscreen(element),
                 subrole: facts.subrole,
-                frame: AXHelper.frame(of: element),
+                frame: batched == .zero
+                    ? AXHelper.frame(of: element) : batched,
                 autoReason: detect(),
-                traits: many ? traitsRead : nil
+                traits: many ? traitsRead : nil,
+                answered: facts.answered
             )
         }
         return ListedWindow(

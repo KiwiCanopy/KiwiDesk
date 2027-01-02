@@ -5,12 +5,9 @@ import ApplicationServices
 /// first, else detection over one window's `WindowFacts` (#1883).
 extension EventLoop {
     /// Where detection's half of a verdict comes from: facts
-    /// already read, the element — read through `WindowFacts` only
-    /// where nothing forces the float — or what an off-main read
-    /// found (#1933).
+    /// already read, or what an off-main read found (#1933).
     enum FloatDetectionSource {
         case facts(WindowFacts)
-        case element(AXUIElement, layer: Int?)
         case read(AutoFloatReason?)
     }
 
@@ -52,9 +49,10 @@ extension EventLoop {
         guessedApps.note(bundleID: key, name: app.name)
     }
 
-    /// Forgets the verdict of every tracked window of an app whose
-    /// guess changed from `old`, so its next recheck judges a fixed
-    /// size as at adoption (#2173).
+    /// Owes every tracked window of an app whose guess changed from
+    /// `old` a judgement as at adoption, a fixed size's included
+    /// (#2173). Its verdict stands until a read answers, so nobody
+    /// asking in between hears that nothing floats the window.
     func rejudgeGuesses(from old: FloatGuess) {
         for (pid, windows) in elements {
             let app = appRef(of: pid).listKey
@@ -62,7 +60,47 @@ extension EventLoop {
                 old.applies(toApp: app)
                     != floatRules.guess.applies(toApp: app)
             else { continue }
-            for id in windows.keys { detectedFloating[id] = nil }
+            rejudged.formUnion(windows.keys)
+        }
+    }
+
+    /// `rejudgeGuesses` for windows a list adopted after a callback
+    /// changed the guess from `old`, by the old one: those tiled or
+    /// floated by a rule, whose verdict refuses a later fixed size. A
+    /// raised one would tile on a forgotten verdict (#2572).
+    func oweAdoptions(
+        _ ids: [WindowID],
+        of app: AppRef,
+        from old: FloatGuess
+    ) {
+        guard
+            old.applies(toApp: app.listKey)
+                != floatRules.guess.applies(toApp: app.listKey)
+        else { return }
+        rejudged.formUnion(
+            ids.filter {
+                let verdict = detectedFloating[$0]
+                return verdict == .tiles || verdict == .floats(.rule)
+            }
+        )
+    }
+
+    /// A transient overlay floats for a *structural* reason — a
+    /// dialog, panel or raised layer, or a Dock-less app while a
+    /// guess may float it (#2173) — never because a float rule
+    /// matched, so a user-floated standard window keeps its ring
+    /// while a launcher does not (#300). For a foreign window the
+    /// verdict's reason says it; an own window has no such reason
+    /// (#315, see `classifiesAsOverlay`), so its structure does.
+    nonisolated static func isOverlay(
+        _ verdict: FloatVerdict,
+        ownProcess: Bool,
+        structural: Bool
+    ) -> Bool {
+        guard !ownProcess else { return structural }
+        switch verdict.reason {
+        case .panel, .raisedLayer, .accessoryApp: return true
+        case .rule, .fixedSize, .pocket, nil: return false
         }
     }
 
@@ -88,8 +126,6 @@ extension EventLoop {
         switch source {
         case .facts(let read):
             facts = read
-        case .element(let element, let layer):
-            facts = WindowFacts.read(element, layer: layer)
         case .read(let reason):
             return FloatVerdict(reason)
         }

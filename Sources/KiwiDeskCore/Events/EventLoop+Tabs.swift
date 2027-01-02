@@ -246,11 +246,13 @@ extension EventLoop {
         // Read the migrating verdicts BEFORE the release clears
         // the `from` side.
         let floating = detectedFloating[from]
+        let owesJudgement = rejudged.contains(from)
         let fullscreen = detectedFullscreen[from]
         let subrole = detectedSubroles[from]
         releaseWindowRegistration(from, pid: pid)
         elements[pid, default: [:]][to] = element
         detectedFloating[to] = floating
+        if owesJudgement { rejudged.insert(to) }
         detectedFullscreen[to] = fullscreen
         detectedSubroles[to] = subrole
         trackedFrames[to] = AXHelper.frame(of: element)

@@ -39,9 +39,7 @@ struct PresentingSubroleWiringTests {
         let tracking = try source("Events/EventLoop+Tracking.swift")
         #expect(count("applySubrole(", in: tracking) == 3)
         #expect(
-            tracking.contains(
-                "applySubrole(AXHelper.subrole(of: element), id: id)"
-            )
+            tracking.contains("applySubrole(facts.subrole, id: id)")
         )
         #expect(tracking.contains("applySubrole(reading.subrole, id: id)"))
     }

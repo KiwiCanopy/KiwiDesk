@@ -9,9 +9,12 @@ import os
 /// joined it.
 extension EventLoop {
     /// Re-syncs every attached app against its live AX window
-    /// list, on the main actor: the config reload's pass and a
-    /// rule install's. A Desktop switch reads the same gated apps
-    /// off the main actor instead (`requestSwitchReads`, #2347).
+    /// list: the config reload's pass and a rule install's. Each
+    /// app's list is read off the main actor and applies in a fold
+    /// of its own, so a slow app holds back its own windows alone;
+    /// the caller returns before any of them lands. A Desktop
+    /// switch reads the same gated apps as one batch
+    /// (`requestSwitchReads`, #2347).
     /// The pass one second after boot is `beginSweep`'s own
     /// (#801) — chunked, and deliberately NOT gated as below:
     /// its warm is the #662 promise to apps the boot prefilter
@@ -19,7 +22,7 @@ extension EventLoop {
     ///
     /// **Gated by one WindowServer census, never by AX
     /// (#1037).** The pass used to ask every observed app for
-    /// its window list, and an app not servicing AX — an
+    /// its window list on the main actor, and an app not servicing AX — an
     /// App-Napped one whose windows all sit on other Desktops,
     /// or a headless agent — blocks the main actor until the
     /// process-wide messaging timeout fires. Device-traced
@@ -57,7 +60,11 @@ extension EventLoop {
         // into a re-key (#308 review). Genuine switches coalesce via
         // the per-window reconciles the AX notifications drive.
         for pid in bulkTargets() {
-            reconcile(pid: pid, app: appRef(of: pid), coalesceTabs: false)
+            reconcileOffMain(
+                pid: pid,
+                app: appRef(of: pid),
+                coalesceTabs: false
+            )
         }
     }
 

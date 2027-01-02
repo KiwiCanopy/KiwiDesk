@@ -45,6 +45,7 @@ extension EventLoop {
         enhancedUIBaselines = [:]
         manualAXApplied = []
         detectedFloating = [:]
+        rejudged = []
         detectedFullscreen = [:]
         detectedSubroles = [:]
         ignorePending = []

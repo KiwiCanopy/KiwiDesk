@@ -36,6 +36,7 @@ struct ProcessPolicyReadingTests {
         var events: [KiwiEvent] = []
         var focused: [WindowID] = []
         var policyReads = 0
+        var policy: NSApplication.ActivationPolicy = .regular
         var listings = 0
     }
 
@@ -75,13 +76,18 @@ struct ProcessPolicyReadingTests {
         loop.readEnhancedUI = { _ in false }
         loop.writeEnhancedUI = { _, _ in }
         loop.writeManualAX = { _, _ in }
+        // Each list read lands at once.
+        loop.axReads.dispatchOverride = { _, work in work() }
+        loop.axReads.deliver = { work in
+            MainActor.assumeIsolated { work() }
+        }
         loop.axWindows = onMain { pid in
             box.windowQueries.append(pid)
             return []
         }
         loop.activationPolicy = onMain { _ in
             box.policyReads += 1
-            return .regular
+            return box.policy
         }
         loop.onScreenNormalWindowIDs = onMain { box.census }
         loop.onEvent = { event in
@@ -169,8 +175,11 @@ struct ProcessPolicyReadingTests {
                 )
             ]
         }
+        // The list read behind the pass asks the app itself.
+        box.policy = .accessory
         loop.reconcileAll()
         #expect(loop.policy(of: parent) == .accessory)
+        box.policy = .regular
         // The heal's walk, opened by an unwatched app, files the
         // watched one's policy too.
         loop.runningApplications = { self.listing }

@@ -81,6 +81,11 @@ struct BootWindowRuleReconcileTests {
             box.windowQueries += 1
             return []
         }
+        // Each list read lands at once.
+        loop.axReads.dispatchOverride = { _, work in work() }
+        loop.axReads.deliver = { work in
+            MainActor.assumeIsolated { work() }
+        }
         loop.runningApplications = {
             [
                 RunningApp(

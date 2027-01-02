@@ -145,7 +145,7 @@ family's shared rules and its index.
   end the one picked there, and the pass can retire its Space
   (`AppExitOnePassTests`). A
   synchronous `reconcile(` — the AX notification arms, the heal,
-  the launch reach, `reconcileAll`, the boot scan — folds only on
+  the launch reach, the boot scan — folds only on
   a ruling (#4017).
   Nothing scans for a mutation that forgot to arm, so
   each new one owes its own arm deliberately — three have now

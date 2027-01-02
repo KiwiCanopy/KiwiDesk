@@ -40,9 +40,8 @@ struct SyncReconcileCensusTests {
         // Its gate admits only an app the census shows with an
         // untracked window.
         "Events/EventLoop+Heal.swift": 2,
-        // The bulk pass a config reload and a rule install run
-        // (#308), and the settle's arrival sweep (#1037).
-        "Events/EventLoop+ReconcileAll.swift": 2,
+        // The settle's arrival sweep (#1037).
+        "Events/EventLoop+ReconcileAll.swift": 1,
         // The Desktop switch's batch apply: the list was read off
         // main (#2347).
         "Events/EventLoop+SwitchReconcile.swift": 1,
@@ -75,6 +74,24 @@ struct SyncReconcileCensusTests {
             counts == allowed,
             "census and tree disagree: \(counts)"
         )
+    }
+
+    /// The bulk pass reads off main and keeps the bulk shape
+    /// (#308): no suite presents a tab switch to it.
+    @Test("the bulk pass reads off main with the bulk shape")
+    func bulkPassKeepsTheBulkShape() throws {
+        let file = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent(
+                "Sources/KiwiDeskCore/Events/"
+                    + "EventLoop+ReconcileAll.swift"
+            )
+        let source = try SourceScan.strippedSource(at: file)
+        let call =
+            "reconcileOffMain(\n"
+            + "                pid: pid,\n"
+            + "                app: appRef(of: pid),\n"
+            + "                coalesceTabs: false\n"
+        #expect(source.components(separatedBy: call).count - 1 == 1)
     }
 
     /// The boot drain left the census for the off-main door

@@ -40,7 +40,8 @@ struct GuessedAppsTests {
             id: WindowID(71),
             pid: Self.pid,
             app: AppRef(bundleID: app, name: "Steam Helper"),
-            reading: reading(reason)
+            reading: reading(reason),
+            since: loop.offMain.writes
         )
     }
 

@@ -184,59 +184,53 @@ extension EventLoop {
         onEvent(.windowCreated(window))
     }
 
-    /// Re-runs float detection on an already-tracked window.
-    /// A window scanned mid-launch or mid-animation can report
-    /// a wrong subrole once (Ghostty's quick terminal during
-    /// the startup scan) and would otherwise stay misclassified
-    /// until it closes. Only a changed detection verdict emits;
-    /// the fold keeps a user float over it (#1810).
-    // Internal (not private): also called by `handle` in
-    // EventLoop+Notifications.swift.
+    /// Re-runs float detection on an already-tracked window: one
+    /// scanned mid-launch can report a wrong subrole once. Only a
+    /// changed detection verdict emits; the fold keeps a user
+    /// float over it (#1810).
     func recheckFloat(
         _ element: AXUIElement,
         id: WindowID,
         pid: pid_t,
         app: AppRef
     ) {
-        recheckFullscreen(element, id: id)
-        // Beside the verdict, not from its facts: the element
-        // source reads facts only where nothing forces the float.
-        applySubrole(AXHelper.subrole(of: element), id: id)
-        offMain.noteFreshWrite(id, [.detection])
+        // A green-button transition has no destroy/create pair, so the
+        // flag, and the focus ring with it, follows here.
+        let fullscreen = readFullscreen(element)
+        applyFullscreen(fullscreen, id: id)
+        let layer = FloatDetection.windowLayer(of: id)
+        let facts = offMain.readFacts(element, layer)
+        applySubrole(facts.subrole, id: id)
+        // Only what was read outdates an older list read: a failed
+        // one answers no fullscreen, no subrole and no verdict.
+        var fresh: [OffMainReconcile.FreshValue] = []
+        if fullscreen || facts.answered { fresh.append(.fullscreen) }
+        if !facts.subrole.isEmpty { fresh.append(.subrole) }
+        if facts.answered { fresh.append(.verdict) }
+        offMain.noteFreshWrite(id, fresh)
         let verdict = autoFloatVerdict(
-            .element(element, layer: FloatDetection.windowLayer(of: id)),
+            .facts(facts),
             id: id,
             pid: pid,
             app: app
         )
-        applyFloatVerdict(verdict, id: id, pid: pid)
-    }
-
-    /// A transient overlay floats for a *structural* reason — a
-    /// dialog, panel or raised layer, or a Dock-less app while a
-    /// guess may float it (#2173) — never because a float rule
-    /// matched, so a user-floated standard window keeps its ring
-    /// while a launcher does not (#300). For a foreign window the
-    /// verdict's reason says it; an own window has no such reason
-    /// (#315, see `classifiesAsOverlay`), so its structure does.
-    nonisolated static func isOverlay(
-        _ verdict: FloatVerdict,
-        ownProcess: Bool,
-        structural: Bool
-    ) -> Bool {
-        guard !ownProcess else { return structural }
-        switch verdict.reason {
-        case .panel, .raisedLayer, .accessoryApp: return true
-        case .rule, .fixedSize, .pocket, nil: return false
-        }
+        applyFloatVerdict(
+            verdict,
+            answered: facts.answered,
+            id: id,
+            pid: pid
+        )
     }
 
     private func applyFloatVerdict(
         _ read: FloatVerdict,
+        answered: Bool,
         id: WindowID,
         pid: pid_t
     ) {
-        let before = detectedFloating[id]
+        // A failed read looks like a panel and is no evidence (#1285).
+        if read == .floats(.panel), !answered { return }
+        let before = rejudged.contains(id) ? nil : detectedFloating[id]
         var verdict = read
         // A fixed size is judged at adoption (#2070, #2653): a
         // sheet can grey the zoom or close button for a moment,
@@ -262,6 +256,7 @@ extension EventLoop {
             }
         }
         detectedFloating[id] = verdict
+        rejudged.remove(id)
         // A changed REASON alone is stored silently, save one leaving
         // a rule a Tile overrules: Core ends that Tile (#2975).
         if before?.floats != verdict.floats
@@ -287,34 +282,37 @@ extension EventLoop {
         }
     }
 
-    /// `recheckFloat` over what the off-main read found (#1933):
-    /// the same two verdicts, no AX call.
+    /// `recheckFloat` over what the off-main read asked at `mark`
+    /// found (#1933), no AX call: each value a main-actor read wrote
+    /// since stands, and so does a verdict whose rules changed.
     func recheckFloat(
         id: WindowID,
         pid: pid_t,
         app: AppRef,
-        reading: TrackedReading
+        reading: TrackedReading,
+        since mark: Int
     ) {
-        applyFullscreen(reading.fullscreen, id: id)
-        applySubrole(reading.subrole, id: id)
+        if !offMain.wroteFresh(.fullscreen, of: id, since: mark) {
+            applyFullscreen(reading.fullscreen, id: id)
+        }
+        if !offMain.wroteFresh(.subrole, of: id, since: mark) {
+            applySubrole(reading.subrole, id: id)
+        }
+        guard !offMain.wroteFresh(.verdict, of: id, since: mark),
+            !offMain.outdated(since: mark)
+        else { return }
         let verdict = autoFloatVerdict(
             .read(reading.autoReason),
             id: id,
             pid: pid,
             app: app
         )
-        applyFloatVerdict(verdict, id: id, pid: pid)
-    }
-
-    /// Re-reads native-fullscreen state on reconcile so a
-    /// green-button transition (no destroy/create pair) flips
-    /// the snapshot flag and the focus ring follows. Change-only,
-    /// like the float recheck above.
-    private func recheckFullscreen(
-        _ element: AXUIElement,
-        id: WindowID
-    ) {
-        applyFullscreen(readFullscreen(element), id: id)
+        applyFloatVerdict(
+            verdict,
+            answered: reading.answered,
+            id: id,
+            pid: pid
+        )
     }
 
     /// Emits a changed subrole (#1788): a window may drop its

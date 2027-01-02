@@ -75,8 +75,8 @@ extension EventLoop {
         guard let prefetched, let started = prefetched.readStarted else {
             return [:]
         }
-        var arrivals = prefetched.arrivals
         let gone = offMain.departures.take(pid: pid, since: started)
+        var arrivals = prefetched.arrivals
         for pair in appeared
         where gone.ids.contains(pair.id)
             || gone.elements.contains(where: { CFEqual($0, pair.element) })

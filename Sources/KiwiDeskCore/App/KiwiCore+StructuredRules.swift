@@ -167,10 +167,9 @@ extension KiwiCore {
     /// this call site, or must leave that to a pass that already
     /// will.
     ///
-    /// `reconcileAll` is unchunked and unbudgeted on purpose —
-    /// the per-app budget is raised for a queued STEP and never
-    /// for a pass, so an OS- or config-driven reconcile is never
-    /// cut short (accessibility-boot-scan.md). That makes it the wrong
+    /// `reconcileAll` asks every app, unbudgeted on purpose — the
+    /// per-app budget is raised for a queued STEP and never for a
+    /// pass (accessibility-boot-scan.md). That makes it the wrong
     /// thing to run twice, and boot ran it twice (#836); the three
     /// flags below are each a caller saying "not from here".
     ///

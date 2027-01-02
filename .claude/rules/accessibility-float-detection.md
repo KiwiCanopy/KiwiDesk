@@ -85,7 +85,9 @@ family's shared rules and its index.
   verdict a changed guess forgot — on `.raisedLayer`, and
   structure keeps outranking a Float rule, whose label would
   take a raised window's overlay status (#300,
-  `RaisedLayerLatchTests`).
+  `RaisedLayerLatchTests`). Never let a recheck float a window on a
+  failed read: an empty role or subrole looks like a panel, so the
+  verdict stands until a read answers (`FailedFloatReadTests`).
 - **A window let go because it became ignored owes a second
   reading and a way back on screen** (#4082). Queue the removal
   recheck on a tracked window's first ignored reading, since
