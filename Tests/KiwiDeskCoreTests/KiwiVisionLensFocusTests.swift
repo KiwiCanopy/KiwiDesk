@@ -234,6 +234,19 @@ struct KiwiVisionLensWrapTests {
         #expect(focusRight(core, from: 3) == WindowID(1))
     }
 
+    /// The wrapped window goes beside the one it lands on, not past a
+    /// stranger at the row's start (#4619).
+    @Test("a wrapped swap stays clear of the stranger too")
+    func wrapSwap() {
+        let core = makeCore(mode: "scrolling")
+        core.setKiwiVision(.lens("Writing"))
+        core.state.workspaces.focus(WindowID(3), in: "1")
+        _ = core.navigate([.string("right")], swapping: true)
+        #expect(
+            core.activeSpace?.windows == [2, 3, 1].map { WindowID($0) }
+        )
+    }
+
     /// With one member window left, a wrap has nowhere to go: the
     /// focus stays rather than wrapping onto itself.
     @Test(

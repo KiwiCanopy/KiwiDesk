@@ -11,8 +11,8 @@ extension Space {
     /// act on a static row — the pair must visibly trade places
     /// — where `follow` otherwise holds the focused window's
     /// place on screen (#966). The census of callers is this
-    /// file, `swap`, `replace` (#2509), `seat` (#2884)
-    /// and `place` (#4528);
+    /// file, `swap`, `replace` (#2509), `seat` (#2884),
+    /// `place` (#4528), `join` and `putBack` (#4619);
     /// `ScrollSlotReleaseSeamTests` holds that
     /// no order write lives outside the model.
     public mutating func releaseScrollSlot() {
@@ -27,16 +27,21 @@ extension Space {
         maximized = nil
     }
 
-    /// Moves window to clamped target index. A reorder, so it
-    /// releases; an ARRIVAL seats through `insert` and keeps the
-    /// slot (#1353).
+    /// Moves window to clamped target index, as a column of its own
+    /// on the far side of a shared one that index falls inside
+    /// (#4619). A reorder, so it releases; an ARRIVAL seats through
+    /// `insert` and keeps the slot (#1353).
     public mutating func move(_ window: WindowID, to index: Int) {
         guard let from = windows.firstIndex(of: window) else {
             return
         }
+        leaveColumn(window)
         windows.remove(at: from)
         let clamped = min(max(index, 0), windows.count)
-        windows.insert(window, at: clamped)
+        windows.insert(
+            window,
+            at: clearOfColumns(clamped, clamped < from ? .before : .after)
+        )
         releaseScrollSlot()
         endMaximize()
     }
@@ -47,20 +52,23 @@ extension Space {
     public mutating func reseat(
         _ window: WindowID,
         rank: Int,
-        ranks: [WindowID: Int]
+        ranks: [WindowID: Int],
+        column: ColumnID? = nil
     ) {
         windows.removeAll { $0 == window }
-        insert(window, rank: rank, ranks: ranks)
+        insert(window, rank: rank, ranks: ranks, column: column)
         endMaximize()
     }
 
     /// Rewrites the order of the `tiled` members to `stream`,
     /// leaving every other id in its slot — the App Bar drop's
     /// reorder. `stream` carries exactly the tiled members, or
-    /// nothing is written.
+    /// nothing is written. `moved`, the block the drop carried,
+    /// settles its shared column (#4619).
     public mutating func reorder(
         tiled stream: [WindowID],
-        among tiled: Set<WindowID>
+        among tiled: Set<WindowID>,
+        moving moved: [WindowID]
     ) {
         guard stream.count == windows.filter(tiled.contains).count
         else {
@@ -71,6 +79,7 @@ extension Space {
         windows = windows.map { id in
             tiled.contains(id) ? (reordered.next() ?? id) : id
         }
+        settleColumn(of: moved.filter(tiled.contains), in: stream)
         releaseScrollSlot()
         endMaximize()
     }
@@ -105,6 +114,7 @@ extension Space {
             }
         }
         rewrite(next, over: run)
+        settleColumn(of: [window], in: next)
         return true
     }
 

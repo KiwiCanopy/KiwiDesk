@@ -5,7 +5,7 @@ import Foundation
 /// changes shape.
 extension Space {
     /// Puts `incoming` in `resident`'s slot — its index, its
-    /// track break and the weights keyed to it — and its Space
+    /// track break, its column and the weights keyed to it — and its Space
     /// focus where `resident` held it. A handed break becomes
     /// the newcomer's own, since a break leaving with its holder
     /// ends the hand-off (#1387). A no-op unless `resident` is a
@@ -29,6 +29,9 @@ extension Space {
             stackWeights[incoming] = weight
         }
         runSizes.rename(resident, to: incoming)
+        sharedColumns[incoming] = sharedColumns.removeValue(
+            forKey: resident
+        )
         if focused == resident { focused = incoming }
         releaseScrollSlot()
         endMaximize()
@@ -72,6 +75,9 @@ extension Space {
             stackWeights[incoming] = weight
         }
         runSizes.rename(holder, to: incoming)
+        sharedColumns[incoming] = sharedColumns.removeValue(
+            forKey: holder
+        )
         if runHeads.remove(holder) != nil { runHeads.insert(incoming) }
         if runTails.remove(holder) != nil { runTails.insert(incoming) }
         releaseScrollSlot()

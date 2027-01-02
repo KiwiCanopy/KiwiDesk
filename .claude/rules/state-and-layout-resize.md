@@ -41,6 +41,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+TrackSwap.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+TrackCapacity.swift"
   - "Sources/KiwiDeskCore/Models/Space+Track*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ColumnResize.swift"
+  - "Sources/KiwiDeskCore/Layouts/ScrollSlotDomain.swift"
 ---
 
 # Interactive resizes

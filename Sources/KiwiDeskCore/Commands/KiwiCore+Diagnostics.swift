@@ -154,6 +154,16 @@ extension KiwiCore {
                     )
                 )
             }
+            // The shared Scrolling columns (#4619), each its windows
+            // in row order.
+            let shared = scrollColumns(of: space).filter { $0.count > 1 }
+            if space.mode == .scrolling, !shared.isEmpty {
+                object["shared_columns"] = .array(
+                    shared.map { column in
+                        .array(column.map { .number(Double($0.raw)) })
+                    }
+                )
+            }
             // Session-only track partition (#128), same
             // rationale as stack_weights: break markers and
             // per-head track weights, absent outside track

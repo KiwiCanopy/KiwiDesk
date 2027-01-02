@@ -29,6 +29,7 @@ public struct SpaceArrangement: Sendable, Equatable {
     public var trackBreaks: Set<WindowID>
     public var handedBreaks: Set<WindowID>
     public var trackWeights: [WindowID: Double]
+    public var sharedColumns: [WindowID: ColumnID]
     /// A step taken under another Desktop or arrangement has
     /// another key, so it never matches after a switch or apply.
     public var sessionSizes: SpaceSizing
@@ -41,6 +42,7 @@ public struct SpaceArrangement: Sendable, Equatable {
         trackBreaks = space.trackBreaks
         handedBreaks = space.handedBreaks
         trackWeights = space.trackWeights
+        sharedColumns = space.sharedColumns
         self.sessionSizes = sessionSizes
     }
 }
@@ -61,6 +63,9 @@ extension SpaceArrangement {
         out.trackBreaks.formUnion(block.trackBreaks)
         out.handedBreaks.formUnion(block.handedBreaks)
         out.trackWeights.merge(block.trackWeights) { own, _ in own }
+        // A window that leaves its Space drops its label, so the two
+        // rows never share one.
+        out.sharedColumns.merge(block.sharedColumns) { own, _ in own }
         if mode == .track, !windows.isEmpty, let head {
             out.trackBreaks.insert(head)
         }
@@ -85,6 +90,7 @@ extension Space {
         trackBreaks = arrangement.trackBreaks
         handedBreaks = arrangement.handedBreaks
         trackWeights = arrangement.trackWeights
+        sharedColumns = arrangement.sharedColumns
         releaseScrollSlot()
         endMaximize()
         return true

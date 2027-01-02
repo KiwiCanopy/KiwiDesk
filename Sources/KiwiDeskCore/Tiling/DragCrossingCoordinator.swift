@@ -30,6 +30,7 @@ public final class DragCrossingCoordinator {
     private struct Gesture {
         var originSpace: SpaceID?
         var originIndex = 0
+        var originColumn: ColumnID?
         var keyLeft: WindowID?
         var crossed = false
         var stickyRefused = false
@@ -80,17 +81,20 @@ public final class DragCrossingCoordinator {
     }
 
     /// Records pre-crossing origin space and slot for abnormal revert
-    /// (#504), and the key the crossing's focus write left (#3850).
+    /// (#504), its shared column (#4619), and the key the crossing's
+    /// focus write left (#3850).
     func recordOriginIfNeeded(
         _ id: WindowID,
         space: SpaceID,
         index: Int,
+        column: ColumnID? = nil,
         keyLeft: WindowID? = nil
     ) {
         var gesture = gestures[id] ?? Gesture()
         guard gesture.originSpace == nil else { return }
         gesture.originSpace = space
         gesture.originIndex = index
+        gesture.originColumn = column
         gesture.keyLeft = keyLeft
         gestures[id] = gesture
     }
@@ -101,12 +105,17 @@ public final class DragCrossingCoordinator {
         gestures[id]?.keyLeft
     }
 
-    /// Returns pre-crossing home space and index.
-    func origin(for id: WindowID) -> (space: SpaceID, index: Int)? {
+    /// Returns pre-crossing home space, index and shared column.
+    func origin(
+        for id: WindowID
+    ) -> (space: SpaceID, index: Int, column: ColumnID?)? {
         guard let space = gestures[id]?.originSpace else {
             return nil
         }
-        return (space, gestures[id]?.originIndex ?? 0)
+        return (
+            space, gestures[id]?.originIndex ?? 0,
+            gestures[id]?.originColumn
+        )
     }
 
     func markCrossed(_ id: WindowID) {

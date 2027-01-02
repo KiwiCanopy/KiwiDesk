@@ -40,6 +40,7 @@ extension KiwiCore {
         {
             forgetSessionRatios(of: id)
             state.forgetDepartedShares(in: id)
+            state.forgetDepartedColumns(in: id)
         }
         state.workspaces.setMode(id, mode, trackSeed: seed)
     }

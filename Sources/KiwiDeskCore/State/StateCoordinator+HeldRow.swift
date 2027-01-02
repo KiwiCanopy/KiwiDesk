@@ -76,6 +76,7 @@ extension StateCoordinator {
             !(away.contains($0) && pocketSlot(of: $0)?.place?.rank != nil)
         }
         var breaks = arrangement.trackBreaks
+        var columns = arrangement.sharedColumns
         var ranks = departedRanks
         for id in away { ranks[id] = heldRank(of: id) }
         for id in away where !row.contains(id) {
@@ -83,18 +84,22 @@ extension StateCoordinator {
                 row.append(id)
                 continue
             }
-            row.insert(
-                id,
-                at: Space.rankedInsertionIndex(
-                    rank: rank,
-                    in: row,
-                    ranks: ranks
-                )
-            )
             // Only marked, a pocket window left its row another way.
             let noted = pocketSlot(of: id)?.place
             let place = noted?.rank == nil ? nil : noted
             let slot = place == nil ? departedSlots[id] : nil
+            let column = place?.column ?? slot?.column
+            row.insert(
+                id,
+                at: Space.rankedSlot(
+                    rank: rank,
+                    in: row,
+                    ranks: ranks,
+                    column: column,
+                    labels: columns
+                )
+            )
+            columns[id] = column
             guard (place?.trackBreak ?? slot?.trackBreak) == .head
             else { continue }
             breaks.insert(id)
@@ -110,7 +115,8 @@ extension StateCoordinator {
                 windows[$0] == nil || away.contains($0)
                     || holdsShare($0, in: space)
             },
-            trackBreaks: breaks
+            trackBreaks: breaks,
+            sharedColumns: columns
         )
     }
 }

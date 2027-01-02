@@ -19,6 +19,8 @@ enum LayoutKey: String, CaseIterable, Hashable {
     case scrollingSlotSizeCount = "settings.scrolling.slotSize (count)"
     case scrollingNewWindowPlacement = "settings.scrolling.newWindowPlacement"
     case scrollingFillWhenAlone = "settings.scrolling.fillWhenAlone"
+    case scrollingSharedTracks = "settings.scrolling.sharedTracks"
+    case scrollingNewWindow = "settings.scrolling.newWindow"
     case gridType = "settings.grid.type"
     case gridSplitDirection = "settings.grid.splitDirection"
     case gridFillEmptyCells = "settings.grid.fillEmptyCells"
@@ -53,6 +55,10 @@ enum LayoutKey: String, CaseIterable, Hashable {
     case scrollingOverrideAnchor = "settings.scrolling.override[space].anchor"
     case scrollingOverrideSlotSize =
         "settings.scrolling.override[space].slotSize"
+    case scrollingOverrideSharedTracks =
+        "settings.scrolling.override[space].sharedTracks"
+    case scrollingOverrideNewWindow =
+        "settings.scrolling.override[space].newWindow"
     case gridOverrideType = "settings.grid.override[space].type"
     case gridOverrideFillEmptyCells =
         "settings.grid.override[space].fillEmptyCells"
@@ -95,8 +101,21 @@ extension LayoutKey {
             )
         case .scrollingOrientation, .scrollingAnchor, .scrollingSlotSizeUnit,
             .scrollingSlotSizeValue, .scrollingSlotSizeCount,
-            .scrollingNewWindowPlacement, .scrollingFillWhenAlone:
+            .scrollingNewWindowPlacement, .scrollingFillWhenAlone,
+            .scrollingSharedTracks:
             return .row(.layoutDefaults, .scrolling, .atRest)
+        case .scrollingNewWindow:
+            // Live while any Space shares columns (#4619).
+            return .row(
+                .layoutDefaults,
+                .scrolling,
+                .atRest,
+                gate: .anyOf([
+                    .layout(.scrollingSharedTracks),
+                    .layout(.scrollingOverrideSharedTracks),
+                ]),
+                wellParent: .layout(.scrollingSharedTracks)
+            )
         case .gridType, .gridSplitDirection, .gridAutoSize,
             .gridNewWindowPlacement:
             return .row(.layoutDefaults, .grid, .atRest)
@@ -141,6 +160,7 @@ extension LayoutKey {
             .stackOverrideMasterRatio,
             .stackOverrideStackPosition, .scrollingOverrideOrientation,
             .scrollingOverrideAnchor, .scrollingOverrideSlotSize,
+            .scrollingOverrideSharedTracks,
             .gridOverrideType, .gridOverrideSplitDirection,
             .monocleOverrideOrientation, .trackOverrideAxis:
             return .row(.spacesAndLayouts, .perSpaceOverrides, .atRest)
@@ -152,6 +172,16 @@ extension LayoutKey {
                 gate: .anyOf([
                     .layout(.stackMasterCount),
                     .layout(.stackOverrideMasterCount),
+                ])
+            )
+        case .scrollingOverrideNewWindow:
+            return .row(
+                .spacesAndLayouts,
+                .perSpaceOverrides,
+                .atRest,
+                gate: .anyOf([
+                    .layout(.scrollingSharedTracks),
+                    .layout(.scrollingOverrideSharedTracks),
                 ])
             )
         case .gridOverrideFillEmptyCells:

@@ -250,4 +250,27 @@ struct HeldSpaceRestartTests {
         )
         #expect(b.state.workspaces[SpaceID(1)]?.mode == .monocle)
     }
+
+    @Test("a window away at boot comes back to its shared column (#4619)")
+    func awayWindowKeepsItsColumn() throws {
+        let a = try unplugged()
+        a.state.workspaces.setMode(SpaceID(5), .scrolling)
+        let label = ColumnID()
+        for id in desk.ids([10, 11]) {
+            a.state.workspaces.withSpace(SpaceID(5)) {
+                $0.label(id, label)
+            }
+        }
+        let b = boot(
+            from: a,
+            screens: [desk.builtIn],
+            profile: "solo",
+            windows: [13, 10, 12],
+            session: try crossed(a.sessionSnapshot())
+        )
+        #expect(
+            b.state.allColumns(of: SpaceID(5))
+                == [WindowID(10): label, WindowID(11): label]
+        )
+    }
 }

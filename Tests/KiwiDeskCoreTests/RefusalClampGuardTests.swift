@@ -110,6 +110,8 @@ struct RefusalClampGuardTests {
         let (core, space) = makeCore(mode: "scrolling")
         core.execute("set_min_window_size", args: [.number(60)])
         refuse(core, WindowID(1), asked: 100, answered: 400)
+        // A filled row refuses for the whole row (#4619).
+        core.execute("scroll.set_fill_when_alone", args: [.bool(false)])
         core.execute("scroll.set_slot_size", args: [.number(450)])
         var refusals: [ResizeRefusal] = []
         core.borders.onResizeRefusal = { refusals.append($0) }

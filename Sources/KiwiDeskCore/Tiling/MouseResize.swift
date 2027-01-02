@@ -162,6 +162,22 @@ public enum MouseResize {
             && !inner.contains(point)
     }
 
+    /// The points a drag grew a window by across a Scrolling row,
+    /// where that is the larger change: inside a shared column, its
+    /// share of it (#4619).
+    static func acrossRow(
+        from slot: CGRect,
+        to frame: CGRect,
+        scrollVertical: Bool
+    ) -> CGFloat? {
+        let dw = frame.width - slot.width
+        let dh = frame.height - slot.height
+        let (along, across) = scrollVertical ? (dh, dw) : (dw, dh)
+        guard abs(across) > abs(along), abs(across) > threshold
+        else { return nil }
+        return across
+    }
+
     /// Translates frame change into layout parameter adjustment
     /// (#56, #222, #925).
     public static func translate(

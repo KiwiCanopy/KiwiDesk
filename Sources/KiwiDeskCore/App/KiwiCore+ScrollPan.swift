@@ -70,7 +70,9 @@ extension KiwiCore {
             // a step that lands on nothing has said so already.
             guard id == state.workspaces.activeSpace,
                 let space = state.workspaces[id],
-                stepScrollPan(space, by: step, swipe: swipe)
+                directional
+                    ? stepScrollPan(space, by: step, swipe: swipe)
+                    : walkWindows(space, by: step)
             else { return }
         }
     }
@@ -128,9 +130,23 @@ extension KiwiCore {
         ).isSuccess
     }
 
+    /// One window of `space`'s list, the walk family's step: along
+    /// the row, and through every window where columns are shared,
+    /// which a row's own step passes as one (#4619).
+    func walkWindows(_ space: Space, by step: Int) -> Bool {
+        guard space.mode == .scrolling,
+            scrollColumns(of: space).contains(where: { $0.count > 1 })
+        else { return stepScrollPan(space, by: step, swipe: nil) }
+        return stepInOrder(
+            space,
+            toward: Self.direction(step, horizontal: rowIsHorizontal(space)),
+            by: step
+        )
+    }
+
     /// The axis a step on `space` runs along: the row's own where
     /// the layout has one.
-    private func rowIsHorizontal(_ space: Space) -> Bool {
+    func rowIsHorizontal(_ space: Space) -> Bool {
         switch space.mode {
         case .scrolling:
             tiler.settings.resolvedScrolling(for: space.id)

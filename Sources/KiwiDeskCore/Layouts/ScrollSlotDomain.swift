@@ -35,6 +35,8 @@ public enum ScrollSlotDomain {
     public enum Refusal: Equatable, Sendable {
         case ownMinimum
         case ownMaximum
+        /// The row fills the screen at any smaller slot too (#4619).
+        case rowFills
     }
 
     public struct Outcome: Equatable, Sendable {
@@ -59,7 +61,9 @@ public enum ScrollSlotDomain {
     /// `configured` the points-store value or 0 (#966's
     /// never-reduce term); `globalMin` the floor from
     /// `min_window_size` and `ScrollSize.minPoints`; `appMin` /
-    /// `appMax` the focused window's corroborated bounds.
+    /// `appMax` the focused window's corroborated bounds;
+    /// `rowFills` whether the row fills the screen at any smaller
+    /// slot too (`ScrollingLayout.holdsFull`).
     public static func decide(
         delta: CGFloat,
         stored: CGFloat,
@@ -68,7 +72,8 @@ public enum ScrollSlotDomain {
         configured: CGFloat,
         globalMin: CGFloat,
         appMin: CGFloat?,
-        appMax: CGFloat?
+        appMax: CGFloat?,
+        rowFills: Bool
     ) -> Outcome {
         delta > 0
             ? grow(
@@ -87,7 +92,8 @@ public enum ScrollSlotDomain {
                 drawnFocused: drawnFocused,
                 configured: configured,
                 globalMin: globalMin,
-                appMin: appMin
+                appMin: appMin,
+                rowFills: rowFills
             )
     }
 
@@ -172,7 +178,8 @@ public enum ScrollSlotDomain {
         drawnFocused: CGFloat,
         configured: CGFloat,
         globalMin: CGFloat,
-        appMin: CGFloat?
+        appMin: CGFloat?,
+        rowFills: Bool
     ) -> Outcome {
         // The window is AT its own minimum: refuse in place —
         // never snap the shared store to the floor (the
@@ -181,6 +188,9 @@ public enum ScrollSlotDomain {
         if let appMin, drawnFocused <= appMin + tolerance {
             return Outcome(write: nil, refusal: .ownMinimum)
         }
+        // A smaller slot would draw the same row, so the press would
+        // move the store alone.
+        if rowFills { return Outcome(write: nil, refusal: .rowFills) }
         // Measure from whichever of the drawn span and the
         // store lies FORWARD of the press — the mirror of the
         // grow base (#1083). `drawnFocused` alone is #1057's

@@ -10,10 +10,13 @@ enum NeighborBlock: Equatable {
     case noPlace(WindowID)
     /// Drawn in another Space than its own, whose order it stands in.
     case visiting(WindowID)
+    /// Asked to share a column where the layout has none (#4619).
+    case noColumns(SpaceID)
 }
 
 /// `move_to_window` and `move_to_window_and_follow` (#4528): the
-/// window goes directly before or after another in its Space's order.
+/// window goes directly before or after another in its Space's order,
+/// or into its column in a Scrolling one (#4619).
 /// Within one Space that is a reorder, which ends as a swap does;
 /// from another it is a Space move that names its slot.
 extension KiwiCore {
@@ -35,21 +38,22 @@ extension KiwiCore {
         case .window(let id): target = id
         }
         guard args.count > 1,
-            let side = args[1].stringValue.flatMap(NeighborSide.init)
-        else { return .expected(NeighborSide.self) }
+            let place = args[1].stringValue.flatMap(NeighborPlace.init)
+        else { return .expected(NeighborPlace.self) }
         switch commandTarget(command, args) {
         case .refused(let response): return response
         case .window(let window):
-            return putBeside(window, side, target, follow: follow)
+            return putBeside(window, place, target, follow: follow)
         }
     }
 
     private func putBeside(
         _ window: WindowID,
-        _ side: NeighborSide,
+        _ spot: NeighborPlace,
         _ target: WindowID,
         follow: Bool
     ) -> CommandResponse {
+        let side = spot.side
         if let refusal = spaceMoveRefusal(window) { return refusal }
         if let block = neighborBlock(window, target) {
             return refuseNeighbor(block)
@@ -57,13 +61,22 @@ extension KiwiCore {
         guard let home = state.workspaces.space(of: target),
             let space = state.workspaces[home]
         else { return refuseNeighbor(.noPlace(target)) }
+        if spot.joins {
+            guard space.mode == .scrolling else {
+                return refuseNeighbor(.noColumns(home))
+            }
+            guard sharesColumns(home) else {
+                return refuseSharedColumns(window, in: space)
+            }
+        }
         let away = state.workspaces.space(of: window)
         guard away == home else {
             let response = moveToSpace(
                 window,
                 home,
                 follow: follow,
-                at: .beside(target, side)
+                at: spot.joins
+                    ? .sharing(target, side) : .beside(target, side)
             )
             // One put into the middle of a pile sits there unstacked,
             // as after a trade (#150, #193).
@@ -76,9 +89,13 @@ extension KiwiCore {
         }
         let masters = stackMasters(of: space)
         let tiles = tilesInOrder
+        let fresh = ColumnID()
         var moved = false
         state.workspaces.withSpace(home) {
-            moved = $0.place(window, side, target, isTiled: tiles)
+            moved =
+                spot.joins
+                ? $0.join(window, side, target, fresh: fresh)
+                : $0.place(window, side, target, isTiled: tiles)
         }
         if moved {
             state.returnLentWidth(heldBy: window, in: space)  // #4236
@@ -136,6 +153,8 @@ extension KiwiCore {
             return .fail("window \(id.raw) has no place in a Space's order")
         case .visiting(let id):
             return .fail("sticky window \(id.raw) is not in its own Space")
+        case .noColumns(let id):
+            return .fail("space \(id) has no columns to join")
         }
     }
 

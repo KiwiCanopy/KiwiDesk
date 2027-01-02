@@ -122,7 +122,9 @@ extension KiwiCore {
                     vertical: $0.axis == "y"
                 )
             )
-        }) == nil {
+        }) == nil,
+            !dragColumnMember(id, slot: slot, frame: frame, in: space)
+        {
             applyResizeAdjustment(
                 adjustment,
                 for: id,

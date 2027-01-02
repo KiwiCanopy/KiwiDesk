@@ -33,17 +33,17 @@ extension APIReference {
             .window("window", optional: true)
         ),
         KiwiCore.moveToWindowCommand: APIRecord(
-            "Moves the focused or named window directly before or "
-                + "after another one.",
+            "Moves a window directly before or after another; "
+                + "join_before and join_after share its column.",
             .integer("target"),
-            .choice("side", NeighborSide.self),
+            .choice("side", NeighborPlace.self),
             .window("window", optional: true)
         ),
         KiwiCore.moveToWindowFollowingCommand: APIRecord(
-            "Moves the focused or named window directly before or "
-                + "after another one and goes there.",
+            "Moves a window directly before or after another, or "
+                + "into its column, and goes there.",
             .integer("target"),
-            .choice("side", NeighborSide.self),
+            .choice("side", NeighborPlace.self),
             .window("window", optional: true)
         ),
         "move_to_display_last": APIRecord(

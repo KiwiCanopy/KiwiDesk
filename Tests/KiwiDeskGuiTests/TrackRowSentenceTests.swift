@@ -25,10 +25,10 @@ struct TrackRowSentenceTests {
     /// The four row keys, by family and step.
     private static let rowKeys: [(family: String, step: String, key: String)] =
         [
-            ("move", "prev", "keybinding.move_window_to_prev_track"),
-            ("move", "next", "keybinding.move_window_to_next_track"),
-            ("swap", "prev", "keybinding.swap_with_prev_track"),
-            ("swap", "next", "keybinding.swap_with_next_track"),
+            ("move", "prev", "keybinding.move_window_to_prev_column"),
+            ("move", "next", "keybinding.move_window_to_next_column"),
+            ("swap", "prev", "keybinding.swap_with_prev_column"),
+            ("swap", "next", "keybinding.swap_with_next_column"),
         ]
 
     /// The keys the frame shape needed — the two frames and the

@@ -36,8 +36,9 @@ extension TilingEngine {
                 in: input.context
             )
             if !input.context.scrolling.axisIsHorizontal {
-                let out = Self.scrolledOut(input, row: laid)
+                let out = Self.scrolledOut(input, row: laid, parked: parked)
                 behind.formUnion(out.flatMap(\.windows))
+                marks.removeAll { behind.contains($0.anchor) }
                 marks += out
             }
         }
@@ -70,18 +71,28 @@ extension TilingEngine {
     /// above and below, so the row cannot run on.
     private static func scrolledOut(
         _ input: LayoutInput,
-        row: [WindowID: CGRect]
+        row: [WindowID: CGRect],
+        parked: Set<WindowID>
     ) -> [OverflowMark] {
         let area = input.context.usable
         let slack = ScrollingLayout.edgeTolerance
-        let above = input.tiled.filter {
-            (row[$0]?.maxY ?? area.maxY) <= area.minY + slack
+        // A shared row goes out whole, its parked windows with it
+        // (#4619).
+        let slots = ColumnID.columns(
+            of: input.tiled,
+            labels: input.context.sharedColumns
+        )
+        func lies(_ out: (CGRect) -> Bool) -> [WindowID] {
+            slots.filter { members in
+                members.first { !parked.contains($0) }
+                    .flatMap { row[$0] }.map(out) ?? false
+            }.flatMap(\.self)
         }
-        let below = input.tiled.filter {
-            (row[$0]?.minY ?? area.minY) >= area.maxY - slack
-        }
+        let above = lies { $0.maxY <= area.minY + slack }
+        let below = lies { $0.minY >= area.maxY - slack }
         let shown = input.tiled.filter {
             !above.contains($0) && !below.contains($0)
+                && !parked.contains($0)
         }
         guard let first = shown.first, let last = shown.last else {
             return []

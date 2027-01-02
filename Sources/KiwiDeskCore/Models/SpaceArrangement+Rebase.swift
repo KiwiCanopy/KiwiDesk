@@ -53,8 +53,11 @@ extension SpaceArrangement {
     ) -> SpaceArrangement {
         guard !windows.contains(window) else { return self }
         var space = scratch(focused: nil)
-        let index = min(max(rank, 0), space.windows.count)
-        space.windows.insert(window, at: index)
+        space.putBack(
+            window,
+            at: rank,
+            column: live.sharedColumns[window]
+        )
         return SpaceArrangement(space, sessionSizes: sessionSizes)
             .carrying(window, from: live)
     }
@@ -84,6 +87,7 @@ extension SpaceArrangement {
         out.stackWeights[window] = live.stackWeights[window]
         out.runSizes[window] = live.runSizes[window]
         out.trackWeights[window] = live.trackWeights[window]
+        out.sharedColumns[window] = live.sharedColumns[window]
         if live.trackBreaks.contains(window) {
             out.trackBreaks.insert(window)
         }

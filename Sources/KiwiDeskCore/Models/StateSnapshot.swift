@@ -89,6 +89,10 @@ public struct StateSnapshot: Codable, Sendable, Equatable {
         /// degrades gracefully, while a lost partition restructures
         /// the space.
         public let trackBreaks: [UInt32]
+        /// The shared Scrolling columns (#4619), in every snapshot:
+        /// the label of each window, one that is away among them. A
+        /// build before 7.0.0 ignores the key.
+        var sharedColumns: [UInt32: ColumnID]?
         /// In-place restarts only (#930, `StateSnapshot+InPlace`).
         public var session: SpaceSession?
         /// The Space's hold, in every snapshot (#1646,
@@ -107,7 +111,8 @@ public struct StateSnapshot: Codable, Sendable, Equatable {
             session: SpaceSession? = nil,
             held: HeldRecord? = nil,
             temporary: TemporaryRecord? = nil,
-            pending: [WindowID] = []
+            pending: [WindowID] = [],
+            awayColumns: [WindowID: ColumnID] = [:]
         ) {
             self.session = session
             self.held = held
@@ -118,12 +123,25 @@ public struct StateSnapshot: Codable, Sendable, Equatable {
             self.windows = space.windows.map(\.raw)
             self.focused = space.focused?.raw
             self.trackBreaks = space.trackBreaks.map(\.raw)
+            let columns = space.sharedColumns.merging(awayColumns) {
+                own,
+                _ in own
+            }
+            sharedColumns =
+                columns.isEmpty
+                ? nil
+                : Dictionary(
+                    uniqueKeysWithValues: columns.map {
+                        ($0.key.raw, $0.value)
+                    }
+                )
         }
 
         private enum CodingKeys: String, CodingKey {
             case id, mode, windows, focused, session, held, temporary
             case pending
             case trackBreaks = "track_breaks"
+            case sharedColumns = "shared_columns"
         }
 
         /// Where a build before #4236 kept the Track widths.
@@ -151,6 +169,10 @@ public struct StateSnapshot: Codable, Sendable, Equatable {
                     forKey: .trackBreaks
                 ) ?? []
             // On its own, as `WindowRecord`'s (#930).
+            sharedColumns = try? c.decodeIfPresent(
+                [UInt32: ColumnID].self,
+                forKey: .sharedColumns
+            )
             session = try? c.decodeIfPresent(
                 SpaceSession.self,
                 forKey: .session
@@ -257,88 +279,5 @@ public struct StateSnapshot: Codable, Sendable, Equatable {
             (try? c.decodeIfPresent(Bool.self, forKey: .frozenForLogout))
             ?? false
         pocket = Self.decodePocket(c, from: decoder)
-    }
-}
-
-extension StateCoordinator {
-    /// Re-applies snapshot state. A snapshot space that no longer
-    /// exists is skipped, never created (#633): the loaded
-    /// config/profile is the space-set authority, and an
-    /// `ensureSpace` here resurrected pruned spaces which the next
-    /// save persisted — corrupting `gui.json` from a restore
-    /// (#128). A held Space exists here because boot's
-    /// `restoreHeldSpaces` created it ahead of the replay (#1646).
-    public mutating func adopt(_ snapshot: StateSnapshot) {
-        for record in snapshot.spaces {
-            let space = SpaceID(record.id)
-            guard let live = workspaces[space] else { continue }
-            for raw in record.windows {
-                let id = WindowID(raw)
-                if windows[id] != nil {
-                    workspaces.add(id, to: space)
-                } else if case .departed? = rememberedSpaces[id] {
-                    // A departure since a wake's capture is newer
-                    // than it, and keeps its record (#3879).
-                } else if minimizedFrom(id) != nil {
-                    // So is a minimize (#4236).
-                } else {
-                    remember(id, in: space)
-                }
-            }
-            if let raw = record.focused,
-                windows[WindowID(raw)] != nil
-            {
-                workspaces.focus(WindowID(raw), in: space)
-            }
-            // Trigger on "the record IS a track space", not on
-            // marker non-emptiness: an all-merged track space
-            // captures empty/empty, and `restore` re-applies the
-            // mode first (#633) — the empty write clears the
-            // mode-entry seed back to the captured single track.
-            if record.mode == .track
-                || !record.trackBreaks.isEmpty
-            {
-                workspaces.withSpace(space) {
-                    $0.trackBreaks = Set(
-                        record.trackBreaks.map(WindowID.init)
-                    )
-                }
-            }
-            // Re-filing dropped the sizes. A wake's replay is no
-            // departure, so the live ones stand (#4236).
-            workspaces.withSpace(space) { $0.keepWindowSizes(of: live) }
-            let row = record.windows.map(WindowID.init)
-            rankRestoredRow(row, in: space)
-            let pending = record.pending.map(WindowID.init)
-            seatTrackedPending(pending, in: space, after: row.count)
-            refilePending(pending, in: space, rankedFrom: row.count)
-            adoptSession(record, in: space)
-        }
-        for record in snapshot.windows {
-            adoptSession(of: record)
-            adoptStopFloat(of: record)
-        }
-        adoptPocket(snapshot.pocket)
-        if let active = snapshot.activeSpace,
-            workspaces[SpaceID(active)] != nil
-        {
-            workspaces.activate(SpaceID(active))
-        }
-    }
-
-    /// Captures the current state for later restoration.
-    public func snapshot() -> StateSnapshot {
-        StateSnapshot(
-            windows: windows.all.map {
-                StateSnapshot.WindowRecord(
-                    id: $0.id,
-                    frame: $0.frame,
-                    app: $0.appBundleID,
-                    title: $0.title
-                )
-            } + owedFrameRecords(),
-            spaces: workspaces.allSpaces.map { spaceRecord(of: $0) },
-            activeSpace: workspaces.activeSpace?.raw
-        )
     }
 }

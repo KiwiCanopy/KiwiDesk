@@ -19,8 +19,7 @@ extension LayoutKey {
                 help: "layout_params.split_ratio_v.help"
             )
         case .bspNewWindowPlacement, .stackNewWindowPlacement,
-            .scrollingNewWindowPlacement, .gridNewWindowPlacement,
-            .monocleNewWindowPlacement:
+            .gridNewWindowPlacement, .monocleNewWindowPlacement:
             return .text(
                 "placement.new_window",
                 help: "placement.new_window.help"
@@ -52,7 +51,24 @@ extension LayoutKey {
         // unit row's synonyms instead (#1382).
         case .scrollingSlotSizeCount:
             return .dynamic
-        case .scrollingFillWhenAlone, .stackFillWhenAlone:
+        case .scrollingNewWindowPlacement:
+            return .text(
+                "scroll_grid.position",
+                help: "scroll_grid.position.help"
+            )
+        case .scrollingFillWhenAlone:
+            return .text(
+                "scroll_grid.fill_screen",
+                help: "scroll_grid.fill_screen.help"
+            )
+        case .scrollingSharedTracks, .scrollingOverrideSharedTracks:
+            return .text(
+                "scroll_grid.shared_tracks",
+                help: "scroll_grid.shared_tracks.help"
+            )
+        case .scrollingNewWindow, .scrollingOverrideNewWindow:
+            return .text("scroll_grid.new_window")
+        case .stackFillWhenAlone:
             return .text(
                 "layout_params.fill_when_alone",
                 help: "layout_params.fill_when_alone.help"

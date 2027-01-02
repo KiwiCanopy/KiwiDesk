@@ -106,6 +106,7 @@ extension KiwiCore {
             id,
             space: originID,
             index: origin.windows.firstIndex(of: id) ?? 0,
+            column: origin.sharedColumns[id],
             keyLeft: state.workspaces.lastFocused
         )
         // Re-pin against stashInactive across the membership
@@ -175,8 +176,11 @@ extension KiwiCore {
         else { return }
         state.workspaces.add(id, to: origin.space)
         state.workspaces.withSpace(origin.space) {
-            let last = $0.windows.count - 1
-            $0.move(id, to: min(origin.index, max(last, 0)))
+            $0.putBack(
+                id,
+                at: origin.index,
+                column: $0.mode == .scrolling ? origin.column : nil
+            )
         }
         // `add` re-homing cleared `lastFocused` (it was this
         // window, stamped at the crossing); re-stamp it in the

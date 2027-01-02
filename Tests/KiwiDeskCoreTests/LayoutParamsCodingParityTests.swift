@@ -125,6 +125,8 @@ struct LayoutParamsCodingParityTests {
         params.anchor = .start
         params.orientation = .vertical
         params.newWindowPlacement = .first
+        params.sharedTracks = false
+        params.newWindow = .focusedTrack
         params.fillWhenAlone = false
         params.appBar.visibility = .hidden
         var over = ScrollingOverride()

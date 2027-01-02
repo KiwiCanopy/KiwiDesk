@@ -85,7 +85,7 @@ struct ScrollAnchorPickerTests {
     func bothPickersReadAllCases() throws {
         let sites = [
             "Components/Layouts/LayoutCard+ScrollGrid.swift",
-            "Components/SpaceOverrides/SpaceOverrideRows.swift",
+            "Components/SpaceOverrides/SpaceOverrideRows+ScrollingRows.swift",
         ]
         for site in sites {
             let source = try squashed(site)

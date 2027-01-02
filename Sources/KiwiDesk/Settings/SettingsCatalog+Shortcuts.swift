@@ -58,8 +58,8 @@ struct ShortcutsControls: Sendable {
     /// The Track families' door (#1440) — their only
     /// search-reachable name, the rows' labels being dynamic.
     let moveWindowsTracks = SettingsDrawer(
-        "shortcuts.tracks.move",
-        "Move windows in the track layout"
+        "shortcuts.columns.move",
+        "Move windows in the Scrolling layout"
     )
     /// The macOS Desktops section (#2655). Its title and its
     /// drawer's are the Desktop families' only search-reachable

@@ -271,7 +271,7 @@ extension KiwiCore {
 
     /// The zone `focused` sits in along `axis`, read from the
     /// render's own input.
-    private func runZone(
+    func runZone(
         of focused: WindowID,
         axis: String,
         in space: Space

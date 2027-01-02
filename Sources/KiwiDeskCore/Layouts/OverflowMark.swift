@@ -37,17 +37,22 @@ public struct OverflowMark: Sendable, Equatable {
         public let end: End
         public let zoneX: Int
         public let zoneY: Int
+        public let column: ColumnID?
     }
 
     /// The zone's origin, which a scroll leaves in place.
     public let zoneOrigin: CGPoint
+    /// The shared Scrolling column the mark is for, which names it
+    /// in the zone's place: that slot moves with the row (#4619).
+    public var column: ColumnID?
 
     public var key: Key {
         Key(
             space: space,
             end: end,
-            zoneX: Int(zoneOrigin.x.rounded()),
-            zoneY: Int(zoneOrigin.y.rounded())
+            zoneX: column == nil ? Int(zoneOrigin.x.rounded()) : 0,
+            zoneY: column == nil ? Int(zoneOrigin.y.rounded()) : 0,
+            column: column
         )
     }
 
@@ -63,7 +68,8 @@ public struct OverflowMark: Sendable, Equatable {
                         ? Array(run.zone.members[end.hidden].reversed())
                         : Array(run.zone.members[end.hidden]),
                     bounds: run.bounds,
-                    zoneOrigin: run.zone.region.origin
+                    zoneOrigin: run.zone.region.origin,
+                    column: run.zone.column
                 )
             }
         }

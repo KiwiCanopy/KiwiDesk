@@ -251,8 +251,8 @@ extension KiwiCore {
         guard let space = activeSpace else {
             return .fail("no active space")
         }
-        guard space.mode == .track else {
-            return .fail("move_to_track needs a track space")
+        guard space.mode == .track || space.mode == .scrolling else {
+            return .fail("move_to_track needs a scrolling or track space")
         }
         guard let focused = state.focusAnchor(of: space),
             state.windows[focused]?.isFloating == false
@@ -264,6 +264,9 @@ extension KiwiCore {
         // space pill (#435), like swap-from-traveler.
         if refuseSwapOntoTraveler(focused, in: space) {
             return .ok()
+        }
+        if space.mode == .scrolling {
+            return moveToColumn(focused, delta: delta, in: space)
         }
         let params = tiler.settings.resolvedTrack(for: space.id)
         // Snapshot float verdicts first: the withSpace closure

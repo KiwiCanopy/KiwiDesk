@@ -22,6 +22,8 @@ extension KiwiCore {
         "stack.set_new_window_placement",
         "bsp.set_new_window_placement",
         "scroll.set_new_window_placement",
+        "scroll.set_new_window",
+        "scroll.set_new_window_override",
         "grid.set_new_window_placement",
         "monocle.set_new_window_placement",
         "track.set_new_window",

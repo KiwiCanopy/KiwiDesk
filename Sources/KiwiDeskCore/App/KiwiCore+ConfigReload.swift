@@ -12,6 +12,13 @@ enum ConfigLoadInput {
     case keepingModesExcept(Set<SpaceID>)
 }
 
+/// What a reload that keeps a Space's layout puts back: the mode, and
+/// the shared columns its reset ends (#4619).
+struct KeptLayout {
+    var mode: LayoutMode
+    var columns: [WindowID: ColumnID]
+}
+
 /// The config reload's entries, and the live modes a Settings Save
 /// keeps across it (#3987).
 extension KiwiCore {
@@ -38,7 +45,7 @@ extension KiwiCore {
     }
 
     /// The reload, putting `kept` modes back after its reset.
-    private func reload(keeping kept: [SpaceID: LayoutMode]) {
+    private func reload(keeping kept: [SpaceID: KeptLayout]) {
         // A reload with no profile live rearranges silently (#4116).
         sendingSpaceChangeIfRearranged {
             recordingLayoutStep("config", undoable: false) {
@@ -63,14 +70,17 @@ extension KiwiCore {
     /// out: what the reload must not end (#3987).
     func modesToKeep(
         except edited: Set<SpaceID>
-    ) -> [SpaceID: LayoutMode] {
+    ) -> [SpaceID: KeptLayout] {
         let temporaries = Set(liveTemporarySpaces)
-        var kept: [SpaceID: LayoutMode] = [:]
+        var kept: [SpaceID: KeptLayout] = [:]
         for space in state.workspaces.allSpaces
         where !edited.contains(space.id)
             && configResetsMode(of: space.id, temporaries: temporaries)
         {
-            kept[space.id] = space.mode
+            kept[space.id] = KeptLayout(
+                mode: space.mode,
+                columns: state.allColumns(of: space.id)
+            )
         }
         return kept
     }
@@ -79,10 +89,13 @@ extension KiwiCore {
     /// that still exist. Residue: the reset has dropped their
     /// session sizes (#458), and a kept track Space re-enters with
     /// a fresh track seed (#437).
-    func restoreKeptModes(_ kept: [SpaceID: LayoutMode]) {
-        for (id, mode) in kept
-        where state.workspaces[id].map({ $0.mode != mode }) == true {
-            setSpaceMode(id, mode, keepingSizes: true)
+    func restoreKeptModes(_ kept: [SpaceID: KeptLayout]) {
+        for (id, layout) in kept {
+            guard let mode = state.workspaces[id]?.mode else { continue }
+            if mode != layout.mode {
+                setSpaceMode(id, layout.mode, keepingSizes: true)
+            }
+            state.adoptColumns(layout.columns, in: id)
         }
     }
 }

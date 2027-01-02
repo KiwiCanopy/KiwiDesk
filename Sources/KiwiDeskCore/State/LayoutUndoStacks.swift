@@ -157,6 +157,17 @@ public struct LayoutUndoStacks: Sendable {
         }
     }
 
+    /// Whether a step of `space` names a shared column (#4619).
+    func holdsColumns(_ space: SpaceID) -> Bool {
+        [undo, redo].contains { stacks in
+            stacks[space]?.contains { step in
+                [step.before, step.after].contains {
+                    $0[space]?.sharedColumns.isEmpty == false
+                }
+            } == true
+        }
+    }
+
     /// Renames `old` to `new` in every step (#3996): a native tab's
     /// rekey is no membership change, so the history follows it.
     public mutating func rekey(old: WindowID, new: WindowID) {

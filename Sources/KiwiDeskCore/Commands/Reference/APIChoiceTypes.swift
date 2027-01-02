@@ -13,7 +13,7 @@ extension SettingsPage: APIChoiceType {}
 extension AppearanceChoice: APIChoiceType {}
 
 extension Direction: APIChoiceType {}
-extension NeighborSide: APIChoiceType {}
+extension NeighborPlace: APIChoiceType {}
 extension StickyReachOverride: APIChoiceType {}
 extension LayoutMode: APIChoiceType {}
 extension MinWindowSizes.Layout: APIChoiceType {}
@@ -46,6 +46,7 @@ extension MonocleParams.Orientation: APIChoiceType {}
 extension MonocleParams.HideStyle: APIChoiceType {}
 extension TrackParams.Axis: APIChoiceType {}
 extension TrackParams.NewWindowTrack: APIChoiceType {}
+extension ScrollingParams.NewWindow: APIChoiceType {}
 
 // `SpaceBarStyle` and `KiwiShelf` spell their vocabulary as
 // typealiases of these, so conforming the `AppBarStyle` types

@@ -145,6 +145,32 @@ struct TiledStickyInjectionTests {
         )
     }
 
+    @Test("Travelers keep their order past a shared column (#4619)")
+    func travelersPastAColumn() {
+        var state = StateCoordinator()
+        state.workspaces.ensureSpace("1")
+        state.workspaces.ensureSpace("2")
+        state.workspaces.activate("1")
+        let label = ColumnID()
+        for id: UInt32 in 1...4 {
+            state.windows.upsert(makeWindow(id))
+            state.workspaces.add(WindowID(id), to: "1")
+        }
+        state.workspaces.withSpace("1") { space in
+            for id: UInt32 in 1...4 {
+                space.sharedColumns[WindowID(id)] = label
+            }
+        }
+        state.windows.upsert(makeWindow(101))
+        state.workspaces.add(WindowID(101), to: "2")
+        for id: UInt32 in [20, 30] {
+            state.windows.upsert(makeWindow(id, isSticky: true))
+            state.workspaces.add(WindowID(id), to: "2")
+        }
+        let tiled = state.workspaces["1"].map(state.effectiveTiledMembers)
+        #expect(tiled == [1, 2, 3, 4, 20, 30].map { WindowID($0) })
+    }
+
     @Test("The sticky's own home space injects nothing extra")
     func homeSpaceStaysLocal() {
         var state = StateCoordinator()

@@ -31,6 +31,23 @@ extension RunZone {
         return run.visible.contains(index) ? shrinkTaker(shown: run) : nil
     }
 
+    /// Whether the zone shows a window next to `id` on `side`.
+    func showsMate(
+        of id: WindowID,
+        toward side: PushSide,
+        in context: LayoutContext
+    ) -> Bool {
+        guard let index = members.firstIndex(of: id) else { return false }
+        let shown = run(in: context)?.visible ?? 0..<members.count
+        let before = index > shown.lowerBound
+        let after = index + 1 < shown.upperBound
+        switch side {
+        case .start: return before
+        case .end: return after
+        case .both: return before || after
+        }
+    }
+
     /// `shrinkTaker(of:in:)` for a member `run` shows.
     func shrinkTaker(shown run: ZoneRun) -> ShrinkTaker? {
         if run.visible.count > 1 { return .shownMate }

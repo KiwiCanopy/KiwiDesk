@@ -168,7 +168,8 @@ extension KiwiCore {
             configured: configured,
             globalMin: CGFloat(effectiveMin),
             appMin: appMin,
-            appMax: appMax.map { CGFloat($0) }
+            appMax: appMax.map { CGFloat($0) },
+            rowFills: rowHoldsFull(space)
         )
         if let focused = space.focused {
             switch outcome.refusal {
@@ -182,6 +183,8 @@ extension KiwiCore {
                 )
             case .ownMaximum:
                 refuseGrowAtMaximum(focused, axis: axis)
+            case .rowFills:
+                refuseShrinkOfFullRow(focused, axis: axis)
             case nil:
                 break
             }

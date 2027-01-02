@@ -192,9 +192,11 @@ public enum APIReference {
         ],
         "scroll": [
             "set_slot_size", "set_anchor", "set_orientation",
+            "set_shared_tracks", "set_new_window",
             "set_new_window_placement",
             "set_fill_when_alone", "set_slot_size_override",
             "set_anchor_override", "set_orientation_override",
+            "set_shared_tracks_override", "set_new_window_override",
             "set_app_bar_visibility", "set_app_bar_active_indicator",
             "set_app_bar_title_cap",
             "set_app_bar_group_adjacent_windows",

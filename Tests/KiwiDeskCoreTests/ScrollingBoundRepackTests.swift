@@ -41,6 +41,8 @@ struct ScrollingBoundRepackTests {
     @Test("Neighbors close a refused slot's gap")
     func repackClosesGap() throws {
         var context = makeContext()
+        // A short row would stretch (#4619).
+        context.scrolling.fillWhenAlone = false
         context.sizeBounds[w2] = EffectiveSizeBound(
             width: .init(asked: 600, answered: 400)
         )
@@ -69,6 +71,8 @@ struct ScrollingBoundRepackTests {
         // the answered span is WIDER, and the neighbor moves
         // out instead of being overlapped.
         var context = makeContext()
+        // A short row would stretch (#4619).
+        context.scrolling.fillWhenAlone = false
         context.sizeBounds[w1] = EffectiveSizeBound(
             width: .init(asked: 600, answered: 800)
         )
@@ -89,6 +93,8 @@ struct ScrollingBoundRepackTests {
         // now asks 600, which the app has never refused — the
         // layout must probe it, not swap in a stale answer.
         var context = makeContext()
+        // A short row would stretch (#4619).
+        context.scrolling.fillWhenAlone = false
         context.sizeBounds[w2] = EffectiveSizeBound(
             width: .init(asked: 700, answered: 400)
         )

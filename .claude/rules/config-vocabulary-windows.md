@@ -59,7 +59,8 @@ names for it.
 - **mark** — the on-window state glyph (sticky, floating). Retired as a
   name for it: *indicator*, *chip*.
 - **overflow mark** — the "+n" on the edge window at each end of a
-  Stack or Track run that hides windows (#2235). It is a *mark* —
+  Stack or Track run, or of a Scrolling column, that hides windows
+  (#2235, #4619). It is a *mark* —
   drawn on a window — that counts rather than marks state, so copy
   and code name it in full and never a bare *mark*, which stays the
   state glyph's. Retired as its name: *bubble*, the issue's working
@@ -68,6 +69,12 @@ names for it.
   alone, built only by `SchematicOverflowMarks` — a preview that
   cannot fit what the desk draws drops or shrinks it, never counts
   it with a "+n" (#2891, `StackMasterZoneTests`).
+- **shared column** — a Scrolling column that holds several windows,
+  *shared row* where the Space scrolls up and down (#4619). Settings
+  says "column or row" where the direction is unknown. The wire says
+  *track* for it (`scroll.set_shared_tracks`, `move_to_track`), the
+  standing exception to wire and copy sharing one noun: Track's verbs
+  serve both layouts.
 - **cell plate** — the panel that stands in a split layout's cell
   for a window whose app's minimum the cell cannot hold, wearing
   the app's icon and the window's title while the window parks

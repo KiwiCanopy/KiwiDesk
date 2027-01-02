@@ -14,6 +14,7 @@ struct SpacesGates {
         case rigidGrid
         case autoSizedGrid
         case autoTracks
+        case columnsUnshared
         case floatingPlacesNone
         case monocleMaximizes
         case monocleAppliesNone
@@ -39,6 +40,9 @@ struct SpacesGates {
         case .layout(.trackOverrideLimit):
             return settings.resolvedTrack(for: space).autoTracks
                 ? .autoTracks : nil
+        case .layout(.scrollingOverrideNewWindow):
+            return settings.resolvedScrolling(for: space).sharedTracks
+                ? nil : .columnsUnshared
         case .gaps(.perSpaceOverride):
             if mode == .floating { return .floatingPlacesNone }
             return settings.maximizesWindows(in: mode)
@@ -60,6 +64,7 @@ struct SpacesGates {
         .layout(.gridOverrideColumns),
         .layout(.gridOverrideRows),
         .layout(.trackOverrideLimit),
+        .layout(.scrollingOverrideNewWindow),
         .gaps(.perSpaceOverride),
         .behaviour(.minSizePerSpaceOverride),
     ]
@@ -77,6 +82,8 @@ extension SpacesGates.InertReason {
         case .rigidGrid: return .layout(.gridOverrideFillEmptyCells)
         case .autoSizedGrid: return .layout(.gridOverrideColumns)
         case .autoTracks: return .layout(.trackOverrideLimit)
+        case .columnsUnshared:
+            return .layout(.scrollingOverrideNewWindow)
         case .floatingPlacesNone, .monocleMaximizes:
             return .gaps(.perSpaceOverride)
         case .monocleAppliesNone:
@@ -100,6 +107,11 @@ extension SpacesGates.InertReason {
             return [.layout(.gridType), .layout(.gridOverrideType)]
         case .autoSizedGrid: return [.layout(.gridAutoSize)]
         case .autoTracks: return [.layout(.trackAutoTracks)]
+        case .columnsUnshared:
+            return [
+                .layout(.scrollingSharedTracks),
+                .layout(.scrollingOverrideSharedTracks),
+            ]
         case .floatingPlacesNone, .monocleAppliesNone:
             return [.spaces(.spaceModes)]
         case .monocleMaximizes:
@@ -159,6 +171,8 @@ enum SpacesGateHelp {
                     + "tracks open.",
                 L("track.auto_tracks", "Auto track limit")
             )
+        case .columnsUnshared:
+            return LayoutDefaultsGateHelp.columnsUnshared
         case .floatingPlacesNone:
             return L(
                 "space_override.gaps.floating",

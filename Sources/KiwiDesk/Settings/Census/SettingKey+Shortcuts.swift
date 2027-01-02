@@ -47,9 +47,9 @@ enum ShortcutsKey: String, CaseIterable, Hashable {
     /// Send the window to the last screen, or follow it (#3117).
     case screenMove = "keybinding.move_to_display_last{,_follow}"
     case moveWindowToTrack =
-        "keybinding.move_window_to_{prev,next}_track"
+        "keybinding.move_window_to_{prev,next}_column"
     case swapWithTrack =
-        "keybinding.swap_with_{prev,next}_track"
+        "keybinding.swap_with_{prev,next}_column"
     case moveToSpace = "keybinding.move_to_space (x N)"
     case moveToSpaceFollow = "keybinding.move_to_space_follow (x N)"
     /// Drawn only while bound (#4472).

@@ -105,6 +105,7 @@ public struct WorkspaceManager: Sendable {
             ? (trackSeed ?? Set(spaces[id]?.windows ?? []))
             : []
         spaces[id]?.trackBreaks = seed
+        spaces[id]?.endColumns()
     }
 
     /// Activates space on its placement and shifts focus there.
@@ -177,11 +178,17 @@ public struct WorkspaceManager: Sendable {
         _ window: WindowID,
         to id: SpaceID,
         rank: Int,
-        ranks: [WindowID: Int]
+        ranks: [WindowID: Int],
+        column: ColumnID? = nil
     ) {
         remove(window)
         ensureSpace(id)
-        spaces[id]?.insert(window, rank: rank, ranks: ranks)
+        spaces[id]?.insert(
+            window,
+            rank: rank,
+            ranks: ranks,
+            column: column
+        )
     }
 
     /// Adds window according to layout spawn placement policy.
@@ -193,41 +200,6 @@ public struct WorkspaceManager: Sendable {
         remove(window)
         ensureSpace(id)
         spaces[id]?.insert(window, placement: placement)
-    }
-
-    /// Adds window directly beside a member, else at the end (#4528).
-    mutating func add(
-        _ window: WindowID,
-        to id: SpaceID,
-        _ side: NeighborSide,
-        _ neighbor: WindowID,
-        isTiled: (WindowID) -> Bool
-    ) {
-        remove(window)
-        spaces[id]?.place(window, side, neighbor, isTiled: isTiled)
-        spaces[id]?.insert(window, after: nil)
-    }
-
-    /// Adds window to track layout (#128, #437).
-    public mutating func add(
-        _ window: WindowID,
-        to id: SpaceID,
-        trackRule: TrackParams.NewWindowTrack,
-        trackPosition: SpawnPlacement,
-        spillCapacity: Int?,
-        trackCap: Int,
-        isTiled: (WindowID) -> Bool
-    ) {
-        remove(window)
-        ensureSpace(id)
-        spaces[id]?.insertIntoTrack(
-            window,
-            rule: trackRule,
-            position: trackPosition,
-            spillCapacity: spillCapacity,
-            trackCap: trackCap,
-            isTiled: isTiled
-        )
     }
 
     /// Removes window from containing space and clears focus trackers.

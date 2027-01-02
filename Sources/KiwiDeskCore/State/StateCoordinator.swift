@@ -28,6 +28,8 @@ public struct StateCoordinator: Sendable {
 
     /// Track layout params (#128) governing new tiled track allocations.
     public var trackParams = TrackParams()
+    /// Likewise Scrolling's (#4619).
+    public var scrollingParams = ScrollingParams()
     /// Per-space fill-then-spill track capacity (#437), geometry-derived.
     public var trackCapacities: [SpaceID: Int] = [:]
     /// Physical display of an arriving window (#1010), consumed on create.

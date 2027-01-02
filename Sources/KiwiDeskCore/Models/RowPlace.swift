@@ -15,4 +15,6 @@ struct RowPlace: Sendable, Equatable, Codable {
     /// The member that column went to, as `DepartedSlot.handedTo`.
     var handedTo: WindowID?
     var share: WindowShare?
+    /// The shared Scrolling column it left (#4619).
+    var column: ColumnID?
 }

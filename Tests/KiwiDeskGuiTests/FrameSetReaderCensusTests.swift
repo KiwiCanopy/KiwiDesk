@@ -105,6 +105,11 @@ struct FrameSetReaderCensusTests {
         "KiwiCore+NavigateCommand.swift": (
             .slots, "navigation is geometric over shown regions"
         ),
+        "KiwiCore+ScrollingStep.swift": (
+            .slots,
+            "a step into a shared column is geometric over shown "
+                + "regions (#4619)"
+        ),
         "KiwiCore+FocusEdge.swift": (
             .slots, "the focus wrap's landing is a navigation (#2493)"
         ),
@@ -131,6 +136,7 @@ struct FrameSetReaderCensusTests {
         "KiwiCore+DragMove.swift",
         "KiwiCore+NavigateCommand.swift",
         "KiwiCore+FocusEdge.swift",
+        "KiwiCore+ScrollingStep.swift",
         "KiwiCore+TrackNavigate.swift",
     ]
 
@@ -146,8 +152,10 @@ struct FrameSetReaderCensusTests {
             "an empty Space draws no run: its window's own slot",
         "KiwiCore+ZOrder.swift":
             "a whole-zone pile's cascade; a run takes its own restore",
-        "KiwiCore+ScrollingRestore.swift": "Scrolling draws no run",
-        "KiwiCore+ResizeScrollSlot.swift": "Scrolling draws no run",
+        "KiwiCore+ScrollingRestore.swift":
+            "a shared column's hidden windows are left out first (#4619)",
+        "KiwiCore+ResizeScrollSlot.swift":
+            "the focused window's slot alone, which no column hides",
         "KiwiCore+ResizeBspChain.swift":
             "a scrolled chain classifies by its region (#2542)",
     ]

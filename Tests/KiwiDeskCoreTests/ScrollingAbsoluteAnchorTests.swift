@@ -20,7 +20,8 @@ struct ScrollingAbsoluteAnchorTests {
     /// it at the leading edge under every anchor.
     private func context(
         anchor: ScrollingParams.Anchor,
-        focused: WindowID
+        focused: WindowID,
+        fills: Bool = true
     ) -> LayoutContext {
         var context = LayoutContext(
             bounds: CGRect(x: 0, y: 0, width: 1920, height: 1080),
@@ -30,14 +31,20 @@ struct ScrollingAbsoluteAnchorTests {
         context.scrolling.appBar.visibility = .hidden
         context.scrolling.slotSize = .points(400)
         context.scrolling.anchor = anchor
+        context.scrolling.fillWhenAlone = fills
         return context
     }
 
     private func frame(
         _ anchor: ScrollingParams.Anchor,
-        focused: WindowID = w1
+        focused: WindowID = w1,
+        fills: Bool = true
     ) throws -> (focused: CGRect, usable: CGRect) {
-        let context = context(anchor: anchor, focused: focused)
+        let context = context(
+            anchor: anchor,
+            focused: focused,
+            fills: fills
+        )
         let frames = ScrollingLayout().calculateGeometry(
             for: [w1, w2],
             in: context
@@ -66,9 +73,9 @@ struct ScrollingAbsoluteAnchorTests {
         #expect(abs(f.maxX - usable.maxX) < 0.01)
     }
 
-    @Test("follow keeps a short row at the leading edge")
+    @Test("follow keeps an unfilled short row at the leading edge")
     func followKeepsTheClamp() throws {
-        let (f, usable) = try frame(.follow, focused: w2)
+        let (f, usable) = try frame(.follow, focused: w2, fills: false)
         // w2 sits after w1, which is flush at the edge.
         #expect(abs(f.minX - (usable.minX + 410)) < 0.01)
     }

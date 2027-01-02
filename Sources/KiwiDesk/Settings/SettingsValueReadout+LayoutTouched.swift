@@ -77,6 +77,35 @@ extension SettingsValueReadout {
         }
     }
 
+    /// Axis-relative "New window" override diff rows (#4619).
+    static func layoutNewWindowOvrRows(
+        _ census: SettingKey,
+        old: TilingSettings,
+        new: TilingSettings
+    ) -> [SettingsDiffRow] {
+        func value(_ settings: TilingSettings, _ space: SpaceID) -> String? {
+            settings.scrolling.override[space]?.newWindow.map {
+                ScrollNewWindowLabel.text(
+                    for: $0,
+                    isVertical: layoutSpaceVertical(settings, space)
+                )
+            }
+        }
+        return layoutTouched(
+            old.scrolling.override,
+            new.scrolling.override
+        ) { $0.newWindow }
+        .map { space in
+            SettingsDiffRow.change(
+                census,
+                instance: space.raw,
+                label: instanceLabel(label(for: census), space.raw),
+                old: value(old, space) ?? unset,
+                new: value(new, space) ?? unset
+            )
+        }
+    }
+
     /// Axis-relative slot size override diff rows for scrolling layout.
     static func layoutSlotOvrRows(
         _ census: SettingKey,

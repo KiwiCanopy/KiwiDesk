@@ -112,14 +112,14 @@ extension KiwiCore {
         else { return }
         // A slide it catches goes on from where it is drawn.
         var drawn: [WindowID: CGRect] = [:]
-        for window in pan.row.tiled {
+        for window in pan.row.moving {
             drawn[window] = tiler.animation.drawnFrame(window: window)
         }
         if let offset = pan.row.offset(drawn: drawn) {
             pan.row.start(at: offset)
         }
         var reported: [WindowID: CGRect] = [:]
-        for window in pan.row.tiled {
+        for window in pan.row.moving {
             reported[window] = state.windows[window]?.frame
         }
         _ = tiler.beginRowPan(pan, reported: reported, on: screen)
@@ -129,14 +129,15 @@ extension KiwiCore {
         guard let pan = tiler.rowPan else { return }
         pan.row.move(by: run)
         tiler.moveRowPan(pan)
-        guard
-            let arriving = pan.row.arrival(
-                skipping: lensKeySkip() ?? { _ in false }
-            ),
+        let skip = lensKeySkip() ?? { _ in false }
+        guard let arriving = pan.row.arrival(skipping: skip),
             !raiseCrossesDesktops(arriving)
         else { return }
-        pan.raised.append(arriving)
-        raiseWindow(arriving)
+        // A shared column comes to the front whole.
+        for id in pan.row.raised(arriving: arriving, skipping: skip) {
+            pan.raised.append(id)
+            raiseWindow(id)
+        }
     }
 
     private func landRowPan(speed: CGFloat) {
@@ -160,7 +161,7 @@ extension KiwiCore {
         )
         if landing.index != row.startIndex,
             focusWindow(
-                row.tiled[landing.index],
+                landedWindow(row, at: landing.index),
                 warp: false,
                 panned: true
             )
@@ -182,6 +183,23 @@ extension KiwiCore {
             swapping: false,
             warp: false,
             wrap: landing.flicked ? focusWrap.mode.withinScreen : .off
+        )
+    }
+
+    /// The window the lift focuses, a shared column's by the rule a
+    /// step onto it takes (#4619).
+    private func landedWindow(_ row: ScrollPan, at index: Int) -> WindowID {
+        row.window(
+            landingOn: index,
+            tie: activeSpace.map {
+                navigationTie(
+                    from: row.tiled[row.startIndex],
+                    tiled: row.windows,
+                    in: $0,
+                    swapping: false
+                )
+            } ?? .none,
+            skipping: lensKeySkip() ?? { _ in false }
         )
     }
 

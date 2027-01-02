@@ -433,6 +433,8 @@ WITHHELD_ARGUMENTS = {
     "layout.schematic.scrolling.caption_anchored": "%1$@",
     "layout.schematic.scrolling.caption_center": "%1$@",
     "layout.schematic.scrolling.caption_center_cut": "%1$@",
+    "layout.schematic.scrolling.caption_filled_columns": "%1$@",
+    "layout.schematic.scrolling.caption_filled_rows": "%1$@",
     "layout.schematic.scrolling.caption_follow": "%2$@",
 }
 

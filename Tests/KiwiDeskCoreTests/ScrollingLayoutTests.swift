@@ -131,6 +131,7 @@ struct ScrollingLayoutTests {
         context.scrolling.appBar.visibility = .hidden
         context.minWindowSize = 300
         context.scrolling.slotSize = .fraction(0.05)
+        context.scrolling.fillWhenAlone = false
         let frames = layout.calculateGeometry(
             for: [w1, w2, w3],
             in: context

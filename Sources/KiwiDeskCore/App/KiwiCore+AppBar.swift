@@ -148,7 +148,7 @@ extension KiwiCore {
         let stream = Array(groups.joined())
             .filter { tiled.contains($0) }
         state.workspaces.withSpace(space.id) {
-            $0.reorder(tiled: stream, among: tiled)
+            $0.reorder(tiled: stream, among: tiled, moving: moved)
         }
         retile()
         // The drop is the same array mutation as `scrollingStep`'s

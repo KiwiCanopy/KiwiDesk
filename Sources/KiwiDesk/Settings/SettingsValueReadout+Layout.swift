@@ -136,6 +136,19 @@ extension SettingsValueReadout {
                 n.scrolling.fillWhenAlone,
                 onOff
             )
+        case .scrollingSharedTracks:
+            return layoutRow(
+                census,
+                o.scrolling.sharedTracks,
+                n.scrolling.sharedTracks,
+                onOff
+            )
+        case .scrollingNewWindow:
+            return layoutTextRow(
+                census,
+                layoutNewWindow(o.scrolling),
+                layoutNewWindow(n.scrolling)
+            )
         case .stackFillWhenAlone:
             return layoutRow(
                 census,
@@ -275,6 +288,8 @@ extension SettingsValueReadout {
             .stackOverrideStackPosition,
             .scrollingOverrideOrientation,
             .scrollingOverrideAnchor, .scrollingOverrideSlotSize,
+            .scrollingOverrideSharedTracks,
+            .scrollingOverrideNewWindow,
             .gridOverrideType, .gridOverrideSplitDirection,
             .gridOverrideFillEmptyCells, .gridOverrideColumns,
             .gridOverrideRows, .gridOverrideAutoSize,

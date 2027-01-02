@@ -258,8 +258,8 @@ extension APIReference {
 
     static let trackRecords: [String: APIRecord] = [
         "swap": APIRecord(
-            "Swaps the focused window's track with the next one "
-                + "along; takes prev or next.",
+            "Swaps the focused window's track, or scrolling column "
+                + "or row, with the prev or next one.",
             .text("direction")
         ),
         "set_axis": APIRecord(

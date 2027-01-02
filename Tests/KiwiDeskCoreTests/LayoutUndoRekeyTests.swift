@@ -77,6 +77,7 @@ struct LayoutUndoRekeyTests {
         let old = WindowID(1)
         let new = WindowID(9)
         let other = WindowID(2)
+        let label = ColumnID()
         func arrangement(_ id: WindowID) -> SpaceArrangement {
             var space = Space(
                 id: one,
@@ -88,6 +89,7 @@ struct LayoutUndoRekeyTests {
                 trackWeights: [id: 1.5]
             )
             space.runSizes = [id: RunSize(share: 0.6, zone: 1)]
+            space.sharedColumns = [id: label]
             var sizes = sizing
             var splits = BspSplitRatios()
             splits.set(0.3, of: id, sideBySide: true)
@@ -106,7 +108,7 @@ struct LayoutUndoRekeyTests {
         let keyed = Mirror(reflecting: rekeyed).children.filter {
             "\(type(of: $0.value))".contains("WindowID")
         }
-        #expect(keyed.count >= 6)
+        #expect(keyed.count >= 7)
         for child in keyed {
             let label = child.label ?? "?"
             #expect("\(child.value)" != "[:]", "\(label) unfilled")

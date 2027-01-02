@@ -13,6 +13,8 @@ extension SnapshotStoreCensusTests {
             (.inPlace, "the session sizing; `SnapshotCarryCensusTests`"),
         "state.workspaces.spaces[].trackBreaks":
             (.always, "the track partition (#128)"),
+        "state.workspaces.spaces[].sharedColumns":
+            (.always, "the shared Scrolling columns (#4619)"),
         "state.workspaces.spaces[].trackWeights":
             (.always, "the track partition (#128)"),
         "state.workspaces.spaces[].handedBreaks":

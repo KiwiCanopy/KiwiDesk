@@ -148,8 +148,10 @@
           "visibility" : "always"
         },
         "fill_when_alone" : true,
+        "new_window" : "own_track",
         "new_window_placement" : "after_focused",
         "orientation" : "horizontal",
+        "shared_tracks" : true,
         "slot_size" : 0
       },
       "stack" : {

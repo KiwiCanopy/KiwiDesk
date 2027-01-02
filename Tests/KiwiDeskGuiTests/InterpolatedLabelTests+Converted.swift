@@ -82,6 +82,9 @@ extension InterpolatedLabelTests {
         // audit, 2026-08-16).
         // The per-Space shortcuts' temporary note names Spaces (#1827).
         "shortcuts.temporary_space.note": 1,
+        "scroll_grid.position.help": 2,
+        // Its second label comes through `ScrollAnchorLabel`.
+        "scroll_grid.fill_screen.help": 1,
         "scroll_grid.auto_size.xref": 1,
         "track.auto_tracks.xref": 1,
         "space_override.gaps.monocle_maximizes": 1,  // #3123
@@ -286,9 +289,9 @@ extension InterpolatedLabelTests {
         "lua_editor.changed_on_disk": 1,
         // So does one whose init.lua changed owner (#2183).
         "profiles.owner_moved": 1,
-        // The Track drawer's `?` (#1440): names the Layout
-        // Defaults pane where the layout is tuned.
-        "shortcuts.tracks.help": 1,
+        // The column drawer's `?` (#1440, #4619): names the layout
+        // and the Layout Defaults pane where it is tuned.
+        "shortcuts.columns.help": 2,
         "shortcuts.focus_wrap.help": 3,  // the row layouts (#3755)
         // The Mac Checklist (#1365): authored interpolating from
         // the start. Two captions name Open or Focus; the Dock

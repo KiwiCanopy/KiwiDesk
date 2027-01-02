@@ -27,6 +27,7 @@ struct SpaceSizingCensusTests {
         "scrollRest": "the viewport's place, re-anchored by #966",
         "trackBreaks": "where the user broke the row (#128)",
         "handedBreaks": "a break's provenance (#1387)",
+        "sharedColumns": "which windows share a column (#4619)",
         "maximized": "a window filling its screen and its shape, not a "
             + "size (#2448, #3062)",
         "runHeads": "where a scrolled zone rests, not a size (#2235)",
@@ -47,6 +48,7 @@ struct SpaceSizingCensusTests {
         space.trackBreaks = [w2]
         space.handedBreaks = [w2]
         space.trackWeights = [w1: 1.5]
+        space.sharedColumns = [w1: ColumnID(), w2: ColumnID()]
         space.runHeads = [w2]
         space.runTails = [w2]
         space.maximized = Maximize(

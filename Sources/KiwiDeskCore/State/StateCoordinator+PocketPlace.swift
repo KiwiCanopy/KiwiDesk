@@ -21,7 +21,8 @@ extension StateCoordinator {
             rank: slot.rank,
             trackBreak: slot.trackBreak,
             handedTo: slot.handedTo,
-            share: slot.share
+            share: slot.share,
+            column: slot.column
         )
         pocket[index].place = left
         // The place keeps the link, so the record promotes nobody.
@@ -103,7 +104,12 @@ extension StateCoordinator {
         workspaces.withSpace(place.space) {
             // A column lent to it while it was out stays behind.
             $0.handTrackBreakToSuccessor(of: id)
-            $0.reseat(id, rank: rank, ranks: ranks)
+            $0.reseat(
+                id,
+                rank: rank,
+                ranks: ranks,
+                column: $0.mode == .scrolling ? place.column : nil
+            )
             if $0.mode == .track, place.trackBreak == .head {
                 $0.takeTrackBreakBack(for: id, from: place.handedTo)
             }

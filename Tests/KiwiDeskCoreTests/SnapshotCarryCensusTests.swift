@@ -114,6 +114,7 @@ struct SnapshotCarryCensusTests {
             $0.trackBreaks = [self.w2]
             $0.handedBreaks = [self.w2]
             $0.trackWeights = [self.w2: 1.5]
+            $0.sharedColumns = [self.w2: ColumnID()]
             $0.runHeads = [self.w2]
             $0.runTails = [self.w2]
             $0.maximized = Maximize(

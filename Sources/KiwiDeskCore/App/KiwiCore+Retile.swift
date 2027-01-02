@@ -74,6 +74,7 @@ extension KiwiCore {
         let retired = retireEndedFills()  // #2448
         fitOpenedPlates()  // #3822, ahead of the motion it arms
         armPlateMotion()  // #3808
+        endUnsharedColumns()  // #4619, ahead of the pan's row check
         let owesRestack = endRowPanIfRowChanged()  // #4515
         defer { if owesRestack { scheduleZOrderRestore() } }
         // Ambient motion waits for the hand to rest (#804): the pass

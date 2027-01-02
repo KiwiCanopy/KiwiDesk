@@ -42,16 +42,20 @@ extension StateCoordinator {
             return stickyRenderSpace(of: window) == space.id
         }
         // Offset by already-placed travelers to preserve ascending order.
+        var next = 0
         for (placed, traveler)
             in tiledStickyTravelers(into: space).enumerated()
         {
-            members.insert(
-                traveler.id,
-                at: min(
-                    traveler.homeIndex + placed,
-                    members.count
-                )
+            // Never between two windows that share a column (#4619).
+            let slot = ColumnID.slot(
+                min(traveler.homeIndex + placed, members.count),
+                in: members,
+                column: nil,
+                labels: space.sharedColumns,
+                side: .after
             )
+            members.insert(traveler.id, at: max(slot, next))
+            next = max(slot, next) + 1
         }
         return members
     }

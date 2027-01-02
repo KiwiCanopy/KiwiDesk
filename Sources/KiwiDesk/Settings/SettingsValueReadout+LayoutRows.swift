@@ -29,6 +29,14 @@ extension SettingsValueReadout {
         layoutRow(census, old, new) { $0 }
     }
 
+    /// Each side of the change reads in its own direction.
+    static func layoutNewWindow(_ params: ScrollingParams) -> String {
+        ScrollNewWindowLabel.text(
+            for: params.newWindow,
+            isVertical: !params.axisIsHorizontal
+        )
+    }
+
     static func layoutStrategy(
         _ value: BspParams.Strategy
     ) -> String {

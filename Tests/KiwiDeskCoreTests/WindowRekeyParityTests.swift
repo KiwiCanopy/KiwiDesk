@@ -49,6 +49,7 @@ private func trackedFixture() -> StateCoordinator {
         space.trackBreaks.insert(old)
         space.handedBreaks.insert(old)
         space.trackWeights[old] = 1.5
+        space.sharedColumns[old] = ColumnID()
         space.runHeads.insert(old)
         space.runTails.insert(old)
         // Not a container — a bare id inside a struct (#966), so
@@ -84,15 +85,15 @@ private func trackedFixture() -> StateCoordinator {
 /// `profilePartitioning`'s windows (#1230), plus each space's
 /// `windows`, `stackWeights`, `runSizes` (#2709),
 /// `trackBreaks`,
-/// `handedBreaks` (#1387), `trackWeights`, `runHeads` and
-/// `runTails` (#2235).
+/// `handedBreaks` (#1387), `trackWeights`,
+/// `sharedColumns` (#4619), `runHeads` and `runTails` (#2235).
 /// Bumping the fixture
 /// with a new id-keyed map
 /// must bump this — and then the scan test forces the re-key to
 /// clear it. The fixture's `scrollRest` is deliberately NOT
 /// counted: it holds a bare id, not a container, so reflection
 /// never renders it here (see the limitations above).
-private let expectedContainerCount = 29
+private let expectedContainerCount = 30
 
 /// The renderings of every WindowID-keyed container the shared
 /// walker (`idContainers`) finds.

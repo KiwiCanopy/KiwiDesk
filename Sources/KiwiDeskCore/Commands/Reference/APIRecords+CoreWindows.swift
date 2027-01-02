@@ -237,8 +237,8 @@ extension APIReference {
             .number("delta")
         ),
         "move_to_track": APIRecord(
-            "Moves the focused window one track along; takes "
-                + "prev or next.",
+            "Moves the focused window one track, or one scrolling "
+                + "column or row, along; takes prev or next.",
             .text("direction")
         ),
         "focus_or_spawn": APIRecord(

@@ -35,7 +35,7 @@ extension KiwiCore {
                     .map { !down.contains($0) } ?? true
             }
             .sorted { $0.space.description < $1.space.description }
-            .flatMap(OverflowMark.marks(of:))
+            .flatMap { shownMarks(of: $0) }
             .compactMap { mark in
                 guard let window = state.windows[mark.anchor] else {
                     return nil
@@ -48,6 +48,18 @@ extension KiwiCore {
                     spans: carried.contains(mark.anchor)
                 )
             }
+    }
+
+    /// The marks `cover` draws: a Scrolling column that has left the
+    /// screen, or lies behind another at its edge, draws none
+    /// (#4619).
+    private func shownMarks(of cover: RunCover) -> [OverflowMark] {
+        let marks = OverflowMark.marks(of: cover)
+        guard !marks.isEmpty, let space = state.workspaces[cover.space],
+            space.mode == .scrolling
+        else { return marks }
+        let verdicts = appBarVisibility(of: space, floats: [])
+        return marks.filter { verdicts[$0.anchor] != .hidden }
     }
 
     /// VoiceOver's name: the direction and the count, count last

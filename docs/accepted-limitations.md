@@ -740,6 +740,13 @@ app's minimum its slot cannot hold shows a cell plate there, as
 in any cell
 ([#3808](https://github.com/KiwiCanopy/KiwiDesk/issues/3808)).
 
+:::unreleased
+A shared Scrolling column hides the windows past its height the same way
+([#4619](https://github.com/KiwiCanopy/KiwiDesk/issues/4619)). It counts
+an app's learned minimum as that window's own floor, so it shows no cell
+plate.
+:::
+
 The focus ring disappears with the desktop when Mission Control
 opens and comes back when it closes, in either draw order and
 with or without glow

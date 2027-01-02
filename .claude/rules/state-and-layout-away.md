@@ -35,6 +35,7 @@ paths:
   - "Sources/KiwiDeskCore/State/StateCoordinator+GoneAtExit.swift"
   - "Sources/KiwiDeskCore/State/AppliedEffects.swift"
   - "Sources/KiwiDeskCore/Models/StateSnapshot.swift"
+  - "Sources/KiwiDeskCore/Models/StateSnapshot+Adopt.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+AppObservation*.swift"
   - "Sources/KiwiDeskCore/Events/LifecycleReason*.swift"
   - "Sources/KiwiDeskCore/Events/AwayElements*.swift"
@@ -44,6 +45,7 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ShownDesktop*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+StickyReturnFocus*.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ArrivalStage.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+Columns.swift"
 ---
 
 # Departed and away windows

@@ -108,6 +108,12 @@ extension KiwiCore {
         )
     }
 
+    /// A shrink of a Scrolling row that fills the screen at any
+    /// smaller slot too (#4619).
+    func refuseShrinkOfFullRow(_ window: WindowID, axis: String) {
+        cueResizeRefusal(.rowFillsScreen(window, axis: axis))
+    }
+
     /// A press stopped at the stored limit of the ratio or weight it
     /// moves (#3643), named by the press's sign.
     func refuseRatioLimit(

@@ -14,6 +14,7 @@ extension KiwiCore {
         )
         state.spawnOverride = tiler.settings.placementOverride
         state.trackParams = tiler.settings.track
+        state.scrollingParams = tiler.settings.scrolling
         // Fill-then-spill needs each track space's capacity (#437),
         // which is display geometry, so a `focused_track` spawn
         // reads a plain Int and the state core stays geometry-free.

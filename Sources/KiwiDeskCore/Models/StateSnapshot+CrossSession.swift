@@ -26,7 +26,13 @@ extension StateSnapshot {
                     mode: record.mode,
                     windows: record.windows.compactMap(live),
                     focused: record.focused.flatMap(live),
-                    trackBreaks: Set(record.trackBreaks.compactMap(live))
+                    trackBreaks: Set(record.trackBreaks.compactMap(live)),
+                    sharedColumns: Dictionary(
+                        (record.sharedColumns ?? [:]).compactMap {
+                            entry in live(entry.key).map { ($0, entry.value) }
+                        },
+                        uniquingKeysWith: { own, _ in own }
+                    )
                 )
             )
         }

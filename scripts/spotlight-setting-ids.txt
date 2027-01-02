@@ -262,8 +262,10 @@ settings.scrolling.anchor
 settings.scrolling.appBar.visibility
 settings.scrolling.appBar.visibilityOverride[screen]
 settings.scrolling.fillWhenAlone
+settings.scrolling.newWindow
 settings.scrolling.newWindowPlacement
 settings.scrolling.orientation
+settings.scrolling.sharedTracks
 settings.scrolling.slotSize (unit)
 settings.spaceBarStyle.activeIndicator
 settings.spaceBarStyle.edge

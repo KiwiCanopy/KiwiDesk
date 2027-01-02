@@ -40,6 +40,9 @@ extension ScrollingLayout {
         for windows: [WindowID],
         in context: LayoutContext
     ) -> ScrollRest {
+        if let row = ScrollRow(windows, in: context) {
+            return viewportRest(for: row.standIns, in: row.context)
+        }
         // A lone window that fills keeps the history for a second
         // arrival (#141); one kept at its slot rests like any row.
         guard !fillsAlone(windows, context: context) else {
@@ -103,6 +106,9 @@ extension ScrollingLayout {
         for windows: [WindowID],
         in context: LayoutContext
     ) -> Bool {
+        if let row = ScrollRow(windows, in: context) {
+            return rowOverflows(for: row.standIns, in: row.context)
+        }
         guard windows.count > 1 else { return false }
         let area = context.usable
         let horizontal = context.scrolling.axisIsHorizontal

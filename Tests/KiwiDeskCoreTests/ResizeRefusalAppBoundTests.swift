@@ -170,6 +170,8 @@ struct ResizeRefusalAppBoundTests {
                 raisedBy: Double(ScrollSize.minPoints)
             )
         )
+        // A filled row refuses for the whole row (#4619).
+        core.execute("scroll.set_fill_when_alone", args: [.bool(false)])
         core.execute("scroll.set_slot_size", args: [.number(120)])
         var refusals: [ResizeRefusal] = []
         core.borders.onResizeRefusal = { refusals.append($0) }

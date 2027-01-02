@@ -125,14 +125,38 @@ public struct ScrollingParams: Sendable, Equatable, Codable,
         case vertical
     }
 
+    /// Which column a new window joins (#4619).
+    public enum NewWindow: String, Sendable, Codable, CaseIterable {
+        case ownTrack = "own_track"
+        case focusedTrack = "focused_track"
+    }
+
     /// Fixed slot size along scroll axis.
     public var slotSize: ScrollSize = .auto
     /// Where the focused column rests in the viewport (#239).
     public var anchor: Anchor = .follow
     public var orientation: Orientation = .horizontal
+    /// Whether windows can share a column or row (#4619). Off, each
+    /// has its own.
+    public var sharedTracks = true
+    /// Where a new window goes while columns can be shared.
+    public var newWindow: NewWindow = .ownTrack
+
+    /// Whether several columns stretch while they leave room (#4619).
+    public var stretchesShortRow: Bool {
+        fillWhenAlone && anchor.keepsRowOnScreen
+    }
+
+    /// Whether a new window shares the focused column (#4619).
+    public var joinsFocusedColumn: Bool {
+        sharedTracks && newWindow == .focusedTrack
+    }
+    /// Counts columns, or the windows inside the focused one under
+    /// `.focusedTrack`.
     public var newWindowPlacement: SpawnPlacement = .afterFocused
-    /// A lone window takes the whole area rather than one slot
-    /// (#1389). Off keeps the slot size even alone.
+    /// A single column takes the whole area rather than one slot
+    /// (#1389), and under `follow` a row with room to spare stretches
+    /// (#4619). Off keeps the slot size.
     public var fillWhenAlone = true
     public var appBar = LayoutAppBar()
     /// Per-space overrides resolved via
@@ -150,6 +174,8 @@ public struct ScrollingParams: Sendable, Equatable, Codable,
         case slotSize = "slot_size"
         case anchor
         case orientation
+        case sharedTracks = "shared_tracks"
+        case newWindow = "new_window"
         case newWindowPlacement = "new_window_placement"
         case fillWhenAlone = "fill_when_alone"
         case appBar = "app_bar"
@@ -175,6 +201,16 @@ public struct ScrollingParams: Sendable, Equatable, Codable,
                 Orientation.self,
                 forKey: .orientation
             ) ?? .horizontal
+        sharedTracks =
+            try container.decodeIfPresent(
+                Bool.self,
+                forKey: .sharedTracks
+            ) ?? true
+        newWindow =
+            try container.decodeIfPresent(
+                NewWindow.self,
+                forKey: .newWindow
+            ) ?? .ownTrack
         newWindowPlacement =
             try container.decodeIfPresent(
                 SpawnPlacement.self,
@@ -202,6 +238,8 @@ public struct ScrollingParams: Sendable, Equatable, Codable,
         try container.encode(slotSize, forKey: .slotSize)
         try container.encode(anchor, forKey: .anchor)
         try container.encode(orientation, forKey: .orientation)
+        try container.encode(sharedTracks, forKey: .sharedTracks)
+        try container.encode(newWindow, forKey: .newWindow)
         try container.encode(
             newWindowPlacement,
             forKey: .newWindowPlacement

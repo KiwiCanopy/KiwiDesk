@@ -132,6 +132,9 @@ public struct Space: Sendable, Equatable {
     public var handedBreaks: Set<WindowID>
     /// Per-track weight keyed by head window (#128).
     public var trackWeights: [WindowID: Double]
+    /// The label of each window in a shared Scrolling column
+    /// (#4619, `ColumnID`).
+    public var sharedColumns: [WindowID: ColumnID]
     /// The first shown window of each Stack zone or Track track
     /// that scrolls its overflow (#2235, `ZoneRun`), written back
     /// after every retile of the active Space.
@@ -154,6 +157,7 @@ public struct Space: Sendable, Equatable {
         trackBreaks: Set<WindowID> = [],
         handedBreaks: Set<WindowID> = [],
         trackWeights: [WindowID: Double] = [:],
+        sharedColumns: [WindowID: ColumnID] = [:],
         runHeads: Set<WindowID> = [],
         runTails: Set<WindowID> = [],
         maximized: Maximize? = nil
@@ -167,87 +171,10 @@ public struct Space: Sendable, Equatable {
         self.trackBreaks = trackBreaks
         self.handedBreaks = handedBreaks
         self.trackWeights = trackWeights
+        self.sharedColumns = sharedColumns
         self.runHeads = runHeads
         self.runTails = runTails
         self.maximized = maximized
-    }
-
-    /// Appends window if not already present.
-    public mutating func append(_ window: WindowID) {
-        guard !windows.contains(window) else { return }
-        windows.append(window)
-    }
-
-    /// Inserts window immediately after anchor or appends if anchor missing.
-    public mutating func insert(
-        _ window: WindowID,
-        after anchor: WindowID?
-    ) {
-        guard !windows.contains(window) else { return }
-        if let anchor,
-            let index = windows.firstIndex(of: anchor)
-        {
-            windows.insert(window, at: index + 1)
-        } else {
-            windows.append(window)
-        }
-    }
-
-    /// Inserts window before the first member ranked above it,
-    /// else last — so members returning in any order rebuild the
-    /// order their ranks describe (#1207). A member with no rank
-    /// (a spawn, a carried sticky) is passed over.
-    public mutating func insert(
-        _ window: WindowID,
-        rank: Int,
-        ranks: [WindowID: Int]
-    ) {
-        guard !windows.contains(window) else { return }
-        windows.insert(
-            window,
-            at: Self.rankedInsertionIndex(
-                rank: rank,
-                in: windows,
-                ranks: ranks
-            )
-        )
-    }
-
-    /// Where a member of `rank` goes in `members`: before the
-    /// first one ranked above it, else last. The one copy the
-    /// fold and the away-member merge (#1146) share.
-    public static func rankedInsertionIndex(
-        rank: Int,
-        in members: [WindowID],
-        ranks: [WindowID: Int]
-    ) -> Int {
-        members.firstIndex { member in
-            ranks[member].map { $0 > rank } ?? false
-        } ?? members.count
-    }
-
-    /// Inserts window per layout spawn placement rule.
-    public mutating func insert(
-        _ window: WindowID,
-        placement: SpawnPlacement
-    ) {
-        guard !windows.contains(window) else { return }
-        switch placement {
-        case .first:
-            windows.insert(window, at: 0)
-        case .last:
-            windows.append(window)
-        case .beforeFocused:
-            if let focused,
-                let index = windows.firstIndex(of: focused)
-            {
-                windows.insert(window, at: index)
-            } else {
-                windows.append(window)
-            }
-        case .afterFocused:
-            insert(window, after: focused)
-        }
     }
 
     /// Removes window, updating track heads (#128) and neighbor focus (#67).
@@ -258,6 +185,7 @@ public struct Space: Sendable, Equatable {
         windows.removeAll { $0 == window }
         stackWeights[window] = nil
         runSizes[window] = nil
+        sharedColumns[window] = nil
         // The successor keeps the run resting where it was
         // (#2235); one in the next zone loses to that zone's own
         // head (`ZoneRun.head`).
@@ -294,12 +222,16 @@ public struct Space: Sendable, Equatable {
         }
     }
 
-    /// Swaps positions of two windows preserving track boundary slots (#128).
+    /// Swaps positions of two windows preserving track boundary slots
+    /// (#128) and shared columns (#4619).
     public mutating func swap(_ a: WindowID, _ b: WindowID) {
         guard let i = windows.firstIndex(of: a),
             let j = windows.firstIndex(of: b)
         else { return }
         windows.swapAt(i, j)
+        let column = sharedColumns[a]
+        sharedColumns[a] = sharedColumns[b]
+        sharedColumns[b] = column
         let aBreak = trackBreaks.contains(a)
         let bBreak = trackBreaks.contains(b)
         if aBreak != bBreak {

@@ -7,13 +7,33 @@ public enum NeighborSide: String, Sendable, CaseIterable {
     case after
 }
 
+/// Where `move_to_window` puts a window: beside another, or into the
+/// column it stands in (#4619), which only Scrolling has.
+public enum NeighborPlace: String, Sendable, CaseIterable {
+    case before
+    case after
+    case joinBefore = "join_before"
+    case joinAfter = "join_after"
+
+    var side: NeighborSide {
+        switch self {
+        case .before, .joinBefore: .before
+        case .after, .joinAfter: .after
+        }
+    }
+
+    var joins: Bool { self == .joinBefore || self == .joinAfter }
+}
+
 extension Space {
     /// Puts `window` directly before or after `target` in the order,
     /// a member from its old place or an arrival from none; whether
     /// anything changed. A member keeps the sizes keyed to it, as in
     /// `swap`, save its track's. In a track Space it joins `target`'s
     /// track, never spilling, and before a head it takes the head's
-    /// break and weight over. A no-op unless `target` is a member.
+    /// break and weight over. In a Scrolling Space it gets a column of
+    /// its own beside `target`'s whole one (#4619; `join` shares it).
+    /// A no-op unless `target` is a member.
     @discardableResult
     public mutating func place(
         _ window: WindowID,
@@ -24,11 +44,15 @@ extension Space {
         guard window != target, windows.contains(target) else {
             return false
         }
+        let mates = columnMates(of: target).filter { $0 != window }
+        let target =
+            (side == .before ? mates.first : mates.last) ?? target
         let isMember = windows.contains(window)
         if isMember {
             guard !stands(window, side, target, isTiled: isTiled) else {
                 return false
             }
+            leaveColumn(window)
             leaveTrack(window, isTiled: isTiled)
             windows.removeAll { $0 == window }
         }
@@ -49,13 +73,14 @@ extension Space {
     }
 
     /// Whether `window` already stands there: tiled neighbors, with no
-    /// track boundary between them.
+    /// track boundary between them and no shared column to leave.
     func stands(
         _ window: WindowID,
         _ side: NeighborSide,
         _ target: WindowID,
         isTiled: (WindowID) -> Bool
     ) -> Bool {
+        guard columnMates(of: window) == [window] else { return false }
         let tiled = windows.filter(isTiled)
         guard let from = tiled.firstIndex(of: window),
             let to = tiled.firstIndex(of: target),

@@ -16,7 +16,8 @@ extension StateCoordinator {
             session: session,
             held: heldRecord(of: space.id),
             pending: heldSpaces[space.id] == nil
-                ? pendingFilings(in: space.id) : []
+                ? pendingFilings(in: space.id) : [],
+            awayColumns: departedColumns(in: space.id)
         )
     }
 

@@ -1035,8 +1035,8 @@ every lens with why it cannot turn on.
 | | `focus_space_back` / `focus_space_forward` | — (the Spaces you visited; see `set_space_history`) |
 | | `move_to_space` | space id |
 | | `move_to_space_and_follow` | space id |
-| | `move_to_window` | window id, `before\|after` — puts the window directly next to that one |
-| | `move_to_window_and_follow` | window id, `before\|after` — the same, and goes to the window |
+| | `move_to_window` | window id, `before\|after\|join_before\|join_after` — puts the window directly next to that one, or into its column |
+| | `move_to_window_and_follow` | window id, `before\|after\|join_before\|join_after` — the same, and goes to the window |
 | | `focus_space_and_show_lineup` | space id, [lineup name] — goes to the Space and shows a lineup holding it |
 | | `move_to_space_and_follow_lineup` | space id, [lineup name] — moves the window there and shows a lineup holding that Space |
 | | `focus_desktop` | Desktop number, counted across every screen ([which count](spaces-and-desktops.md#how-desktops-are-numbered)) |
@@ -1062,7 +1062,7 @@ every lens with why it cannot turn on.
 | | `center_floating` | — the focused floating window moves to the middle of its screen, at its size ([`center_floating`](lua-reference.md#center_floating)) |
 | | `size_floating` | width, height (pt), or nothing — sizes the focused floating window, keeping its centre ([`size_floating`](lua-reference.md#size_floating)) |
 | | `move_floating` | `x\|y`, delta (pt, positive y down) — moves the focused floating window, stopping at its screen's edge or a bar ([`move_floating`](lua-reference.md#move_floating)) |
-| | `move_to_track` | `prev\|next` — move window to the adjacent track (track spaces) |
+| | `move_to_track` | `prev\|next` — move window to the adjacent track (track spaces) or column (scrolling spaces) |
 | Launch | `focus_or_spawn` | app bundle id (e.g. `com.apple.safari`) — a repeat press while its window is focused cycles the app's windows |
 | | `spawn_new` | app bundle id |
 | System | `set_mode` | [space,] mode |
@@ -1142,7 +1142,9 @@ every lens with why it cannot turn on.
 | | `scroll.set_anchor` | `center\|start\|end\|follow` (default `follow`) |
 | | `scroll.set_orientation` | `horizontal\|vertical` |
 | | `scroll.set_new_window_placement` | placement¹ (default `after_focused`) |
-| | `scroll.set_fill_when_alone` | true\|false (default true; off keeps the slot size even alone) |
+| | `scroll.set_fill_when_alone` | true\|false (default true; off keeps each slot at its size) |
+| | `scroll.set_shared_tracks` | true\|false (default true; off gives every window its own column) |
+| | `scroll.set_new_window` | `own_track\|focused_track` (default `own_track`) |
 | Grid | `grid.set_type` | `dynamic\|rigid` |
 | | `grid.set_fill_empty_cells` | true\|false |
 | | `grid.set_split_direction` | `horizontal\|vertical` |
@@ -1152,7 +1154,7 @@ every lens with why it cannot turn on.
 | Monocle | `monocle.set_orientation` | `horizontal\|vertical` |
 | | `monocle.set_hide_style` | `stack\|park` (default `stack`; park hides unfocused windows at the stash corner) |
 | | `monocle.set_new_window_placement` | placement¹ (default `first`) |
-| Track | `track.swap` | `prev\|next` — swap the focused window's whole track with the adjacent one |
+| Track | `track.swap` | `prev\|next` — swap the focused window's whole track, or Scrolling column or row, with the adjacent one |
 | | `track.set_axis` | `vertical\|horizontal` (default vertical = columns) |
 | | `track.set_limit` | n (0 = automatic; n>0 pins a cap and turns automatic off) |
 | | `track.set_auto_tracks` | true\|false (default `true`) |
@@ -1162,6 +1164,10 @@ every lens with why it cannot turn on.
 
 :::unreleased
 `sticky.set_desktop_reach` defaults to `false`.
+
+`scroll.set_shared_tracks`, `scroll.set_new_window` and the
+`join_before` and `join_after` of the `move_to_window` pair are new, and
+`move_to_track` and `track.swap` work in a Scrolling space.
 :::
 
 `focus_spaces` takes one Space per argument; the form that names
@@ -1700,6 +1706,11 @@ whatever issued it, and adds the system alert sound when
 `set_refusal_sound` is on (default off) and a hotkey was what
 fired: a CLI or IPC caller reads the error reply and never hears
 one.
+
+:::unreleased
+For a window that shares its Scrolling column, the axis across the scroll
+direction resizes it within the column instead.
+:::
 
 In grid (#763), `x` moves the edge the focused cell shares with
 the next column (the previous one for the last column) and `y`

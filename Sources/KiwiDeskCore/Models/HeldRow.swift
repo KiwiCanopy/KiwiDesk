@@ -2,12 +2,13 @@ import Foundation
 
 /// The windows a Space's hand-set sizes divide (#4236): its live
 /// row, with each window that is away at the place it left, and the
-/// breaks that cut the row into Track columns. Derived for one check
+/// breaks and labels that cut the row into columns. Derived for one check
 /// and never stored; a window that never had a share, one floated by
 /// a rule or an overlay, is not in it.
 struct HeldRow: Sendable, Equatable {
     var windows: [WindowID]
     var trackBreaks: Set<WindowID> = []
+    var sharedColumns: [WindowID: ColumnID] = [:]
 
     /// The runs whose members share a length, by layout.
     func runs(
@@ -29,7 +30,14 @@ struct HeldRow: Sendable, Equatable {
                 cap: 0
             )
             return TrackLayout.ranges(of: counts).map { windows[$0] }
-        case .bsp, .scrolling, .monocle, .grid, .floating:
+        case .scrolling:
+            var end = 0
+            return ColumnID.columns(of: windows, labels: sharedColumns)
+                .map {
+                    defer { end += $0.count }
+                    return windows[end..<(end + $0.count)]
+                }
+        case .bsp, .monocle, .grid, .floating:
             return [windows[...]]
         }
     }
