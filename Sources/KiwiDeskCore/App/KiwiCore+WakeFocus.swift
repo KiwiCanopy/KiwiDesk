@@ -20,13 +20,11 @@ extension KiwiCore {
     /// lay out for the focus that stays; a tracked one is paid
     /// as a real focus after it. Where another arrangement is live
     /// than at the capture, nothing is replayed: its Spaces' names
-    /// are others there (#1230, #4613).
-    func restoreAndSettleAfterWake(_ snapshot: StateSnapshot) {
-        if snapshot.arrangement == liveArrangement {
-            restore(snapshot.droppingPending())
-        } else {
-            onLog("wake restore: another arrangement is live; kept as it is")
-        }
+    /// are others there (#1230, #4613). Returns whether it replayed.
+    @discardableResult
+    func restoreAndSettleAfterWake(_ snapshot: StateSnapshot) -> Bool {
+        let replays = snapshot.arrangement == liveArrangement
+        if replays { restore(snapshot.droppingPending()) }
         let remembered = focusedWindowID.flatMap {
             state.windows[$0] != nil ? $0 : nil
         }
@@ -41,6 +39,7 @@ extension KiwiCore {
             focusWindow(remembered, refocusRetile: false, warp: false)
         }
         armWakeFocusHeal()
+        return replays
     }
 
     /// The one copy of the #442 trusted-frontmost tail: the

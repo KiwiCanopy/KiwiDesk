@@ -168,8 +168,8 @@ Space (`set_fallback_space`), which empties it.
 
 :::unreleased
 Delete the profile a held Space left and the Space stays where it is,
-with its windows, as a temporary one. Rename that profile and the Space
-goes back to it under the new name.
+with its windows, as a temporary one. Rename that profile and the held
+Space waits for it under the new name.
 :::
 
 Quit an app while it is hidden and its windows stop counting: a

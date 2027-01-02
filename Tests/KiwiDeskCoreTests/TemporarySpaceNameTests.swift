@@ -198,7 +198,7 @@ struct TemporarySpaceNameTests {
         file(31, "1", in: core)
         file(13, "2", in: core)
         core.state.workspaces.activate("1")
-        core.restoreAndSettleAfterWake(locked)
+        #expect(!core.restoreAndSettleAfterWake(locked))
         #expect(windows(core, "1").contains(WindowID(31)))
         #expect(windows(core, "2") == [WindowID(13)])
         #expect(core.state.workspaces.activeSpace == "1")

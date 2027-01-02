@@ -28668,6 +28668,11 @@ So a replay under another arrangement leaves the modes of the
 Spaces the live one declares, as a reconnect's apply would; under
 the same one a mode set at runtime still survives (#633).
 
+:::unreleased
+A wake or an unlock replays nothing there at all (#4613): the desk in
+front of the user is already the live arrangement's.
+:::
+
 **Discarding the saved arrangement deletes the record, not the
 hold.** The #634 discard removes the snapshot files that carry
 it; ending the live holds too would turn each into an ordinary

@@ -73,7 +73,7 @@ struct WakeFocusRestoreTests {
         // macOS restores its own key app after unlock (#1130's
         // log: Claude honored one second before the replay).
         core.state.workspaces.focus(WindowID(2), in: space)
-        core.sleepWake.restoreState(snapshot)
+        #expect(core.sleepWake.restoreState(snapshot))
         #expect(core.focusedWindowID == WindowID(1))
         #expect(core.wakeFocusHealArmedAt != nil)
     }

@@ -12,8 +12,10 @@ public final class SleepWakeManager {
         nil
     }
 
-    public var restoreState: @MainActor (StateSnapshot) -> Void =
-        { _ in }
+    /// Returns whether it replayed the snapshot: under another
+    /// arrangement than the captured one it does not (#4613).
+    public var restoreState: @MainActor (StateSnapshot) -> Bool =
+        { _ in false }
 
     public var onLog: @MainActor (String) -> Void = CoreLog.write
 
@@ -204,10 +206,12 @@ public final class SleepWakeManager {
                 self.displayFingerprints(),
                 self.snapshotFingerprints
             ) {
-                self.restoreState(saved)
                 self.onLog(
-                    "wake restore: \(leg.rawValue) replayed "
-                        + self.describe(saved) + " (\(note))"
+                    self.restoreState(saved)
+                        ? "wake restore: \(leg.rawValue) replayed "
+                            + self.describe(saved) + " (\(note))"
+                        : "wake restore skipped: another arrangement "
+                            + "is live (\(note))"
                 )
             } else {
                 self.onLog(

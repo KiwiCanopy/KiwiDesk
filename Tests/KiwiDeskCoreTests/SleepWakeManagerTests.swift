@@ -55,7 +55,10 @@ struct SleepWakeManagerTests {
         manager.captureState = { saved }
         manager.displayFingerprints = { ["main", "side"] }
         var restored: StateSnapshot?
-        manager.restoreState = { restored = $0 }
+        manager.restoreState = {
+            restored = $0
+            return true
+        }
         manager.systemWillRest(.direct)
         manager.systemDidReturn(.direct)
         await manager.pendingReplay?.value
@@ -72,7 +75,10 @@ struct SleepWakeManagerTests {
         let displays = DisplayFingerprintState(["main", "side"])
         manager.displayFingerprints = { displays.values }
         var restored = false
-        manager.restoreState = { _ in restored = true }
+        manager.restoreState = { _ in
+            restored = true
+            return true
+        }
         manager.systemWillRest(.direct)
         // The side monitor was unplugged while asleep.
         displays.values = ["main"]
@@ -95,7 +101,10 @@ struct SleepWakeManagerTests {
         let displays = DisplayFingerprintState(["main", "side"])
         manager.displayFingerprints = { displays.values }
         var restored = false
-        manager.restoreState = { _ in restored = true }
+        manager.restoreState = { _ in
+            restored = true
+            return true
+        }
         manager.systemWillRest(.direct)
         displays.values = ["side", "main"]
         manager.systemDidReturn(.direct)
@@ -116,7 +125,10 @@ struct SleepWakeManagerTests {
         let displays = DisplayFingerprintState(["twin", "twin"])
         manager.displayFingerprints = { displays.values }
         var restored = false
-        manager.restoreState = { _ in restored = true }
+        manager.restoreState = { _ in
+            restored = true
+            return true
+        }
         manager.systemWillRest(.direct)
         displays.values = ["twin"]
         manager.systemDidReturn(.direct)
