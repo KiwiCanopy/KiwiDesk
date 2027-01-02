@@ -16,6 +16,8 @@ enum ClipboardKey: Equatable {
     case quick(Int, plain: Bool)
     /// ⌘← and ⌘→: the date chip.
     case span(Int)
+    /// ⌥← and ⌥→: the file type (#4640).
+    case fileType(Int)
     /// ⌘⌫.
     case delete
     /// ⌘D.
@@ -38,6 +40,7 @@ extension JumpKey {
         case left, right:
             let delta = keyCode == left ? -1 : 1
             if held == .command { return .clipboard(.span(delta)) }
+            if held == .option { return .clipboard(.fileType(delta)) }
             return held.subtracting(.shift).isEmpty ? .side(delta) : nil
         case returnKey, enter:
             guard held.isDisjoint(with: [.command, .control]) else {

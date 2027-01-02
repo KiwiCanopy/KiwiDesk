@@ -30,6 +30,10 @@ struct ClipboardListState: Equatable {
         let item: ClipboardItem
         /// Where the query was found, nil without one.
         let match: ClipboardMatch?
+        /// The place of the file it is named after, nil where it has
+        /// none: the one the query found, else the one the chips
+        /// found, else the first.
+        let namedFile: Int?
         let group: ClipboardGroup
         /// The first of its group, which draws the heading.
         let opensGroup: Bool
@@ -148,11 +152,21 @@ struct ClipboardListState: Equatable {
                 Row(
                     item: item,
                     match: matches?[item.id],
+                    namedFile: namedFile(of: item),
                     group: group,
                     opensGroup: place == 0
                 )
             }
         }
+    }
+
+    private func namedFile(of item: ClipboardItem) -> Int? {
+        if case .file(let place)? = matches?[item.id]?.place,
+            item.files.indices.contains(place)
+        {
+            return place
+        }
+        return filters.file(of: item) ?? item.files.indices.first
     }
 
     private static func byID(
