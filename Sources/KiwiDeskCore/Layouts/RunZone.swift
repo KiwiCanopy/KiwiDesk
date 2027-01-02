@@ -220,7 +220,7 @@ public struct RunZone: Sendable, Equatable {
                 of: member,
                 horizontal: !vertical
             )
-            return max(floor, min(own ?? 0, span))
+            return max(floor, min(own, span))
         }
         // A window a push sized (#2709) is planned at its length
         // and takes none of what is left; its zero share never fits
