@@ -133,10 +133,9 @@ extension EventLoop {
         let stale =
             switchReads.applying
             && switchReads.answeredSince(pid, reading.readStarted ?? started)
-        // Float rules changed during the read, and the parked read
-        // judges by the new ones: adopting from this one would read
-        // every new window live on the main actor.
-        let outdated = debt != nil && writesAtRead < offMain.rulesWrite
+        // Float rules changed during the read: a newer one judges by
+        // the new ones, and a live read here would wait on the app.
+        let outdated = offMain.outdated(since: writesAtRead)
         // One app's windows land as one pass, not one each
         // (#4017, V1-13); a switch's fold already holds it.
         var answered = stale
@@ -171,7 +170,7 @@ extension EventLoop {
                     pid: pid,
                     app: app,
                     coalesceTabs: coalesceTabs,
-                    listsWhenHidden: true,
+                    listsWhenHidden: !outdated,
                     then: owed
                 )
             }

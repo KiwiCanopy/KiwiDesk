@@ -74,11 +74,11 @@ family's shared rules and its index.
   after that call hears the old answer, never none
   (`AutoFloatLiveTests` ▸ `installRejudges`). New float rules reach the loop through
   `KiwiCore.installFloatRules` alone, which outdates every reading
-  begun under the old ones: none of its verdicts, an arrival's
-  included, is taken (`RuleRereadTests` ▸
-  `oldReadingJudgesNothing`, `arrivalIsJudgedByTheNewRules`), and
-  where a newer read is parked the old one is not applied at all
-  (`RuleRereadTests` ▸ `arrivalWaitsForTheParkedRead`).
+  begun under the old ones: none is applied, and the app is read
+  again, by the read parked behind it or a fresh one. Ask
+  `OffMainReconcile.outdated(since:)` before you apply a reading at a
+  new door (`RuleRereadTests` ▸ `arrivalIsJudgedByTheNewRules`,
+  `arrivalWaitsForTheParkedRead`, `switchReadingIsReadAgain`).
 - **A bulk pass asks the WindowServer before it asks AX
   (#1037).** Every bulk pass — `reconcileAll` (the config
   reload's and a rule install's) and the Desktop switch's batch

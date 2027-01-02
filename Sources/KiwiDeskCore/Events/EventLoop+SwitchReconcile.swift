@@ -169,14 +169,15 @@ extension EventLoop {
 
     /// One app's reading, unless a newer reading already answered
     /// for it — an app's readings apply in read order — or it is
-    /// older than the carried arm covers.
+    /// older than the carried arm covers or than the float rules.
     private func applySwitchRead(_ read: SwitchReconcile.Read, pid: pid_t) {
         guard let reading = read.reading else { return }
         let start = reading.readStarted ?? read.started
         guard !switchReads.answeredSince(pid, start) else { return }
         guard
             read.started.duration(to: .now)
-                < .seconds(SwitchReconcile.stragglerLimit)
+                < .seconds(SwitchReconcile.stragglerLimit),
+            !offMain.outdated(since: read.writesAtRead)
         else {
             return reconcileOffMain(
                 pid: pid,

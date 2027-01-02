@@ -167,8 +167,10 @@ struct RuleRereadTests {
         #expect(loop.detectedFloating[window(quick)] == .floats(.rule))
     }
 
-    /// A fixed size is judged at adoption alone (#2070), so a verdict
-    /// taken from the old reading would stand for good.
+    /// Nobody parked a read behind it: a profile bound to a Desktop
+    /// changes the rules without asking every app. A fixed size is
+    /// judged at adoption alone (#2070), so a verdict taken from the
+    /// old reading would stand for good.
     @Test("a window found before a rule change is judged by the new rules")
     func arrivalIsJudgedByTheNewRules() throws {
         let (core, box) = makeCore(tracked: false)
@@ -178,13 +180,55 @@ struct RuleRereadTests {
         core.installFloatRules(
             FloatRules([], guess: FloatGuess(enabled: false))
         )
+        var paid = 0
+        loop.reconcileOffMain(pid: quick, app: ref(quick)) { paid += 1 }
+        core.installFloatRules(FloatRules([], guess: FloatGuess()))
+        try box.land(quick)
+        // Not adopted, which would ask the app here: read again.
+        #expect(loop.elements[quick]?.isEmpty != false)
+        #expect(box.held.map(\.pid) == [quick])
+        #expect(paid == 0)
+        try box.land(quick)
+        #expect(loop.detectedFloating[window(quick)] == .floats(.fixedSize))
+        #expect(paid == 1)
+        #expect(box.held.isEmpty)
+    }
+
+    @Test("with no read parked, an old reading judges nothing either")
+    func unparkedOldReadingJudgesNothing() throws {
+        let (core, box) = makeCore()
+        let loop = core.eventLoop
+        defer { loop.stop() }
+        core.installFloatRules(
+            FloatRules(["test.kiwi.\(quick)"], guess: FloatGuess())
+        )
         loop.reconcileOffMain(pid: quick, app: ref(quick))
         core.installFloatRules(FloatRules([], guess: FloatGuess()))
-        #expect(!box.held.isEmpty)
         try box.land(quick)
-        // Nothing of the reading was adopted: either the live read
-        // took the window in under the new rules, or it waits.
-        #expect(loop.detectedFloating[window(quick)] != .tiles)
+        #expect(loop.detectedFloating[window(quick)] == .tiles)
+        #expect(box.held.map(\.pid) == [quick])
+    }
+
+    /// A Desktop switch's own reads, overtaken by a rule change.
+    @Test("a switch's old reading is read again")
+    func switchReadingIsReadAgain() throws {
+        let (core, box) = makeCore(tracked: false)
+        let loop = core.eventLoop
+        defer { loop.stop() }
+        loop.switchReads.scheduleBound = { _, _ in }
+        loop.beginSwitchReconcile()
+        loop.requestSwitchReads()
+        #expect(box.held.map(\.pid) == [slow, quick])
+        core.installFloatRules(
+            FloatRules(["test.kiwi.\(quick)"], guess: FloatGuess())
+        )
+        try box.land(slow)
+        try box.land(quick)
+        #expect(!loop.switchReads.isPending)
+        #expect(loop.elements[quick]?.isEmpty != false)
+        #expect(Set(box.held.map(\.pid)) == [slow, quick])
+        try box.land(quick)
+        #expect(loop.detectedFloating[window(quick)] == .floats(.rule))
     }
 
     /// The read behind it adopts the window, off the main actor.

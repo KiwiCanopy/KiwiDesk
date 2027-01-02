@@ -121,12 +121,17 @@ struct OffMainReconcile {
     private var lastWrite: [FreshValue: [WindowID: Int]] = [:]
     /// The write that installed the float rules in force. A reading
     /// begun before it judged by the old ones.
-    private(set) var rulesWrite = 0
+    private var rulesWrite = 0
 
     mutating func noteRulesInstalled() {
         writes += 1
         rulesWrite = writes
     }
+
+    /// Whether the float rules changed after `mark`, so a reading
+    /// begun there is not applied: a fixed size is judged at adoption
+    /// alone (#2070), and the old rules' verdict would stay.
+    func outdated(since mark: Int) -> Bool { mark < rulesWrite }
 
     mutating func noteFreshWrite(
         _ id: WindowID,
@@ -136,15 +141,13 @@ struct OffMainReconcile {
         for value in values { lastWrite[value, default: [:]][id] = writes }
     }
 
-    /// Whether a main-actor read wrote `value` of `id` after `mark`,
-    /// or, for a detection, the rules changed after it.
+    /// Whether a main-actor read wrote `value` of `id` after `mark`.
     func wroteFresh(
         _ value: FreshValue,
         of id: WindowID,
         since mark: Int
     ) -> Bool {
-        let rules = value == .detection ? rulesWrite : 0
-        return max(lastWrite[value]?[id] ?? 0, rules) > mark
+        (lastWrite[value]?[id] ?? 0) > mark
     }
 
     mutating func startRead(

@@ -7726,6 +7726,13 @@ checked again at once. `remove_float` removes exactly the rule
 named, so an app's title rules stay unless each is named, and
 refuses a rule that is not there.
 
+:::unreleased
+
+Each app's windows are checked as the app answers, so a query on your
+script's next line can still hear the old answer.
+
+:::
+
 **Example:**
 
 ```lua
@@ -7740,8 +7747,8 @@ app_rule.set_float("com.apple.finder", "Get Info")
 **Expects:** a bundle identifier. A title fragment is refused.
 
 **Does:** adds or removes the app's [`tile_rules`](#tile_rules)
-entry. Open windows are checked again at once. `remove_tile` refuses
-an app with no Tile rule.
+entry. Open windows are checked again at once, each app's as the app
+answers. `remove_tile` refuses an app with no Tile rule.
 
 :::
 
