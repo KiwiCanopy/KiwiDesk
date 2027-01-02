@@ -100,7 +100,7 @@ final class SpaceSlideOverlay {
         var tint: GlassFill?
         var frost: FrostFill?
         var pace: Double
-        var pages: [CGFloat: NSView] = [:]
+        var pages: [CGFloat: Page] = [:]
         var motion = SpaceSlideStrip()
         var target: CGFloat = 0
         /// The Space the play lands on; a screen showing another
@@ -113,6 +113,21 @@ final class SpaceSlideOverlay {
 
         var pageLength: CGFloat {
             axis == .horizontal ? screen.width : screen.height
+        }
+    }
+
+    /// One Space's plates on the strip, and all they were drawn from.
+    struct Page {
+        let view: NSView
+        let drawing: Drawing
+
+        struct Drawing: Equatable {
+            let plates: [SpaceSlidePlan.Plate]
+            /// The icons that answered; an app just launched has none
+            /// yet.
+            let icons: [pid_t: NSImage]
+            let ground: SwitchPlateView.Ground
+            let dark: Bool
         }
     }
 
@@ -252,7 +267,7 @@ final class SpaceSlideOverlay {
             0,
             forKeyPath: Self.keyPath(current.axis)
         )
-        for page in current.pages.values { page.removeFromSuperview() }
+        for page in current.pages.values { page.view.removeFromSuperview() }
         current.holeHost.layer?.mask = nil
         CATransaction.commit()
         dismiss(current.panel)

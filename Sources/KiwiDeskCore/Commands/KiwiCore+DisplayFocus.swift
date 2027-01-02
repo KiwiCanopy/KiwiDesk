@@ -123,6 +123,8 @@ extension KiwiCore {
     /// `stateChange` names the windows a float trade changed (#2887).
     /// `byUser: false` is a follow the user did not ask for, which is
     /// no switch to revert (#3821 ruling 24).
+    /// `pass` is `.reissue` where a screen change or a restore may have
+    /// moved windows behind the state's back; its settle takes it too.
     /// `lineup` names one whose other live cells show in the same
     /// pass (#4472); its caller has refused by now, since this marks
     /// it as the one shown last. With one, a follow that changes no
@@ -135,7 +137,8 @@ extension KiwiCore {
         leaving: (screen: DisplayID?, frontmost: pid_t?)? = nil,
         stateChange: Set<WindowID> = [],
         byUser: Bool = true,
-        showing lineup: String? = nil
+        showing lineup: String? = nil,
+        pass: RetilePass = .spaceSwitch
     ) {
         let priorFrontmost =
             leaving.map(\.frontmost)
@@ -165,10 +168,12 @@ extension KiwiCore {
         }
         scheduleSpaceSettle(
             target,
-            priorFrontmost: priorFrontmost
+            priorFrontmost: priorFrontmost,
+            pass: pass
         )
         spaceSwitchRetile(
             asSwitch: true,
+            pass: pass,
             newcomer: arriving ? id : nil,
             slide: slide,
             stateChange: stateChange

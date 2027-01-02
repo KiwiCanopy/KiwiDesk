@@ -1,6 +1,6 @@
 import AppKit
 
-/// The ring's glow and sheen, redrawn on every render.
+/// The ring's glow and sheen, drawn with its stroke.
 extension BorderRingLayers {
     /// Renders outer glow halo from filled silhouette (#358, #533).
     func applyGlow(

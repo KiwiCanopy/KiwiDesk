@@ -8,7 +8,9 @@ import CoreGraphics
 @MainActor
 public enum DrawnMenuBars {
     /// Bar bottom edges keyed by screen number.
-    static var bottoms: [CGDirectDisplayID: CGFloat] = [:]
+    static var bottoms: [CGDirectDisplayID: CGFloat] = [:] {
+        didSet { GeometryUtils.forgetUsableAreas() }
+    }
 
     /// The deepest bar a screen's top may carry; a taller window
     /// at the menu-bar level is not a menu bar.

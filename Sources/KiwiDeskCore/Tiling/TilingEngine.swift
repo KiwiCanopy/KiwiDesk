@@ -161,6 +161,7 @@ public final class TilingEngine {
 
     /// Which Spaces' parks a re-issuing pass forces (#1508).
     var stashDepartures = StashDepartures()
+    var spaceArrivals = SpaceArrivals()
     /// Windows changing state this pass (#2676, #3063); no newcomer.
     var stateChangeWindows: Set<WindowID> = []
     /// Whether they spring: no promise survives a newcomer (#45).
