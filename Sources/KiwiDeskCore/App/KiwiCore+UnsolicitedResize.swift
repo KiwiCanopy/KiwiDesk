@@ -32,7 +32,10 @@ extension KiwiCore {
     /// while event retiles are deferred (#672) — the burst's one
     /// trailing pass corrects it — and past the memo's bound.
     func correctUnsolicitedResize(_ id: WindowID, frame: CGRect) {
-        guard !defersEventRetiles else { return }
+        guard !defersEventRetiles else {
+            deferredEventRetile = true
+            return
+        }
         let now = Date()
         guard unsolicitedResizeLeavesOffFrame(id, frame: frame)
         else {

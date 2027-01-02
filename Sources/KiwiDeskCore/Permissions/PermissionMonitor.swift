@@ -34,6 +34,8 @@ public final class PermissionMonitor {
                 self?.poll()
             }
         }
+        // Lets macOS join this wake with others.
+        timer.tolerance = interval / 5
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
     }

@@ -1,6 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Events/EventLoop+Boot*.swift"
+  - "Sources/KiwiDeskCore/Events/BootScan*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+Reconcile.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+ReconcileAll*.swift"
   - "Sources/KiwiDeskCore/Events/EventLoop+Tabs*.swift"
@@ -71,7 +72,15 @@ family's shared rules and its index.
   admission (`EventLoop.bootPassAdmits`, pinned by
   `BootScanEligibilityTests`): an app dropped at queue build is
   never warmed by the sweep either, so the admission must stay
-  exactly "can never attach", which no warm is owed. Re-timing is still yours to
+  exactly "can never attach", which no warm is owed. **The scan's
+  queue leaves an app the WindowServer reports windowless to the
+  sweep, attach included**, so the first arrangement waits for no
+  app it cannot place; keep that test beside the admission in
+  `beginScan`, never in `bootPassAdmits`, which the sweep asks too,
+  and queue every app where the census names nobody
+  (`BootScanEligibilityTests` ▸ `windowlessAppWaitsForTheSweep`,
+  `BootScanEligibilityTests` ▸ `emptyCensusQueuesEveryApp`).
+  Re-timing is still yours to
   weigh: the needle sees the call, never the latency, so re-time
   it only alongside the ceiling `docs/accepted-limitations.md`
   accepts for the user-visible residue. **Re-timing includes
@@ -79,3 +88,8 @@ family's shared rules and its index.
   take longer**: it is chunked now (#801), so the last app in
   its queue is warmed at 1 s plus the sweep's own duration
   rather than at 1 s — and a sweep-budgeted app later still.
+- **A sweep chunk lays out only where a retile was skipped during
+  it.** A door that stands down for `defersEventRetiles` sets
+  `deferredEventRetile` as it does, or what it skipped waits for the
+  sweep's end (`SweepChunkPassTests`,
+  `EventRetileDeferralCensusTests` ▸ `skippersOweThePass`).
