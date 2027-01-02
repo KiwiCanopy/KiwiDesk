@@ -1,6 +1,8 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpace*.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileRename.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+Profiles.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RestoreFollow.swift"
   - "Sources/KiwiDeskCore/Profiles/ProfileCapture.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMoveAway.swift"
@@ -62,12 +64,14 @@ incoming arrangement does not name*. The obligations:
   forwards a Space nobody holds, and BEFORE
   `forgetArrangementSession`, which drops the sizes the released
   Space keeps; never inside that forget, which `restoreStarter` takes
-  with the profile still there. Boot releases the holds of profiles no
-  longer on disk, and none where none is listed (`profilesOnDisk`).
-  The Space stays as it is, a temporary one
-  (`HeldSpaceProfileGoneTests`). A new store that holds a profile's
-  name joins `ProfileStoreDoorParityTests`' register, and both
-  doors or a reason.
+  with the profile still there. Boot, and each apply once its
+  arrangement is live, release the holds of profiles no longer on
+  disk, and none where none is listed (`ProfileManager.namesOnDisk`):
+  a restored backup and a sync replace the files without a deletion.
+  Release none while no arrangement is live, since the Space would be
+  neither held nor temporary and the next load would forward it. The
+  Space stays as it is, its icon included, a temporary one
+  (`HeldSpaceProfileGoneTests`).
 - **Hold on every SWITCHING apply, whatever its cause, for the
   screen a Space LIVED on.** Both apply doors hold through
   `holdDepartingSpaces` when the arrangement changes — a Load, a

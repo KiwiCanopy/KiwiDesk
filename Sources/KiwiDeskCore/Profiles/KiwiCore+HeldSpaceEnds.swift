@@ -5,16 +5,23 @@ import Foundation
 /// `heldSpaces` itself — that stays `KiwiCore+HeldSpaces.swift`'s.
 extension KiwiCore {
     /// Ends the holds waiting for a profile `isGone` names. Each Space
-    /// keeps its windows and their sizes, and is temporary under the
-    /// live arrangement. Returns whether any ended.
+    /// keeps its windows, their sizes and its icon, and is temporary
+    /// under the live arrangement. Returns whether any ended. With none
+    /// live nothing would be temporary and the next load would forward
+    /// the Space, so the hold waits for that load.
     @discardableResult
     func releaseHolds(ofProfiles isGone: (String) -> Bool) -> Bool {
+        guard let live = liveArrangement else { return false }
         var released = false
         for id in heldInBarOrder {
-            guard let owner = state.heldSpaces[id]?.arrangement,
+            guard let origin = state.heldSpaces[id],
+                let owner = origin.arrangement,
                 let name = owner.profileName, isGone(name)
             else { continue }
-            handSizes(of: id, from: owner, to: liveArrangement)
+            handSizes(of: id, from: owner, to: live)
+            if tiler.settings.spaceIcons[id] == nil, let icon = origin.icon {
+                tiler.settings.spaceIcons[id] = icon
+            }
             releaseHold(of: id)
             released = true
             onLog("held space \(id.raw) released: '\(name)' is gone")
@@ -22,18 +29,15 @@ extension KiwiCore {
         return released
     }
 
-    /// Boot's half: a hold carried for a profile no longer on disk
-    /// waits for nothing.
+    /// Ends the holds of profiles no longer on disk: at boot, and last
+    /// in each apply, which reaches the files a restored backup or a
+    /// sync replaced and a deletion with nothing live.
     func releaseHoldsOfMissingProfiles() {
-        guard let saved = profilesOnDisk else { return }
+        let waits = state.heldSpaces.values.contains {
+            $0.arrangement?.profileName != nil
+        }
+        guard waits, let saved = profiles.namesOnDisk else { return }
         releaseHolds { !saved.contains($0) }
-    }
-
-    /// The saved profiles' names, or nil where none is listed: an
-    /// unreadable directory lists empty too, so that proves none gone.
-    var profilesOnDisk: Set<String>? {
-        let saved = Set(profiles.list())
-        return saved.isEmpty ? nil : saved
     }
 
     /// Retires every held Space nothing is in any more — no live

@@ -8,7 +8,10 @@ import Testing
 /// (`renameProfile`) and ends with its deletion (`deleteProfile`), or
 /// says in `left` why not. A store is found by the type it is declared
 /// with, so one that wraps a name in a new type, or keys a bare
-/// `String`, joins `carriers` or `register` by hand.
+/// `String`, joins `carriers` or `register` by hand, and a new owner
+/// joins `roster(_:)`. Outside it: `layoutHistory`, whose steps keep the
+/// old name, so the next undo clears them; and `crash`, whose last
+/// autosave does until the next one.
 @Suite("Profile store door parity (#4612)", .serialized)
 @MainActor
 struct ProfileStoreDoorParityTests {

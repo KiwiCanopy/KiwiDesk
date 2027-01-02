@@ -208,6 +208,72 @@ struct HeldSpaceProfileGoneTests: CrossSessionFixture {
         expectTemporaryT1(core)
     }
 
+    /// With nothing live no Space is temporary, and the next load would
+    /// forward one nobody holds.
+    @Test("with no profile left to load, the hold waits for the next load")
+    func deletionWithNothingLive() throws {
+        let core = try coveringBoth()
+        core.handle(.displaysChanged([desk.builtIn]))
+        try #require(core.state.heldSpaces["T1"] != nil)
+        run("delete_profile", "solo", core)
+        run("delete_profile", "both", core)
+        try #require(core.liveArrangement == nil)
+        #expect(core.state.heldSpaces["T1"] != nil)
+        try core.profiles.write(
+            desk.profile(
+                "late",
+                screens: [desk.builtIn.fingerprint],
+                spaces: ["1"]
+            )
+        )
+        run("load_profile", "late", core)
+        expectTemporaryT1(core)
+    }
+
+    /// A restored backup and a sync replace the files, no deletion.
+    @Test("an apply ends the hold of a profile whose file is gone")
+    func applyReleases() throws {
+        let core = try switchedAway()
+        try core.profiles.delete(name: "desk")
+        run("load_profile", "other", core)
+        expectTemporaryT1(core)
+    }
+
+    @Test("so does a Standard's")
+    func standardReleases() throws {
+        let core = try switchedAway()
+        try core.profiles.delete(name: "desk")
+        let composed = try #require(
+            ProfileComposition.compose(
+                displays: core.state.workspaces.allDisplays,
+                mainID: nil
+            )
+        )
+        core.apply(composed: composed, forceRetile: true)
+        expectTemporaryT1(core)
+    }
+
+    @Test("a released Space keeps its icon, and a newer one wins")
+    func releaseKeepsTheIcon() throws {
+        let core = try desk.docked()
+        try addT1(core)
+        core.tiler.settings.spaceIcons = ["T1": "star", "4": "moon"]
+        try core.profiles.write(
+            desk.profile(
+                "other",
+                screens: [desk.builtIn.fingerprint, desk.dell.fingerprint],
+                spaces: ["1", "2"]
+            )
+        )
+        run("load_profile", "other", core)
+        try #require(core.state.heldSpaces["T1"]?.icon == "star")
+        try #require(core.tiler.settings.spaceIcons["T1"] == nil)
+        core.tiler.settings.spaceIcons["4"] = "sun"
+        run("delete_profile", "desk", core)
+        #expect(core.tiler.settings.spaceIcons["T1"] == "star")
+        #expect(core.tiler.settings.spaceIcons["4"] == "sun")
+    }
+
     @Test("restoring the Starter keeps its holds")
     func starterRestoreKeepsHolds() throws {
         let core = try desk.docked()

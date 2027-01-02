@@ -171,7 +171,7 @@ extension KiwiCore {
     func handSizes(
         of space: SpaceID,
         from old: HeldOrigin.Arrangement,
-        to new: HeldOrigin.Arrangement?
+        to new: HeldOrigin.Arrangement
     ) {
         forgetSizes(of: space, under: new)
         var moved: [SessionSizingKey: SessionRatios] = [:]

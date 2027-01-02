@@ -24,7 +24,7 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+Drag.swift"
   - "Sources/KiwiDeskCore/Events/KiwiEvent.swift"
   - "Sources/KiwiDeskCore/Events/LifecycleReason*.swift"
-  - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaces*.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpace*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileSpaces*.swift"
 ---
 

@@ -64,7 +64,7 @@ extension KiwiCore {
         guard let carried = session.arrangementRecords?.records,
             !carried.isEmpty
         else { return }
-        let saved = profilesOnDisk
+        let saved = profiles.namesOnDisk
         let kept = carried.filter { arrangement, _ in
             guard case .profile(let name) = arrangement, let saved
             else { return true }
