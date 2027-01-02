@@ -96,6 +96,23 @@ extension SpaceSwitchStayingTests {
         #expect(issued(meter) == arriving.count)
     }
 
+    /// Its home Space stays shown, but it draws on the one arriving.
+    @Test("a settle sends a sticky visitor again with the Space it is on")
+    func settleResendsTheVisitor() throws {
+        let (core, _) = try makeCore()
+        let visitor = staying[0]
+        var window = try #require(core.state.windows[visitor])
+        window.stickyScope = .global
+        core.state.windows.upsert(window)
+        for _ in 0..<2 { try settle(core) }
+        core.execute("focus_space", args: [.string("4")])
+        try echo(core)
+        // The app dropped the switch's ask, and state still reads it.
+        core.tiler.placements.forget(visitor)
+        core.settleSpaceSwitch()
+        #expect(core.tiler.placements.recent(visitor) != nil)
+    }
+
     /// Shown before and after, in another area: its windows are as much
     /// in transition as an arriving Space's.
     @Test("a shown Space that changes its area arrives there")

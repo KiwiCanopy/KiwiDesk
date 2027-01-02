@@ -80,7 +80,8 @@ extension TilingEngine {
                     pass: pass,
                     reissues: pass.reissues
                         && (id == newlyCreatedWindow
-                            || !(state.workspaces.space(of: id)
+                            || !(state.windows[id]
+                                .flatMap(state.renderSpace(of:))
                                 .map(settled.contains) ?? false)),
                     animated: animated,
                     isNew: id == newlyCreatedWindow,
