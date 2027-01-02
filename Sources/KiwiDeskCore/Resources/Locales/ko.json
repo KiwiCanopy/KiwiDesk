@@ -3360,6 +3360,7 @@
   "space_override.dormant.summary_one": "다른 1개 레이아웃용으로 저장됨 — 이 공간을 다시 전환하면 적용됩니다.",
   "space_override.floating.no_layout": "플로팅에는 레이아웃 재정의가 없습니다.",
   "space_override.fraction": "%2$d개 중 %1$d개 설정됨",
+  "space_override.gaps.border_link": "‘%1$@’은(는) %2$@에서 포커스 테두리가 켜져 있을 때 작동합니다.",
   "space_override.gaps.floating": "플로팅은 윈도우를 배치하지 않으므로, 이 간격은 이 공간이 타일링될 때 적용됩니다.",
   "space_override.gaps.monocle_maximizes": "모노클에서 ‘%1$@’이(가) 켜져 있어 이 공간에는 간격이 표시되지 않습니다.",
   "space_override.gaps.monocle_maximizes.xref": "모노클에서 ‘%1$@’이(가) 켜져 있어 이 공간에는 간격이 표시되지 않습니다. %2$@에서 변경하십시오.",

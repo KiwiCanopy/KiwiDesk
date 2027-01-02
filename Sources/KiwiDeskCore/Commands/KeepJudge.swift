@@ -53,6 +53,7 @@ struct KeepJudge {
     /// stored only while that one is: keeping that would move it.
     func holds(_ path: [String]) -> Bool {
         if path.first == KeepRoot.appWide { return holdsAppWide(path) }
+        if isBeneathFollowingGap(path) { return true }
         let isShared = Self.isShared(path)
         guard let side = isShared ? storedShared : stored,
             KeepPointer.value(at: path, in: live)

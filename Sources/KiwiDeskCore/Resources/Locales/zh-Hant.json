@@ -3360,6 +3360,7 @@
   "space_override.dormant.summary_one": "已為其他 1 種佈局儲存 — 如果你切回此空間將自動套用。",
   "space_override.floating.no_layout": "浮動佈局沒有佈局覆寫項目。",
   "space_override.fraction": "已設定 %1$d / %2$d",
+  "space_override.gaps.border_link": "「%1$@」在%2$@中開啟焦點邊框時有效。",
   "space_override.gaps.floating": "浮動佈局不排列視窗，因此這些間距在此空間並排時生效。",
   "space_override.gaps.monocle_maximizes": "單窗的「%1$@」已開啟，因此此空間不顯示間距。",
   "space_override.gaps.monocle_maximizes.xref": "單窗的「%1$@」已開啟，因此此空間不顯示間距，請在%2$@中變更。",

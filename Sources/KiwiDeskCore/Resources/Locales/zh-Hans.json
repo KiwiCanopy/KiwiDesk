@@ -3360,6 +3360,7 @@
   "space_override.dormant.summary_one": "已为其他 1 种布局保存 — 如果你切回此空间将自动应用。",
   "space_override.floating.no_layout": "浮动没有布局覆盖。",
   "space_override.fraction": "已设置 %1$d / %2$d",
+  "space_override.gaps.border_link": "“%1$@”在%2$@中打开焦点边框时有效。",
   "space_override.gaps.floating": "浮动不排列窗口，因此这些间距在此空间平铺时生效。",
   "space_override.gaps.monocle_maximizes": "单窗的“%1$@”已开启，因此此空间不显示间距。",
   "space_override.gaps.monocle_maximizes.xref": "单窗的“%1$@”已开启，因此此空间不显示间距，请在%2$@中更改。",

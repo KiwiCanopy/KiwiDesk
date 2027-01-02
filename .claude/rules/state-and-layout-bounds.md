@@ -163,9 +163,10 @@ family's shared rules and its index.
   `MaximizeLengthFillTests`). A clamp of a typed or parsed value to
   its own range is not a resolution.
 - Whatever lays out or draws gaps reads `TilingSettings.gaps(for:)`,
-  never the stored `gapsGlobal` or `gapsOverride`, whose numbers are
-  stale while a gap follows the border (#4608, `GapFollowGroupTests` ▸
-  `coreReadsTheResult`, `surfacesReadTheResult`).
+  never the stored `gapsGlobal`, `gapsOverride` or `gapSetting(for:)`,
+  whose numbers are stale while a gap follows the border (#4608,
+  `GapFollowGroupTests` ▸ `coreReadsTheResult`,
+  `surfacesReadTheResult`).
 - A new key in the `gap` group owes a look ruling (#1739), as a
   bar field does — the obligation is
   [bars-fields.md](bars-fields.md)'s, and

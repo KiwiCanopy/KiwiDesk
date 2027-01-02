@@ -97,6 +97,35 @@ struct UnsavedLiveSettingsTests {
         #expect(unsaved.saved.spaceIcons[SpaceID("8")] == "star")
     }
 
+    /// The number beneath a gap that follows the border shows nowhere,
+    /// so its row would read the same on both sides (#4608).
+    @Test("a number beneath a following gap is never listed")
+    func numberBeneathIsNotListed() throws {
+        for core in [try ownLookCore(), try KeepFixture.core()] {
+            _ = core.execute("set_gap_global", args: [.string("border")])
+            let name = try #require(core.profiles.currentName)
+            try core.persistProfile(named: name, modes: ["1": .bsp])
+            #expect(core.unsavedLiveSettings() == nil)
+            // Plain numbers end the choice, and are listed.
+            _ = core.execute("set_gap_global", args: [.number(5)])
+            #expect(core.unsavedLiveSettings() != nil)
+            // Following again, over another number than the file's.
+            _ = core.execute("set_gap_global", args: [.string("border")])
+            #expect(core.tiler.settings.gapsGlobal.outer.top == 5)
+            #expect(core.unsavedLiveSettings() == nil)
+            // One group follows: the other's number is listed.
+            _ = core.execute(
+                "set_gap_global",
+                args: [
+                    .object(["outer": .string("border"), "inner": .number(7)])
+                ]
+            )
+            let unsaved = try #require(core.unsavedLiveSettings())
+            #expect(unsaved.saved.gapsGlobal.border.inner)
+            #expect(unsaved.saved.gapsGlobal.outer.top == 5)
+        }
+    }
+
     /// What an open draft takes when live moved under it: its own
     /// edits, leaf by leaf, over the settings live draws now.
     @Test("a draft rebased onto live keeps only its own edits")

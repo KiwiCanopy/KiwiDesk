@@ -108,6 +108,21 @@ struct OverrideGapsRowTests {
         #expect(
             OverrideGapsRow.borderProse.contains(CrossReferenceRow.linkSlot)
         )
+        // The link alone says what the boxes wait on.
+        let rows = try SourceScan.strippedSource(
+            at: Self.root.appendingPathComponent(
+                "Sources/KiwiDesk/Settings/Components/GapsAndBorders/"
+                    + "GapGroupRows.swift"
+            )
+        )
+        #expect(
+            Self.squashed(rows).contains(
+                "returnbesideBorder?GapsBordersGateHelp"
+                    + ".needs(for:borderReason):nil"
+            )
+        )
+        // An overridden row still names itself beside its checkbox.
+        #expect(row.contains("SettingsRowLabel(label:Self.label,"))
         #expect(!row.contains("SettingsSlider("))
         #expect(row.contains("overrideToggle($value,global:global)"))
         #expect(

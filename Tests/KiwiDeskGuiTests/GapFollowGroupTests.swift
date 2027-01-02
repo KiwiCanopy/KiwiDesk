@@ -169,8 +169,7 @@ struct GapFollowGroupTests {
             "SpaceOverrideRows.swift",
             "SettingsRevertRegister+Appearance.swift",
             "SettingsValueReadout+Gaps.swift", "SettingKey+Gaps.swift",
-            "SimpleCoverage+Look.swift", "SettingsDraftDiff.swift",
-            "SettingsModel+Look.swift",
+            "SimpleCoverage+Look.swift", "SettingsModel+Look.swift",
         ]
         #expect(try Self.readers(under: root) == allowed)
         // The editor is allowed for its writes: what it shows is the
@@ -214,7 +213,7 @@ struct GapFollowGroupTests {
         var readers: Set<String> = []
         for url in try SourceScan.censusSources(under: root) {
             let source = try SourceScan.strippedSource(at: url)
-            if ["gapsGlobal", "gapsOverride"].contains(
+            if ["gapsGlobal", "gapsOverride", "gapSetting(for:"].contains(
                 where: source.contains
             ) {
                 readers.insert(url.lastPathComponent)

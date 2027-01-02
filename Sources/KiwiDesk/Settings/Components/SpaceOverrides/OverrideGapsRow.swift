@@ -58,10 +58,12 @@ struct OverrideGapsRow: View {
         )
     }
 
+    /// Names the choice: a slider above it works without the border.
     static var borderProse: String {
         L(
-            "shortcuts.tiling_off.border_link",
-            "Works when the focus border is on in %1$@.",
+            "space_override.gaps.border_link",
+            "“%1$@” works when the focus border is on in %2$@.",
+            GapsBordersGateHelp.borderWidth,
             CrossReferenceRow.linkSlot
         )
     }

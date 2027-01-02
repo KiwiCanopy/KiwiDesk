@@ -77,12 +77,12 @@ extension KiwiCore {
             KeepPointer.value(at: root, in: live),
             at: root
         )
-        // Every path differs, so none is stored; the verdict says
-        // whether a keep could write it.
+        // The verdict says whether a keep could write the path, and
+        // whether the difference is one nothing shows (#4608).
         var leaves: [[String]: JSONValue?] = [:]
         for path in paths {
             guard let verdict = judge.verdict(of: path),
-                verdict.notKeepable == nil
+                verdict.notKeepable == nil, !verdict.stored
             else { continue }
             // `updateValue`: a nil subscript write would drop the
             // entry, and a stored absence is a value to put back.

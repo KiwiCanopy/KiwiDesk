@@ -3360,6 +3360,7 @@
   "space_override.dormant.summary_one": "Für 1 anderes Layout gespeichert — es gilt, wenn du diesen Space zurückwechselst.",
   "space_override.floating.no_layout": "Floating hat keine Layout-Überschreibungen.",
   "space_override.fraction": "%1$d von %2$d eingestellt",
+  "space_override.gaps.border_link": "„%1$@“ wirkt, wenn der Fokus-Rahmen in %2$@ an ist.",
   "space_override.gaps.floating": "Floating platziert keine Fenster, daher gelten diese Abstände, sobald dieser Space kachelt.",
   "space_override.gaps.monocle_maximizes": "„%1$@“ ist für Monocle an, daher zeichnet dieser Space keine Abstände.",
   "space_override.gaps.monocle_maximizes.xref": "„%1$@“ ist für Monocle an, daher zeichnet dieser Space keine Abstände — ändere das unter %2$@.",
