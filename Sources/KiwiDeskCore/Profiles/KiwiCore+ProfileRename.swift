@@ -35,6 +35,7 @@ extension KiwiCore {
         rekeySizeChecks(profile: old, to: new)  // #4236
         renameHeldProfile(old, to: new)  // #4612
         state.crossSession.renameProfile(old, to: new)  // #4612
+        sleepWake.renameProfile(old, to: new)  // #4613
         renameAppWideCapture(old, to: new)
         renameInstalledProfile(old, to: new)
         // A binding naming the id needs nothing here: the write

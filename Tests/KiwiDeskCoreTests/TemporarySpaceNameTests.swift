@@ -186,6 +186,48 @@ struct TemporarySpaceNameTests {
         #expect(windows(core, "T2") == [WindowID(30)])
     }
 
+    /// Both profiles have 1 and 2, filed differently (#4613).
+    @Test("An unlock replays nothing into another profile's Spaces")
+    func unlockUnderAnotherProfile() throws {
+        let core = try desk.docked()
+        try core.profiles.write(other())
+        file(31, "2", in: core)
+        core.state.workspaces.activate("2")
+        let locked = core.sessionSnapshot()
+        core.execute("load_profile", args: [.string("other")])
+        file(31, "1", in: core)
+        file(13, "2", in: core)
+        core.state.workspaces.activate("1")
+        core.restoreAndSettleAfterWake(locked)
+        #expect(windows(core, "1").contains(WindowID(31)))
+        #expect(windows(core, "2") == [WindowID(13)])
+        #expect(core.state.workspaces.activeSpace == "1")
+    }
+
+    enum Rename: CaseIterable { case none, locked, replayOwed }
+
+    /// The control, and a rename before the replay is no other profile.
+    @Test("Under its own profile it replays", arguments: Rename.allCases)
+    func unlockUnderItsOwn(rename: Rename) async throws {
+        let core = try desk.docked()
+        file(31, "2", in: core)
+        let wake = core.sleepWake
+        wake.restoreDelayMS = 0
+        wake.captureState = { core.sessionSnapshot() }
+        wake.restoreState = { core.restoreAndSettleAfterWake($0) }
+        wake.systemWillRest(.direct)
+        file(31, "1", in: core)
+        if rename == .locked {
+            try core.renameProfile(from: "desk", to: "office")
+        }
+        wake.systemDidReturn(.direct)
+        if rename == .replayOwed {
+            try core.renameProfile(from: "desk", to: "office")
+        }
+        await wake.pendingReplay?.value
+        #expect(windows(core, "2") == [WindowID(31)])
+    }
+
     /// After a logout windows come back late, under new ids.
     @Test("A login matches no late window to the namesake")
     func loginStaysApart() throws {

@@ -22,7 +22,7 @@ struct ProfileStoreDoorParityTests {
         "core.appWideLedger", "core.installedKeybindings",
         "core.desktopBindings",
         "profiles.active", "profiles.savedModesRecord",
-        "profiles.screenOrders",
+        "profiles.screenOrders", "sleepWake.snapshot",
     ]
 
     /// Found by type, but set only while an apply runs.
@@ -33,12 +33,16 @@ struct ProfileStoreDoorParityTests {
         "Arrangement", "HeldOrigin", "SizeCheck", "PocketSlot",
         "ProfilePartitioning", "CrossSessionMatch", "AppWideLedger",
         "InstalledKeybindings", "DesktopBinding", "ActiveProfile",
-        "ScreenOrderSession", "profile: String",
+        "ScreenOrderSession", "profile: String", "StateSnapshot",
     ]
 
     /// Door → store → why it may still name the old profile after it.
     private static let left: [Door: [String: String]] = [
-        .rename: [:],
+        .rename: [
+            "sleepWake.snapshot":
+                "its arrangement moves, the one name a wake reads; its "
+                + "holds and records are a boot's"
+        ],
         .delete: [
             "state.crossSession":
                 "closes at its next pass, which finds another "
@@ -47,6 +51,9 @@ struct ProfileStoreDoorParityTests {
                 "a binding stays and says its profile is missing",
             "core.installedKeybindings":
                 "what is installed, until the next install",
+            "sleepWake.snapshot":
+                "a wake replays nothing under another arrangement "
+                + "(#4613)",
             "profiles.savedModesRecord":
                 "tagged with its profile, so it answers for no other",
         ],
@@ -63,6 +70,7 @@ struct ProfileStoreDoorParityTests {
                         "state": core.state, "core": core,
                         "memory": core.desktopMemory,
                         "profiles": core.profiles,
+                        "sleepWake": core.sleepWake,
                     ],
                     naming: name
                 )
@@ -127,6 +135,10 @@ struct ProfileStoreDoorParityTests {
             screens: [],
             pins: [:]
         )
+        core.sleepWake.captureState = { [weak core] in
+            core?.sessionSnapshot()
+        }
+        core.sleepWake.systemWillRest(.direct)
         return core
     }
 

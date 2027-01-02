@@ -12879,7 +12879,14 @@ the machine wakes from sleep or the screen unlocks, after the
 specified delay (default 1500 ms). The restore is skipped when
 the screen setup changed while the machine was away (undock,
 screen power-off); the screen-change profile resolution wins
-instead. A restore that does run finishes with a full retile,
+instead.
+
+:::unreleased
+It is also skipped when another profile was loaded meanwhile: the
+windows stay as that profile has them.
+:::
+
+A restore that does run finishes with a full retile,
 like any space switch, and focuses the remembered window —
 raises it and activates its app — so shortcuts act on it
 immediately. If that window is gone, focus follows whatever
