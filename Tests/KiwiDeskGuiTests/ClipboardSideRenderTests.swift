@@ -90,6 +90,33 @@ struct ClipboardSideRenderTests {
         #expect(heights[0] > heights[1] + 15)
     }
 
+    /// The line at its fullest: every kind, a type and a date (#4640).
+    @Test("the chips fit one line in every language")
+    func chipsFit() async {
+        let rig = ClipboardSideRig([ClipboardSideRig.item()])
+        await rig.open()
+        for locale in LocalizationManager.shared.available {
+            LocalizationManager.shared.select(locale)
+            var widths: [CGFloat] = []
+            for type in ClipboardFileType.allCases {
+                rig.model.clipboard?.filters = ClipboardFilters(
+                    kinds: Set(ClipboardKind.allCases),
+                    span: .last30Days
+                )
+                rig.model.clipboard?.filters.pick(type)
+                let line = NSHostingView(
+                    rootView: ClipboardChips(model: rig.model).fixedSize()
+                )
+                widths.append(line.fittingSize.width)
+            }
+            let (least, most) = (widths.min() ?? 0, widths.max() ?? 0)
+            // The type's own chip is drawn: nothing else here changes.
+            #expect(most > least + 10, "\(locale)")
+            #expect(most <= JumpPanelRoom.fieldWidth, "\(locale)")
+        }
+        LocalizationManager.shared.select("en")
+    }
+
     /// The two that never shed, in the row's own room.
     @Test("↩ and ⇧↩ fit the footer in every language")
     func footerFits() async {

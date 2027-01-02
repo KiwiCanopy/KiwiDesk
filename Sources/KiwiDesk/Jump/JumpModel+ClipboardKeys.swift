@@ -54,6 +54,8 @@ extension JumpModel {
         case .undo: undoClipboard()
         case .span(let delta):
             filterClipboard { $0.stepSpan(delta, wrap: !repeated) }
+        case .fileType(let delta):
+            filterClipboard { $0.stepFileType(delta, wrap: !repeated) }
         }
     }
 

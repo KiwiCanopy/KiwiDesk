@@ -93,4 +93,16 @@ struct JumpHeldKeyTests {
         await rig.press(.span(1), repeated: true)
         #expect(rig.side?.filters.span != before)
     }
+
+    @Test("⌥→ steps the clipboard's file type while held, to its end")
+    func fileTypeGoesOn() async {
+        let rig = ClipboardSideRig([ClipboardSideRig.item("a")])
+        await rig.open()
+        #expect(JumpKey.clipboard(.fileType(1)).repeats)
+        for _ in 0..<9 { await rig.press(.fileType(1), repeated: true) }
+        #expect(rig.side?.filters.fileType == .other)
+        await rig.press(.fileType(1))
+        #expect(rig.side?.filters.fileType == nil)
+        #expect(rig.side?.filters.kinds == [.files])
+    }
 }

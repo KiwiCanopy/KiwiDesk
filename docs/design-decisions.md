@@ -22188,6 +22188,21 @@ visible at once, where ＋ hid the layouts not yet chosen behind
 a menu. Move Up / Move Down stay on each ticked box's row menu
 for the keyboard.
 
+:::unreleased
+
+### The clipboard history's file types take ⌥← and ⌥→ (#4640)
+
+**[Trade-off]** On the Clipboard side **⌥←** and **⌥→** step the file
+type, so they no longer move the caret by a word in the search field.
+The arrows already filter there, alone for the kind and with **⌘** for
+the date, and the type is the third filter of the same line. The type
+is read from the file's name, so the history stores nothing more and a
+file that is gone is still found. The types stand in a chip of their
+own beside **Files**: a menu inside the **Files** chip would give one
+chip two click targets.
+
+:::
+
 ### Overrides & appearance
 
 **[Principle]**

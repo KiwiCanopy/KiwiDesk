@@ -34,6 +34,10 @@ extension ClipboardText {
         L("clipboard.footer.filter", "%1$@ Filter", keys)
     }
 
+    static func hintFileType(_ keys: String) -> String {
+        L("clipboard.footer.file_type", "%1$@ File type", keys)
+    }
+
     static func hintQuickPaste(_ keys: String) -> String {
         L("clipboard.footer.quick_paste", "%1$@ Quick paste", keys)
     }

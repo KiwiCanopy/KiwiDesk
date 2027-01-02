@@ -6,6 +6,8 @@ struct ClipboardFooterState: Equatable {
     /// The rows a ⌘ digit reaches.
     var numbered = 0
     var hasItems = false
+    /// Files is on, so its type can be stepped.
+    var showsFiles = false
     var isFavorite = false
     /// Without the Accessibility grant ↩ copies, and says so.
     var pastes = true
@@ -13,6 +15,7 @@ struct ClipboardFooterState: Equatable {
     init(_ side: ClipboardSide) {
         numbered = min(side.list?.rows.count ?? 0, JumpList.numbered)
         hasItems = side.list?.items.isEmpty == false
+        showsFiles = side.filters.kinds.contains(.files)
         isFavorite = side.list?.selected?.item.isFavorite ?? false
         pastes = side.pastes
     }
@@ -36,9 +39,18 @@ extension JumpFooter {
         let next = [sideHint(now)].compactMap { $0 }
             .map { ClipboardHint(text: $0) }
         guard let clipboard else { return next }
-        let filter = ClipboardHint(text: ClipboardText.hintFilter("←→"))
+        var filters = [ClipboardHint(text: ClipboardText.hintFilter("←→"))]
+        if clipboard.showsFiles {
+            filters.append(
+                ClipboardHint(
+                    text: ClipboardText.hintFileType("⌥←→"),
+                    names: .fileType(1),
+                    keys: [JumpKey.right]
+                )
+            )
+        }
         guard clipboard.numbered > 0 else {
-            return (clipboard.hasItems ? [filter] : []) + next
+            return (clipboard.hasItems ? filters : []) + next
         }
         return clipboardPicks(clipboard) + [
             ClipboardHint(
@@ -53,9 +65,7 @@ extension JumpFooter {
                 names: .delete,
                 keys: [JumpKey.backspace]
             ),
-            filter,
-            clipboardDigits(clipboard),
-        ] + next
+        ] + filters + [clipboardDigits(clipboard)] + next
     }
 
     private func clipboardPicks(
