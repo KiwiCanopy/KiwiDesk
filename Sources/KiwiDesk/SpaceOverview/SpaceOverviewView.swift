@@ -23,6 +23,8 @@ final class SpaceOverviewView: NSView {
     let marks = CALayer()
     private let base = SpaceOverviewLayerView()
     let shelves = SpaceOverviewLayerView()
+    /// Windows in flight, over every Space and its bars.
+    let air = SpaceOverviewLayerView()
     let chips = SpaceOverviewLayerView()
     let front = SpaceOverviewLayerView()
     let ring = CALayer()
@@ -74,7 +76,7 @@ final class SpaceOverviewView: NSView {
         surface = SpaceOverviewSurface(look, paint: paint)
         super.init(frame: CGRect(origin: .zero, size: column.frame.size))
         wantsLayer = true
-        for view in [base, shelves, chips, front] {
+        for view in [base, shelves, air, chips, front] {
             view.frame = bounds
             view.autoresizingMask = [.width, .height]
             addSubview(view)

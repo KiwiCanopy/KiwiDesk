@@ -28,8 +28,7 @@ extension SpaceOverviewView {
             box.place(
                 rect,
                 of: space.bounds.width,
-                // A full-screen window slid in has no bar over it.
-                upTo: fullScreenEdge(space, index, geometry),
+                upTo: column.fullScreenEdge(index, geometry),
                 radius: plateRadius(space, geometry) * (1 - geometry.zoom),
                 edge: art.mode == .panels ? surface.edge : nil
             )
@@ -40,21 +39,6 @@ extension SpaceOverviewView {
         }
     }
 
-    /// Where the first full-screen window of the row stands.
-    private func fullScreenEdge(
-        _ space: SpaceOverviewSpace,
-        _ index: Int,
-        _ geometry: SpaceOverviewGeometry
-    ) -> CGFloat {
-        space.windows.compactMap { window -> CGFloat? in
-            guard case .fullScreen = window.place,
-                let frame = space.drawn[window.id]
-            else { return nil }
-            return geometry.rect(frame, in: index, pan: space.pan.x).minX
-        }
-        .min() ?? .infinity
-    }
-
     private func shelfBox(
         of space: SpaceOverviewSpace
     ) -> SpaceOverviewShelfBox {
@@ -63,22 +47,5 @@ extension SpaceOverviewView {
         shelfBoxes[space.id] = box
         shelves.addSubview(box)
         return box
-    }
-
-    /// The Space whose bar is under `point`: a press there is one
-    /// beside its windows, whichever stands beneath.
-    func shelfSpace(at point: CGPoint) -> Int? {
-        column.spaces.firstIndex { space in
-            guard let box = shelfBoxes[space.id], !box.isHidden else {
-                return false
-            }
-            return box.frame.contains(point)
-                && box.covers(
-                    CGPoint(
-                        x: point.x - box.frame.minX,
-                        y: point.y - box.frame.minY
-                    )
-                )
-        }
     }
 }

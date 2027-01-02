@@ -19837,7 +19837,8 @@ window redraws its Space around it and leaves the desk alone.
   as if it were in use. Only a bar set to always visible is drawn, and
   one sharing its edge with such a bar, since it stays too; a bar that
   hides by itself leaves no line. They are drawn and take no press: one
-  on a bar lands in that Space, as beside its windows. A sticky window
+  on a bar lands in that Space, as beside its windows, and so does a
+  drop. A sticky window
   is on the App Bar of every Space it goes along to, while the picture
   draws it once, where it stands. The same bars
   in every Space were the runner-up, and would have lit the wrong chip.

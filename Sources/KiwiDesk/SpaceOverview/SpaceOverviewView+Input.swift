@@ -84,7 +84,8 @@ extension SpaceOverviewView {
 
     func hit(_ point: CGPoint) -> (space: Int, window: WindowID?)? {
         if isOn(line, point) || isOn(entry, point) { return nil }
-        return shelfSpace(at: point).map { ($0, nil) } ?? column.hit(point)
+        return column.barSpace(at: point).map { ($0, nil) }
+            ?? column.hit(point)
     }
 
     private func isOn(_ chip: NSView, _ point: CGPoint) -> Bool {

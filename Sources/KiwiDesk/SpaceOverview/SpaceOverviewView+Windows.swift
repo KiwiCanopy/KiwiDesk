@@ -58,9 +58,21 @@ extension SpaceOverviewView {
             windowLayers[id] = nil
         }
         order = placeRings(in: order + flying, geometry)
-        let same =
-            windows.sublayers?.elementsEqual(order) { $0 === $1 } ?? false
-        if !same { windows.sublayers = order }
+        let first = flying.first.flatMap { box in
+            order.firstIndex { $0 === box }
+        }
+        stack(order[..<(first ?? order.count)], in: windows)
+        stack(order[(first ?? order.count)...], in: air.layer)
+    }
+
+    private func stack(_ order: ArraySlice<CALayer>, in host: CALayer?) {
+        guard let host else { return }
+        let same = (host.sublayers ?? []).elementsEqual(order) { $0 === $1 }
+        guard !same else { return }
+        for layer in order where layer.superlayer !== host {
+            layer.removeFromSuperlayer()
+        }
+        host.sublayers = Array(order)
     }
 
     /// Where a panel's icon and title may stand: what its Space, the
@@ -99,7 +111,7 @@ extension SpaceOverviewView {
                 width: stays ? bounds.width : whole.width,
                 height: area.height
             ),
-            covers: front + bars(space, geometry)
+            covers: front + bars(space) { geometry.local($0, pan: 0) }
                 + countRests[space.id, default: []]
                 .map { $0.insetBy(dx: -4, dy: -4) }
         )
@@ -164,6 +176,7 @@ extension SpaceOverviewView {
             whole: whole,
             within: geometry.rect(index).intersection(bounds),
             covers: front
+                + bars(space) { geometry.rect($0, in: index, pan: 0) }
         )
         layer.pick.draw(
             on: CGRect(origin: .zero, size: whole.size),
@@ -213,13 +226,14 @@ extension SpaceOverviewView {
     }
 
     /// What each side with a bar takes off the Space: the bar stands
-    /// over the windows there and never slides with them.
+    /// over the windows there and never slides with them. `placed`
+    /// puts a frame of the Space where the caller measures.
     private func bars(
         _ space: SpaceOverviewSpace,
-        _ geometry: SpaceOverviewGeometry
+        placed: (CGRect) -> CGRect
     ) -> [CGRect] {
-        let area = geometry.local(space.area, pan: 0)
-        let open = geometry.local(space.region, pan: 0)
+        let area = placed(space.area)
+        let open = placed(space.region)
         return [
             area.divided(
                 atDistance: open.minX - area.minX,

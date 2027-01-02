@@ -80,9 +80,4 @@ final class SpaceOverviewShelfBox: NSView {
 
     /// How many plates have an outline.
     var outlined: Int { bars.count { !$0.edge.isHidden } }
-
-    /// Whether `point`, in this view's coordinates, is on a bar.
-    func covers(_ point: CGPoint) -> Bool {
-        plates.contains { $0.contains(point) }
-    }
 }

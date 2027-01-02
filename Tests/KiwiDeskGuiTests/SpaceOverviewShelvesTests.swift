@@ -215,7 +215,9 @@ struct SpaceOverviewShelvesTests {
         let layers = view.subviews
         let bars = try #require(layers.firstIndex(of: view.shelves))
         let chips = try #require(layers.firstIndex(of: view.chips))
-        #expect(bars < chips)
+        let air = try #require(layers.firstIndex(of: view.air))
+        // A window in flight is over every Space's bars.
+        #expect(bars < air && air < chips)
     }
 
     /// The picture of the desk the overview starts as has its bars, and

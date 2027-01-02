@@ -31,7 +31,8 @@ extension SpaceOverviewView {
     }
 
     /// `order` with each ring behind the windows that stand in front
-    /// of its own. Any other ring stays over everything.
+    /// of its own. Any other ring stays over all that are in their
+    /// Spaces, and the one of a window in flight goes along with it.
     func placeRings(
         in order: [CALayer],
         _ geometry: SpaceOverviewGeometry
@@ -43,7 +44,11 @@ extension SpaceOverviewView {
             let place = order.firstIndex { layer in
                 front.contains { $0 === layer }
             }
-            if let place { order.insert(contentsOf: rings, at: place) }
+            if let place {
+                order.insert(contentsOf: rings, at: place)
+            } else if let id, flies(id) {
+                order += rings
+            }
         }
         // Always in one order, whichever comes back.
         let all: [CALayer] = [ringGap, ring, hover]
@@ -53,6 +58,10 @@ extension SpaceOverviewView {
         let same = marks.sublayers?.elementsEqual(above) { $0 === $1 } ?? false
         if !same { marks.sublayers = above }
         return order
+    }
+
+    private func flies(_ id: WindowID) -> Bool {
+        column.spaces.contains { $0.flying.contains(id) }
     }
 
     /// The windows over `id`; empty where nothing covers it, or where

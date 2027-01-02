@@ -155,8 +155,11 @@ struct SpaceOverviewActTests {
         #expect(rig.model.acts.isIdle)
     }
 
-    @Test("an app still there does not take the carry's line")
-    func staysWhileCarrying() {
+    @Test(
+        "an app still there does not take the carry's line",
+        arguments: [false, true]
+    )
+    func staysWhileCarrying(inHand: Bool) throws {
         LocalizationManager.shared.select("en")
         let before = JumpActs.uptime
         defer { JumpActs.uptime = before }
@@ -164,7 +167,12 @@ struct SpaceOverviewActTests {
         JumpActs.uptime = { now }
         let rig = rig(Log())
         rig.model.press(.act(.quit))
-        rig.model.press(.pickUp)
+        if inHand {
+            let from = try #require(rig.middle(of: 1))
+            #expect(rig.model.pickUp(WindowID(1), at: from))
+        } else {
+            rig.model.press(.pickUp)
+        }
         let carrying = line(rig)
         now += 3
         rig.model.settleActs()

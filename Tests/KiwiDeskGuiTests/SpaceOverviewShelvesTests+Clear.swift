@@ -205,4 +205,55 @@ extension SpaceOverviewShelvesTests {
         let box = try #require(view.shelfBoxes["1"])
         #expect(box.hitTest(on) == nil)
     }
+
+    @Test(
+        "a drop on a bar goes into its Space, not to the window beneath",
+        arguments: [false, true]
+    )
+    func dropOnBar(isFloat: Bool) throws {
+        let rig = rig([
+            .init(id: "1", windows: [1], isShown: true),
+            .init(
+                id: "2",
+                windows: isFloat ? [] : [2],
+                floats: isFloat ? [2] : [],
+                floatFrame: CGRect(x: 300, y: 10, width: 400, height: 300)
+            ),
+        ])
+        let view = view(rig)
+        let plate = try plate("2", in: view)
+        let on = CGPoint(x: plate.midX, y: plate.midY)
+        #expect(view.column.hit(on)?.window == WindowID(2))
+        let from = try #require(rig.middle(of: 1))
+        #expect(rig.model.pickUp(WindowID(1), at: from))
+        rig.model.drag(to: on)
+        #expect(rig.model.lift?.over == .space("2"))
+        rig.model.drag(to: CGPoint(x: plate.midX, y: plate.maxY + 30))
+        #expect(rig.model.lift?.over?.target == WindowID(2))
+    }
+
+    @Test(
+        "the number of a picked up window stands clear of a bar",
+        arguments: [AppBarEdge.top, .right]
+    )
+    func numberClear(_ edge: AppBarEdge) throws {
+        let rig = rig(
+            [.init(id: "1", windows: [1, 2], isShown: true)],
+            edge: edge
+        )
+        for id: UInt32 in [1, 2] {
+            rig.model.select(WindowID(id), in: 0, of: rig.model.columns[0])
+            rig.model.press(.pickUp)
+        }
+        let view = view(rig)
+        let plate = try plate("1", in: view)
+        let layer = try #require(view.windowLayers[WindowID(2)])
+        #expect(!layer.pick.box.isHidden)
+        let badge = layer.pick.badge.layer
+        #expect(!badge.isHidden)
+        let drawn = badge.convert(badge.bounds, to: layer.box)
+            .offsetBy(dx: layer.box.frame.minX, dy: layer.box.frame.minY)
+        #expect(drawn.width > 0)
+        #expect(!drawn.insetBy(dx: 0.5, dy: 0.5).intersects(plate))
+    }
 }
