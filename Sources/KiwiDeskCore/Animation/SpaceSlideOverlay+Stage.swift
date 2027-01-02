@@ -66,15 +66,35 @@ extension SpaceSlideOverlay {
         current.holeHost.layer?.mask = mask
     }
 
+    /// Draws `plates` as the page at `offset`, keeping a page that
+    /// shows them already: a burst's next press leaves the page the
+    /// last one brought in.
     func replacePage(
         at offset: CGFloat,
         with plates: [SpaceSlidePlan.Plate],
         in current: inout Play
     ) {
-        current.pages[offset]?.removeFromSuperview()
-        let page = pageView(plates, at: offset, in: current)
-        current.strip.addSubview(page)
-        current.pages[offset] = page
+        let drawing = Page.Drawing(
+            plates: plates,
+            icons: Dictionary(
+                plates.compactMap { plate in
+                    plate.iconPid.flatMap { pid in
+                        icon(pid).map { (pid, $0) }
+                    }
+                },
+                uniquingKeysWith: { first, _ in first }
+            ),
+            ground: Self.ground(of: current),
+            dark: current.panel.effectiveAppearance.bestMatch(
+                from: [.aqua, .darkAqua]
+            ) == .darkAqua
+        )
+        let old = current.pages[offset]
+        guard old?.drawing != drawing else { return }
+        old?.view.removeFromSuperview()
+        let view = pageView(drawing, at: offset, in: current)
+        current.strip.addSubview(view)
+        current.pages[offset] = Page(view: view, drawing: drawing)
     }
 
     /// Drops every page farther than one page from the strip's
@@ -85,7 +105,7 @@ extension SpaceSlideOverlay {
         let reach = current.pageLength - 1
         for (offset, page) in current.pages
         where offset < low - reach || offset > high + reach {
-            page.removeFromSuperview()
+            page.view.removeFromSuperview()
             current.pages[offset] = nil
         }
     }
