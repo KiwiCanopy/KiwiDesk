@@ -29,8 +29,8 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 | [`move_to_space`](lua-reference.md#move_to_space) | Moves the focused window, or the one a window id names, to a Space without following it. |
 | [`move_to_space_and_follow`](lua-reference.md#move_to_space_and_follow) | Moves the focused window, or the one a window id names, to a Space and switches to it. |
 | [`move_to_space_and_follow_lineup`](lua-reference.md#move_to_space_and_follow_lineup) | Moves the focused or named window to a Space and shows a lineup that holds it. |
-| [`move_to_window`](lua-reference.md#move_to_window) | Moves the focused or named window directly before or after another one; join_before and join_after share its column in a scrolling Space. |
-| [`move_to_window_and_follow`](lua-reference.md#move_to_window_and_follow) | Moves the focused or named window directly before or after another one, or into its column, and goes there. |
+| [`move_to_window`](lua-reference.md#move_to_window) | Moves a window directly before or after another; join_before and join_after share its column. |
+| [`move_to_window_and_follow`](lua-reference.md#move_to_window_and_follow) | Moves a window directly before or after another, or into its column, and goes there. |
 | [`move_to_display_last`](lua-reference.md#move_to_display_last--move_to_display) | Moves the focused window to the screen you were on before, without following it. |
 | [`move_to_display_last_and_follow`](lua-reference.md#move_to_display_last_and_follow--move_to_display_and_follow) | Moves the focused window to the screen you were on before and follows it. |
 | [`move_to_display`](lua-reference.md#move_to_display_last--move_to_display) | Moves the focused window to the nearest screen in a direction, without following it. |
@@ -168,5 +168,5 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 
 | Action | What it does |
 |---|---|
-| [`track.swap`](lua-reference.md#trackswap) | Swaps the focused window's track, or scrolling column or row, with the next one along; takes prev or next. |
+| [`track.swap`](lua-reference.md#trackswap) | Swaps the focused window's track, or scrolling column or row, with the prev or next one. |
 
