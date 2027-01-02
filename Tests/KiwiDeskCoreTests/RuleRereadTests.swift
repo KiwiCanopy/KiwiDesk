@@ -113,8 +113,11 @@ struct RuleRereadTests {
                 bounds: CGRect(x: 0, y: 0, width: 800, height: 600)
             )
         }
-        loop.offMain.readFacts = { _, layer in
-            let fails = MainActor.assumeIsolated { box.fails }
+        // The live form is handed the real WindowServer's layer.
+        loop.offMain.readFacts = { _, _ in
+            let (fails, layer) = MainActor.assumeIsolated {
+                (box.fails, box.layer)
+            }
             return WindowFacts(
                 role: fails ? "" : kAXWindowRole as String,
                 subrole: fails ? "" : kAXStandardWindowSubrole as String,

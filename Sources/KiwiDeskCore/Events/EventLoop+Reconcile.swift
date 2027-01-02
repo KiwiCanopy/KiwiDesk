@@ -318,7 +318,7 @@ extension EventLoop {
             )
         )
         if prefetched != nil {
-            oweTiledAdoptions(appeared.map(\.id), of: app, from: guess)
+            oweAdoptions(appeared.map(\.id), of: app, from: guess)
         }
         // Past the sweep, so a spent budget here abandons nothing
         // of the list; the app is completed after the pass (#803).

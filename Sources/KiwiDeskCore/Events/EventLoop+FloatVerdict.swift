@@ -64,11 +64,11 @@ extension EventLoop {
         }
     }
 
-    /// `rejudgeGuesses` for windows a list adopted as tiled after a
-    /// callback changed the guess from `old`, by the old one. A float
-    /// needs none: every recheck judges it anew, and a raised one
-    /// would tile on a forgotten verdict (#2572).
-    func oweTiledAdoptions(
+    /// `rejudgeGuesses` for windows a list adopted after a callback
+    /// changed the guess from `old`, by the old one: those tiled or
+    /// floated by a rule, whose verdict refuses a later fixed size. A
+    /// raised one would tile on a forgotten verdict (#2572).
+    func oweAdoptions(
         _ ids: [WindowID],
         of app: AppRef,
         from old: FloatGuess
@@ -77,7 +77,12 @@ extension EventLoop {
             old.applies(toApp: app.listKey)
                 != floatRules.guess.applies(toApp: app.listKey)
         else { return }
-        rejudged.formUnion(ids.filter { detectedFloating[$0] == .tiles })
+        rejudged.formUnion(
+            ids.filter {
+                let verdict = detectedFloating[$0]
+                return verdict == .tiles || verdict == .floats(.rule)
+            }
+        )
     }
 
     /// A transient overlay floats for a *structural* reason — a

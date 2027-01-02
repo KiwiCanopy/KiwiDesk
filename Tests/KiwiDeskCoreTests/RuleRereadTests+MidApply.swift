@@ -86,6 +86,25 @@ extension RuleRereadTests {
         #expect(box.changed)
     }
 
+    /// The rule that floated it is gone, and a fixed size floats it now.
+    @Test("a float whose rule went names the reason that holds")
+    func midApplyNamesTheNewReason() throws {
+        let (loop, box) = makeMidApply(
+            from: FloatRules(
+                ["test.kiwi.\(quick)"],
+                guess: FloatGuess(enabled: false)
+            ),
+            to: FloatRules([], guess: FloatGuess())
+        )
+        defer { loop.stop() }
+        box.fixedSize = true
+        loop.reconcileOffMain(pid: quick, app: ref(quick))
+        try box.land(quick)
+        #expect(loop.detectedFloating[ids[1]] == .floats(.rule))
+        try box.land(quick)
+        #expect(loop.detectedFloating[ids[1]] == .floats(.fixedSize))
+    }
+
     /// A rule for another app changes no guess, so a button a sheet
     /// greys afterwards floats nothing.
     @Test("another app's rule forgets no window adopted as tiled")
