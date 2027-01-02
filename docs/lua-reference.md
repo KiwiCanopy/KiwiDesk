@@ -12086,7 +12086,9 @@ Renaming the profile a held space left keeps the hold: the space then
 waits for the profile under its new name. Deleting that profile ends
 the hold, and the space stays where it is, with its windows, as a
 temporary one. At its start, and whenever a profile or a Standard loads,
-KiwiDesk does the same for a profile whose file is gone.
+KiwiDesk does the same for a profile whose file is gone, unless the
+profile folder lists no file at all. With no profile or Standard live,
+the space stays held until the next one loads.
 :::
 
 Held spaces survive a KiwiDesk restart, an update and a crash:
@@ -12883,8 +12885,8 @@ screen power-off); the screen-change profile resolution wins
 instead.
 
 :::unreleased
-The windows also stay as they are when another profile is live than
-when the machine went to rest; KiwiDesk then only retiles and focuses
+The windows also stay as they are when another profile or Standard is
+live than when the machine went to rest, or none is; KiwiDesk then only retiles and focuses
 the active space's window.
 :::
 

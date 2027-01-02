@@ -169,7 +169,10 @@ Space (`set_fallback_space`), which empties it.
 :::unreleased
 Delete the profile a held Space left and the Space stays where it is,
 with its windows, as a temporary one. Rename that profile and the held
-Space waits for it under the new name.
+Space waits for it under the new name. Starting KiwiDesk or loading a
+profile does the same as a deletion for a profile whose file is gone,
+unless no profile file is left. While no profile or built-in Standard
+is live, the Space stays held until the next one loads.
 :::
 
 Quit an app while it is hidden and its windows stop counting: a

@@ -173,6 +173,8 @@ extension KiwiCore {
         from old: HeldOrigin.Arrangement,
         to new: HeldOrigin.Arrangement
     ) {
+        // The live profile's own file can be the one that is gone.
+        guard old != new else { return }
         forgetSizes(of: space, under: new)
         var moved: [SessionSizingKey: SessionRatios] = [:]
         for (key, ratios) in sessionSizing(of: space).entries

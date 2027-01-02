@@ -28554,7 +28554,10 @@ loses, since deleting a profile would then scatter windows on screen.
 A start and every load of an arrangement do the same for a hold whose
 profile is no longer on disk, as after a restored backup, and a
 profile saved later under that name is another one and takes nothing
-over. A rename is no end: the hold waits for the new name.
+over. Two cases keep the hold: with no arrangement live it waits for
+the next load, which would otherwise scatter a Space nothing holds,
+and a folder that lists no profile at all proves none gone, since one
+that cannot be read looks the same. A rename is no end: the hold waits for the new name.
 Restoring the Starter is none either, since its file is still there
 to go home to.
 :::

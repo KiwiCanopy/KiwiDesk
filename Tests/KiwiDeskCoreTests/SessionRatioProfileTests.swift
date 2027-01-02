@@ -94,6 +94,28 @@ struct SessionRatioProfileTests {
         #expect(stored(core, 11, play) == 0.7)
     }
 
+    /// The file can go while its profile is still the live one, and the
+    /// Space is then handed to the owner it had (#4612).
+    @Test("a hold the live profile's lost file ends keeps its sizes")
+    func releaseUnderItsOwnOwnerKeeps() throws {
+        let (core, _) = try core()
+        show(core, 10)
+        core.writeSplitRatioH(0.7, for: space)
+        core.state.heldSpaces[space] = HeldOrigin(
+            name: space,
+            screen: "gone",
+            icon: nil,
+            arrangement: work
+        )
+        try FileManager.default.removeItem(
+            at: core.profiles.fileURL(name: "Work")
+        )
+        core.releaseHoldsOfMissingProfiles()
+        try #require(core.liveArrangement == work)
+        #expect(core.state.heldSpaces.isEmpty)
+        #expect(stored(core, 10, work) == 0.7)
+    }
+
     @Test("a named reset of a Space with no screen is every Desktop's")
     func screenlessResetIsEverywhere() throws {
         let (core, _) = try core()

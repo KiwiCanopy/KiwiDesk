@@ -213,8 +213,10 @@ struct TemporarySpaceNameTests {
         file(31, "2", in: core)
         let wake = core.sleepWake
         wake.restoreDelayMS = 0
-        wake.captureState = { core.sessionSnapshot() }
-        wake.restoreState = { core.restoreAndSettleAfterWake($0) }
+        wake.captureState = { [weak core] in core?.sessionSnapshot() }
+        wake.restoreState = { [weak core] in
+            core?.restoreAndSettleAfterWake($0) ?? false
+        }
         wake.systemWillRest(.direct)
         file(31, "1", in: core)
         if rename == .locked {
