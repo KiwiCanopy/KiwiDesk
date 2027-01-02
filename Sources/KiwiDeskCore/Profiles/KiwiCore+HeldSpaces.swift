@@ -251,37 +251,23 @@ extension KiwiCore {
         state.heldSpaces[id] = nil
     }
 
-    /// Retires every held Space nothing is in any more — no live
-    /// member, no away member, no window remembered there that
-    /// will come back (a hidden app's; a closed one will not) —
-    /// #1507 ruling 4. Returns whether any retired.
-    @discardableResult
-    func retireEmptiedHeldSpaces() -> Bool {
-        var retired = false
-        for id in state.heldSpaces.keys {
-            let space = state.workspaces[id]
-            guard spaceHoldsNothing(id) else { continue }
-            guard space != nil,
-                let other = state.workspaces.allSpaces.first(where: {
-                    $0.id != id
-                })?.id
-            else {
-                endHold(of: id)
-                continue
-            }
-            tiler.settings.removeSpace(id)
-            // Still held, so its sizes' owner is its origin (#2921).
-            forwardWindows(of: id, to: other)
-            endHold(of: id)
-            retired = true
-        }
-        return retired
+    /// Ends a hold whose Space stays, as a temporary one (#4612).
+    func releaseHold(of id: SpaceID) {
+        state.heldSpaces[id] = nil
     }
 
     /// The Spaces the live arrangement's holds go home into, renamed.
     func renameHeldHomes(_ names: [SpaceID: SpaceID]) {
         state.heldSpaces = state.heldSpaces.mapValues {
             $0.arrangement == liveArrangement ? $0.renamed(names) : $0
+        }
+    }
+
+    /// The holds of a renamed profile wait for its new name (#4612).
+    func renameHeldProfile(_ old: String, to new: String) {
+        state.heldSpaces = state.heldSpaces.mapValues {
+            $0.arrangement == .profile(old)
+                ? $0.leaving(.profile(new)) : $0
         }
     }
 

@@ -42,6 +42,7 @@ paths:
   - "Sources/KiwiDeskCore/Models/StateSnapshot+SessionSizing.swift"
   # The Space doors and the stores the Space register holds.
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaces.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaceEnds.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileSpaces.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopFocusMemory.swift"
   - "Sources/KiwiDeskCore/Profiles/DesktopMemory.swift"

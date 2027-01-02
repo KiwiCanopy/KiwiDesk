@@ -28541,6 +28541,23 @@ so it never reaches a held one. A config reload is not such an
 act: it redeclares nothing about a held Space, so it leaves its
 mode alone.
 
+:::unreleased
+*Amended (#4612):* its profile's deletion ends it as well.
+
+**A deleted profile's held Space stays as a temporary one
+([#4612](https://github.com/KiwiCanopy/KiwiDesk/issues/4612)).** The
+arrangement it waited for cannot come back, so the hold ends with the
+file, and the Space stays where it is with its windows and their
+sizes: the user can keep it or empty it like any temporary Space.
+Forwarding its windows to the fallback was the other option and
+loses, since deleting a profile would then scatter windows on screen.
+A start does the same for a hold whose profile is no longer on disk,
+and a profile saved later under that name is another one and takes
+nothing over. A rename is no end: the hold waits for the new name.
+Restoring the Starter is none either, since its file is still there
+to go home to.
+:::
+
 **A window moved out of a held Space is #1230's to place on
 replug.** Where the returning arrangement is a saved profile, its
 record still files that window under its own Space, so the restore

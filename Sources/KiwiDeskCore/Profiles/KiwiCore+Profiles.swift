@@ -59,9 +59,15 @@ extension KiwiCore {
     public func deleteProfile(named name: String) throws {
         let wasLive = profiles.currentName == name
         try profiles.delete(name: name)
-        // Before the monitor change, which may apply another profile.
-        forgetArrangementSession(.profile(name))
+        // Before the monitor change, whose apply would end an owed
+        // crossing with it.
+        forgetAppWideCapture(of: name)
         handleMonitorChange()
+        // After it, since a switch keeps a held Space where it would
+        // forward a plain one (#4612); ahead of the forget, which
+        // drops the sizes a released Space keeps.
+        if releaseHolds(ofProfiles: { $0 == name }) { retile() }
+        forgetArrangementSession(.profile(name))
         if wasLive, profiles.currentName == nil { dropOwnValues() }
         // A broken profile's issue clears with it.
         refreshConfigIssues()

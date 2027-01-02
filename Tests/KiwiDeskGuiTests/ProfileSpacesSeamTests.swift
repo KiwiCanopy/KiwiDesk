@@ -252,6 +252,8 @@ struct ProfileSpacesSeamTests {
                 (1, "a mint's accumulator, held nowhere"),
             "Tiling/KiwiCore+SessionRatioWrite.swift":
                 (1, "the in-place capture's #2921 accumulator"),
+            "Tiling/KiwiCore+SizesLeft.swift":
+                (1, "a released hold's sizes in transit (#4612)"),
             "Models/StateSnapshot+InPlace.swift":
                 (2, "the #2921 sizes in transit to the capture"),
             "Models/StateSnapshot+SessionSizing.swift":

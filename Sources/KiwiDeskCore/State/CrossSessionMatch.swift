@@ -141,6 +141,11 @@ struct CrossSessionMatch: Sendable, Equatable {
         placed.formUnion(pairs.map(\.window))
     }
 
+    /// A rename of the profile it armed under leaves it open (#4612).
+    mutating func renameProfile(_ old: String, to new: String) {
+        if arrangement == .profile(old) { arrangement = .profile(new) }
+    }
+
     /// Ends the match; returns how many records never paired.
     mutating func close() -> Int {
         let missed = pending.count

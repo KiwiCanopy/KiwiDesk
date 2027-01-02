@@ -33,6 +33,8 @@ extension KiwiCore {
         state.profilePartitioning.rename(old, to: new)
         rekeySessionRatios(profile: old, to: new)  // #2921
         rekeySizeChecks(profile: old, to: new)  // #4236
+        renameHeldProfile(old, to: new)  // #4612
+        state.crossSession.renameProfile(old, to: new)  // #4612
         renameAppWideCapture(old, to: new)
         renameInstalledProfile(old, to: new)
         // A binding naming the id needs nothing here: the write

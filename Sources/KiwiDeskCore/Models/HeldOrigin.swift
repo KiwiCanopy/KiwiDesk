@@ -36,6 +36,17 @@ public struct HeldOrigin: Codable, Equatable, Sendable {
         )
     }
 
+    /// With `arrangement` as the one it left.
+    func leaving(_ arrangement: Arrangement) -> Self {
+        Self(
+            name: name,
+            screen: screen,
+            icon: icon,
+            arrangement: arrangement,
+            temporary: temporary
+        )
+    }
+
     /// Whether it comes back as a temporary Space.
     public var isTemporary: Bool { temporary == true }
 

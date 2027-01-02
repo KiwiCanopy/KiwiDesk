@@ -166,6 +166,12 @@ a Space of its original name, when it empties, or when you reset
 every setting. `delete_space` moves its windows to the fallback
 Space (`set_fallback_space`), which empties it.
 
+:::unreleased
+Delete the profile a held Space left and the Space stays where it is,
+with its windows, as a temporary one. Rename that profile and the Space
+goes back to it under the new name.
+:::
+
 Quit an app while it is hidden and its windows stop counting: a
 held or temporary Space they kept goes away as if they had closed.
 

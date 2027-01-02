@@ -12081,6 +12081,13 @@ spaces the profile does not declare. `save_profile`, the
 `gui.json` space list and pins and the per-profile record above
 never include one.
 
+:::unreleased
+Renaming the profile a held space left does not end the hold: the space
+goes home under the new name. Deleting that profile does, and the space
+stays where it is, with its windows, as a temporary one. At its start
+KiwiDesk does the same for a profile whose file is gone.
+:::
+
 Held spaces survive a KiwiDesk restart, an update and a crash:
 every session snapshot records them, and a held space whose
 screen is connected at launch goes home at once by the rule

@@ -44,13 +44,13 @@ struct SpaceDropHookNeedleTests {
         // The go-home arm clears every hold up front, so it owes
         // by hand; the emptied retire takes the door.
         let arms = [
-            "refileHeldSpaces": "oweShortcutDrop(id)",
-            "retireEmptiedHeldSpaces": "endHold(of: id)",
+            ("refileHeldSpaces", "HeldSpaces", "oweShortcutDrop(id)"),
+            ("retireEmptiedHeldSpaces", "HeldSpaceEnds", "endHold(of: id)"),
         ]
-        for (function, owe) in arms {
+        for (function, file, owe) in arms {
             let body = try SourceScan.functionBody(
                 of: function,
-                in: "KiwiCore+HeldSpaces.swift",
+                in: "KiwiCore+\(file).swift",
                 under: "Profiles"
             )
             let owed = try #require(
