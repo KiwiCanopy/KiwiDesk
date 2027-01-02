@@ -170,7 +170,8 @@ extension StateCoordinator {
                 window.id,
                 to: target,
                 rank: slot.rank,
-                ranks: departedRanks
+                ranks: departedRanks,
+                column: mode == .scrolling ? slot.column : nil
             )
             if mode == .track, slot.trackBreak == .head {
                 workspaces.withSpace(target) {

@@ -7,6 +7,7 @@ paths:
   - "Sources/KiwiDeskCore/State/CrossSessionMatch*.swift"
   - "Sources/KiwiDeskCore/Power/CrashRecovery*.swift"
   - "Sources/KiwiDeskCore/Models/StateSnapshot.swift"
+  - "Sources/KiwiDeskCore/Models/StateSnapshot+Adopt.swift"
   - "Sources/KiwiDeskCore/Models/StateSnapshot+Pending*.swift"
 ---
 

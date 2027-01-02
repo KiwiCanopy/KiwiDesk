@@ -79,7 +79,8 @@ struct ScrollSlotReleaseTests {
             .reduce(into: []) { $0.insert($1) }
         space.reorder(
             tiled: [4, 1, 2].map { WindowID(UInt32($0)) },
-            among: tiled
+            among: tiled,
+            moving: [WindowID(4)]
         )
         // The untiled 3 keeps its slot; the tiled ids take the
         // stream's order around it.

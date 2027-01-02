@@ -30,17 +30,22 @@ extension StateCoordinator {
         var share: WindowShare?
         /// It left without a share of the row: a float no user made.
         var shareless = false
+        /// The shared Scrolling column it left (#4619); none means
+        /// one of its own.
+        var column: ColumnID?
 
         init(
             rank: Int,
             trackBreak: Space.BreakProvenance = .member,
             handedTo: WindowID? = nil,
-            share: WindowShare? = nil
+            share: WindowShare? = nil,
+            column: ColumnID? = nil
         ) {
             self.rank = rank
             self.trackBreak = trackBreak
             self.handedTo = handedTo
             self.share = share
+            self.column = column
         }
     }
 
@@ -98,7 +103,8 @@ extension StateCoordinator {
             departedSlots[member] = DepartedSlot(
                 rank: rank,
                 trackBreak: workspaces[space]?
-                    .breakProvenance(of: member) ?? .member
+                    .breakProvenance(of: member) ?? .member,
+                column: workspaces[space]?.sharedColumns[member]
             )
         }
         // The removal about to follow hands `id`'s own break on;

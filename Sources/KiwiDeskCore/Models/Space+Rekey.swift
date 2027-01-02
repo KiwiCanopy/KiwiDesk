@@ -37,6 +37,9 @@ extension Space {
         if let weight = trackWeights.removeValue(forKey: old) {
             trackWeights[new] = weight
         }
+        if let column = sharedColumns.removeValue(forKey: old) {
+            sharedColumns[new] = column
+        }
         if scrollRest?.slot?.window == old {
             scrollRest?.slot?.window = new
         }

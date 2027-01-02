@@ -26,7 +26,8 @@ struct CommandSpaceSeamTests {
         "Profiles/KiwiCore+TemporarySpaceBoot.swift": 1,
         // The model: the declaration, and the writes that need one.
         "State/StateCoordinator.swift": 1,
-        "State/WorkspaceManager.swift": 7,
+        "State/WorkspaceManager.swift": 6,
+        "State/WorkspaceManager+Add.swift": 2,
         "State/WorkspaceManager+Displays.swift": 1,
         "State/WorkspaceManager+Placements.swift": 1,
     ]

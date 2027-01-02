@@ -40,6 +40,7 @@ struct CrossSessionRekeyParityTests {
         "windows": (.carried, "membership and order, re-keyed"),
         "focused": (.carried, "re-keyed when its window paired"),
         "trackBreaks": (.carried, "re-keyed; unpaired breaks drop"),
+        "sharedColumns": (.carried, "re-keyed; unpaired labels drop"),
         "session": (.dropped, "in-place sizing never crosses a boot"),
         "held": (.dropped, "a hold names old ids; held Spaces stay"),
         "temporary": (.dropped, "temporary Spaces are not re-created"),
@@ -55,6 +56,7 @@ struct CrossSessionRekeyParityTests {
         "floating": (.carried, "a stop's hand float crosses (#1864)"),
     ]
 
+    private static let column = ColumnID()
     private static let frame = CGRect(x: 1, y: 2, width: 3, height: 4)
 
     /// Every field away from its default.
@@ -67,7 +69,8 @@ struct CrossSessionRekeyParityTests {
                 windows: [w],
                 focused: w,
                 trackBreaks: [w],
-                trackWeights: [w: 1.5]
+                trackWeights: [w: 1.5],
+                sharedColumns: [w: Self.column]
             ),
             session: .init(
                 space: Space(id: "3"),
@@ -189,13 +192,15 @@ struct CrossSessionRekeyParityTests {
                 mode: .track,
                 windows: [old, other],
                 focused: old,
-                trackBreaks: [old, other]
+                trackBreaks: [old, other],
+                sharedColumns: [old: Self.column, other: Self.column]
             )
         )
         let space = try #require(snapshot.rekeyed([old: live]).spaces.first)
         #expect(space.windows == [live.raw])
         #expect(space.focused == live.raw)
         #expect(space.trackBreaks == [live.raw])
+        #expect(space.sharedColumns == [live.raw: Self.column])
         #expect(snapshot.rekeyed([old: live]).windows.map(\.id) == [live.raw])
     }
 }

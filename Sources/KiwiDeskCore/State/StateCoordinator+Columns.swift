@@ -1,0 +1,46 @@
+import Foundation
+
+/// The shared Scrolling columns of windows that are away (#4619),
+/// each label on its window's departure or pocket record.
+extension StateCoordinator {
+    /// The labels of `space`'s windows that are away.
+    func departedColumns(in space: SpaceID) -> [WindowID: ColumnID] {
+        departedSlots.compactMapValues(\.column).filter {
+            windows[$0.key] == nil
+                && rememberedSpaces[$0.key]?.space == space
+        }
+    }
+
+    /// Drops them, where `space`'s row no longer has shared columns
+    /// to come back to: another layout, or the setting off.
+    mutating func forgetDepartedColumns(in space: SpaceID) {
+        for id in departedSlots.keys
+        where rememberedSpaces[id]?.space == space {
+            departedSlots[id]?.column = nil
+        }
+        for index in pocket.indices where pocket[index].place?.space == space {
+            pocket[index].place?.column = nil
+        }
+    }
+
+    /// Puts a snapshot's labels back after its row: on a member in
+    /// the Space, on the record of a window still away. Where the
+    /// replay left another layout live, they name nothing.
+    mutating func adoptColumns(
+        of record: StateSnapshot.SpaceRecord,
+        in space: SpaceID
+    ) {
+        guard workspaces[space]?.mode == record.mode else { return }
+        for (raw, column) in record.sharedColumns ?? [:] {
+            let id = WindowID(raw)
+            if windows[id] == nil {
+                guard rememberedSpaces[id]?.space == space else { continue }
+                departedSlots[id]?.column = column
+            } else if workspaces[space]?.windows.contains(id) == true {
+                workspaces.withSpace(space) {
+                    $0.sharedColumns[id] = column
+                }
+            }
+        }
+    }
+}

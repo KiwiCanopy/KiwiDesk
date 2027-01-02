@@ -52,7 +52,8 @@ struct SpaceArrangementParityTests {
             stackWeights: [a: 2],
             trackBreaks: [a],
             handedBreaks: [b],
-            trackWeights: [b: 1.5]
+            trackWeights: [b: 1.5],
+            sharedColumns: [a: ColumnID(), b: ColumnID()]
         )
         source.runSizes = [a: RunSize(share: 0.6, zone: 1)]
         let saved = SpaceArrangement(source, sessionSizes: sizing)
@@ -85,7 +86,8 @@ struct SpaceArrangementParityTests {
                 stackWeights: [id: 2],
                 trackBreaks: [id],
                 handedBreaks: [id],
-                trackWeights: [id: 1.5]
+                trackWeights: [id: 1.5],
+                sharedColumns: [id: ColumnID()]
             )
             space.runSizes = [id: RunSize(share: 0.6, zone: 1)]
             return SpaceArrangement(space, sessionSizes: sizing)
@@ -98,7 +100,7 @@ struct SpaceArrangementParityTests {
         let keyed = Mirror(reflecting: joined).children.filter {
             "\(type(of: $0.value))".contains("WindowID")
         }
-        #expect(keyed.count >= 6)
+        #expect(keyed.count >= 7)
         for child in keyed {
             let count = Mirror(reflecting: child.value).children.count
             #expect(count == 2, "\(child.label ?? "?")")
@@ -116,7 +118,8 @@ struct SpaceArrangementParityTests {
             stackWeights: [new: 2],
             trackBreaks: [new],
             handedBreaks: [new],
-            trackWeights: [new: 1.5]
+            trackWeights: [new: 1.5],
+            sharedColumns: [new: ColumnID()]
         )
         live.runSizes = [new: RunSize(share: 0.6, zone: 1)]
         let after = SpaceArrangement(live, sessionSizes: sizing)
@@ -137,7 +140,7 @@ struct SpaceArrangementParityTests {
             "\(type(of: $0.value))".contains("WindowID")
                 && $0.label != "windows"
         }
-        #expect(keyed.count >= 5)
+        #expect(keyed.count >= 6)
         let carried = Dictionary(
             uniqueKeysWithValues: Mirror(reflecting: rebased).children
                 .compactMap { c in c.label.map { ($0, "\(c.value)") } }

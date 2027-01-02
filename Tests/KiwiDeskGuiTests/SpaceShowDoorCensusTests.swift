@@ -49,7 +49,7 @@ struct SpaceShowDoorCensusTests {
         // A renamed Space shown again under its new id: no switch.
         "Profiles/KiwiCore+SpaceRename.swift": Door(calls: 2, records: 0),
         // The restart's replay.
-        "Models/StateSnapshot.swift": Door(calls: 1, records: 0),
+        "Models/StateSnapshot+Adopt.swift": Door(calls: 1, records: 0),
         // The scope itself.
         "App/KiwiCore+SpaceHistory.swift": Door(calls: 0, records: 1),
     ]
