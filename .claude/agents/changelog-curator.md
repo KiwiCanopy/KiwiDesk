@@ -48,7 +48,7 @@ reaches people who did not ask to read anything.
    and the design-decisions entry above.
    **A bullet announces the change, never the state.** It reads
    as what is different after the update — "now …", "no longer
-   …", "New: …" — because the reader holds the version they had
+   …" — because the reader holds the version they had
    against it; "KiwiDesk has its own update window" reads as a
    description a returning user skims past, "KiwiDesk now has
    its own update window" as news. And a thing that did not
@@ -68,6 +68,19 @@ reaches people who did not ask to read anything.
    bullet. Keep Settings' internal nouns out (a colour well, a
    ticked row, a window that "refuses" a size); name the page or
    row a user can find instead.
+   **The bold part is a headline, never a sentence set in bold**
+   (owner, 2027-01-02). In New and Improved: two to six words
+   that name what the reader gets, no "New:" and no "now" in
+   front, then one plain line that carries the change and the
+   keys or page to find it: "**Mission Control for your
+   Spaces.** ⌃⌥⌘↑ now opens every Space at a glance." Skimming
+   the bold parts alone must tell the release. A Fixed bullet
+   has no headline: one plain line, the symptom gone. In
+   Lua & CLI the headline is the verb or the break.
+   **Say why before what, where the why is the news** (owner,
+   2027-01-02): a change macOS forced, or a move from one
+   concept to another, opens with the reason in a plain line,
+   not with the list of what moved.
 4. **Draft into the parser's form**, then validate every time —
    `python3 scripts/changelog-sync --body <file>`. It refuses
    rather than half-rendering, so a green run is the floor, not
@@ -88,8 +101,10 @@ reaches people who did not ask to read anything.
    change stays a bullet in its section. Pick a symbol that
    depicts the object, never a state or an action.
    **A spotlight title leans inviting, and stays clear** (owner,
-   2026-10-28). Find the middle ground between a spec line and a
-   slogan: short and warm, a little playful where the feature
+   2026-10-28). It may borrow a name every Mac user knows
+   ("Mission Control for your Spaces"), where the line under it
+   keeps the comparison true. Find the middle ground between a
+   spec line and a slogan: short and warm, a little playful where the feature
    allows it, so a reader is curious to try it — "Put it in your
    pocket", "Maximize for a moment" — while a plain title that
    already reads well stays plain ("Focus crosses screens").
@@ -145,9 +160,9 @@ stay quiet about:
 - **A bullet per issue when the issues share a symptom.** The
   reader is not reconciling your issue tracker.
 - **A nine-line bullet.** Ruled: it is a PR description. A
-  bullet is ONE line — the symptom, and that it is fixed — and a
-  second sentence is earned only when one line cannot say it,
-  never by the diagnosis, which stays in the PR. The lead
+  bullet is ONE line under its headline, a fix one line alone,
+  and a second sentence is earned only when one line cannot say
+  it, never by the diagnosis, which stays in the PR. The lead
   paragraph is two or three sentences. If a section will not
   come under control, the honest move is usually that half of
   it is not news. The count itself is no limit (owner,

@@ -5,7 +5,7 @@ extension JumpKey {
     var repeats: Bool {
         switch self {
         case .step, .page, .side, .stepLineup, .stepScope, .escape,
-            .clipboard(.span):
+            .clipboard(.span), .clipboard(.fileType):
             true
         case .pick, .swapHere, .quick, .quickSwap, .newWindow, .follow,
             .followLineup, .quickLineup, .openSpace, .leaveSpace, .pickUp,

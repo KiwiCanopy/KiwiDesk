@@ -32,17 +32,33 @@ enum ClipboardText {
         }
     }
 
+    /// nil is any type.
+    static func fileType(_ type: ClipboardFileType?) -> String {
+        switch type {
+        case nil: L("clipboard.type.any", "Any Type")
+        case .documents: L("clipboard.type.documents", "Documents")
+        case .pdf: L("clipboard.type.pdf", "PDF")
+        case .audio: L("clipboard.type.audio", "Audio")
+        case .video: L("clipboard.type.video", "Video")
+        case .archives: L("clipboard.type.archives", "Archives")
+        case .folders: L("clipboard.type.folders", "Folders")
+        case .other: L("clipboard.type.other", "Other")
+        }
+    }
+
+    static var fileTypeName: String { L("clipboard.type.label", "File type") }
     static var filterName: String { L("clipboard.filter.label", "Filter") }
     static var spanName: String { L("clipboard.span.label", "Date") }
 
-    /// The chips after ← → or ⌘← ⌘→: what now shows.
+    /// The chips after a step: what now shows.
     static func spoken(_ filters: ClipboardFilters) -> String {
         let kinds = ClipboardKind.allCases.filter(filters.kinds.contains)
         let shown =
             kinds.isEmpty
             ? L("clipboard.filter.all", "All")
             : LocalizedList.join(kinds.map(kind))
-        return "\(shown), \(span(filters.span))"
+        return [shown, filters.fileType.map(fileType), span(filters.span)]
+            .compactMap { $0 }.joined(separator: ", ")
     }
 
     // MARK: Rows

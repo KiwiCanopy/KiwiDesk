@@ -9785,6 +9785,13 @@ Settings ▸ KiwiHub or with
 [`clipboard.switch_history`](#clipboardswitch_history), and refused
 while it is off. The side is seeded on
 **⌃⌥B**, which goes to macOS and other apps while the history is off.
+
+With **Files** on, **⌥←** and **⌥→** step through **Any Type** and the
+file types: documents, PDF, audio, video, archives, folders and other.
+With **Files** off, they turn it on, with the first or the last type,
+and the other kinds off. The type comes from the file's name, and a PDF
+is a document too. A picture copied as a file has no file type and
+shows under **Images** too.
 :::
 
 ### kiwihub.show_last_app
